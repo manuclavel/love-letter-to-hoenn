@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+.env*
+node_modules/
+dist/
+audio/
+*.mp3
+*.flac
+*.wav
+*.mid
+*.m4a
+*.ogg
+*.aac
+*.gsf
+*.gba

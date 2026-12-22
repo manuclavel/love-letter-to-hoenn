@@ -1,0 +1,328 @@
+game,code,song_id,loop,start_tick,end_tick,start_s,end_s,sequence_s,tempo_events,archive_id,source
+RS,MUS_ABANDONED_SHIP,381,marked,36,1572,0.9,39.3,39.3,1,2-40,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_abandoned_ship.mid
+RS,MUS_AQUA_MAGMA_HIDEOUT,430,marked,0,1920,0.0,40.678,40.678,1,2-19,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_aqua_magma_hideout.mid
+RS,MUS_AWAKEN_LEGEND,388,no marker,,,,,11.392846,1,2-23,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_awaken_legend.mid
+RS,MUS_B_TOWER,384,marked,24,2040,0.46875,39.84375,39.84375,1,2-41,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_b_tower.mid
+RS,MUS_BIRCH_LAB,383,marked,0,1152,0.0,28.8,28.8,1,1-06,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_birch_lab.mid
+RS,MUS_C_COMM_CENTER,356,marked,96,1632,2.0,34.0,34.0,1,4-03,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_c_comm_center.mid
+RS,MUS_C_VS_LEGEND_BEAST,358,marked,960,7920,12.90324,106.45173,107.096892,1,4-05,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_c_vs_legend_beast.mid
+RS,MUS_CABLE_CAR,425,no marker,,,,,66.0,1,1-45,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_cable_car.mid
+RS,MUS_CAUGHT,352,marked,12,780,0.214285,13.928558,13.928558,1,,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_caught.mid
+RS,MUS_CAVE_OF_ORIGIN,386,marked,24,1752,0.6,43.8,43.8,1,2-28,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_cave_of_origin.mid
+RS,MUS_CONTEST,440,marked,0,2112,0.0,41.25,41.25,1,2-34,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_contest.mid
+RS,MUS_CONTEST_LOBBY,452,marked,192,1728,3.75,33.75,33.75,1,2-33,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_contest_lobby.mid
+RS,MUS_CONTEST_RESULTS,446,marked,24,792,0.46875,15.46875,15.46875,1,2-35,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_contest_results.mid
+RS,MUS_CONTEST_WINNER,439,marked,396,780,6.689183,13.175662,13.175662,1,2-36,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_contest_winner.mid
+RS,MUS_CREDITS,455,no marker,,,,,172.147252,61,2-51,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_credits.mid
+RS,MUS_CYCLING,403,marked,96,2784,1.739132,50.434828,50.434828,1,1-35,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_cycling.mid
+RS,MUS_DEWFORD,427,marked,0,2496,0.0,66.382992,66.382992,1,1-30,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_dewford.mid
+RS,MUS_ENCOUNTER_AQUA,419,marked,204,1740,3.642854,31.071397,31.071397,1,2-21,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_aqua.mid
+RS,MUS_ENCOUNTER_BRENDAN,421,marked,192,1728,3.75,33.75,33.75,1,2-10,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_brendan.mid
+RS,MUS_ENCOUNTER_CHAMPION,454,marked,192,1728,3.38028,30.42252,30.42252,1,2-46,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_champion.mid
+RS,MUS_ENCOUNTER_COOL,417,marked,204,1740,3.642854,31.071397,31.071397,1,2-43,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_cool.mid
+RS,MUS_ENCOUNTER_ELITE_FOUR,450,marked,24,1176,0.447761,21.940289,21.940289,1,2-44,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_elite_four.mid
+RS,MUS_ENCOUNTER_FEMALE,407,marked,96,480,2.666668,13.33334,16.000008,1,1-16,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_female.mid
+RS,MUS_ENCOUNTER_GIRL,379,marked,120,888,2.083335,15.416679,15.416679,1,1-31,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_girl.mid
+RS,MUS_ENCOUNTER_HIKER,451,marked,96,864,1.875,16.875,16.875,1,1-47,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_hiker.mid
+RS,MUS_ENCOUNTER_INTENSE,416,marked,24,792,0.428571,14.142843,14.142843,1,2-16,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_intense.mid
+RS,MUS_ENCOUNTER_INTERVIEWER,453,marked,198,582,3.485914,10.246474,11.936614,1,2-04,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_interviewer.mid
+RS,MUS_ENCOUNTER_MAGMA,441,marked,12,1260,0.202703,21.283763,21.283763,1,1-24,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_magma.mid
+RS,MUS_ENCOUNTER_MALE,380,marked,96,864,1.739132,15.652188,15.652188,1,1-15,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_male.mid
+RS,MUS_ENCOUNTER_MAY,415,marked,192,1728,3.75,33.75,33.75,1,1-07,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_may.mid
+RS,MUS_ENCOUNTER_RICH,397,marked,72,936,1.40625,18.28125,18.28125,1,2-06,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_rich.mid
+RS,MUS_ENCOUNTER_SUSPICIOUS,423,marked,168,1032,3.442621,21.147529,21.147529,1,2-17,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_suspicious.mid
+RS,MUS_ENCOUNTER_SWIMMER,385,marked,144,720,2.53521,12.67605,12.67605,1,2-30,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_swimmer.mid
+RS,MUS_ENCOUNTER_TWINS,449,marked,192,576,3.582088,10.746264,10.746264,1,1-43,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_encounter_twins.mid
+RS,MUS_END,456,marked,48,5424,0.869566,102.055663,102.055663,109,2-52,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_end.mid
+RS,MUS_EVER_GRANDE,422,marked,408,3480,7.96875,67.96875,67.96875,1,2-31,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_ever_grande.mid
+RS,MUS_EVOLUTION,377,marked,768,1536,16.0,32.0,32.0,1,2-12,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_evolution.mid
+RS,MUS_EVOLUTION_INTRO,376,no marker,,,,,1.0,1,,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_evolution_intro.mid
+RS,MUS_EVOLVED,371,no marker,,,,,3.85,1,2-13,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_evolved.mid
+RS,MUS_FALLARBOR,437,marked,0,3168,0.0,53.51346,53.51346,1,1-44,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_fallarbor.mid
+RS,MUS_FOLLOW_ME,420,marked,192,1344,3.75,26.25,26.25,1,1-21,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_follow_me.mid
+RS,MUS_FORTREE,382,marked,192,1728,3.75,33.75,33.75,1,2-02,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_fortree.mid
+RS,MUS_GAME_CORNER,426,marked,6,5094,0.082418,69.972458,69.972458,1,1-36,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_game_corner.mid
+RS,MUS_GSC_PEWTER,357,marked,384,3456,7.5,67.5,67.5,1,4-04,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_gsc_pewter.mid
+RS,MUS_GSC_ROUTE38,351,marked,192,1920,3.692304,36.92304,36.92304,1,4-02,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_gsc_route38.mid
+RS,MUS_GYM,364,marked,0,1728,0.0,33.75,33.75,1,1-49,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_gym.mid
+RS,MUS_HALL_OF_FAME,436,marked,12,1740,0.245901,35.655718,35.655718,1,2-50,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_hall_of_fame.mid
+RS,MUS_HALL_OF_FAME_ROOM,447,marked,24,1560,0.526316,34.21054,34.21054,1,2-49,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_hall_of_fame_room.mid
+RS,MUS_HEAL,368,no marker,,,,,2.272725,1,1-14,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_heal.mid
+RS,MUS_HELP,410,marked,102,486,1.912874,8.066714,8.066714,3,1-08,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_help.mid
+RS,MUS_INTRO,414,no marker,,,,,35.623887,8,1-01,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_intro.mid
+RS,MUS_INTRO_BATTLE,442,no marker,,,,,14.806893,4,1-02,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_intro_battle.mid
+RS,MUS_LEVEL_UP,367,no marker,,,,,1.034484,1,1-19,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_level_up.mid
+RS,MUS_LILYCOVE,408,marked,0,2016,0.0,55.911493,55.911493,14,2-07,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_lilycove.mid
+RS,MUS_LILYCOVE_MUSEUM,373,marked,24,2424,0.882353,89.117653,89.117653,1,2-08,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_lilycove_museum.mid
+RS,MUS_LINK_CONTEST_P1,393,marked,0,2112,0.0,41.25,41.25,1,4-07,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_link_contest_p1.mid
+RS,MUS_LINK_CONTEST_P2,394,marked,0,2112,0.0,41.25,41.25,1,4-08,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_link_contest_p2.mid
+RS,MUS_LINK_CONTEST_P3,395,marked,0,2112,0.0,41.25,41.25,1,4-09,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_link_contest_p3.mid
+RS,MUS_LINK_CONTEST_P4,396,marked,0,2112,0.0,41.25,41.25,1,4-10,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_link_contest_p4.mid
+RS,MUS_LITTLEROOT,405,marked,36,2340,0.833334,54.16671,54.16671,1,1-05,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_littleroot.mid
+RS,MUS_LITTLEROOT_TEST,350,marked,0,1584,0.0,36.666696,37.777808,1,4-01,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_littleroot_test.mid
+RS,MUS_MOVE_DELETED,378,no marker,,,,,2.6,1,2-09,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_move_deleted.mid
+RS,MUS_MT_CHIMNEY,406,marked,192,4656,3.87096,93.87078,93.87078,1,1-46,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_mt_chimney.mid
+RS,MUS_MT_PYRE,432,marked,0,1920,0.0,53.33336,53.33336,1,2-15,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_mt_pyre.mid
+RS,MUS_MT_PYRE_EXTERIOR,434,marked,864,3360,21.17646,82.3529,82.3529,1,2-18,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_mt_pyre_exterior.mid
+RS,MUS_OBTAIN_BADGE,369,no marker,,,,,5.250004,1,1-52,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_obtain_badge.mid
+RS,MUS_OBTAIN_BERRY,387,no marker,,,,,1.964284,1,2-32,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_obtain_berry.mid
+RS,MUS_OBTAIN_ITEM,370,no marker,,,,,2.460523,1,2-20,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_obtain_item.mid
+RS,MUS_OBTAIN_TMHM,372,no marker,,,,,3.249997,1,1-53,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_obtain_tmhm.mid
+RS,MUS_OCEANIC_MUSEUM,375,marked,672,2976,16.11905,80.119082,80.119082,6,1-33,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_oceanic_museum.mid
+RS,MUS_OLDALE,363,marked,0,1536,0.0,38.4,38.4,1,1-12,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_oldale.mid
+RS,MUS_PETALBURG,362,marked,96,1632,1.90476,32.38092,32.38092,1,1-20,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_petalburg.mid
+RS,MUS_PETALBURG_WOODS,366,marked,180,2196,3.461535,42.230727,42.230727,1,1-23,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_petalburg_woods.mid
+RS,MUS_POKE_CENTER,400,marked,96,1632,2.307692,39.230764,39.230764,1,1-13,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_poke_center.mid
+RS,MUS_POKE_MART,404,marked,384,3072,5.581392,44.651136,44.651136,1,2-14,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_poke_mart.mid
+RS,MUS_GSC_RADIO_TOWER_TAKEOVER,467,marked,12,2412,0.197369,39.671068,39.671068,1,4-06,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_radio_tower_takeover.mid
+RS,MUS_ROULETTE,392,marked,816,1008,15.477056,19.840696,22.022516,8,1-39,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_roulette.mid
+RS,MUS_ROUTE101,359,marked,12,1548,0.263158,33.947382,33.947382,1,1-11,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_route101.mid
+RS,MUS_ROUTE104,401,marked,192,2112,3.75,41.421106,41.421106,4,1-22,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_route104.mid
+RS,MUS_ROUTE110,360,marked,12,1932,0.227272,36.590873,36.590873,1,1-34,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_route110.mid
+RS,MUS_ROUTE111,409,marked,96,2016,2.0,42.0,42.0,1,1-48,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_route111.mid
+RS,MUS_ROUTE113,418,marked,12,3468,0.234375,67.734375,67.734375,1,1-42,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_route113.mid
+RS,MUS_ROUTE119,402,marked,912,3984,16.764688,73.235216,73.235216,1,2-01,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_route119.mid
+RS,MUS_ROUTE120,361,marked,0,3072,0.0,57.313408,57.313408,1,2-03,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_route120.mid
+RS,MUS_ROUTE122,374,marked,192,2496,3.870968,50.322584,50.322584,1,1-04,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_route122.mid
+RS,MUS_RUSTBORO,399,marked,84,3156,1.640625,61.640625,63.515625,1,1-27,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_rustboro.mid
+RS,MUS_SAFARI_ZONE,428,marked,12,1164,0.211267,20.492947,20.492947,1,2-05,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_safari_zone.mid
+RS,MUS_SAILING,431,marked,396,1932,6.346147,30.961507,32.499967,1,1-29,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_sailing.mid
+RS,MUS_SCHOOL,435,marked,0,1728,0.0,37.241352,37.241352,1,1-28,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_school.mid
+RS,MUS_SEALED_CHAMBER,438,marked,0,2016,0.0,35.999964,35.999964,1,2-37,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_sealed_chamber.mid
+RS,MUS_SLATEPORT,433,marked,48,4080,0.967742,82.25807,82.25807,1,1-32,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_slateport.mid
+RS,MUS_SLOTS_JACKPOT,389,no marker,,,,,4.500003,1,1-40,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_slots_jackpot.mid
+RS,MUS_SLOTS_WIN,390,no marker,,,,,2.500002,1,1-37,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_slots_win.mid
+RS,MUS_SOOTOPOLIS,445,marked,12,2964,0.220588,54.485236,54.485236,1,2-27,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_sootopolis.mid
+RS,MUS_SURF,365,marked,36,2340,1.09756,71.341432,71.341432,1,1-54,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_surf.mid
+RS,MUS_TITLE,413,no marker,,,,,99.878158,21,1-03,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_title.mid
+RS,MUS_TOO_BAD,391,no marker,,,,,2.333331,1,1-38,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_too_bad.mid
+RS,MUS_TRICK_HOUSE,448,marked,96,2400,1.764704,44.1176,44.1176,1,2-39,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_trick_house.mid
+RS,MUS_UNDERWATER,411,marked,864,2976,25.116264,86.511576,86.511576,2,2-26,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_underwater.mid
+RS,MUS_VERDANTURF,398,marked,18,1554,0.535714,46.250019,49.107163,1,1-41,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_verdanturf.mid
+RS,MUS_VICTORY_AQUA_MAGMA,424,marked,208,592,3.66197,10.42253,12.11267,1,1-26,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_victory_aqua_magma.mid
+RS,MUS_VICTORY_GYM_LEADER,354,marked,345,2649,6.274448,48.01352,48.01352,1,1-51,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_victory_gym_leader.mid
+RS,MUS_VICTORY_LEAGUE,355,marked,420,1956,7.499993,34.928536,34.928536,1,2-48,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_victory_league.mid
+RS,MUS_VICTORY_ROAD,429,marked,480,2880,8.95522,53.73132,53.73132,1,2-42,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_victory_road.mid
+RS,MUS_VICTORY_TRAINER,412,marked,112,880,2.058821,16.176453,16.176453,1,1-18,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_victory_trainer.mid
+RS,MUS_VICTORY_WILD,353,marked,105,873,1.874998,15.58927,15.58927,1,1-10,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_victory_wild.mid
+RS,MUS_VS_AQUA_MAGMA,458,marked,960,8064,12.0,100.8,100.8,1,1-25,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_vs_aqua_magma.mid
+RS,MUS_VS_AQUA_MAGMA_LEADER,466,marked,1872,6384,23.16834,79.00998,79.00998,1,2-22,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_vs_aqua_magma_leader.mid
+RS,MUS_VS_CHAMPION,461,marked,960,5568,11.32076,65.660408,65.660408,1,2-47,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_vs_champion.mid
+RS,MUS_VS_ELITE_FOUR,465,marked,960,5280,11.21496,61.68228,61.68228,1,2-45,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_vs_elite_four.mid
+RS,MUS_VS_GYM_LEADER,460,marked,960,5952,12.24488,75.918256,75.918256,1,1-50,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_vs_gym_leader.mid
+RS,MUS_VS_KYOGRE_GROUDON,463,marked,768,3840,9.795904,48.97952,48.97952,1,2-29,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_vs_kyogre_groudon.mid
+RS,MUS_VS_REGI,462,marked,1920,3840,30.0,60.0,60.0,1,2-38,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_vs_regi.mid
+RS,MUS_VS_RIVAL,464,marked,960,5088,12.24488,64.897864,64.897864,1,2-11,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_vs_rival.mid
+RS,MUS_VS_TRAINER,459,marked,960,7104,12.1212,89.69688,89.69688,1,1-17,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_vs_trainer.mid
+RS,MUS_VS_WILD,457,marked,1056,4128,13.469368,52.652984,52.652984,1,1-09,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_vs_wild.mid
+RS,MUS_WEATHER_GROUDON,444,marked,0,1536,0.0,49.230784,49.230784,1,2-24,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_weather_groudon.mid
+RS,MUS_WEATHER_KYOGRE,443,marked,24,1560,0.46875,30.46875,30.46875,1,2-25,https://github.com/pret/pokeruby/blob/5784633ce4ef7ade1a7f2d2d0c288e3d5e6cdd7f/sound/songs/midi/mus_weather_kyogre.mid
+E,MUS_ABANDONED_SHIP,381,marked,36,1572,0.9,39.3,39.3,1,2-40,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_abandoned_ship.mid
+E,MUS_ABNORMAL_WEATHER,443,marked,24,1560,0.555555,36.111075,36.111075,1,3-02,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_abnormal_weather.mid
+E,MUS_AQUA_MAGMA_HIDEOUT,430,marked,0,1920,0.0,40.67792,40.67792,1,2-19,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_aqua_magma_hideout.mid
+E,MUS_AWAKEN_LEGEND,388,no marker,,,,,11.392846,1,2-23,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_awaken_legend.mid
+E,MUS_B_ARENA,458,marked,1062,2598,20.742188,50.742188,50.742188,1,3-07,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_arena.mid
+E,MUS_B_DOME,467,marked,384,2688,6.666656,46.666592,46.666592,1,3-09,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_dome.mid
+E,MUS_B_DOME_LOBBY,473,marked,384,1152,6.666656,19.999968,19.999968,1,3-08,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_dome_lobby.mid
+E,MUS_B_FACTORY,469,marked,168,3720,2.916662,64.58323,64.58323,1,3-06,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_factory.mid
+E,MUS_B_FRONTIER,457,marked,204,2124,4.180326,43.524566,43.524566,1,3-04,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_frontier.mid
+E,MUS_B_PALACE,463,marked,1686,3414,43.90625,88.90625,88.90625,1,3-11,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_palace.mid
+E,MUS_B_PIKE,468,marked,72,2592,1.5,54.0,54.0,1,3-10,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_pike.mid
+E,MUS_B_PYRAMID,461,marked,504,3288,11.886777,77.547069,77.547069,1,3-12,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_pyramid.mid
+E,MUS_B_PYRAMID_TOP,462,marked,0,384,0.0,10.666656,13.33332,1,3-13,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_pyramid_top.mid
+E,MUS_B_TOWER,465,marked,192,2496,3.934424,51.213088,51.213088,2,3-05,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_tower.mid
+E,MUS_B_TOWER_RS,384,marked,24,2040,0.46875,39.84375,39.84375,1,2-41,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_b_tower_rs.mid
+E,MUS_BIRCH_LAB,383,marked,0,1152,0.0,28.8,28.8,1,1-06,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_birch_lab.mid
+E,MUS_C_COMM_CENTER,356,marked,96,1632,2.0,34.0,34.0,1,4-03,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_c_comm_center.mid
+E,MUS_C_VS_LEGEND_BEAST,358,marked,960,7920,12.9032,106.4514,107.09656,1,4-05,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_c_vs_legend_beast.mid
+E,MUS_CABLE_CAR,425,no marker,,,,,66.0,1,1-45,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_cable_car.mid
+E,MUS_CAUGHT,352,marked,12,780,0.214285,13.928558,13.928558,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_caught.mid
+E,MUS_CAVE_OF_ORIGIN,386,marked,24,1752,0.6,43.8,43.8,1,2-28,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_cave_of_origin.mid
+E,MUS_CONTEST,440,marked,0,2112,0.0,41.25,41.25,1,2-34,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_contest.mid
+E,MUS_CONTEST_LOBBY,452,marked,192,1728,3.75,33.75,33.75,1,2-33,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_contest_lobby.mid
+E,MUS_CONTEST_RESULTS,446,marked,24,792,0.46875,15.46875,15.46875,1,2-35,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_contest_results.mid
+E,MUS_CONTEST_WINNER,439,marked,396,780,6.689183,13.175662,13.175662,1,2-36,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_contest_winner.mid
+E,MUS_CREDITS,455,no marker,,,,,172.14702,61,2-51,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_credits.mid
+E,MUS_CYCLING,403,marked,96,2784,1.739128,50.434712,50.434712,1,1-35,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_cycling.mid
+E,MUS_DEWFORD,427,marked,0,2496,0.0,66.382888,66.382888,1,1-30,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_dewford.mid
+E,MUS_ENCOUNTER_AQUA,419,marked,204,1740,3.642854,31.071397,31.071397,1,2-21,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_aqua.mid
+E,MUS_ENCOUNTER_BRENDAN,421,marked,192,1728,3.75,33.75,33.75,1,2-10,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_brendan.mid
+E,MUS_ENCOUNTER_CHAMPION,454,marked,192,1728,3.38028,30.42252,30.42252,1,2-46,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_champion.mid
+E,MUS_ENCOUNTER_COOL,417,marked,204,1740,3.642854,31.071397,31.071397,1,2-43,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_cool.mid
+E,MUS_ENCOUNTER_ELITE_FOUR,450,marked,24,1176,0.447761,21.940289,21.940289,1,2-44,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_elite_four.mid
+E,MUS_ENCOUNTER_FEMALE,407,marked,96,480,2.666664,13.33332,15.999984,1,1-16,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_female.mid
+E,MUS_ENCOUNTER_GIRL,379,marked,120,888,2.08333,15.416642,15.416642,1,1-31,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_girl.mid
+E,MUS_ENCOUNTER_HIKER,451,marked,96,864,1.875,16.875,16.875,1,1-47,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_hiker.mid
+E,MUS_ENCOUNTER_INTENSE,416,marked,24,792,0.428571,14.142843,14.142843,1,2-16,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_intense.mid
+E,MUS_ENCOUNTER_INTERVIEWER,453,marked,198,582,3.485914,10.246474,11.936614,1,2-04,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_interviewer.mid
+E,MUS_ENCOUNTER_MAGMA,441,marked,12,1260,0.202703,21.283763,21.283763,1,1-24,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_magma.mid
+E,MUS_ENCOUNTER_MALE,380,marked,96,864,1.739128,15.652152,15.652152,1,1-15,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_male.mid
+E,MUS_ENCOUNTER_MAY,415,marked,192,1728,3.75,33.75,33.75,1,1-07,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_may.mid
+E,MUS_ENCOUNTER_RICH,397,marked,72,936,1.40625,18.28125,18.28125,1,2-06,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_rich.mid
+E,MUS_ENCOUNTER_SUSPICIOUS,423,marked,168,1032,3.442621,21.147529,21.147529,1,2-17,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_suspicious.mid
+E,MUS_ENCOUNTER_SWIMMER,385,marked,144,720,2.53521,12.67605,12.67605,1,2-30,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_swimmer.mid
+E,MUS_ENCOUNTER_TWINS,449,marked,192,576,3.582088,10.746264,10.746264,1,1-43,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_encounter_twins.mid
+E,MUS_END,456,marked,48,5424,0.869564,102.055493,102.055493,109,2-52,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_end.mid
+E,MUS_EVER_GRANDE,422,marked,408,3480,7.96875,67.96875,67.96875,1,2-31,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_ever_grande.mid
+E,MUS_EVOLUTION,377,marked,768,1536,16.0,32.0,32.0,1,2-12,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_evolution.mid
+E,MUS_EVOLUTION_INTRO,376,no marker,,,,,1.0,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_evolution_intro.mid
+E,MUS_EVOLVED,371,no marker,,,,,5.05,1,2-13,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_evolved.mid
+E,MUS_FALLARBOR,437,marked,0,3168,0.0,53.51346,53.51346,1,1-44,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_fallarbor.mid
+E,MUS_FOLLOW_ME,420,marked,192,1344,3.75,26.25,26.25,1,1-21,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_follow_me.mid
+E,MUS_FORTREE,382,marked,192,1728,3.75,33.75,33.75,1,2-02,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_fortree.mid
+E,MUS_GAME_CORNER,426,marked,6,5094,0.082418,69.972458,69.972458,1,1-36,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_game_corner.mid
+E,MUS_GSC_PEWTER,357,marked,384,3456,7.5,67.5,67.5,1,4-04,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_gsc_pewter.mid
+E,MUS_GSC_ROUTE38,351,marked,192,1920,3.692304,36.92304,36.92304,1,4-02,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_gsc_route38.mid
+E,MUS_GYM,364,marked,0,1728,0.0,33.75,33.75,1,1-49,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_gym.mid
+E,MUS_HALL_OF_FAME,436,marked,12,1740,0.245901,35.655718,35.655718,1,2-50,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_hall_of_fame.mid
+E,MUS_HALL_OF_FAME_ROOM,447,marked,24,1560,0.526315,34.210475,34.210475,1,2-49,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_hall_of_fame_room.mid
+E,MUS_HEAL,368,no marker,,,,,2.272725,1,1-14,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_heal.mid
+E,MUS_HELP,410,marked,102,486,1.912874,8.066714,8.066714,3,1-08,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_help.mid
+E,MUS_INTRO,414,no marker,,,,,35.623855,8,1-01,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_intro.mid
+E,MUS_INTRO_BATTLE,442,no marker,,,,,14.80685,4,1-02,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_intro_battle.mid
+E,MUS_LEVEL_UP,367,no marker,,,,,1.379308,1,1-19,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_level_up.mid
+E,MUS_LILYCOVE,408,marked,0,2016,0.0,55.911414,55.911414,14,2-07,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_lilycove.mid
+E,MUS_LILYCOVE_MUSEUM,373,marked,24,2424,0.882352,89.117552,89.117552,1,2-08,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_lilycove_museum.mid
+E,MUS_LINK_CONTEST_P1,393,marked,0,2112,0.0,41.25,41.25,1,4-07,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_link_contest_p1.mid
+E,MUS_LINK_CONTEST_P2,394,marked,0,2112,0.0,41.25,41.25,1,4-08,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_link_contest_p2.mid
+E,MUS_LINK_CONTEST_P3,395,marked,0,2112,0.0,41.25,41.25,1,4-09,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_link_contest_p3.mid
+E,MUS_LINK_CONTEST_P4,396,marked,0,2112,0.0,41.25,41.25,1,4-10,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_link_contest_p4.mid
+E,MUS_LITTLEROOT,405,marked,36,2340,0.833333,54.166612,54.166612,1,1-05,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_littleroot.mid
+E,MUS_LITTLEROOT_TEST,350,marked,0,1584,0.0,36.66663,37.77774,1,4-01,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_littleroot_test.mid
+E,MUS_MOVE_DELETED,378,no marker,,,,,2.6,1,2-09,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_move_deleted.mid
+E,MUS_MT_CHIMNEY,406,marked,192,4656,3.87096,93.87078,93.87078,1,1-46,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_mt_chimney.mid
+E,MUS_MT_PYRE,432,marked,0,1920,0.0,53.33328,53.33328,1,2-15,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_mt_pyre.mid
+E,MUS_MT_PYRE_EXTERIOR,434,marked,864,3360,21.17646,82.3529,82.3529,1,2-18,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_mt_pyre_exterior.mid
+E,MUS_OBTAIN_B_POINTS,459,no marker,,,,,4.086392,4,3-14,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_obtain_b_points.mid
+E,MUS_OBTAIN_BADGE,369,no marker,,,,,5.249992,1,1-52,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_obtain_badge.mid
+E,MUS_OBTAIN_BERRY,387,no marker,,,,,1.964284,1,2-32,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_obtain_berry.mid
+E,MUS_OBTAIN_ITEM,370,no marker,,,,,2.776312,1,2-20,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_obtain_item.mid
+E,MUS_OBTAIN_SYMBOL,466,no marker,,,,,5.182083,4,3-16,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_obtain_symbol.mid
+E,MUS_OBTAIN_TMHM,372,no marker,,,,,3.249997,1,1-53,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_obtain_tmhm.mid
+E,MUS_OCEANIC_MUSEUM,375,marked,672,2976,16.119041,80.118977,80.118977,6,1-33,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_oceanic_museum.mid
+E,MUS_OLDALE,363,marked,0,1536,0.0,38.4,38.4,1,1-12,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_oldale.mid
+E,MUS_PETALBURG,362,marked,96,1632,1.90476,32.38092,32.38092,1,1-20,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_petalburg.mid
+E,MUS_PETALBURG_WOODS,366,marked,180,2196,3.461535,42.230727,42.230727,1,1-23,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_petalburg_woods.mid
+E,MUS_POKE_CENTER,400,marked,96,1632,2.307692,39.230764,39.230764,1,1-13,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_poke_center.mid
+E,MUS_POKE_MART,404,marked,384,3072,5.581392,44.651136,44.651136,1,2-14,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_poke_mart.mid
+E,MUS_RAYQUAZA_APPEARS,464,no marker,,,,,26.0,1,3-03,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rayquaza_appears.mid
+E,MUS_REGISTER_MATCH_CALL,460,no marker,,,,,1.875,1,3-01,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_register_match_call.mid
+E,MUS_RG_BERRY_PICK,542,marked,24,2520,0.405405,42.567525,42.567525,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_berry_pick.mid
+E,MUS_RG_CAUGHT,534,marked,12,780,0.214285,13.928558,13.928558,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_caught.mid
+E,MUS_RG_CAUGHT_INTRO,531,no marker,,,,,3.556982,2,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_caught_intro.mid
+E,MUS_RG_CELADON,521,marked,96,1728,2.181816,39.272688,39.272688,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_celadon.mid
+E,MUS_RG_CINNABAR,491,marked,96,1728,2.0,36.0,36.0,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_cinnabar.mid
+E,MUS_RG_CREDITS,502,no marker,,,,,249.488446,61,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_credits.mid
+E,MUS_RG_CYCLING,494,marked,12,1836,0.223881,34.253717,34.253717,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_cycling.mid
+E,MUS_RG_DEX_RATING,529,no marker,,,,,3.306585,2,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_dex_rating.mid
+E,MUS_RG_ENCOUNTER_BOY,497,marked,192,576,3.11688,9.35064,9.35064,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_encounter_boy.mid
+E,MUS_RG_ENCOUNTER_DEOXYS,555,marked,0,768,0.0,15.0,15.0,1,FRLG-2-01,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_encounter_deoxys.mid
+E,MUS_RG_ENCOUNTER_GIRL,496,marked,84,468,1.206894,6.724126,6.724126,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_encounter_girl.mid
+E,MUS_RG_ENCOUNTER_GYM_LEADER,554,marked,192,576,2.926824,8.780472,8.780472,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_encounter_gym_leader.mid
+E,MUS_RG_ENCOUNTER_RIVAL,527,marked,192,1344,2.857136,19.999952,19.999952,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_encounter_rival.mid
+E,MUS_RG_ENCOUNTER_ROCKET,495,marked,120,504,2.05479,8.630118,8.630118,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_encounter_rocket.mid
+E,MUS_RG_FOLLOW_ME,484,marked,576,960,9.862992,16.43832,16.43832,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_follow_me.mid
+E,MUS_RG_FUCHSIA,520,marked,96,1632,2.0,34.0,34.0,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_fuchsia.mid
+E,MUS_RG_GAME_CORNER,485,marked,24,2520,0.410958,43.15059,44.794422,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_game_corner.mid
+E,MUS_RG_GAME_FREAK,533,no marker,,,,,8.7,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_game_freak.mid
+E,MUS_RG_GYM,487,marked,0,1728,0.0,33.75,33.75,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_gym.mid
+E,MUS_RG_HALL_OF_FAME,498,marked,96,1728,1.578944,28.420992,28.420992,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_hall_of_fame.mid
+E,MUS_RG_HEAL,493,no marker,,,,,2.05479,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_heal.mid
+E,MUS_RG_INTRO_FIGHT,489,no marker,,,,,12.127624,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_intro_fight.mid
+E,MUS_RG_JIGGLYPUFF,488,no marker,,,,,6.575328,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_jigglypuff.mid
+E,MUS_RG_LAVENDER,492,marked,384,4224,7.5,82.5,82.5,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_lavender.mid
+E,MUS_RG_MT_MOON,500,marked,0,3900,0.0,92.093569,92.093569,10,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_mt_moon.mid
+E,MUS_RG_MYSTERY_GIFT,541,marked,96,864,1.93548,17.41932,17.41932,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_mystery_gift.mid
+E,MUS_RG_NET_CENTER,540,marked,0,1536,0.0,33.68416,35.78942,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_net_center.mid
+E,MUS_RG_NEW_GAME_EXIT,537,no marker,,,,,2.0,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_new_game_exit.mid
+E,MUS_RG_NEW_GAME_INSTRUCT,535,marked,12,396,0.25,8.25,8.25,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_new_game_instruct.mid
+E,MUS_RG_NEW_GAME_INTRO,536,marked,0,576,0.0,12.0,12.0,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_new_game_intro.mid
+E,MUS_RG_OAK,514,marked,864,1632,13.5,25.5,25.5,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_oak.mid
+E,MUS_RG_OAK_LAB,513,marked,48,816,1.0,17.0,17.0,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_oak_lab.mid
+E,MUS_RG_OBTAIN_KEY_ITEM,530,no marker,,,,,2.632575,2,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_obtain_key_item.mid
+E,MUS_RG_PALLET,512,marked,0,1536,0.0,43.636352,43.636352,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_pallet.mid
+E,MUS_RG_PEWTER,526,marked,24,3096,0.47619,61.42851,61.42851,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_pewter.mid
+E,MUS_RG_PHOTO,532,no marker,,,,,1.25,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_photo.mid
+E,MUS_RG_POKE_CENTER,515,marked,0,1536,0.0,33.103424,35.172388,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_poke_center.mid
+E,MUS_RG_POKE_FLUTE,550,no marker,,,,,51.0,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_poke_flute.mid
+E,MUS_RG_POKE_JUMP,538,marked,24,2520,0.434782,45.65211,45.65211,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_poke_jump.mid
+E,MUS_RG_POKE_MANSION,501,marked,768,3456,14.54544,65.45448,65.45448,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_poke_mansion.mid
+E,MUS_RG_POKE_TOWER,518,marked,96,3168,1.791044,59.104452,59.104452,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_poke_tower.mid
+E,MUS_RG_RIVAL_EXIT,528,marked,96,1248,1.428568,18.571384,19.999952,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_rival_exit.mid
+E,MUS_RG_ROCKET_HIDEOUT,486,marked,96,3840,1.846152,73.84608,73.84608,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_rocket_hideout.mid
+E,MUS_RG_ROUTE1,503,marked,12,1164,0.25862,25.086188,25.086188,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_route1.mid
+E,MUS_RG_ROUTE11,506,marked,192,1728,3.87096,34.83864,34.83864,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_route11.mid
+E,MUS_RG_ROUTE24,504,marked,24,984,0.508474,20.847434,20.847434,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_route24.mid
+E,MUS_RG_ROUTE3,505,marked,252,1788,5.080635,36.048315,36.048315,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_route3.mid
+E,MUS_RG_SEVII_123,547,marked,24,3096,0.47619,61.42851,61.42851,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_sevii_123.mid
+E,MUS_RG_SEVII_45,548,marked,204,2508,4.25,52.25,52.25,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_sevii_45.mid
+E,MUS_RG_SEVII_67,549,marked,480,2016,10.34482,43.448244,45.517208,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_sevii_67.mid
+E,MUS_RG_SEVII_CAVE,543,marked,0,3900,0.0,92.093569,92.093569,10,FRLG-1-30,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_sevii_cave.mid
+E,MUS_RG_SEVII_DUNGEON,546,marked,12,5388,0.234375,105.234375,105.234375,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_sevii_dungeon.mid
+E,MUS_RG_SEVII_ROUTE,545,marked,216,1848,4.35483,37.25799,37.25799,1,FRLG-1-61,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_sevii_route.mid
+E,MUS_RG_SILPH,519,marked,168,3336,3.684205,59.113598,59.113598,11,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_silph.mid
+E,MUS_RG_SLOW_PALLET,557,marked,0,1536,0.0,53.333312,53.333312,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_slow_pallet.mid
+E,MUS_RG_SS_ANNE,516,marked,384,3264,8.42104,71.57884,71.57884,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_ss_anne.mid
+E,MUS_RG_SURF,517,marked,144,1296,3.6,32.4,34.2,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_surf.mid
+E,MUS_RG_TEACHY_TV_MENU,558,marked,24,216,0.416666,3.749994,3.749994,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_teachy_tv_menu.mid
+E,MUS_RG_TEACHY_TV_SHOW,544,marked,576,960,9.862992,16.43832,16.43832,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_teachy_tv_show.mid
+E,MUS_RG_TITLE,490,marked,216,2520,3.857139,44.999955,44.999955,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_title.mid
+E,MUS_RG_TRAINER_TOWER,556,marked,0,1728,0.0,33.75,33.75,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_trainer_tower.mid
+E,MUS_RG_UNION_ROOM,539,marked,24,2520,0.447761,47.014905,47.014905,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_union_room.mid
+E,MUS_RG_VERMILLION,525,marked,0,1728,0.0,37.241352,37.241352,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_vermillion.mid
+E,MUS_RG_VICTORY_GYM_LEADER,524,marked,345,2649,6.274448,48.01352,48.01352,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_victory_gym_leader.mid
+E,MUS_RG_VICTORY_ROAD,507,marked,216,1752,3.970584,32.205848,32.205848,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_victory_road.mid
+E,MUS_RG_VICTORY_TRAINER,522,marked,112,880,2.058821,16.176453,16.176453,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_victory_trainer.mid
+E,MUS_RG_VICTORY_WILD,523,marked,105,873,1.874998,15.58927,15.58927,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_victory_wild.mid
+E,MUS_RG_VIRIDIAN_FOREST,499,marked,12,5388,0.234375,105.234375,105.234375,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_viridian_forest.mid
+E,MUS_RG_VS_CHAMPION,511,marked,960,5088,13.95348,73.953444,73.953444,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_vs_champion.mid
+E,MUS_RG_VS_DEOXYS,551,marked,960,5184,16.256061,81.441181,81.441181,39,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_vs_deoxys.mid
+E,MUS_RG_VS_GYM_LEADER,508,marked,192,4224,2.58064,56.77408,56.77408,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_vs_gym_leader.mid
+E,MUS_RG_VS_LEGEND,553,marked,960,3264,13.1868,44.83512,44.83512,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_vs_legend.mid
+E,MUS_RG_VS_MEWTWO,552,marked,960,3264,13.1868,44.83512,44.83512,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_vs_mewtwo.mid
+E,MUS_RG_VS_TRAINER,509,marked,1344,7008,19.534872,101.860404,101.860404,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_vs_trainer.mid
+E,MUS_RG_VS_WILD,510,marked,960,3264,13.1868,44.83512,44.83512,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rg_vs_wild.mid
+E,MUS_ROULETTE,392,marked,816,1008,15.477039,19.840671,22.022487,8,1-39,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_roulette.mid
+E,MUS_ROUTE101,359,marked,12,1548,0.263157,33.947317,33.947317,1,1-11,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_route101.mid
+E,MUS_ROUTE104,401,marked,192,2112,3.75,41.421106,41.421106,4,1-22,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_route104.mid
+E,MUS_ROUTE110,360,marked,12,1932,0.227272,36.590873,36.590873,1,1-34,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_route110.mid
+E,MUS_DESERT,409,marked,96,2016,2.0,42.0,42.0,1,1-48,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_route111.mid
+E,MUS_ROUTE113,418,marked,12,3468,0.234375,67.734375,67.734375,1,1-42,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_route113.mid
+E,MUS_ROUTE119,402,marked,912,3984,16.764688,73.235216,73.235216,1,2-01,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_route119.mid
+E,MUS_ROUTE120,361,marked,0,3072,0.0,57.313408,57.313408,1,2-03,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_route120.mid
+E,MUS_ROUTE122,374,marked,192,2496,3.87096,50.32248,50.32248,1,1-04,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_route122.mid
+E,MUS_RUSTBORO,399,marked,84,3156,1.640625,61.640625,63.515625,1,1-27,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_rustboro.mid
+E,MUS_SAFARI_ZONE,428,marked,12,1164,0.211267,20.492947,20.492947,1,2-05,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_safari_zone.mid
+E,MUS_SAILING,431,marked,396,1932,6.346147,30.961507,32.499967,1,1-29,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_sailing.mid
+E,MUS_SCHOOL,435,marked,0,1728,0.0,37.241352,37.241352,1,1-28,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_school.mid
+E,MUS_SEALED_CHAMBER,438,marked,0,2016,0.0,35.999964,35.999964,1,2-37,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_sealed_chamber.mid
+E,MUS_SLATEPORT,433,marked,48,4080,0.96774,82.2579,82.2579,1,1-32,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_slateport.mid
+E,MUS_SLOTS_JACKPOT,389,no marker,,,,,4.499994,1,1-40,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_slots_jackpot.mid
+E,MUS_SLOTS_WIN,390,no marker,,,,,2.499996,1,1-37,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_slots_win.mid
+E,MUS_SOOTOPOLIS,445,marked,12,2964,0.220588,54.485236,54.485236,1,2-27,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_sootopolis.mid
+E,MUS_SURF,365,marked,36,2340,1.09756,71.341432,71.341432,1,1-54,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_surf.mid
+E,MUS_TITLE,413,no marker,,,,,99.877979,21,1-03,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_title.mid
+E,MUS_TOO_BAD,391,no marker,,,,,2.333331,1,1-38,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_too_bad.mid
+E,MUS_TRICK_HOUSE,448,marked,96,2400,1.764704,44.1176,44.1176,1,2-39,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_trick_house.mid
+E,MUS_UNDERWATER,411,marked,864,2976,25.116264,86.511576,86.511576,2,2-26,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_underwater.mid
+E,MUS_VERDANTURF,398,marked,18,1554,0.535714,46.249954,49.107094,1,1-41,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_verdanturf.mid
+E,MUS_VICTORY_AQUA_MAGMA,424,marked,208,592,3.66197,10.42253,12.11267,1,1-26,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_victory_aqua_magma.mid
+E,MUS_VICTORY_GYM_LEADER,354,marked,345,2649,6.274448,48.01352,48.01352,1,1-51,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_victory_gym_leader.mid
+E,MUS_VICTORY_LEAGUE,355,marked,420,1956,7.499993,34.928536,34.928536,1,2-48,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_victory_league.mid
+E,MUS_VICTORY_ROAD,429,marked,480,2880,8.95522,53.73132,53.73132,1,2-42,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_victory_road.mid
+E,MUS_VICTORY_TRAINER,412,marked,112,880,2.058821,16.176453,16.176453,1,1-18,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_victory_trainer.mid
+E,MUS_VICTORY_WILD,353,marked,105,873,1.874998,15.58927,15.58927,1,1-10,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_victory_wild.mid
+E,MUS_VS_AQUA_MAGMA,475,marked,960,8064,12.0,100.8,100.8,1,1-25,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_aqua_magma.mid
+E,MUS_VS_AQUA_MAGMA_LEADER,483,marked,1872,6384,23.168262,79.009714,79.009714,1,2-22,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_aqua_magma_leader.mid
+E,MUS_VS_CHAMPION,478,marked,960,5568,11.32072,65.660176,65.660176,1,2-47,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_champion.mid
+E,MUS_VS_ELITE_FOUR,482,marked,960,5280,11.21492,61.68206,61.68206,1,2-45,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_elite_four.mid
+E,MUS_VS_FRONTIER_BRAIN,471,marked,300,7116,3.947363,93.631439,93.631439,1,3-15,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_frontier_brain.mid
+E,MUS_VS_GYM_LEADER,477,marked,960,5952,12.24488,75.918256,75.918256,1,1-50,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_gym_leader.mid
+E,MUS_VS_KYOGRE_GROUDON,480,marked,768,3840,9.795904,48.97952,48.97952,1,2-29,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_kyogre_groudon.mid
+E,MUS_VS_MEW,472,marked,960,3264,13.1868,44.83512,44.83512,1,3-17,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_mew.mid
+E,MUS_VS_RAYQUAZA,470,marked,768,3840,9.795904,48.97952,48.97952,1,,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_rayquaza.mid
+E,MUS_VS_REGI,479,marked,1920,3840,30.0,60.0,60.0,1,2-38,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_regi.mid
+E,MUS_VS_RIVAL,481,marked,960,5088,12.24488,64.897864,64.897864,1,2-11,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_rival.mid
+E,MUS_VS_TRAINER,476,marked,960,7104,12.1212,89.69688,89.69688,1,1-17,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_trainer.mid
+E,MUS_VS_WILD,474,marked,1056,4128,13.469368,52.652984,52.652984,1,1-09,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_vs_wild.mid
+E,MUS_WEATHER_GROUDON,444,marked,0,1536,0.0,49.23072,49.23072,1,2-24,https://github.com/pret/pokeemerald/blob/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/sound/songs/midi/mus_weather_groudon.mid

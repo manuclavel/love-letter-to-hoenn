@@ -1,0 +1,4 @@
+archive_id,title,code,duration_s,flac_path,sha1,match,audio_alignment
+FRLG-1-30,Mt. Moon,MUS_RG_SEVII_CAVE,195.0,Disc 1/30 - Mt. Moon.flac,8e5f01ae98f5e2a7e74e0438cd95cef2822d7f40,candidate,untested
+FRLG-1-61,Sevii Islands,MUS_RG_SEVII_ROUTE,80.02,Disc 1/61 - Sevii Islands.flac,7ed43166e2cdcf04aa11231cd59732d95145e2a9,candidate,untested
+FRLG-2-01,Deoxys' Appearance,MUS_RG_ENCOUNTER_DEOXYS,40.03,Disc 2/01 - Deoxys' Appearance.flac,c45611c4c22e3c4113dd6bcd07bff3e72fa95fe8,candidate,untested
