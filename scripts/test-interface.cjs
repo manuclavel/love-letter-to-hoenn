@@ -1,0 +1,65 @@
+// Run while both local servers are listening. Requires Playwright and Chrome.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome'})
+ const errors=[]
+ try{
+  for(const [width,height,touch] of [[1366,800,false],[390,844,true],[740,360,true]]){
+   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'})
+   page.setDefaultTimeout(7500)
+   page.on('pageerror',e=>errors.push(e.message))
+   page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
+   const activate=locator=>touch?locator.tap():locator.click()
+   const press=id=>activate(page.locator('#'+id))
+   const pick=async (id,name)=>{
+    await press(id)
+    await activate(page.locator('#emerald-picker').getByRole('option',{name,exact:true}))
+    assert.equal(await page.locator('#emerald-picker').count(),0)
+   }
+   const layout=async()=>{
+    assert.deepEqual(await page.evaluate(async()=>{
+     await document.fonts.ready
+     const failed=[...document.fonts].filter(f=>f.status==='error').map(f=>f.family)
+     if(document.documentElement.scrollWidth>innerWidth)failed.push('overflow')
+     if(!document.fonts.check('32px Emerald'))failed.push('Emerald')
+     return failed
+    }),[])
+   }
+   await page.goto('http://127.0.0.1:8767/')
+   await page.waitForFunction(()=>document.querySelector('#track').textContent)
+   await layout()
+   await page.fill('#volume','0')
+   await pick('place','Petalburg City')
+   await page.waitForFunction(()=>document.querySelector('#sign').style.backgroundImage.includes('sign-brick.png'))
+   assert.equal(await page.getAttribute('#play','aria-label'),'Pause')
+   await press('play')
+   assert.equal(await page.getAttribute('#play','aria-label'),'Play')
+   await press('fit')
+   if(touch)await press('settings')
+   await pick('objects','No sprites')
+   assert.equal(await page.inputValue('#objects'),'off')
+   await press('motion')
+   assert.equal(await page.getAttribute('#motion','aria-pressed'),'true')
+   await press('motion')
+   if(touch)await press('settings')
+   await press('place')
+   await page.keyboard.press('Escape')
+   assert.equal(await page.locator('#emerald-picker').count(),0)
+   await page.goto('http://127.0.0.1:8765/')
+   await page.waitForSelector('nav button')
+   await layout()
+   assert.equal(await page.locator('nav button').count(),136)
+   await page.fill('#volume','0')
+   await pick('filter','Pilot')
+   assert.equal(await page.locator('nav button:visible').count(),4)
+   await page.fill('#search','Littleroot')
+   assert.equal(await page.locator('nav button:visible').count(),1)
+   await press('locate')
+   assert.equal(await page.locator('nav button:visible').count(),136)
+   await page.close()
+   console.log(width,height,'passed')
+  }
+  assert.deepEqual(errors,[])
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

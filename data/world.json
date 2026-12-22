@@ -1,0 +1,1090 @@
+{
+  "areas": [
+    {
+      "file": "LittlerootTown",
+      "name": "Littleroot Town",
+      "x": 1920,
+      "y": 4480,
+      "w": 320,
+      "h": 320,
+      "key": "1-05"
+    },
+    {
+      "file": "Route101",
+      "name": "Route 101",
+      "x": 1920,
+      "y": 4160,
+      "w": 320,
+      "h": 320,
+      "key": "1-11"
+    },
+    {
+      "file": "OldaleTown",
+      "name": "Oldale Town",
+      "x": 1920,
+      "y": 3840,
+      "w": 320,
+      "h": 320,
+      "key": "1-12"
+    },
+    {
+      "file": "Route103",
+      "name": "Route 103",
+      "x": 1920,
+      "y": 3520,
+      "w": 1280,
+      "h": 320,
+      "key": "1-11"
+    },
+    {
+      "file": "Route102",
+      "name": "Route 102",
+      "x": 1120,
+      "y": 3840,
+      "w": 800,
+      "h": 320,
+      "key": "1-11"
+    },
+    {
+      "file": "Route110",
+      "name": "Route 110",
+      "x": 3200,
+      "y": 2560,
+      "w": 640,
+      "h": 1600,
+      "key": "1-34"
+    },
+    {
+      "file": "PetalburgCity",
+      "name": "Petalburg City",
+      "x": 640,
+      "y": 3680,
+      "w": 480,
+      "h": 480,
+      "key": "1-20"
+    },
+    {
+      "file": "MauvilleCity",
+      "name": "Mauville City",
+      "x": 3200,
+      "y": 2240,
+      "w": 640,
+      "h": 320,
+      "key": "1-27"
+    },
+    {
+      "file": "SlateportCity",
+      "name": "Slateport City",
+      "x": 3200,
+      "y": 4160,
+      "w": 640,
+      "h": 960,
+      "key": "1-32"
+    },
+    {
+      "file": "Route104",
+      "name": "Route 104",
+      "x": 0,
+      "y": 2880,
+      "w": 640,
+      "h": 1280,
+      "key": "1-22"
+    },
+    {
+      "file": "Route111",
+      "name": "Route 111",
+      "x": 3200,
+      "y": 0,
+      "w": 640,
+      "h": 2240,
+      "key": "1-34"
+    },
+    {
+      "file": "Route117",
+      "name": "Route 117",
+      "x": 2240,
+      "y": 2240,
+      "w": 960,
+      "h": 320,
+      "key": "1-34"
+    },
+    {
+      "file": "Route118",
+      "name": "Route 118",
+      "x": 3840,
+      "y": 2240,
+      "w": 1280,
+      "h": 320,
+      "key": "1-34"
+    },
+    {
+      "file": "Route109",
+      "name": "Route 109",
+      "x": 3200,
+      "y": 5120,
+      "w": 640,
+      "h": 1008,
+      "key": "1-22"
+    },
+    {
+      "file": "Route134",
+      "name": "Route 134",
+      "x": 3840,
+      "y": 4160,
+      "w": 1280,
+      "h": 640,
+      "key": "2-01"
+    },
+    {
+      "file": "RustboroCity",
+      "name": "Rustboro City",
+      "x": 0,
+      "y": 1920,
+      "w": 640,
+      "h": 960,
+      "key": "1-27"
+    },
+    {
+      "file": "Route105",
+      "name": "Route 105",
+      "x": 0,
+      "y": 4160,
+      "w": 640,
+      "h": 1280,
+      "key": "1-22"
+    },
+    {
+      "file": "Route113",
+      "name": "Route 113",
+      "x": 1600,
+      "y": 0,
+      "w": 1600,
+      "h": 320,
+      "key": "1-42"
+    },
+    {
+      "file": "Route112",
+      "name": "Route 112",
+      "x": 2560,
+      "y": 320,
+      "w": 640,
+      "h": 960,
+      "key": "1-34"
+    },
+    {
+      "file": "VerdanturfTown",
+      "name": "Verdanturf Town",
+      "x": 1920,
+      "y": 2240,
+      "w": 320,
+      "h": 320,
+      "key": "1-41"
+    },
+    {
+      "file": "Route119",
+      "name": "Route 119",
+      "x": 4480,
+      "y": 0,
+      "w": 640,
+      "h": 2240,
+      "key": "2-01"
+    },
+    {
+      "file": "Route123",
+      "name": "Route 123",
+      "x": 5120,
+      "y": 2240,
+      "w": 2240,
+      "h": 320,
+      "key": "1-04"
+    },
+    {
+      "file": "Route108",
+      "name": "Route 108",
+      "x": 2240,
+      "y": 5760,
+      "w": 960,
+      "h": 320,
+      "key": "1-22"
+    },
+    {
+      "file": "Route133",
+      "name": "Route 133",
+      "x": 5120,
+      "y": 4160,
+      "w": 1280,
+      "h": 640,
+      "key": "2-01"
+    },
+    {
+      "file": "Route115",
+      "name": "Route 115",
+      "x": 0,
+      "y": 640,
+      "w": 640,
+      "h": 1280,
+      "key": "1-22"
+    },
+    {
+      "file": "Route116",
+      "name": "Route 116",
+      "x": 640,
+      "y": 1920,
+      "w": 1600,
+      "h": 320,
+      "key": "1-22"
+    },
+    {
+      "file": "Route106",
+      "name": "Route 106",
+      "x": 0,
+      "y": 5440,
+      "w": 1280,
+      "h": 320,
+      "key": "1-22"
+    },
+    {
+      "file": "FallarborTown",
+      "name": "Fallarbor Town",
+      "x": 1280,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "key": "1-44"
+    },
+    {
+      "file": "LavaridgeTown",
+      "name": "Lavaridge Town",
+      "x": 2240,
+      "y": 960,
+      "w": 320,
+      "h": 320,
+      "key": "1-12"
+    },
+    {
+      "file": "FortreeCity",
+      "name": "Fortree City",
+      "x": 5120,
+      "y": 0,
+      "w": 640,
+      "h": 320,
+      "key": "2-02"
+    },
+    {
+      "file": "Route122",
+      "name": "Route 122",
+      "x": 6720,
+      "y": 1600,
+      "w": 640,
+      "h": 640,
+      "key": "1-04"
+    },
+    {
+      "file": "Route107",
+      "name": "Route 107",
+      "x": 1280,
+      "y": 5760,
+      "w": 960,
+      "h": 320,
+      "key": "1-22"
+    },
+    {
+      "file": "Route132",
+      "name": "Route 132",
+      "x": 6400,
+      "y": 4160,
+      "w": 1280,
+      "h": 640,
+      "key": "2-01"
+    },
+    {
+      "file": "Route114",
+      "name": "Route 114",
+      "x": 640,
+      "y": 0,
+      "w": 640,
+      "h": 1280,
+      "key": "1-34"
+    },
+    {
+      "file": "DewfordTown",
+      "name": "Dewford Town",
+      "x": 960,
+      "y": 5760,
+      "w": 320,
+      "h": 320,
+      "key": "1-30"
+    },
+    {
+      "file": "Route120",
+      "name": "Route 120",
+      "x": 5760,
+      "y": 0,
+      "w": 640,
+      "h": 1600,
+      "key": "2-03"
+    },
+    {
+      "file": "Route121",
+      "name": "Route 121",
+      "x": 6400,
+      "y": 1280,
+      "w": 1280,
+      "h": 320,
+      "key": "2-03"
+    },
+    {
+      "file": "PacifidlogTown",
+      "name": "Pacifidlog Town",
+      "x": 7680,
+      "y": 4160,
+      "w": 320,
+      "h": 640,
+      "key": "2-07"
+    },
+    {
+      "file": "LilycoveCity",
+      "name": "Lilycove City",
+      "x": 7680,
+      "y": 1120,
+      "w": 1280,
+      "h": 640,
+      "key": "2-07"
+    },
+    {
+      "file": "Route131",
+      "name": "Route 131",
+      "x": 8000,
+      "y": 4160,
+      "w": 960,
+      "h": 640,
+      "key": "2-01"
+    },
+    {
+      "file": "Route124",
+      "name": "Route 124",
+      "x": 8960,
+      "y": 960,
+      "w": 1280,
+      "h": 1280,
+      "key": "2-03"
+    },
+    {
+      "file": "Route130",
+      "name": "Route 130",
+      "x": 8960,
+      "y": 4160,
+      "w": 1280,
+      "h": 640,
+      "key": "2-01"
+    },
+    {
+      "file": "Route126",
+      "name": "Route 126",
+      "x": 8960,
+      "y": 2240,
+      "w": 1280,
+      "h": 1280,
+      "key": "2-03"
+    },
+    {
+      "file": "Route125",
+      "name": "Route 125",
+      "x": 10240,
+      "y": 960,
+      "w": 1280,
+      "h": 640,
+      "key": "2-03"
+    },
+    {
+      "file": "MossdeepCity",
+      "name": "Mossdeep City",
+      "x": 10240,
+      "y": 1600,
+      "w": 1280,
+      "h": 640,
+      "key": "1-27"
+    },
+    {
+      "file": "Route129",
+      "name": "Route 129",
+      "x": 10240,
+      "y": 4160,
+      "w": 1280,
+      "h": 640,
+      "key": "2-01"
+    },
+    {
+      "file": "Route127",
+      "name": "Route 127",
+      "x": 10240,
+      "y": 2240,
+      "w": 1280,
+      "h": 1280,
+      "key": "2-03"
+    },
+    {
+      "file": "Route128",
+      "name": "Route 128",
+      "x": 10240,
+      "y": 3520,
+      "w": 1920,
+      "h": 640,
+      "key": "2-03"
+    },
+    {
+      "file": "EverGrandeCity",
+      "name": "Ever Grande City",
+      "x": 12160,
+      "y": 2880,
+      "w": 640,
+      "h": 1280,
+      "key": "2-31"
+    }
+  ],
+  "joins": [
+    [
+      1920,
+      4480,
+      320,
+      0,
+      "Littleroot Town",
+      "Route 101"
+    ],
+    [
+      1920,
+      4160,
+      320,
+      0,
+      "Route 101",
+      "Oldale Town"
+    ],
+    [
+      1920,
+      3840,
+      320,
+      0,
+      "Oldale Town",
+      "Route 103"
+    ],
+    [
+      1920,
+      3840,
+      0,
+      320,
+      "Oldale Town",
+      "Route 102"
+    ],
+    [
+      3200,
+      3520,
+      0,
+      320,
+      "Route 103",
+      "Route 110"
+    ],
+    [
+      1120,
+      3840,
+      0,
+      320,
+      "Route 102",
+      "Petalburg City"
+    ],
+    [
+      3200,
+      2560,
+      640,
+      0,
+      "Route 110",
+      "Mauville City"
+    ],
+    [
+      3200,
+      4160,
+      640,
+      0,
+      "Route 110",
+      "Slateport City"
+    ],
+    [
+      640,
+      3680,
+      0,
+      480,
+      "Petalburg City",
+      "Route 104"
+    ],
+    [
+      3200,
+      2240,
+      640,
+      0,
+      "Mauville City",
+      "Route 111"
+    ],
+    [
+      3200,
+      2240,
+      0,
+      320,
+      "Mauville City",
+      "Route 117"
+    ],
+    [
+      3840,
+      2240,
+      0,
+      320,
+      "Mauville City",
+      "Route 118"
+    ],
+    [
+      3200,
+      5120,
+      640,
+      0,
+      "Slateport City",
+      "Route 109"
+    ],
+    [
+      3840,
+      4160,
+      0,
+      640,
+      "Slateport City",
+      "Route 134"
+    ],
+    [
+      0,
+      2880,
+      640,
+      0,
+      "Route 104",
+      "Rustboro City"
+    ],
+    [
+      0,
+      4160,
+      640,
+      0,
+      "Route 104",
+      "Route 105"
+    ],
+    [
+      3200,
+      0,
+      0,
+      320,
+      "Route 111",
+      "Route 113"
+    ],
+    [
+      3200,
+      320,
+      0,
+      960,
+      "Route 111",
+      "Route 112"
+    ],
+    [
+      2240,
+      2240,
+      0,
+      320,
+      "Route 117",
+      "Verdanturf Town"
+    ],
+    [
+      4480,
+      2240,
+      640,
+      0,
+      "Route 118",
+      "Route 119"
+    ],
+    [
+      5120,
+      2240,
+      0,
+      320,
+      "Route 118",
+      "Route 123"
+    ],
+    [
+      3200,
+      5760,
+      0,
+      320,
+      "Route 109",
+      "Route 108"
+    ],
+    [
+      5120,
+      4160,
+      0,
+      640,
+      "Route 134",
+      "Route 133"
+    ],
+    [
+      0,
+      1920,
+      640,
+      0,
+      "Rustboro City",
+      "Route 115"
+    ],
+    [
+      640,
+      1920,
+      0,
+      320,
+      "Rustboro City",
+      "Route 116"
+    ],
+    [
+      0,
+      5440,
+      640,
+      0,
+      "Route 105",
+      "Route 106"
+    ],
+    [
+      2560,
+      320,
+      640,
+      0,
+      "Route 113",
+      "Route 112"
+    ],
+    [
+      1600,
+      0,
+      0,
+      320,
+      "Route 113",
+      "Fallarbor Town"
+    ],
+    [
+      2560,
+      960,
+      0,
+      320,
+      "Route 112",
+      "Lavaridge Town"
+    ],
+    [
+      1920,
+      2240,
+      320,
+      0,
+      "Verdanturf Town",
+      "Route 116"
+    ],
+    [
+      5120,
+      0,
+      0,
+      320,
+      "Route 119",
+      "Fortree City"
+    ],
+    [
+      6720,
+      2240,
+      640,
+      0,
+      "Route 123",
+      "Route 122"
+    ],
+    [
+      2240,
+      5760,
+      0,
+      320,
+      "Route 108",
+      "Route 107"
+    ],
+    [
+      6400,
+      4160,
+      0,
+      640,
+      "Route 133",
+      "Route 132"
+    ],
+    [
+      640,
+      640,
+      0,
+      640,
+      "Route 115",
+      "Route 114"
+    ],
+    [
+      960,
+      5760,
+      320,
+      0,
+      "Route 106",
+      "Dewford Town"
+    ],
+    [
+      1280,
+      0,
+      0,
+      320,
+      "Fallarbor Town",
+      "Route 114"
+    ],
+    [
+      5760,
+      0,
+      0,
+      320,
+      "Fortree City",
+      "Route 120"
+    ],
+    [
+      6720,
+      1600,
+      640,
+      0,
+      "Route 122",
+      "Route 121"
+    ],
+    [
+      1280,
+      5760,
+      0,
+      320,
+      "Route 107",
+      "Dewford Town"
+    ],
+    [
+      7680,
+      4160,
+      0,
+      640,
+      "Route 132",
+      "Pacifidlog Town"
+    ],
+    [
+      6400,
+      1280,
+      0,
+      320,
+      "Route 120",
+      "Route 121"
+    ],
+    [
+      7680,
+      1280,
+      0,
+      320,
+      "Route 121",
+      "Lilycove City"
+    ],
+    [
+      8000,
+      4160,
+      0,
+      640,
+      "Pacifidlog Town",
+      "Route 131"
+    ],
+    [
+      8960,
+      1120,
+      0,
+      640,
+      "Lilycove City",
+      "Route 124"
+    ],
+    [
+      8960,
+      4160,
+      0,
+      640,
+      "Route 131",
+      "Route 130"
+    ],
+    [
+      8960,
+      2240,
+      1280,
+      0,
+      "Route 124",
+      "Route 126"
+    ],
+    [
+      10240,
+      960,
+      0,
+      640,
+      "Route 124",
+      "Route 125"
+    ],
+    [
+      10240,
+      1600,
+      0,
+      640,
+      "Route 124",
+      "Mossdeep City"
+    ],
+    [
+      10240,
+      4160,
+      0,
+      640,
+      "Route 130",
+      "Route 129"
+    ],
+    [
+      10240,
+      2240,
+      0,
+      1280,
+      "Route 126",
+      "Route 127"
+    ],
+    [
+      10240,
+      1600,
+      1280,
+      0,
+      "Route 125",
+      "Mossdeep City"
+    ],
+    [
+      10240,
+      2240,
+      1280,
+      0,
+      "Mossdeep City",
+      "Route 127"
+    ],
+    [
+      10240,
+      4160,
+      1280,
+      0,
+      "Route 129",
+      "Route 128"
+    ],
+    [
+      10240,
+      3520,
+      1280,
+      0,
+      "Route 127",
+      "Route 128"
+    ],
+    [
+      12160,
+      3520,
+      0,
+      640,
+      "Route 128",
+      "Ever Grande City"
+    ]
+  ],
+  "extra": [
+    {
+      "file": "SootopolisCity",
+      "name": "Sootopolis City",
+      "x": 0,
+      "y": 0,
+      "w": 960,
+      "h": 960,
+      "key": "2-27"
+    },
+    {
+      "file": "BattleFrontier",
+      "name": "Battle Frontier",
+      "x": 0,
+      "y": 0,
+      "w": 2048,
+      "h": 1152,
+      "key": "3-04"
+    },
+    {
+      "file": "SafariZone",
+      "name": "Safari Zone",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1280,
+      "key": "2-05"
+    },
+    {
+      "file": "PetalburgWoods",
+      "name": "Petalburg Woods",
+      "x": 0,
+      "y": 0,
+      "w": 800,
+      "h": 704,
+      "key": "1-23"
+    },
+    {
+      "file": "JaggedPass",
+      "name": "Jagged Pass",
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 736,
+      "key": "1-23"
+    },
+    {
+      "file": "MtChimney-Peak",
+      "name": "Mt. Chimney",
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 742,
+      "key": "1-46"
+    },
+    {
+      "file": "MtPyre-Peak(1)",
+      "name": "Mt. Pyre exterior",
+      "x": 0,
+      "y": 0,
+      "w": 608,
+      "h": 816,
+      "key": "2-18"
+    },
+    {
+      "file": "MtPyre-Peak(2)",
+      "name": "Mt. Pyre summit",
+      "x": 0,
+      "y": 0,
+      "w": 800,
+      "h": 592,
+      "key": "2-18"
+    },
+    {
+      "file": "SkyPillar(Exterior)",
+      "name": "Sky Pillar exterior",
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 368,
+      "key": "1-46"
+    },
+    {
+      "file": "SouthernIsland-1",
+      "name": "Southern Island exterior",
+      "x": 0,
+      "y": 0,
+      "w": 528,
+      "h": 480,
+      "key": "2-40"
+    },
+    {
+      "file": "SouthernIsland-2",
+      "name": "Southern Island interior",
+      "x": 0,
+      "y": 0,
+      "w": 432,
+      "h": 384,
+      "key": "2-40"
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "file": "BirthIsland_Exterior",
+      "name": "Birth Island",
+      "w": 480,
+      "h": 480,
+      "key": null,
+      "position": [
+        714,
+        -6
+      ],
+      "encounter": "Deoxys"
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "file": "FarawayIsland_Entrance",
+      "name": "Faraway Island",
+      "w": 544,
+      "h": 736,
+      "key": "2-40",
+      "position": [
+        284,
+        350
+      ]
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "file": "FarawayIsland_Interior",
+      "name": "Faraway Island \u00b7 Forest",
+      "w": 464,
+      "h": 416,
+      "key": "2-40",
+      "parent": "FarawayIsland_Entrance",
+      "encounter": "Mew"
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "file": "NavelRock_Exterior",
+      "name": "Navel Rock",
+      "w": 336,
+      "h": 384,
+      "key": "FRLG-1-61",
+      "position": [
+        398,
+        366
+      ]
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "file": "NavelRock_Top",
+      "name": "Navel Rock \u00b7 Summit",
+      "w": 400,
+      "h": 448,
+      "key": "FRLG-1-30",
+      "parent": "NavelRock_Exterior",
+      "encounter": "Ho-Oh"
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "file": "NavelRock_Bottom",
+      "name": "Navel Rock \u00b7 Depths",
+      "w": 352,
+      "h": 352,
+      "key": "FRLG-1-30",
+      "parent": "NavelRock_Exterior",
+      "encounter": "Lugia"
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "file": "SkyPillar_Top",
+      "name": "Sky Pillar \u00b7 Summit",
+      "w": 432,
+      "h": 384,
+      "key": "1-46",
+      "sourceOnly": true
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "file": "AbandonedShip_Deck",
+      "name": "Abandoned Ship",
+      "w": 368,
+      "h": 336,
+      "key": "2-40",
+      "regionalOnly": true
+    }
+  ],
+  "east": "2-01"
+}

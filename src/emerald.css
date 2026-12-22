@@ -1,0 +1,62 @@
+/* Shared Emerald interface. The local compiler reads the source palettes
+   and tiles from the supplied checkout. A normal UI pixel is two CSS px. */
+@font-face{font-family:Emerald;src:url('/interface/latin_normal.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Small;src:url('/interface/latin_small.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Narrow;src:url('/interface/latin_narrow.ttf') format('truetype');font-display:swap}
+@font-palette-values --dark{font-family:Emerald,Small,Narrow;base-palette:1}
+:root{
+ --ink:#39414a;--shadow:#52524a;--paper:#fff6d5;--teal:#20de94;--accent:#f6c531;
+ --font:Emerald,monospace;--small:Small,Emerald,monospace;--narrow:Narrow,Emerald,monospace;
+ font:32px/1 var(--font);font-synthesis:none;color:var(--ink);
+ scrollbar-color:#5a9c83 #defff6
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:white url('/interface/dots.png') repeat;background-size:16px;image-rendering:pixelated}
+h1,h2,h3,b,strong{font:inherit;margin:0}
+::selection{color:#293131;background:#ffee62}
+button,input,select,.button{font:inherit;color:inherit;min-width:0;border-radius:0;font-palette:normal;image-rendering:pixelated}
+button,select,.button,input[type=range],summary{cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+button:disabled,select:disabled,input:disabled{cursor:default;filter:grayscale(1);opacity:.64}
+:focus-visible{outline:3px solid #ff5200;outline-offset:2px}
+.titlebar{background:var(--teal) url('/interface/stripe.png') repeat-x bottom / 16px 64px;color:white;font-palette:--dark}
+.nav-device{display:inline-block;width:52px;height:52px;margin-inline:-4px;flex:none;background:url('/interface/nav-strip.png') no-repeat center -6px / 64px 512px;animation:rotate-nav 1.07154s steps(8) infinite}
+@keyframes rotate-nav{to{background-position:center -518px}}
+@media(prefers-reduced-motion:reduce){.nav-device{animation:none}}
+.window,.panel,button,.button,select,input[type=search]{
+ border:8px solid transparent;
+ border-image:url('/interface/dialog.png') 8 fill stretch;
+ background:transparent;
+ color:var(--ink);font-palette:normal
+}
+.panel{border-width:14px;border-image:url('/interface/panel.png') 14 fill stretch}
+button,.button,select,input[type=search]{font:32px/1 var(--small);padding:0 10px 1px}
+button,.button{display:inline-flex;justify-content:center;align-items:center;gap:8px;white-space:nowrap}
+button:not(:disabled):hover,.button:hover,select:not(:disabled):hover,input[type=search]:focus{color:#b43118}
+button:active:not(:disabled),.button:active{translate:0 2px}
+.action{border-image:url('/interface/gold.png') 8 fill stretch;color:#fff;font-palette:--dark}
+.action:hover:not(:disabled){color:white;border-image-source:url('/interface/green.png')}
+.key{display:inline-block;flex:none;width:16px;height:16px;background-size:100% 100%;vertical-align:middle}
+.key-a{background-image:url('/interface/a.png')}.key-b{background-image:url('/interface/b.png')}
+.key-l,.key-r{width:30px}
+.key-l{background-image:url('/interface/l.png')}.key-r{background-image:url('/interface/r.png')}
+.key-start,.key-select{width:46px}
+.key-start{background-image:url('/interface/start.png')}.key-select{background-image:url('/interface/select.png')}
+.cursor::before{content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);width:16px;height:16px;background:url('/interface/arrow.png') no-repeat}
+select{appearance:none;border-image-slice:8;padding-right:32px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--paper) url('/interface/down.png') no-repeat right 4px center / 24px 12px padding-box}
+input[type=search]{appearance:none}
+input[type=search]::placeholder{color:#526a6a;opacity:1}
+input[type=search]::-webkit-search-cancel-button{appearance:none}
+input[type=range]{appearance:none;height:32px;padding:0;border:0;margin:0;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:16px;background:url('/interface/meter-full.png') left center / var(--level,45%) 16px no-repeat,url('/interface/meter-empty.png') center / 16px 16px repeat-x}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-4px;background:url('/interface/ball.png') center / 100%}
+input[type=range]::-moz-range-track{height:16px;background:url('/interface/meter-empty.png') center / 16px 16px repeat-x}
+input[type=range]::-moz-range-progress{height:16px;background:url('/interface/meter-full.png') center / 16px 16px repeat-x}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;background:url('/interface/ball.png') center / 100%}
+.picker{position:fixed;z-index:20;margin:0;padding:0;max-height:min(65dvh,520px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;max-width:calc(100vw - 16px);font:32px/1 var(--small)}
+.picker [role=option]{position:relative;padding:4px 14px 5px 26px;cursor:pointer}
+.picker [role=option][aria-selected=true]{color:#3152cd}
+.picker .cursor{background:#ffed9c}
+.picker strong{display:block;color:#526a6a;background:#defff6;padding:2px 8px;position:sticky;top:0;z-index:1}
+

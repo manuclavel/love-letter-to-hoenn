@@ -1,0 +1,52 @@
+"""From the repository root run python3 scripts/map_server.py."""
+import json, hashlib, csv, shutil
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+from cache import cache
+from interface_assets import assets
+paths={'/':('text/html; charset=utf-8',Path('src/map.html'))}
+paths.update(assets())
+paths['/southwest.js']=('text/javascript',Path('src/southwest.js'))
+paths['/motion.js']=('text/javascript',Path('src/motion.js'))
+paths['/motion.json']=('application/json',Path('data/motion.json'))
+for file in ('tiles.png','tiles.json','actors.json'):
+    paths['/animations/'+file]=('image/png' if file.endswith('.png') else 'application/json',cache/'animations'/file)
+points=json.loads(Path('data/joins.json').read_text())
+from atlas_maps import world
+all_maps=world['areas']+world['extra']
+keys={m['key'] for m in all_maps}|{world['east']}
+tracks={}
+for t in csv.DictReader(open('data/tracks.csv')):
+    key=t['archive_id']
+    if key not in keys:
+        continue
+    audio=cache/(key+'.flac')
+    assert hashlib.sha1(audio.read_bytes()).hexdigest()==t['sha1']
+    tracks[key]=dict(**points[key],title=t['title'],artist=t['artist'])
+    paths['/'+key+'.flac']=('audio/flac',audio)
+paths['/world']=('application/json',Path('data/world.json'))
+for name in [m['file'] for m in all_maps]:
+    paths['/'+name+'.png']=('image/png',cache/'maps'/(name+'.png'))
+objects=cache/'sprites'/'objects.json'
+paths['/objects']=('application/json',objects)
+for entries in json.loads(objects.read_text()).values():
+    for obj in entries:
+        paths['/sprites/'+obj['asset']]=('image/png',objects.parent/obj['asset'])
+class Map(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path=='/join':
+            self.send_response(200)
+            self.send_header('Content-Type','application/json')
+            self.end_headers()
+            self.wfile.write(json.dumps(tracks).encode())
+        elif self.path in paths:
+            mime,path=paths[self.path]
+            self.send_response(200)
+            self.send_header('Content-Type',mime)
+            self.send_header('Content-Length',str(path.stat().st_size))
+            self.end_headers()
+            with path.open('rb') as f:
+                shutil.copyfileobj(f,self.wfile)
+        else:
+            self.send_error(404)
+ThreadingHTTPServer(('127.0.0.1',8767),Map).serve_forever()

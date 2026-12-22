@@ -1,0 +1,1979 @@
+import {patchIndex} from '/motion.js'
+// All bounds are in Emerald metatiles. Original maps always take precedence.
+// The silhouettes follow the three lobes on the PokéNav near Littleroot.
+const southwestBounds=[[140,240,60,20],[40,260,80,40],[140,260,60,40],[40,300,160,40],[80,340,120,20]]
+export function southwest(areas){
+ return renderTerrain(areas,southwestBounds,40,240,160,120)
+}
+// Complete the palm islet where Route 107 meets the east edge of Route 106.
+// The palm at x80 starts a new crown on Route 107's first row.
+const palmTop=[352,352,353,354,354,355,355,356,357,358]
+const palmIslet=(x,y)=>x>=80&&x<=89&&y<360&&y>=palmTop[x-80]
+function paintPalms(tile,x,y){
+ const first=palmTop[x-80],lastTop=x===81||x===85?357:0
+ if(x===89){tile('Route107',y===first?22:9,y===first?3:0,x,y);return}
+ if(y===first){tile('Route106',79,12,x,y);return}
+ if(y===lastTop){tile('Route106',78,15,x,y);return}
+ const trunk=x===80&&y===359||y===lastTop-1
+ tile('Route106',78,trunk?14:13,x,y)
+}
+
+const sourceIndex={}
+function renderTerrain(areas,regions,left,top,width,height,part){
+ const img=document.createElement('canvas')
+ img.width=width*16;img.height=height*16
+ const g=img.getContext('2d')
+ const atlas=Object.fromEntries(areas.map(a=>[a.file,a.img]))
+ g.translate(-left*16,-top*16)
+ g.beginPath()
+ for(const [x,y,w,h] of regions){
+  if(!part)for(const a of areas){
+   if(x*16<a.x+a.w&&(x+w)*16>a.x&&y*16<a.y+a.h&&(y+h)*16>a.y)throw Error('Terrain overlaps '+a.name)
+  }
+  g.rect(x*16,y*16,w*16,h*16)
+ }
+ g.clip()
+ // Later stamps replace earlier animation assignments, including water
+ // underneath rocks. Index each donor on first use and clip every
+ // 8-pixel patch to the same bounds as the painted metatiles.
+ const cells=new Map()
+ const contains=part?.contains??((x,y)=>regions.some(([l,t,w,h])=>x>=l&&y>=t&&x<l+w&&y<t+h))
+ function record(name,u,v,x,y,w=8,h=8){
+  const lookup=name?(sourceIndex[name]??=patchIndex(name)):null
+  for(let j=0;j<h;j+=8)for(let i=0;i<w;i+=8){
+   if(!contains((x+i)/16,(y+j)/16))continue
+   const key=(y+j-top*16)*img.width+x+i-left*16
+   const id=lookup?.(u+i,v+j)
+   if(id===undefined)cells.delete(key)
+   else cells.set(key,id)
+  }
+ }
+ function tile(name,u,v,x,y,w=1,h=1,animate=true){
+  record(animate?name:null,u*16,v*16,x*16,y*16,w*16,h*16)
+  g.drawImage(atlas[name],u*16,v*16,w*16,h*16,x*16,y*16,w*16,h*16)
+ }
+ const water=(x,y)=>tile('Route109',2,0,x,y)
+ const grass=(x,y)=>tile('LittlerootTown',10,0,x,y)
+ const rock=(x,y,blue=false)=>tile('Route105',7,blue?0:2,x,y,2,2)
+ // The top four rows of each crown belong to the tile above the trunk.
+ // Draw after the grass pass so adjacent cells cannot overwrite those rows.
+ const id=(x,y)=>y*256+x
+ const trees=new Set()
+ function tree(x,y){
+  const above=trees.has(id(x,y-2))
+  const src=above?atlas.Route101:atlas.LittlerootTown
+  g.drawImage(src,0,above?28:284,32,4,x*16,y*16-4,32,4)
+  g.drawImage(atlas.Route101,32,176,32,32,x*16,y*16,32,32)
+ }
+ // Route 109's offshore beach is shifted 8 pixels horizontally. Assemble
+ // 8-pixel quadrants from its straight edges and four convex corners.
+ function beach(x,y,at){
+  for(const dx of [-1,1])for(const dy of [-1,1]){
+   const side=!at(x+dx,y),end=!at(x,y+dy)
+   const inner=!side&&!end&&!at(x+dx,y+dy)
+   // An inlet turning around this quadrant has water only on the
+   // diagonal. Its concave foam is a separate Emerald animation.
+   const corner=dx<0?424:dy<0?464:480
+   const sx=inner||(side&&end)?corner:side?(dx<0?392:528):dx<0?432:440
+   const sy=inner?(dy<0?464:544):end?(dy<0?448:560):dy<0?512:520
+   const l=16*x+(dx>0?8:0),t=16*y+(dy>0?8:0)
+   record('Route109',sx,sy,l,t)
+   g.drawImage(atlas.Route109,sx,sy,8,8,l,t,8,8)
+  }
+ }
+ // The original ledges have a grass underlay. Cache each exposed 8px
+ // corner over the local soil, preserving every pixel of the rock face.
+ const ashBanks=new Map()
+ function ashBank(name,u,v,x,y,gray){
+  const k=[name,u,v,gray].join(',')
+  let img=ashBanks.get(k)
+  if(!img){
+   img=document.createElement('canvas')
+   img.width=img.height=8
+   const c=img.getContext('2d',{willReadFrequently:true})
+   c.drawImage(atlas[name],u*16,v*16,8,8,0,0,8,8)
+   const face=c.getImageData(0,0,8,8)
+   const p=face.data
+   for(let i=0;i<p.length;i+=4)if(p[i+1]>p[i])p[i+3]=0
+   c.putImageData(face,0,0)
+   c.globalCompositeOperation='destination-over'
+   c.drawImage(gray?atlas.Route113:atlas.Route114,gray?336:352,gray?80:0,8,8,0,0,8,8)
+   ashBanks.set(k,img)
+  }
+  record(null,0,0,x*16,y*16)
+  g.drawImage(img,x*16,y*16)
+ }
+ // Emerald's low ledges use separate lit west and shaded east walls.
+ // Work in 8px quarters on the sand side, keeping every tile upright.
+ function ledge(x,y,at){
+  const high=(dx,dy)=>at(x+dx,y+dy)>2
+  for(const dx of [-1,1])for(const dy of [-1,1]){
+   const side=high(dx,0),end=high(0,dy),diagonal=high(dx,dy)
+   if(!side&&!end&&!diagonal)continue
+   const west=dx<0,l=west?x:x+.5,t=dy<0?y:y+.5
+   function bank(u,v,name='Route118'){
+    if(fallarbor(x,y))ashBank(name,u,v,l,t,x>=115)
+    // A donor with the correct rock may also have an animated shore.
+    else tile(name,u,v,l,t,.5,.5,false)
+   }
+   if(side&&!end){
+    bank(west?5.5:29,dy<0?0:.5)
+   }else if(dy<0){
+    // Inside bends, straight fronts and sand-backed outside bends.
+    if(side)bank(west?19.5:31,2.5)
+    else if(end)bank(west?30:30.5,2.5)
+    else bank(west?20.5:29,2.5)
+   }else if(end){
+    // Seen from behind, only Mossdeep's two-pixel rim and its ends show.
+    if(side||!diagonal)bank(west?46:72.5,west?7:8,'MossdeepCity')
+    else bank(west?52:52.5,4,'MossdeepCity')
+   }else if(west){
+    // General 0x11F isn't in the source maps. Its rock is identical to
+    // 0xFF on Route 118. Copy its opaque runs over sand instead of grass.
+    bank(21.5,0)
+    const widths=[1,2,4,5,5,6,6,7]
+    for(let i=0;i<8;i++)g.drawImage(atlas.Route118,88,144+i,widths[i],1,l*16,t*16+i,widths[i],1)
+   }else bank(40.5,12,'Route106') // 0x11E with the surf disabled
+  }
+ }
+ if(part){
+  part.paint({tile,water,grass,rock,beach,ledge,g,atlas})
+  return finish()
+ }
+ function paintSouthwest(){
+  const noise=(x,y)=>{const a=Math.sin(x*73.42+y*113.61)*35743.3;return a-Math.floor(a)}
+  // Outline the west cape, the small peninsula and the eastern shore of the inlet.
+  const land=[
+  [[36,254],[146,230],[146,244],[148,250],[146,257],[149,266],[148,274],[150,280],[149,293],[151,297],[154,305],[153,312],[146,320],[137,321],[133,319],[126,322],[117,319],[111,313],[110,307],[112,301],[112,298],[110,294],[107,292],[106,294],[99,300],[90,301],[83,298],[81,291],[87,284],[96,281],[98,277],[85,274],[76,275],[69,273],[62,268],[52,266],[43,262]],
+  [[164,232],[207,230],[207,259],[198,264],[191,263],[188,270],[183,278],[175,283],[165,285],[158,281],[160,275],[167,270],[172,264],[172,258],[167,254],[163,248]],
+  [[93,307],[99,306],[103,310],[101,314],[95,315],[91,312]],
+  [[162,316],[166,314],[170,317],[169,322],[164,323],[161,320]]
+  ]
+  function inside(poly,x,y){
+   let hit=false
+   for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const [u,v]=poly[i],[s,t]=poly[j]
+    if((v>y)!=(t>y)&&x<(s-u)*(y-v)/(t-v)+u)hit=!hit
+   }
+   return hit
+  }
+  function level(x,y){
+   if(y>=274&&y<304&&x>=115&&x<146)return 9
+   if(y<244)return x>=146&&x<164?0:9
+   if(y<262&&x>=140&&x<144)return 9
+   if(y<264&&x<120)return 9
+   if(x<46&&y<269)return 9
+   if(x<52&&y<268)return 9
+   // Snap the outline to 2 × 2 metatile steps, leaving room for a
+   // complete beach corner on both ends of every step.
+   const u=Math.floor(x/2)*2+1,v=Math.floor(y/2)*2+1
+   return land.some(poly=>inside(poly,u,v))?9:0
+  }
+  const heights=new Map()
+  for(let y=235;y<365;y++)for(let x=35;x<205;x++)heights.set(id(x,y),level(x,y))
+  const at=(x,y)=>heights.get(id(x,y))??0
+  for(let k=1;k<=5;k++){
+   for(let y=236;y<364;y++)for(let x=36;x<204;x++)
+    if(at(x,y)===9&&Math.min(at(x-1,y),at(x+1,y),at(x,y-1),at(x,y+1))<k)heights.set(id(x,y),k)
+  }
+  // Continue the inlet's raised banks before opening out onto the beach.
+  for(let y=236;y<244;y++)for(const x of [144,145,164,165])heights.set(id(x,y),4)
+  // Route 105 ends with a raised, tree-lined headland.
+  for(let y=260;y<268;y++)for(let x=39;x<46;x++)heights.set(id(x,y),4)
+  for(let y=240;y<360;y++)for(let x=40;x<200;x++){
+   if(palmIslet(x,y)){paintPalms(tile,x,y);continue}
+   const h=at(x,y)
+   if(!h){water(x,y);continue}
+   if(h<=2)beach(x,y,at)
+   else grass(x,y)
+  }
+  for(let y=240;y<324;y++)for(let x=40;x<200;x++){
+   if(at(x,y)===2||at(x,y)===1)ledge(x,y,at)
+  }
+  for(let y=240;y<244;y++){
+   tile('Route103',26,19,146,y)
+   tile('Route103',43,19,163,y)
+  }
+  // Finish the two vertical banks with their inward turns at the beach.
+  tile('Route103',26,4,146,244,1,.5)
+  tile('Route103',37,2,163,244,1,.5)
+  // Carry the small conifers south from Route 103 and west from
+  // Route 110. End each column with a visible trunk above the grass.
+  const forest=new Set()
+  for(let x=164;x<200;x++){
+   const end=240+[4,4,2,2,4,6,6,4,4,2,4,6,6,8,6,8,10,12][Math.floor((x-164)/2)]
+   for(let y=240;y<264;y++){
+    const rim=y<246?4:y<252?6:y<256?4:y<260?8:4
+    if((y<end||x>=200-rim)&&at(x,y)>2)forest.add(id(x,y))
+   }
+  }
+  for(const key of forest){
+   const x=key%256,y=Math.floor(key/256)
+   const top=y>240&&!forest.has(key-256),bottom=!forest.has(key+256)
+   tile('SlateportCity',5,bottom?7:4,x,y)
+   if(top)tile('Route110',10,96,x,y,1,.5)
+  }
+  // Irregular glades break up the tree canopy without creating walkable routes.
+  for(let y=240;y<324;y+=2)for(let x=40;x<200;x+=2){
+   const h=Math.min(at(x,y),at(x+1,y),at(x,y+1),at(x+1,y+1))
+   const edge=(x===118||x===140)&&y<300||y===300&&x>=120&&x<140||y===260&&x<120||y===240
+   if(h<3||forest.has(id(x,y))||forest.has(id(x+1,y))||forest.has(id(x,y+1))||forest.has(id(x+1,y+1)))continue
+   const field=Math.sin(x*.24+y*.18)+Math.sin(y*.43-x*.09)+Math.cos(x*.47-y*.27)+noise(x,y)
+   if(edge||x<46&&y<268||field>-.66){
+    trees.add(id(x,y))
+   }
+   else if(field<-1.65)tile('Route101',2,2,x,y,2,2)
+   else if(noise(y,x)<.23)tile('LittlerootTown',0,8,x,y)
+  }
+  for(const key of trees)tree(key%256,Math.floor(key/256))
+  for(let x=40;x<46;x++)tile('Route105',39,8,x,268)
+  tile('Route119',15,1,46,268)
+  for(const [u,v,count] of [[52,273,6],[71,282,5],[88,306,4],[114,321,5],[143,325,6],[175,288,5],[158,301,4],[171,322,4],[61,313,4],[185,336,5],[105,341,3],[150,251,3]]){
+   for(let k=0;k<count;k++){
+    const x=u+2*k,y=v+Math.round(2*Math.sin(k*.9+v))
+    if(!at(x,y)&&!at(x+1,y+1)&&!at(x+1,y)&&!at(x,y+1))rock(x,y,noise(x,y)>.5)
+   }
+  }
+ }
+ function finish(){
+ const patches={}
+ for(const [key,id] of cells){
+  const coords=patches[id]??=[]
+  coords.push(key%img.width,Math.floor(key/img.width))
+ }
+ return {img,patches,x:left*16,y:top*16,w:img.width,h:img.height}
+ }
+ paintSouthwest()
+ return finish()
+}
+
+// The PokéNav places the Frontier at (22,12), directly below Route 130.
+// Keep the island's native pixels and leave a channel north of its pier.
+export function placeLandmarks(world){
+ // The event islands have no PokéNav coordinates. Their positions in
+ // islands.json are fixed atlas choices. Sky Pillar faces Route 131's cave.
+ const places=world.extra.filter(a=>a.position).map(a=>[a.file,...a.position])
+ for(const [file,x,y] of [['BattleFrontier',544,324],['SafariZone',404,-20],['SkyPillar(Exterior)',514,234],...places]){
+  const i=world.extra.findIndex(a=>a.file===file)
+  if(i<0)continue
+  const [a]=world.extra.splice(i,1)
+  if(file==='SkyPillar(Exterior)')a.name='Sky Pillar'
+  Object.assign(a,{x:x*16,y:y*16})
+  world.areas.push(a)
+ }
+}
+
+// The original exterior cuts off at the north edge. Extrude its wall
+// and the clean summit as a stack of octagonal solids. A fixed camera
+// projects (x, depth, height) to (x, depth/2 - height) in native pixels.
+// Draw once at startup, in ascending height order, so the water below
+// the overhang can animate independently without touching the model.
+export function skyPillar(areas){
+ const island=areas.find(a=>a.file==='SkyPillar(Exterior)')
+ const summit=areas.find(a=>a.file==='SkyPillar_Top')
+ const ray=summit.objects.find(o=>o.title==='Rayquaza')
+ const width=144,height=336,axis=width/2,base=height-28,roof=252
+ const img=Object.assign(document.createElement('canvas'),{width,height})
+ const ctx=img.getContext('2d')
+ const frame=ctx.createImageData(width,height)
+ const pixels=new Uint32Array(frame.data.buffer)
+ function texture(a,x,y,w,h){
+  const c=Object.assign(document.createElement('canvas'),{width:w,height:h}).getContext('2d')
+  c.drawImage(a.img,x,y,w,h,0,0,w,h)
+  const data=new Uint32Array(c.getImageData(0,0,w,h).data.buffer)
+  return (u,v)=>data[v*w+u]
+ }
+ const wall=texture(island,192,0,80,96)
+ const top=texture(summit,160,48,144,256)
+ // Sample the original palettes for the lit and shaded faces.
+ const stone=wall(40,0),light=wall(3,0),dark=wall(0,0),outline=wall(20,1)
+ const gold=wall(13,92),bronze=wall(10,84),rim=top(0,161)
+ const sun=new Map([[stone,light],[light,wall(1,8)],[gold,rim]])
+ const shade=new Map([[stone,dark],[light,stone],[gold,bronze],[bronze,stone],[rim,light]])
+ function solid(radius,flat,z,h,face,lid){
+  for(let i=-radius;i<radius;i++){
+   const distance=Math.abs(i+.5)
+   const depth=Math.round((radius-Math.max(0,distance-flat))/2)
+   const side=distance>flat
+   const colors=i<0?sun:shade
+   const x=axis+i
+   for(let j=0;j<h;j++){
+    const color=face(i,j,side)
+    pixels[(base+depth-z-j-1)*width+x]=distance>radius-1?outline:
+     side?colors.get(color)??color:color
+   }
+   for(let d=-depth;d<depth;d++){
+    pixels[(base+d-z-h)*width+x]=d===-depth?dark:lid(i,d)
+   }
+  }
+ }
+ const lip=()=>rim
+ // Keep the doorway and front windows at their exact source scale.
+ // The narrower sides each have a single recessed window.
+ function shaft(i,z,side){
+  const x=Math.abs(i+.5)
+  const u=side?8+Math.floor((x-34)*32/22):40+i
+  const v=z<20&&!side?95-z:(95-z)&31
+  if(side&&z<12)return trim(i,z)
+  if(side&&x<40)return wall(5-Math.floor(x-34),v)
+  if(side&&x>51)return wall(Math.floor(x-51),v)
+  return wall(u,v)
+ }
+ function storey(lo,hi){
+  solid(56,34,lo,hi-lo,(i,j,side)=>j+lo>=hi-4?dark:shaft(i,j+lo,side),lip)
+ }
+ // Gold trim on each projecting ledge comes from the foot of the tower.
+ const trim=(i,j)=>wall(8+((i+80)%20),95-j)
+ function band(z,r){
+  solid(r,36,z,12,trim,lip)
+ }
+ storey(0,72)
+ band(72,60)
+ storey(84,168)
+ band(168,60)
+ storey(180,232)
+ band(232,62)
+ // Keep whole summit rocks inside the raised rim, leaving a clear
+ // patch of original floor beneath the sleeping sprite.
+ const rubble=[[-52,-8],[36,-8],[-36,9],[20,9]]
+ solid(68,38,244,roof-244,(i,j)=>top((i+68)%16,247-j),(i,d)=>{
+  const edge=Math.max(Math.abs(i+.5),Math.abs(d*2+.5),Math.abs(i+.5)+Math.abs(d*2+.5)-38)
+  if(edge>66)return dark
+  if(edge>60)return rim
+  if(edge>57)return light
+  if(edge>54&&d<0)return stone
+  for(const [u,v] of rubble){
+   if(i>=u&&i<u+16&&d>=v&&d<v+16)return top(16+i-u,64+d-v)
+  }
+  return top(64+((axis+i)%16),48+((d+32)%16))
+ })
+ // Restore intact sand where the wider foot covers part of two rocks.
+ const foot=height-16
+ for(const [start,u,v] of [[-56,144,64],[34,288,80]]){
+  const sand=texture(island,u,v,16,16)
+  for(let row=0;row<16;row++)for(let col=0;col<22;col++){
+   const p=(foot+row)*width+axis+start+col
+   if(!pixels[p])pixels[p]=sand(col%16,row)
+  }
+ }
+ ctx.putImageData(frame,0,0)
+ const x=island.x+232-axis,y=island.y+96-height
+ const model={img,x,y,w:width,h:height}
+ const view={x:island.x,y,w:island.w,h:island.y+island.h-y}
+ // Keep the original object's local coordinates for its pose and sprite
+ // visibility settings. Only its origin changes in the regional view.
+ const actor={...summit,objects:[ray],x:x+axis-8-ray.x*16,y:y+base-roof+16-ray.y*16}
+ function contains(u,v){
+  const i=Math.floor(u-x),j=Math.floor(v-y)
+  return i>=0&&i<width&&j>=0&&j<height&&pixels[j*width+i]!==0
+ }
+ return {island,model,actor,view,contains}
+}
+
+// Align the right gangway stair (14,15) with Route 108's boarding
+// tile (29,6), then move five tiles north to clear the trainers' islet.
+export function abandonedShip(sources){
+ const route=sources.find(a=>a.file==='Route108')
+ const deck=sources.find(a=>a.file==='AbandonedShip_Deck')
+ const x0=route.x/16+29-14,y0=route.y/16+6-15-5
+ const left=-6,top=-3,width=30,height=25
+ // Columns taper towards the western bow. The forward rail and the
+ // three rows of hull below it follow the same steps.
+ const profile=x=>{
+  if(x<0)return [[5,7],[3,9],[2,10],[1,11],[0,11],[0,12]][x-left]
+  if(x===23)return [0,11]
+  return [x<2||x===22?-1:-2,12]
+ }
+ function paint({tile,g}){
+  const put=(u,v,x,y,w,h)=>tile(deck.file,u,v,x,y,w,h)
+  const reef=(u,v,x,y,w,h)=>tile(route.file,u,v,x,y,w,h)
+  // Replace only the miniature and its shoal. Retain the western
+  // boulders and close the shallow bank next to the eastern trainers.
+  for(let y=top;y<top+height;y++)for(let x=left;x<=23;x++)reef(2,0,x,y)
+  reef(9,2,-6,16,5,5)
+  reef(14,3,-1,18,2,2)
+  reef(20,0,23,16)
+  reef(43,14,23,17);reef(43,14,23,18)
+  reef(19,4,23,19)
+
+  // Follow the hull in shallow water. Use the same inner/outer steps,
+  // scattered stones and water animation as the original Route 108.
+  const shore=[[0,21],[0,21],[2,21],[6,19],[9,17]]
+  shore.forEach(([l,r],i)=>{
+   const y=i+16
+   for(let x=l;x<=r;x++){
+    const [belowL,belowR]=shore[i+1]??[r+1,l-1]
+    if(x===l&&x<belowL)reef(19,4,x,y)
+    else if(x===r&&x>belowR)reef(33,6,x,y)
+    else if(x<belowL||x>belowR)reef(20,4,x,y)
+    else if(x===l)reef(43,14,x,y)
+    else if(x===r)reef(33,3,x,y)
+    else if(x===belowL)reef(24,4,x,y)
+    else if(x===belowR)reef(31,6,x,y)
+    else reef(21,1,x,y)
+   }
+  })
+  for(const [x,y] of [[3,17],[4,17],[7,18],[10,17],[18,17],[19,17],[17,18]])reef(23,2,x,y)
+  reef(20,2,5,16,2,2)
+  put(0,0,0,0,23,16)
+  // Three pixels of each stair support extend into the water. Use
+  // Route 108's paused tide below them and the deck's live patches.
+  for(const x of [12,15]){
+   put(x,16,x,16)
+   g.drawImage(route.img,21*16,19,16,13,x*16,16*16+3,16,13)
+  }
+
+  // Extend the deck plates and close the cut railings with their
+  // original corners. Only the raised railing is reflected at the back.
+  function flip(u,v,x,y){
+   g.save()
+   g.translate(x*16,(y+1)*16)
+   g.scale(1,-1)
+   g.drawImage(deck.img,u*16,v*16,16,16,0,0,16,16)
+   g.restore()
+  }
+  for(let x=left;x<=23;x++){
+   const [start,end]=profile(x)
+   for(let y=start;y<=end;y++){
+    if(x>=0&&x<23&&y>=0)continue
+    put(0,0,x,y)
+   }
+   if(x<0||x===23){
+    put(1,12,x,end,1,4)
+   }
+   const west=x===left||profile(x-1)[0]>start
+   const east=x===23||profile(x+1)[0]>start
+   if(west||east)flip(west?3:13,west?7:3,x,start)
+   else flip(1,12,x,start)
+   const step=x===left||x===23?end-1:west?profile(x-1)[0]:east?profile(x+1)[0]:start
+   for(let y=start+1;y<=step;y++)put(west?3:13,1,x,y)
+  }
+  put(3,1,3,-1);put(7,1,7,-1);put(13,1,13,-1);put(14,1,14,-1)
+  for(let x=left;x<=-1;x++){
+   const end=profile(x)[1]
+   if(x===left||end>profile(x-1)[1]){
+    if(x!==left)for(let y=profile(x-1)[1];y<end;y++)put(3,1,x,y)
+    put(3,7,x,end)
+   }
+  }
+  put(13,3,23,11)
+  put(13,1,22,11);put(13,3,22,12)
+  // The rear wall ends just past the last porthole.
+  put(13,3,23,5)
+  put(3,8,23,6)
+  for(let y=7;y<=9;y++)put(3,9,23,y)
+  put(3,10,23,10)
+  // Carry the steel edge down each step and use the cabin windows
+  // for the portholes visible on the miniature's broadside.
+  const trim=(u,v,w,h,x,y)=>g.drawImage(deck.img,u,v,w,h,x,y,w,h)
+  for(let x=left;x<=23;x++){
+   const end=profile(x)[1]
+   const edge=x===left||x>=22||x<0&&end>profile(x-1)[1]
+   if(edge){
+    const l=x*16+(x>=22?12:0)
+    for(let i=0;i<3;i++)trim(x>=22?60:48,144,4,16,l,(end+i+1)*16)
+   }
+  }
+  for(const x of [1,3,5,8,10,16,18,20])trim(240,112,32,16,x*16,13*16+1)
+ }
+ const rectangle=[[left,top,width,height]]
+ const layer=renderTerrain([deck,route],rectangle,left,top,width,height,{paint,contains:()=>true})
+ layer.x+=x0*16;layer.y+=y0*16
+ // Include the trainers' islet in the camera without extending the hit area.
+ const view={x:layer.x-48,y:layer.y-16,w:layer.w+160,h:layer.h+32}
+ const area={...deck,...layer,
+  contains(u,v){
+   const x=Math.floor(u/16)-x0,y=Math.floor(v/16)-y0
+   if(x<left||x>23)return false
+   const [a,b]=profile(x)
+   return y>=a&&(y<=b+3||y===16&&x>=12&&x<=15)
+  }}
+ return {area,layer,route,view}
+}
+
+// The doors are fifty tiles apart. Keep the two short roofs and use a
+// fenced walk through the forest between them.
+function gate(x,y){
+ return (x>=485&&x<490&&y>=60&&y<70)||
+  (x>=435&&x<490&&y>=65&&y<70)||
+  (x>=435&&x<440&&y>=65&&y<80)
+}
+
+// Contours are in world metatiles. Sample on a 2x2 grid so the smallest
+// cape has room for both corner pieces, even on a diagonal coast.
+const shores=[
+ [[-4,38],[10,30],[14,20],[30,14],[42,4],[60,-6],[396,-6],[418,10],[414,20],[438,24],[450,36],[463,34],[477,48],[504,52],[516,66],[536,62],[548,70],[546,77],[472,95],[404,96],[410,110],[400,120],[404,132],[416,140],[447,143],[454,156],[468,166],[466,176],[451,184],[430,179],[410,186],[397,198],[374,209],[357,202],[343,200],[326,192],[318,178],[300,168],[294,160],[279,149],[259,141],[238,143],[230,164],[202,163],[192,176],[185,186],[189,198],[198,206],[202,220],[156,226],[158,208],[168,198],[164,190],[148,188],[136,194],[128,192],[118,200],[130,206],[142,206],[146,216],[146,226],[114,238],[98,243],[38,250],[5,193]],
+ [[474,107],[488,117],[493,126],[497,113],[507,118],[514,130],[504,146],[506,156],[495,167],[481,166],[468,158],[454,158],[454,148],[465,145],[475,133],[483,122]],
+ [[264,180],[277,188],[283,202],[302,210],[314,224],[303,232],[287,236],[271,231],[258,219],[260,207],[269,203]],
+ [[317,216],[326,212],[334,219],[330,225],[320,224]],
+ [[463,229],[470,222],[481,226],[490,236],[504,239],[508,248],[512,252],[512,256],[520,259],[518,263],[470,264],[478,250],[479,242]],
+ [[464,295],[516,295],[522,305],[511,313],[519,324],[533,329],[531,340],[516,347],[495,336],[489,320],[471,315]],
+ [[688,327],[702,328],[717,340],[724,352],[716,367],[698,376],[685,371],[691,356],[702,350],[687,337]],
+ [[737,369],[748,363],[762,371],[757,380],[747,382]],
+ [[762,190],[757,179],[768,167],[781,162],[792,169],[801,184],[808,213],[776,230],[761,224],[749,212],[755,199]],
+ [[247,366],[254,360],[263,364],[264,370],[256,376],[248,372]],
+ [[333,325],[340,321],[348,331],[344,337],[334,336]],
+ [[26,355],[42,356],[55,353],[61,361],[66,371],[56,378],[39,375],[29,367]],
+ [[109,389],[124,385],[139,394],[154,391],[161,399],[137,410],[117,406]],
+ [[562,55],[573,48],[583,54],[578,59],[567,59]]
+]
+function insideShape(poly,x,y){
+ let hit=false
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const [u,v]=poly[i],[s,t]=poly[j]
+  if((v>y)!=(t>y)&&x<(s-u)*(y-v)/(t-v)+u)hit=!hit
+ }
+ return hit
+}
+const shapes=shores.map(poly=>{
+ const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1])
+ const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys)
+ return (x,y)=>x>=l&&x<=r&&y>=t&&y<=b&&insideShape(poly,x,y)
+})
+const wave=(x,y)=>Math.sin(x*.17+y*.09)+Math.sin(y*.28-x*.11)+.6*Math.cos(x*.31+y*.22)
+function dry(x,y){
+ // Extend the coast around the northwest corner of Route 114, then
+ // taper both banks of the river before it reaches the open sea.
+ if(x>=26&&x<40&&y>=0&&y<16)return x>=(y<2?36:y<6?34:y<10?32:y<14?30:32)
+ if(x>=22&&x<38&&y>=16&&y<(x>=24&&x<28?22:x>=34?18:20))return false
+ // The two woods north of Route 102 enclose a clearing, not an inlet.
+ if(x>=94&&x<122&&y>=228&&y<=244)return true
+ // Faraway Island's playable edge cuts through the north forest and a
+ // second outcrop on the east. Complete their contours outside the map.
+ if(x>=284&&x<318&&y>=334&&y<350){
+  const inset=Math.max(0,Math.abs(x-301)-8)
+  return y>=336+inset+Math.round(wave(x,y))
+ }
+
+
+ if(y<0){
+  // Let the new northern margin follow the ridges instead of a straight cut.
+  const western=-13-4*Math.sin(x*.057)-3*Math.cos(x*.17)-Math.max(0,7-Math.abs(x-165)/6)
+  const ridge=-32+2*Math.cos(x*.14)+Math.max(0,Math.abs(x-464)-56)*.56
+  const coast=Math.min(western,ridge)
+  return y>=coast&&x>=36-y*.8&&x<534+Math.round(wave(x,y)*2)
+ }
+ if(y<70&&x>=392&&x<538)return x<534+Math.round(wave(x,y)*2)
+
+ if(x>=798&&y>=178&&y<180)return true
+ if(x>=238&&x<280&&y<119)return true
+ if(x>=290&&x<460&&y>=151&&y<165)return true
+ if(x>=406&&x<416&&y>=138&&y<140)return true
+ if(x>=407&&x<460&&y>=97&&y<140)return false
+ if(x>=460&&x<480&&y>=100&&y<110)return false
+ if(x>=136&&x<174&&y>=210&&y<228)return x<146||x>=158
+ if(x>=194&&x<202&&y>=218&&y<226)return true
+ if(x>=194&&x<202&&y>=165&&y<217)return false
+ if(x<40&&y>=32&&y<44)return x>=(y<34?6:y<36?4:0)
+ if(x>=510&&x<560&&y>=52&&y<74){
+  // Leave the inlet between Lilycove and the headland open.
+  if(x>=542)return false
+  return x<518&&y>=60
+ }
+ if(x>=254&&x<277&&y>=119&&y<144){
+  const center=y>130?264:y>126?266:268
+  return y<122||Math.abs(x-center)>3
+ }
+ if(x>=24&&x<60&&y>=358&&y<=364)return x>=26
+ if(x>=50&&x<80&&y>=372&&y<390){
+  // Carry the sand under the last line of palms, curling toward the gym.
+  const limit=x<54?381:x<58?383:x<62?385:x<70?387:x<74?385:383
+  return y<=limit
+ }
+ if(x>=40&&x<80&&y<10)return true
+ if(x>=462&&x<472&&y>=151&&y<162)return true
+ if(x>=460&&x<466&&y>=146&&y<162)return true
+ return shapes.some(test=>test(x,y))
+}
+
+// Ridges around Meteor Falls, Mt. Chimney, Rusturf and the eastern divide.
+const ridges=[[50,74,31,34],[73,84,29,25],[91,54,14,24],[140,42,37,23],
+ [162,46,19,32],[114,112,32,15],[136,126,17,14],[156,92,21,13],
+ [196,93,15,34],[235,67,25,76],[254,24,14,26],[269,82,13,16],
+ [327,56,10,26],[351,80,11,26],[377,103,22,10],[427,29,13,17],
+ [168,221,22,12],[196,220,17,14],[484,256,26,10],[494,298,23,11],
+ [776,198,22,30],[792,179,15,9]]
+function relief(x,y){
+ let h=0
+ for(const [u,v,w,d] of ridges){
+  if(Math.abs(x-u)>w+6||Math.abs(y-v)>d+6)continue
+  h=Math.max(h,Math.min(w,d)*(1-Math.hypot((x-u)/w,(y-v)/d))+wave(x,y)*1.7)
+ }
+ return h>0?1+Math.floor(h/7):0
+}
+
+// The front gate and the southern half of the pond are in Route 117.
+// Carry its fence north and step around the foot of Route 111's cliff.
+const yardWest=171,yardNorth=123,yardEast=196,yardBend=138,yardSouth=145
+function paintDayCare(stamp){
+ const put=(u,v,x,y,w,h)=>stamp('Route117',u,v,x,y,w,h)
+ for(let y=yardNorth;y<140;y++){
+  for(let x=yardWest;x<=(y<yardBend?yardEast:199);x++)put(38,0,x,y)
+ }
+ stamp('MauvilleCity',25,2,yardWest,yardNorth)
+ for(let x=yardWest+1;x<yardEast;x++)put(32,5,x,yardNorth)
+ put(31,1,yardEast,yardNorth)
+ for(let y=yardNorth+1;y<140;y++){
+  put(31,2,yardWest,y)
+  if(y<yardBend)put(31,2,yardEast,y)
+ }
+ put(31,5,yardEast,yardBend)
+ for(let x=yardEast+1;x<200;x++)put(32,5,x,yardBend)
+
+ // Each row spans an inclusive run of metatiles. Choose from Emerald's
+ // nine corners, edges and center according to the adjacent rows.
+ function patch(y,rows,tiles,open=false){
+  const inside=(x,i)=>i===rows.length?open:!!rows[i]&&x>=rows[i][0]&&x<=rows[i][1]
+  rows.forEach(([l,r],i)=>{
+   for(let x=l;x<=r;x++){
+    const row=!inside(x,i-1)?0:!inside(x,i+1)?2:1
+    const [u,v,file='Route117']=tiles[3*row+(x===l?0:x===r?2:1)]
+    stamp(file,u,v,x,y+i)
+   }
+  })
+ }
+ const bank=[[42,3],[7,57,'Route120'],[5,23,'Route120'],[43,0],[44,0],[46,0],[42,4],[43,4],[44,4]]
+ patch(126,[[187,190],[186,191],[186,192],[187,192],[188,190]],bank)
+ patch(137,[[184,186],[183,186],[183,186]],bank,true)
+
+ // Repeat the red-roofed shelter and curve a dirt path toward the gate.
+ put(50,2,174,126,4,4)
+ const dirt=[[35,7],[36,7],[49,7],[33,13],[36,8],[35,11],[30,11],[31,11],[37,9]]
+ patch(130,[[175,178],[175,181],[177,184],[180,186],[183,187],[185,188],[187,189],[188,189],[188,189]],dirt)
+ for(let x=172;x<=177;x++)put(38,1,x,139)
+ for(const [x,y] of [[172,124],[173,124],[178,124],[183,124],[194,129],[178,137],[195,136]])put(38,1,x,y,1,2)
+ for(const [x,y] of [[181,124],[193,124],[172,131],[174,132],[193,134]])stamp('Route101',2,8,x,y,2,3)
+ const grass=[[179,127,3,2],[182,128,2,1],[180,129,2,1],
+  [193,132,3,2],[194,131,2,1],[173,136,4,2],[175,135,2,1],[180,138,2,2],
+  [181,137,2,1],[190,135,1,2],[191,136,1,1]]
+ for(const [x,y,w,h] of grass){
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++)put(40,0,x+i,y+j)
+ }
+ const flowers=[[173,128],[173,129],[174,130],[178,129],[178,128],[179,126],[183,129],[184,127],[185,127],
+  [186,125],[190,125],[191,125],[193,128],[193,129],[187,130],[186,131],[188,131],[190,131],
+  [174,135],[177,136],[179,138],[182,136],[182,138],[190,137],[192,136],[192,134],[194,137],
+  [193,138],[191,138],[187,132],[173,135],[182,130],[190,134],[178,133],[179,133],[183,135],[184,135],[187,138],[186,136]]
+ for(const [x,y] of flowers)put((x+y)%3?39:51,0,x,y)
+}
+
+export function dayCare(areas,surface){
+ const route=areas.find(a=>a.file==='Route117')
+ // Only the two joints cross into the original maps. Rebuild their
+ // animation patches along with the filled view, leaving raw maps intact.
+ for(const [a,x,y,first] of [[route,31,0,2],[areas.find(a=>a.file==='Route111'),0,138,1]]){
+  const w=a.w/16,h=a.h/16
+  function paint({tile}){
+   tile(a.file,0,0,0,0,w,h)
+   tile(route.file,31,first,x,y)
+   tile(route.file,31,2,x,y+1)
+  }
+  const layer=renderTerrain([route,a],[[0,0,w,h]],0,0,w,h,{paint,contains:()=>true})
+  surface.set(a,{...a,img:layer.img,patches:layer.patches})
+ }
+ // Keep the original event coordinates for the movement lookup. These
+ // three events only turn or step in place. Each copy has its own clock.
+ function guest(file,u,v,x,y){
+  const motionSource=areas.find(a=>a.file===file)
+  const o=motionSource.objects.find(o=>o.kind==='pokemon'&&o.x===u&&o.y===v)
+  return {motionSource,x:(x-u)*16,y:(y-v)*16,objects:[{...o,ordinary:true,opening:true}]}
+ }
+ const actors=[guest('FallarborTown',8,12,185,130),guest('MtChimney-Peak',30,5,179,131),guest('Route109',32,6,192,135)]
+ const area={file:'DayCare',name:'Pokémon Day Care',key:route.key,
+  x:yardWest*16,y:yardNorth*16,w:(200-yardWest)*16+8,h:(yardSouth+1-yardNorth)*16,
+  contains(u,v){
+   return v>=this.y&&v<this.y+this.h&&u>=this.x&&u<(v<yardBend*16?yardEast*16+8:this.x+this.w)
+  }}
+ return {area,actors,route}
+}
+
+// The headland ends at Route 114's river. Follow the bend into Route 113
+// on the east so the ash trees meet the field above the glass workshop.
+const fallarbor=(x,y)=>x>=30&&x<(y<-4?127:129)&&y>=-16&&y<16&&(y<0||x<40)
+
+function fallarborPlateau(at){
+ const ground=new Map(),trees=new Set()
+ const key=(x,y)=>256*y+x
+ const put=(x,y,u,v,name='Route114')=>ground.set(key(x,y),[name,u,v])
+ const field=(x,y)=>fallarbor(x,y)&&at(x,y)>2
+
+ // Continue the red cliffs where Route 114 and the town meet the atlas.
+ // Each row follows the original crest, lit edges, wall and bottom trim.
+ const pieces={
+  '+':[16,0],'-':[17,0],'*':[14,0,'FallarborTown'],'[':[16,1],']':[21,0],
+  '<':[17,1],'=':[18,1],'|':[19,0],'>':[19,1],'_':[8,5],'a':[13,1,'FallarborTown']
+ }
+ function wall(x,y,rows){
+  rows.forEach((row,j)=>{
+   for(let i=0;i<row.length;i++)if(row[i]!==' ')put(x+i,y+j,...pieces[row[i]])
+  })
+ }
+ wall(36,7,[
+  '+---',
+  '[<==',
+  '[|<=',
+  '[||<',
+  '[|||',
+  '[>||',
+  ' _>|',
+  '  [|',
+  '  [>'
+ ])
+ wall(58,-3,['+--*','[||]','[||]'])
+ wall(104,-7,[
+  '+---------*',
+  '[<========a',
+  '[|<======a|',
+  '[>======a||',
+  ' ______[|||',
+  '       [|||',
+  '       [|||'
+ ])
+
+ // Route 113's narrow side ledge runs from the beach to its pale ridge.
+ for(let y=-12;y<=-7;y++)put(126,y,55,y===-12?2:3,'Route113')
+ // Tree origins alternate by one tile each row. Overlapping crowns use
+ // Emerald's interior pieces, while exposed halves include their shadows.
+ function plant(x,y){
+  if((x+y)&1)return
+  for(let j=0;j<2;j++)for(let i=0;i<2;i++)
+   if(!field(x+i,y+j)||ground.has(key(x+i,y+j)))return
+  trees.add(key(x,y))
+ }
+ for(const [cx,cy,w,h] of [
+  [39,3,4,4],[42,-2,6,4],[47,-7,4,5],[50,-2,6,4],
+  [53,-5,6,3],[63,-6,4,3],[68,-7,6,4],[74,-8,4,2],
+  [78,-5,5,4],[83,-4,5,3],[92,-2,5,2],[99,-3,4,4],
+  [108,-10,5,3],[114,-11,6,4],[118,-6,5,5],[122,-2,7,4],[120,-10,6,5]
+ ]){
+  for(let y=cy-h;y<=cy+h;y++)for(let x=cx-w;x<=cx+w;x++)
+   if(((x-cx)/w)**2+((y-cy)/h)**2<=1)plant(x,y)
+ }
+ for(const [x,y] of [[34,6],[34,8],[33,9],[32,10],[34,10],[54,-2],
+  [57,-3],[72,-4],[76,-2],[90,-2],[101,-1],[108,-2],[106,-2],[107,-1]])plant(x,y)
+ for(let x=39;x<=53;x+=2)trees.add(key(x,-1))
+ for(let y=1;y<=5;y+=2)trees.add(key(39,y))
+ for(let x=117;x<128;x+=2)plant(x,-1)
+ // The original forests continue on the other side of the map boundary.
+ for(let x=40;x<=54;x+=2)trees.add(key(x,0))
+ for(let y=0;y<6;y+=2)trees.add(key(40,y))
+ for(let x=116;x<=126;x+=2)trees.add(key(x,0))
+ // Small sprouts in the open dust, using the same sparse cover as town.
+ for(const [x,y] of [[35,12],[58,-5],[68,-2],[69,-2],[71,-1],[101,-6],[104,-1],[110,-1]])
+  put(x,y,23,8)
+ for(let y=-16;y<16;y++)for(let x=30;x<129;x++){
+  if(!field(x,y))continue
+  const p=key(x,y)
+  const gray=x>=115
+  const upper=trees.has(p)||trees.has(p-1)
+  const lower=trees.has(p-256)||trees.has(p-257)
+  if(upper&&lower){
+   if(gray)put(x,y,18-(x&1),y&1,'Route113')
+   else put(x,y,x&1,y&1)
+  }else if(upper){
+   if(gray)put(x,y,trees.has(p)?16:76,trees.has(p)?0:1,'Route113')
+   else put(x,y,trees.has(p)?0:1,14,'Route113')
+  }else if(lower){
+   if(gray)put(x,y,trees.has(p-256)?16:76,trees.has(p-256)?1:0,'Route113')
+   else put(x,y,trees.has(p-256)?6:7,1)
+  }else if(!ground.has(p)){
+   if(gray)put(x,y,21,5,'Route113')
+   else put(x,y,22,0)
+  }
+ }
+ return (tile,x,y)=>{
+  tile(...ground.get(key(x,y)),x,y)
+  // Reassemble the 0x304 inside corner from the foot and side trims.
+  if(x===111&&y===-3){
+   tile('Route114',8,5,x,y,.5,.5)
+   tile('Route114',19.5,3,x+.5,y,.5,.5)
+  }
+ }
+}
+
+// Carry Route 114’s northern bank and low southern ledge to the sea.
+function addWestWater(stamp){
+ for(let x=34;x<38;x++)stamp('Route114',0,17,x,18)
+ stamp('Route109',26,28,34,19)
+ for(let x=35;x<38;x++)stamp('Route109',27,28,x,19)
+ for(let x=35;x<38;x++)stamp('MossdeepCity',52,4,x,20)
+ for(let x=35;x<38;x++)stamp('Route103',51,5,x,21)
+ for(let x=38;x<40;x++){
+  stamp('Route114',0,16,x,16,1,4)
+  stamp('Route103',51,5,x,20)
+ }
+ // The reverse edge meets the ash at the river bend. Both tips use
+ // only the dry frame of the Route 106 quadrant.
+ stamp('Route114',23,6,38,19)
+ stamp('Route106',40.5,12,37.5,19,.5,.5,false)
+ stamp('Route118',29,.5,37.5,19.5,.5,.5)
+ stamp('MossdeepCity',72.5,8,37.5,20,.5,.5)
+ stamp('Route106',40.5,12,34.5,20,.5,.5,false)
+ stamp('Route114',1,17,29,17,2,2)
+ stamp('Route114',1,17,24,15,2,2)
+}
+
+// The shore widens on the way out of Route 119. Before tracing the foam
+// and low ledges, lay out the inclusive sand spans from west to east.
+// Only the western beach extends out to the first two rows.
+function northMouth(levels,index){
+ const banks=[
+  [279,285],[279,285],
+  [282,289,304,308],[282,289,302,306],
+  [284,290,300,306],[284,290,300,305],
+  [286,292,300,305],[286,292,299,305],
+  [286,292,299,302],[287,293,299,302],
+  [290,293,299,300],[293,294,299,300]
+ ]
+ banks.forEach(([l,west,east=316,r=315],i)=>{
+  const y=i-14
+  // Turn the outer tips back into the existing coastline.
+  const left=y<-12?279:274,right=y<-10?308:y<-8?311:315
+  for(let x=274;x<=315;x++){
+   const sea=x<left||x>right||x>west&&x<east
+   levels[index(x,y)]=sea?0:(x<l||x>r?8:2)
+  }
+ })
+ // Rise into the two-tile channel between Route 119's original cliffs.
+ for(let y=-2;y<0;y++)for(let x=290;x<=302;x++)levels[index(x,y)]=x===296||x===297?0:4
+}
+
+function addRiver(stamp){
+ const bank=(u,v,x,y)=>stamp('Route119',u,v,x,y)
+ const beach=(u,v,x,y)=>stamp('Route118',u,v,x,y)
+ const sea=(x,y)=>bank(16,0,x,y)
+ // Taper the beaches into the original cut banks and finish the
+ // cropped tree crowns on the first row of Route 119.
+ for(let y=-2;y<0;y++){
+  bank(15,0,295,y)
+  bank(18,0,298,y)
+  sea(296,y);sea(297,y)
+ }
+ // The cut banks have diagonal tops where they rise out of the surf.
+ stamp('Route109',3,13,295,-2.5)
+ stamp('Route109',2,13,298,-2.5)
+ for(let x=292;x<=294;x++)stamp('Route103',51,5,x,-1)
+ // Route 118's rounded boulders, loose stones and offshore rocks.
+ for(const [x,y] of [[288,-8],[302,-10]])stamp('Route118',17,5,x,y,3,3)
+ for(const [x,y] of [[283,-13],[286,-11],[288,-9],[287,-7],[291,-6],[301,-8],[304,-11],[300,-6]])beach(17,8,x,y)
+ const rocks=[[276,-15],[279,-16],[285,-17],[288,-16],[292,-11],[298,-12],[303,-15],[306,-16],[310,-14]]
+ for(const [x,y] of rocks)stamp('Route118',24,3,x,y,2,2)
+ // Continue the western arm through forest, stepping down onto sand.
+ for(let x=271;x<280;x++){
+  if(x<=275)stamp('Route103',51,5,x,109)
+  bank(12,0,x,110)
+ }
+ for(let x=269;x<=270;x++)bank(12,0,x,113)
+ bank(12,1,271,111)
+ for(let x=272;x<280;x++){
+  bank(13,1,x,111)
+  if(x>=276)bank(11,15,x,114)
+ }
+ for(let y=112;y<119;y++){
+  const left=y<115?271:y<118?269:267
+  const right=y<114?280:y<116?275:274
+  for(let x=left+1;x<right;x++)sea(x,y)
+  if(y===114||y===116)stamp('Route109',2,13,right,y)
+  else if(y>=114)bank(18,0,right,y)
+  if(y===114||y===117){
+   bank(12,1,left-2,y)
+   bank(13,1,left-1,y)
+   bank(15,1,left,y)
+  }else bank(15,0,left,y)
+ }
+ // Follow the stepped sand shelf at Route 119 (13,102). End the tall
+ // wall on its sand-backed foot and continue the low ledge half a
+ // tile farther west. The surf turns half a tile below the last row.
+ stamp('Route119',12,1,264.5,119,2.5,1)
+ bank(13,103,267,119)
+ bank(14,102,268,119)
+ beach(20,2,264,120)
+ for(let x=265;x<=267;x++)beach(21,0,x,120)
+ beach(22,0,268,120)
+ stamp('Route118',22,0,268,121,1,.5)
+ beach(22,3,268,121.5)
+ for(let y=119;y<=121;y++)for(let x=269;x<=271;x++)sea(x,y)
+
+ // Return to the lit, low bank on the east. Route 109's half-tile
+ // sand offsets put the foam on the same column as the beach below.
+ stamp('Route109',26.5,28,272,119,2,1)
+ for(let y=119;y<=122;y++)beach(29,0,274,y)
+ for(let y=120;y<=122;y++)stamp('Route109',24.5,32,272,y,2,1)
+
+ // At the Route 118 border the native surf starts half a tile in.
+ // Cap both diagonals before the original trees and banks take over.
+ for(let y=137;y<=139;y++){
+  const k=y-137
+  stamp('Route109',29,28,260+k,y,1,.5)
+  if(k)stamp('Route109',27,28,259.5+k,y,.5,.5)
+  if(k<2)stamp('Route109',26,28,267-k,y,1,.5)
+ }
+ stamp('Route109',27,28,267,138,.5,.5)
+ stamp('MossdeepCity',46,7,258,137,.5,.5)
+ stamp('MossdeepCity',52,4,258.5,137,1,.5)
+ stamp('Route118',19,5,259.5,137,.5,.5)
+ stamp('LittlerootTown',10,0,258,137.5,1.5,.5)
+ stamp('Route118',5.5,.5,259.5,137.5,.5,.5)
+ stamp('MossdeepCity',46,7,259.5,138,.5,.5)
+ stamp('MossdeepCity',52,4,260,138,.5,.5)
+ stamp('Route118',19,5,260.5,138,.5,.5)
+ stamp('Route118',5,0,260,138.5,1,.5)
+ stamp('Route103',51,5,258,138)
+ stamp('Route103',51,5,259,138)
+ stamp('Route118',29,0,269.5,137,.5,1)
+ stamp('Route118',21,0,269,137,.5,1)
+ stamp('Route118',0,0,270,137)
+ stamp('MossdeepCity',72.5,8,269.5,138,.5,.5)
+ stamp('Route106',40.5,12,269,138,.5,.5,false)
+}
+
+function addEastWater(stamp){
+ const zone=(u,v,x,y,w,h)=>stamp('SafariZone',u,v,x,y,w,h)
+ const sea=(x,y)=>stamp('Route109',2,0,x,y)
+ // Finish the half crowns at the edges of both banks of the stream.
+ zone(118,30,524,10,1,14)
+ for(let y=10;y<=15;y++)zone(107,51,525,y)
+ zone(108,58,524,24)
+ zone(113,58,525,23,2,1)
+ zone(117,63,525,24,2,1)
+ zone(111,61,525,22,2,1)
+ zone(113,64,524,25,2,1)
+ zone(110,63,526,25)
+ zone(114,46,524,26,2,1)
+ zone(112,68,526,26)
+ zone(118,47,524,27,2,.5)
+ stamp('MossdeepCity',72.5,8,526,27,.5,.5)
+ // Lower outlet and flaring mouth. Route 109's two shore corners
+ // begin at 8px offsets, keeping their original animation quadrants.
+ zone(108,58,524,36)
+ zone(118,57,524,37,1,7)
+ zone(118,65,524,45,1,13)
+ for(let x=524;x<=529;x++)zone(113,64,x,44)
+ for(const x of [527,528,529,532,533])sea(x,45)
+ for(let x=531;x<=533;x++)sea(x,44)
+ zone(108,45,530,43)
+ zone(108,46,530,44)
+ zone(113,64,531,43)
+ stamp('Route109',29.5,35,532,43)
+ sea(533,43)
+ stamp('Route109',28.5,28,533,46)
+ // Close the last half of the palm-side surf and the opposite rock.
+ stamp('Route109',29.5,35,533,42.5,1,.5)
+ stamp('Route109',27,28,532.5,46,.5,.5)
+ stamp('Route119',15.5,1.5,531.5,43,.5,.5)
+ zone(113,65,525,45,2,2)
+ zone(117,63,525,47,2,1)
+ zone(113,65,530,45,2,2)
+ for(let x=527;x<=529;x++)zone(112,71,x,46)
+ for(let y=52;y<=56;y++)zone(107,51,525,y)
+}
+
+// Complete the water cutouts in the generated land only. All source
+// coordinates refer to intact, unflipped Emerald metatiles.
+const centralSeam=(x,y)=>
+ (x>=366&&x<398&&y>=100&&y<(x<379?108:105))||
+ (x>=246&&x<254&&y>=136&&y<140)||
+ (x>=258&&x<271&&y>=137&&y<140)
+function paintCentral(tile,x,y){
+ const stamp=(route,u,v)=>tile('Route'+route,u,v,x,y)
+ if(y<110){
+  // Route 120 lake. Close the irregular southern shore with the water
+  // and cliff tiles found beside the northern bridge on this route.
+  const bank=x<=372?100:x<=374?101:x<=376?102:x<=380?103:x<390?104:x<393?103:x<396?102:x<397?101:100
+  const west=[372,374,376,380].includes(x),east=[390,393,396,397].includes(x)
+  if(x===370&&y===100)stamp(110,34,23)
+  else if(x===371&&y===100)stamp(110,37,23)
+  else if(x<372)stamp(120,19,21)
+  else if(y<bank)stamp(120,11,13)
+  // Each sloped crest continues into a matching lower half.
+  else if(y===bank)stamp(120,west?20:east?18:19,20)
+  else if(y===bank+1&&(west||east))stamp(120,west?20:18,21)
+  else stamp(120,19,21)
+ }else if(x<254){
+  // Route 118's bluff continues north past the source rectangle.
+  if(y<=137)stamp(110,x===246?35:x===253?38:36,y-118)
+  else if(y===138&&x>=247&&x<253)stamp(110,x===247?34:x===252?37:35,21)
+  else stamp(118,x-240,0)
+ }else{
+  // Match the exact channel width at Route 118. Reuse its native surf
+  // cells so the game timer carries the foam across the join.
+  const shift=y-137
+  const left=259+shift,right=267-Math.min(1,shift)
+  if(x<left-1||x>right+3)stamp(118,0,0)
+  else if(x===left-1||x===right+3)stamp(118,x===left-1?5:29,0)
+  else if(x===left||x>right)stamp(118,21,0)
+  else if(x===left+1||x===right)stamp(118,x===left+1?22:26,0)
+  else stamp(118,23,0)
+ }
+}
+
+// Faraway starts inside a continuous grove. Tile 0xc6 is the crown
+// between two trees, 0x16 would draw a trunk across the join.
+const farJoin=(x,y)=>x>=290&&x<=312&&y===349
+// Continue Route 131's deep-water marking up to the cave entrance.
+const trench=(x,y)=>(y===258&&x>=527&&x<=535)||(y===259&&x>=524&&x<=542)
+// Complete the visible bottom halves (0x158/159) of the Frontier reef
+// with their native 0x150/151 upper halves from Route 105. The first
+// rock has its left half behind the tower.
+const eastSeam=(x,y)=>farJoin(x,y)||trench(x,y)||
+ (y===323&&(x===625||x>=628&&x<=665&&x%4<2))||
+ (x>=773&&x<=783&&y>=178&&y<=179)
+function paintEast(tile,x,y,g,atlas){
+ if(farJoin(x,y)){tile('Route103',51,6,x,y);return}
+ if(trench(x,y)){
+  const rim=!trench(x,y-1)||!trench(x-1,y)||!trench(x+1,y)
+  tile('Route131',rim?24:25,0,x,y)
+  return
+ }
+ if(y===323){
+  tile('Route105',7+x%2,0,x,y)
+  return
+ }
+ // The League ends at the window row. Extend the roof of the native
+ // orange arch at (24,19), with the same rocky ground behind the eaves.
+ const col=x-773, u=col<2?24+col:col>8?18+col:26
+ tile('EverGrandeCity',7,0,x,y)
+ const offset=(y-178)*16
+ for(let j=0;j<16;j++){
+  const k=offset+j
+  if(k<2)continue
+  const inset=k<9?16-k:1
+  const left=col===0?inset:0, width=col===0||col===10?16-inset:16
+  g.drawImage(atlas.EverGrandeCity,u*16+left,19*16+k,width,1,x*16+left,y*16+j,width,1)
+ }
+}
+
+// Route 115's western cliff ends on a concave surf tile. Carry its
+// sand two tiles west and turn the beach back towards the north coast.
+function paintNorthwestRim({tile,beach,ledge}){
+ const at=(x,y)=>x< -2||y<36||y>40?0:x>=0&&y>=38?3:1
+ for(let y=36;y<40;y++)for(let x=-2;x<0;x++){
+  beach(x,y,at)
+  ledge(x,y,at)
+ }
+ tile('Route115',1,17,-2,40,2,1)
+}
+
+function paintWestRim({tile,water,grass,rock,g,atlas}){
+ // Continue the staggered cliff west of the Devon building. Use the
+ // opposite bend and the foam under the forest on Route 104 to return.
+ const ledges=[
+  [154,-1],[157,-2],[159,-3],[163,-4],[165,-5],[166,-6],[169,-7],[173,-8],
+  [177,-7],[179,-6],[180,-5],[183,-4],[190,-5],[194,-6],[195,-7],[199,-8],
+  [201,-9],[206,-8],[208,-7],[209,-6],[213,-5],[214,-4],[216,-3],[218,0]
+ ]
+ const rim=y=>ledges.findLast(([v])=>v<=y)?.[1]??0
+ for(let y=140;y<240;y++){
+  const k=rim(y),prev=rim(y-1)
+  for(let x=-12;x<0;x++){
+   if(x<k)water(x,y)
+   else grass(x,y)
+  }
+  // Paint open water only on the outside. The inner bend uses 0x89
+  // so an animated column of sea cannot run down the middle of it.
+  if(k<prev)tile('Route109',2,13,k,y)
+  else if(k<0){
+   if(y<203&&k===prev)tile('RustboroCity',1,31,k,y)
+   else tile('Route104',4,k>prev?38:39,k,y)
+  }
+  if(k>prev){
+   if(y<203)tile('Route109',2,15,prev,y)
+   else tile('Route104',4,40,prev,y)
+   for(let x=prev+1;x<k;x++)tile('Route104',0,38,x,y)
+  }
+ }
+ // The foot of the southern cape narrows to the exact beach at x=0.
+ tile('Route109',26,28,-10,203)
+ for(let y=204;y<220;y++){
+  const k=rim(y),prev=rim(y-1),before=rim(y-2)
+  if(k>prev||prev<=before)tile('Route104',3,40,prev-1,y)
+  if(prev>before){
+   tile('Route104',3,41,before-1,y)
+   for(let x=before;x<prev-1;x++)tile('Route104',0,39,x,y)
+   tile('Route104',prev===0?0:3,39,prev-1,y)
+  }
+ }
+ // Keep the 2x2 crowns aligned with Rustboro's tree rows.
+ for(const [x,a,b] of [[-2,162,210],[-4,168,182],[-4,194,210],[-6,172,178],[-6,198,208]]){
+  for(let y=a;y<b;y+=2){
+   g.drawImage(y===a?atlas.LittlerootTown:atlas.Route101,0,y===a?284:28,32,4,x*16,y*16-4,32,4)
+   tile('Route101',2,11,x,y,2,2)
+  }
+ }
+ tile('Route103',51,5,-5,209)
+ for(let x=-5;x<0;x++){
+  const last=x===-5?212:x===-4?213:x===-3?215:217
+  for(let y=210;y<=last;y++)tile('Route104',x&1,y===last?37:y===210&&x>=-4?30:36,x,y)
+ }
+ for(const [x,y] of [[-9,156],[-7,159],[-11,175],[-8,185],[-11,188],[-12,201],[-9,217],[-6,223],[-3,226]])rock(x,y,true)
+}
+
+function paintEastRim({tile,water,rock}){
+ const city='EverGrandeCity'
+ for(let y=160;y<260;y++)for(let x=800;x<812;x++)water(x,y)
+ // Use the original sea-facing corner, wall, and foot from Ever Grande.
+ // Rows follow the existing diagonal terraces to their seaward ends.
+ const outline=[[180,1],[181,2],[183,3],[185,4],[187,5],[188,6],[197,7],[201,6],[202,5],[204,4],[206,5],[209,6],[211,7],[214,8],[217,9],[220,8],[222,7],[223,6],[225,5],[226,4],[227,3],[229,2],[231,1],[234,0]]
+ const end=y=>outline.findLast(a=>a[0]<=y)?.[1]??0
+ for(let y=180;y<=233;y++){
+  const w=end(y),first=end(y-1),next=end(y+1)
+  for(let i=0;i<w;i++){
+   const x=800+i
+   if(i===w-1)tile(city,...(w>first?[29,72]:w>next?[39,55]:[39,54]),x,y)
+   else tile(city,12,0,x,y)
+  }
+ }
+ // Continue the six stepped terraces where they meet the edge of the source map.
+ for(const start of [195,199,203,213,217,227]){
+  for(let i=0; i<10; i++){
+   const y=start+i+(start===213&&i>2?1:0)
+   if(i>=end(y)-1)break
+   tile(city,12,1,800+i,y)
+   if(i<end(y+1)-1)tile(city,11,1,800+i,y+1)
+  }
+ }
+ // Flower shelves. Stamp the upper bends and diagonal lower turns with
+ // Ever Grande's own corners so no turf butts against a sheer rock face.
+ function shelf(x,y,n){
+  tile(city,38,25,x+1,y-1,2,1)
+  tile(city,37,26,x,y,2,1)
+  tile(city,37,27,x,y+1,1,n)
+  tile(city,37,31,x,y+n+1,2,1)
+ }
+ shelf(801,189,3)
+ tile(city,38,32,802,194,2,1)
+ tile(city,39,33,803,195)
+ shelf(803,212,4)
+ rock(807,188,true)
+ rock(809,193,false)
+ rock(808,202,true)
+ rock(805,228,true)
+ rock(803,233,false)
+}
+
+// Move only the inner basin south, using three rows of the flat apron
+// below it. The forest, lower terraces and cable station stay in place.
+const craterDrop=3
+// The summit capture starts mid-tile. Each donor is [column, row, crop
+// in pixels]. Most rows start 8px early, a few on the west start 7px early.
+const rimTiles={
+ '.':[0,11],'/':[7,2,7],'_':[8,10],'\\':[9,10],
+ '(':[0,1,7],'=':[8,12],'L':[0,10],'J':[9,12],
+ '[':[11,8,7],']':[1,10],'a':[3,2,7],
+ W:[14,3,7],R:[25,2],D:[15,2],B:[18,2],'-':[19,2],
+ '~':[16,4],'*':[17,2]
+}
+// Source columns 7–29. The two open lava channels in the original
+// capture meet a stepped front (-), rounded corners (D,B) and side
+// walls (W,R). The last row joins the original basin below the rim.
+const craterRim=[
+ '.......................',
+ '........./______\\...../',
+ '......./__[====]__\\../a',
+ '...../__[=J----L=]__\\(.',
+ '..../_[=J-D~~~~B-L=]_a.',
+ '....[==WD~~*~~~*~BR/a(/'
+]
+const craterEdge=y=>y<23?97:y<26?94:y<35?92:y<40?93:y<43?94:y<46?96:y<48?99:102
+const crater=(x,y)=>y>=20&&y<50&&x>=craterEdge(y)&&
+ (x<128-Math.max(0,y-44)||y<=24&&x<148||y===25&&x===128)
+function paintCrater(peak,g,tile,x,y){
+ const u=x-91,v=y-22
+ const mt=(a,b)=>g.drawImage(peak,a*16,b*16,16,16,x*16,y*16,16,16)
+ const ground=()=>mt(16,18)
+ // The ridge bends down towards the east rim of the lava pool.
+ if(x>=121&&y<=26){
+  if(y<=22&&(x>=127&&x<130||x===139||x===140)){
+   if(y===20)mt(10,32)
+   else mt(y===21?11:34,34)
+   return
+  }
+  if(y===20){tile('Route113',18-x%2,1,x,y);return}
+  if(y<23){ground();return}
+  if(x<=125){
+   if(y===23){mt(x===124?25:22,21);return}
+   if(y===24){mt(x===124?25:22,22);return}
+   ground();return
+  }
+  const step=x>129&&x<135||x===140||x===141?24:23
+  if(y===step){mt(x===146?25:22,21);return}
+  if(y===step+1){mt(x===146?25:22,22);return}
+  if(y<step){ground();return}
+  if(x===127&&y===26){mt(9,9.5);return}
+  ground();return
+ }
+ if(y===20){tile('Route113',2+x%2,16,x,y);return}
+ if(y===21){tile('Route113',18-x%2,1,x,y);return}
+ if(x===craterEdge(y)){
+  mt(0,craterEdge(y+1)>x?22:18);return
+ }
+ if(v<craterRim.length&&u>=7&&u<=29){
+  const [a,b,crop=8]=rimTiles[craterRim[v][u-7]]
+  g.drawImage(peak,a*16,b*16-crop,16,16,x*16,y*16,16,16)
+  return
+ }
+ // Clear the old lip on the west and keep the approach from the
+ // eastern stair open as far as the trainers on the summit.
+ if(y===28&&u>=7&&u<=10){ground();return}
+ if(y>=27&&y<30&&u>=30&&u<=33){
+  if(y===29&&u===33)mt(9,9.5)
+  else ground()
+  return
+ }
+ if(u>=11&&u<=29&&v<=18){mt(u,v-craterDrop);return}
+ // The original south stairs lead to the station. With the station
+ // east of the crater here, close both stair treads with matching ledges.
+ if(x===116&&y>=43&&y<=44||x===111&&y===45){mt(22,y-22);return}
+ if(y<=44){mt(u,v);return}
+ if(y===45&&x<=120){mt(u,v);return}
+ if(y===46&&x>=110&&x<119){mt(22,21);return}
+ if(y===47&&x>=110&&x<119){mt(22,22);return}
+ const edge=48-(x<108||x>119?1:0)
+ if(y===edge){mt(1,21);return}
+ if(y===edge+1){mt(1,22);return}
+ if(y<47&&x<109){mt(u,v);return}
+ ground()
+}
+
+
+// The two warps are 25 tiles farther apart east-west on the continuous
+// atlas. Carry the last two ledges east to the Route 112 forest entrance.
+function jaggedPass(areas){
+ const src=file=>areas.find(a=>a.file===file).img
+ const jp=src('JaggedPass'),route=src('Route112'),peak=src('MtChimney-Peak')
+ const img=Object.assign(document.createElement('canvas'),{width:42*16,height:29*16})
+ const g=img.getContext('2d'),cells=new Set()
+ g.translate(-128*16,-37*16)
+ const stamp=(x,y,u,v,w=1,h=1,s=jp)=>{
+  g.drawImage(s,16*u,16*v,16*w,16*h,16*x,16*y,16*w,16*h)
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++)cells.add((y+j)*256+x+i)
+ }
+ // Preserve the entry stairs, ash grove and Magma Hideout.
+ stamp(133,37,6,6,18,16)
+ stamp(133,37,11,8,4)
+ stamp(145,37,11,8,6)
+ for(const x of [133,135,147,149])stamp(x,37,2,15,2,2)
+ // Close the ash trees that start on the station's last row.
+ for(const x of [133,134,135,136,137,138,139,142,143,144,147]){
+  stamp(x,37,11,34,1,1,peak)
+  stamp(x,38,34,34,1,1,peak)
+ }
+ stamp(133,39,11,8,4)
+ stamp(147,39,11,8,2)
+ stamp(133,40,8,9,2)
+ stamp(133,41,11,8,2)
+ for(const x of [145,146])stamp(x,37,34,34,1,1,peak)
+ stamp(148,37,11,8)
+ stamp(148,38,11,8)
+ stamp(132,42,5,11,1,3)
+ stamp(132,42,2,15,2)
+ stamp(131,45,4,14,2,8)
+ stamp(151,46,24,15,3,7)
+ // Lower ledges east of the cave.
+ stamp(131,53,4,22,20,7)
+ stamp(151,53,24,22,3,2)
+ stamp(154,52,0,0,6,3,route)
+ for(let x=154;x<160;x++)stamp(x,54,9,11,1,1,route)
+ stamp(151,55,9,20,9,2)
+ stamp(151,57,14,26,6,3)
+ stamp(149,55,12,20,2)
+ stamp(149,56,22,24,2,3)
+ stamp(157,57,11,20,3,3)
+ stamp(158,58,13,13,2)
+ stamp(158,59,12,20,2)
+ // Keep every walkable Route 112 cell intact.
+ stamp(160,58,8,30,9,8)
+ stamp(160,58,10,30,4)
+ stamp(161,60,10,30,1)
+ stamp(160,59,12,20,7)
+ stamp(160,58,8,28)
+ stamp(168,59,16,31,1)
+ stamp(160,60,10,30,1)
+ stamp(162,60,13,13,2)
+ stamp(160,62,7,33)
+
+ stamp(160,61,7,33)
+ const contains=(x,y)=>x>=128&&x<170&&y>=37&&y<66&&cells.has(Math.floor(y)*256+Math.floor(x))
+ return {img,x:128*16,y:37*16,w:img.width,h:img.height,patches:{},contains}
+}
+
+function mountPyre(route,exterior,peak){
+ const img=Object.assign(document.createElement('canvas'),{width:640,height:640})
+ const g=img.getContext('2d')
+ g.drawImage(route,0,0)
+ const mask=new Uint8Array(1600)
+ function stamp(src,u,v,w,h,x,y){
+  g.drawImage(src,16*u,16*v,16*w,16*h,16*x,16*y,16*w,16*h)
+  for(let j=y;j<y+h;j++)mask.fill(1,j*40+x,j*40+x+w)
+ }
+ const summit=(u,v,w,h,x=u-3,y=v+7)=>stamp(peak,u,v,w,h,x,y)
+ // Keep every original ocean and sea-facing tile of Route 122 intact.
+ summit(18,1,12,1)
+ summit(17,2,13,7)
+ summit(16,9,15,3)
+ summit(13,12,21,7)
+ // Match the native corners and both ends of each terrace.
+ const donors={
+  g:[19,2], L:[17,1],R:[29,1],l:[18,2],r:[28,2],
+  '(': [18,1], ')':[28,1],'-':[19,1], '[':[38,7],']':[36,7],
+  '<':[6,7], '=':[8,3], '>':[33,13], '.':[40,15],
+  a:[16,2],b:[30,2]
+ }
+ function row(x,y,line){
+  for(const [i,c] of [...line].entries())if(c!==' ')summit(...donors[c],1,1,x+i,y)
+ }
+ // Both upper grave plots share the same rise as the summit altar.
+ row(9,13,'(---)             (---)')
+ row(9,14,'l   r             l   r')
+ row(9,15,'l   r             l   r')
+ summit(10,4,3,2,10,14)
+ summit(34,4,3,2,28,14)
+ row(9,16,'lgggr             lgggr')
+ row(9,17,'lggg[             ]gggr')
+ row(9,18,'lgggg             ggggr')
+ row(9,19,'lb                   ar')
+ row(9,20,'L<                   >R')
+ row(9,21,'L[                   ]R')
+ row(9,22,'Lb                   aR')
+ row(9,23,'L<                   >R')
+ row(9,24,'L[                   ]R')
+ row(9,25,'L(l                 r)R')
+ row(9,26,'L<l                 r>R')
+ // Two halves of the exterior's grave row flank the summit's wider path.
+ stamp(exterior,14,11,5,1,14,26)
+ stamp(exterior,21,11,5,1,22,26)
+ summit(22,18,3,1,19,26)
+ summit(9,5,2,1,12,26)
+ summit(9,5,2,1,27,26)
+ row(11,27,'<=================>')
+ row(11,28,'.........')
+ row(23,28,'.>')
+ return {img,contains:(x,y)=>x>=0&&y>=0&&x<40&&y<40&&!!mask[Math.floor(y)*40+Math.floor(x)]}
+}
+
+// Open one passage through each rock barrier on the regional view.
+// Each stone covers 2 × 2 tiles. Some top halves include a riverbank.
+function openChannels(surface,areas){
+ function clear(file,rocks,u,v){
+  const route=areas.find(a=>a.file===file)
+  const w=route.w/16,h=route.h/16
+  function paint({tile}){
+   tile(file,0,0,0,0,w,h)
+   for(const [x,y,bank] of rocks)for(let i=0;i<2;i++){
+    const [a,b]=bank??[u,v]
+    tile(file,a,b,x+i,y)
+    tile(file,u,v,x+i,y+1)
+   }
+  }
+  const layer=renderTerrain([route],[[0,0,w,h]],0,0,w,h,{paint,contains:()=>true})
+  surface.set(route,{...route,img:layer.img,patches:layer.patches})
+ }
+ // Source and destination coordinates here are local to the same map.
+ clear('Route119',[[6,110]],16,0)
+ clear('Route118',[[22,4],[22,18]],23,0)
+ clear('Route114',[[5,16,[0,16]],[7,17]],0,17)
+ clear('SafariZone',[[111,64,[113,64]]],108,65)
+}
+
+// Sootopolis uses the complete 60 × 60 map with a wider limestone rim.
+// Each row in the profile gives the first y and inclusive west/east bounds.
+function sootopolis(route,city){
+ if(route.w!==1280||route.h!==1280||city.w!==960||city.h!==960)throw Error('Unexpected Sootopolis map dimensions')
+ const profile=[
+  [6,28,47],[7,21,56],[8,14,66],[9,11,69],[10,9,70],[13,8,71],
+  [16,8,72],[18,7,72],[20,6,73],[24,5,73],[27,5,74],[31,4,74],[34,4,75],[37,3,75],
+  [40,4,75],[42,5,75],[44,5,74],[49,6,74],[54,6,73],[57,7,73],[61,7,72],
+  [66,8,72],[68,9,71],[70,10,70],[71,14,66],[72,19,62],[73,25,57],[74,31,43]
+ ]
+ const rows=[]
+ for(let y=6;y<=74;y++)rows[y]=profile.findLast(([v])=>v<=y)
+ const inner=(x,y)=>x>=10&&x<70&&y>=10&&y<70
+ const land=(x,y)=>!!rows[y]&&x>=rows[y][1]&&x<=rows[y][2]
+ // Coordinates of the former 80 × 80 frame in Route 126. The city
+ // crosses into generated ocean to the west and south, clear of Sky Pillar.
+ const dx=-26,dy=14
+ const left=route.x/16+dx,top=route.y/16+dy
+ const extension=[]
+ const native=(x,y)=>x>=0&&x<80&&y>=0&&y<80
+ function paint({tile:draw}){
+  // The same stamps cross both borders. The route and the neighbouring
+  // ocean chunks each clip the pixels and 8px animation patches they own.
+  function tile(file,u,v,x,y,w=1,h=1){
+   if(x+dx+w>0&&y+dy<80)draw(file,u,v,x+dx,y+dy,w,h)
+   if(x+dx<0||y+dy+h>80)extension.push([file,u,v,left+x,top+y,w,h])
+  }
+  const put=(x,y,u,v,w=1,h=1)=>tile(route.file,u,v,x,y,w,h)
+  // Keep the headlands, sandbar and eastern reef where they meet
+  // Routes 124 and 127. Open the old crater and its submerged ledges.
+  draw(route.file,0,0,0,0,80,80)
+  for(const x of [7,8])draw(route.file,7,0,x,18)
+  const reef=[[23,43],[34,50],[36,53],[42,59],[60,61],[66,52],[74,54],[80,52]]
+  for(let y=19;y<80;y++){
+   // Follow the inner edge of the reef. Each step clears whole rocks.
+   const [,end]=reef.find(([limit])=>y<limit)
+   for(let x=0;x<end;x++)if(!land(x-dx,y-dy))draw(route.file,7,0,x,y)
+  }
+  // Complete the curve of the dive shelf outside the new rim.
+  function trench(runs,vertical=true){
+   for(const [a,b,l,h] of runs){
+    for(let i=a;i<=b;i++)for(let j=l;j<=h;j++){
+     const x=vertical?j:i,y=vertical?i:j
+     const cap=j===l||j===h||i===runs[0][0]||i===runs.at(-1)[1]
+     put(x,y,26,cap?1:2)
+    }
+   }
+  }
+  trench([[13,14,5,7],[15,16,4,7],[17,18,3,6],[19,20,2,5],[21,23,2,4],[24,27,1,3],[28,31,1,2]])
+  trench([[37,40,1,2],[41,45,1,3],[46,50,2,3],[51,55,2,4],[56,60,3,5],[61,64,3,4]])
+  trench([[18,21,76,78],[22,25,77,80],[26,33,78,82],[34,42,79,83],[43,48,78,82],
+   [49,52,77,81],[53,57,76,80],[58,61,75,78],[62,66,74,76]])
+  trench([[20,24,73,75],[25,29,74,76],[30,33,75,77],[34,49,76,77],
+   [50,54,75,77],[55,59,75,76],[60,63,74,76],[64,67,73,75],[68,70,72,74]],false)
+  for(const [x,y,w,h] of [
+   [2,32,2,2],[4,62,2,2],
+   [14,75,3,3],[42,78,2,2],[50,78,2,2]
+  ])put(x,y,x,y,w,h)
+  put(75,64,65,0,2,2)
+  put(76,32,75,32,2,2)
+  put(73,67,65,0,2,2)
+  put(71,70,65,0,2,2)
+  put(62,74,60,73,2,2)
+  put(2,21,65,0,2,2)
+  for(const [x,y] of [[4,12],[1,38],[1,51],[24,76],[67,72],[75,22],[75,57]])put(x,y,34,19,2,2)
+  // Match Route 126's outer surf, then its two limestone terraces. Each
+  // level uses the original convex and concave corners from the crater.
+  for(let y=6;y<=74;y++)for(let x=rows[y][1];x<=rows[y][2];x++){
+   if(inner(x,y))continue
+   const l=!land(x-1,y),r=!land(x+1,y),t=!land(x,y-1),b=!land(x,y+1)
+   if(t)put(x,y,l?36:r?48:37,34)
+   else if(b)put(x,y,l?25:r?60:57,l?50:r?51:57)
+   else if(l||r)put(x,y,l?25:60,l?42:43)
+   else if(!land(x-1,y+1))put(x,y,26,50)
+   else if(!land(x+1,y+1))put(x,y,59,51)
+   else put(x,y,25,22)
+  }
+  function tier(inside){
+   for(let y=6;y<=74;y++)for(let x=4;x<=75;x++){
+    if(inner(x,y)||!inside(x,y))continue
+    const l=!inside(x-1,y),r=!inside(x+1,y),t=!inside(x,y-1),b=!inside(x,y+1)
+    if(l||r||t||b)put(x,y,l?24:r?26:25,t?21:b?23:22)
+    else if(!inside(x-1,y-1))put(x,y,16,21)
+    else if(!inside(x+1,y-1))put(x,y,58,24)
+    else if(!inside(x-1,y+1))put(x,y,22,23)
+    else if(!inside(x+1,y+1))put(x,y,17,22)
+    else put(x,y,25,22)
+   }
+  }
+  const inset=(x,y,d)=>land(x-d,y)&&land(x+d,y)&&land(x,y-d)&&land(x,y+d)
+  tier((x,y)=>inset(x,y,1))
+  tier((x,y)=>inset(x,y,3))
+  // End the west guardrails one tile beyond the city capture.
+  for(const y of [20,31,38]){
+   tile(city.file,39,4,9,y)
+   if(y!==38)put(9,y+1,24,23)
+  }
+  tile(city.file,0,0,10,10,60,60)
+ }
+ const layer=renderTerrain([route,city],[[0,0,80,80]],0,0,80,80,{paint,contains:native})
+ // Frame the entire rim, including in portrait orientation.
+ const view={x:(left+2)*16,y:(top+4)*16,w:76*16,h:72*16,
+  contains:(u,v)=>land(Math.floor(u/16)-left,Math.floor(v/16)-top)}
+ // Extend Route 126's music to the sea on the far side of the crater.
+ const shelf=(x,y)=>x>=left-2&&x<left+80&&y>=top&&y<top+80&&
+  (x>=551||y<227) // Sky Pillar and the water alongside it stay separate.
+ const area={...route,img:layer.img,patches:layer.patches}
+ // Preserve local coordinates and movement graphs, translating only
+ // those swimmers whose paths would cross the new limestone rim.
+ const homes={'9,48':[-26,48],'51,65':[61,67],'15,66':[15,90],'7,66':[5,90]}
+ const swimmers=route.objects.map(o=>{
+  const [x,y]=homes[o.x+','+o.y]??[o.x,o.y]
+  return {file:route.file,x:route.x+(x-o.x)*16,y:route.y+(y-o.y)*16,objects:[o]}
+ })
+ return {view,swimmers,area,x:left+10,y:top+10,extension,city,shelf,route}
+}
+
+// A mountain view owns only its painted metatiles. Preserve native
+// coordinates for animation and keep each complete source map available.
+export function mountains(areas){
+ const find=file=>areas.find(a=>a.file===file)
+ const chimney=find('MtChimney-Peak'),pyre=find('MtPyre-Peak(2)'),jagged=find('JaggedPass')
+ const route112=find('Route112'),route122=find('Route122')
+ const route126=find('Route126'),city=find('SootopolisCity')
+ const caldera=sootopolis(route126,city)
+ const pass=jaggedPass(areas)
+ const island=mountPyre(route122.img,find('MtPyre-Peak(1)').img,pyre.img)
+ const slope=Object.assign(document.createElement('canvas'),{width:route112.w,height:route112.h})
+ const ctx=slope.getContext('2d')
+ ctx.drawImage(route112.img,0,0)
+ ctx.drawImage(pass.img,pass.x-route112.x,pass.y-route112.y)
+ const surface=new Map([[route112,{...route112,img:slope}],[route122,{...route122,img:island.img}]])
+ surface.set(route126,caldera.area)
+ openChannels(surface,areas)
+ const views=new Map([[city,caldera.view]])
+ function view(a,x,y,w,h,owns){
+  views.set(a,{x:x*16,y:y*16,w:w*16,h:h*16,contains:(u,v)=>owns(Math.floor(u/16),Math.floor(v/16))})
+ }
+ view(chimney,88,14,112,62,(x,y)=>!pass.contains(x,y)&&(crater(x,y)||summit(x,y)))
+ view(jagged,125,34,48,37,pass.contains)
+ view(pyre,420,100,40,40,(x,y)=>island.contains(x-420,y-100)||x===442&&y===129)
+ // Story actors appear only in All events. When two events occupy
+ // one tile, draw the first one instead of stacking their sprites.
+ const actors=[]
+ function project(a,x,y,keep){
+  const occupied=new Set()
+  const objects=a.objects.filter(o=>{
+   if(!keep(o))return false
+   const key=o.y*256+o.x
+   if(occupied.has(key))return false
+   occupied.add(key)
+   return true
+  })
+  actors.push({...a,x:x*16,y:y*16,objects})
+ }
+ // Keep the summit parties and the meteorite ledge together. The
+ // western path and the group below the steps retain their old anchors.
+ const onRim=o=>o.x>=11&&o.y<=16
+ project(chimney,91,22+craterDrop,onRim)
+ project(chimney,91,22,o=>o.y<22&&!onRim(o))
+ project(chimney,120,-5,o=>o.y>=25)
+ // The shortened lower bend replaces the camper's and item ball's tiles.
+ project(jagged,127,31,o=>!(o.x===16&&o.y===35||o.x===23&&o.y===24))
+ project(pyre,417,107,()=>true)
+ project(city,caldera.x,caldera.y,()=>true)
+ return {views,surface,actors,pass,caldera,swimmers:caldera.swimmers}
+}
+
+
+// The cable station retains the original alignment with Route 112.
+const toe=y=>Math.round(119+.038*(y-36)**2+1.6*wave(120,y))
+const summit=(x,y)=>x>=116&&x<160&&y>=20&&y<60&&x>=toe(y)
+function paintSummit(peak,g,tile,x,y){
+ const u=x-120,v=y+5
+ const mt=(a,b)=>g.drawImage(peak,a*16,b*16,16,16,x*16,y*16,16,16)
+ const rt=(a,b)=>tile('Route112',a,b,x,y)
+ const treeLine=u<13?24:Math.min(24,20+Math.floor(Math.abs(22-u)*.36))
+ if(y<treeLine){rt(0,0);return}
+ // Finish the ash trees with the summit's own trunk and ground shadow.
+ const endAsh=39+Math.round(.8*Math.sin(.63*x)+.3*Math.sin(1.7*x))
+ if(u>=30&&y===endAsh-1){mt(10,32);return}
+ if(u>=9&&y>=endAsh&&y<=endAsh+1){mt(y===endAsh?11:34,34);return}
+ if(u>=9&&v<=(u<15?40:44)&&y<endAsh){
+  // The cable leaves the peak at row 618 and Route 112 begins at 540.
+  // Preserve the wire's precise offset, leaving the surrounding grid intact.
+  const dy=v>=33&&v<=38?2:0
+  g.drawImage(peak,u*16,v*16-dy,16,16,x*16,y*16,16,16)
+  return
+ }
+ if(y<25){rt(0,y-20);return}
+ const green=54+Math.round(2*Math.sin(x*.67)+.5*wave(x,54))
+ if(x>=147&&y>=green){rt(0,0);return}
+ if(!summit(x-1,y)){mt(0,summit(x,y+1)?18:22);return}
+ if(!summit(x,y+2)&&summit(x,y+1)&&y<58){mt(1,21);return}
+ if(!summit(x,y+1)&&y<59){mt(1,22);return}
+ if(y===25){rt(0,5);return}
+ if(y>=36&&x>=129&&x<135&&y<endAsh){mt(16+(x&1),45);return}
+
+ if(x>=158&&y>=42&&y<54){rt(x-158,y-20);return}
+ const levels=[[123,31,40,43,44,43,43,42],[124,36,45,47,48,47,47,45],[128,44,50,51,52,51,50,49],[135,49,54,56,56,55,54,53]]
+ for(const [a,b,...p] of levels){
+  if(x<a)continue
+  const edge=u=>p[Math.max(0,Math.min(p.length-1,Math.floor((u-a)/6)))]
+  const end=edge(x)
+  if(x===a&&y>=b&&y<=end+1){mt(0,y===end?21:y===end+1?22:18);return}
+  if(edge(x-1)<end&&y===end){mt(0,21);return}
+  if(edge(x-1)<end&&y===end+1){mt(0,22);return}
+  if(edge(x+1)<end&&y===end){mt(19,23);return}
+  if(edge(x+1)<end&&y===end+1){mt(19,24);return}
+  if(y===end){mt(1,21);return}
+  if(y===end+1){mt(1,22);return}
+  if(edge(x-1)<end&&y<end&&y>=edge(x-1)){mt(0,18);return}
+  if(edge(x+1)<end&&y<end&&y>=edge(x+1)){mt(19,22);return}
+ }
+ for(const [l,t,w] of [[126,35,2],[127,37,2],[138,46,3],[149,45,3],[130,45,3]]){
+  if(x>=l&&x<l+w&&y>=t&&y<t+2){rt(9,10+y-t);return}
+ }
+ mt(16,18)
+}
+
+export function hoennTerrain(areas,peak,pass,caldera){
+ const width=800,height=416,north=-40
+ const index=(x,y)=>(y-north)*width+x
+ const blocked=new Uint8Array(width*(height-north))
+ function reserve(l,t,w,h){
+  for(let y=t;y<t+h;y++)blocked.fill(1,index(l,y),index(l+w,y))
+ }
+ for(const a of areas)reserve(a.x/16,a.y/16,a.w/16,a.h/16)
+ for(const rect of southwestBounds)reserve(...rect)
+ const vacant=(x,y)=>x>=0&&y>=north&&x<width&&y<height&&!blocked[index(x,y)]
+ const levels=new Uint8Array(width*(height-north)),heights=new Uint8Array(width*(height-north))
+ for(let y=north;y<height;y+=2)for(let x=0;x<width;x+=2){
+  if(!dry(x+1,y+1))continue
+  const h=relief(x+1,y+1)
+  for(const i of [0,1,width,width+1]){
+   levels[index(x,y)+i]=8
+   heights[index(x,y)+i]=h
+  }
+ }
+ northMouth(levels,index)
+ const at=(x,y)=>levels[index(Math.min(width-1,Math.max(0,x)),Math.min(height-1,Math.max(north,y)))]
+ for(let k=1;k<=4;k++)for(let y=north;y<height;y++)for(let x=0;x<width;x++){
+  if(at(x,y)===8&&Math.min(at(x-1,y),at(x+1,y),at(x,y-1),at(x,y+1))<k)levels[index(x,y)]=k
+ }
+ // Join Route 103's exact width and carry its banks upstream. Keep
+ // Meteor Falls' olive rock and Route 113's ash trees on the same ridge.
+ const meteor=(x,y)=>x<40&&y>=32&&y<=40&&x>=16||x<80&&y<101+Math.round(wave(x,y)*2)&&y>36&&x>=(y<40?18:y<80?16:0)||x>=80&&x<88+wave(x,y)*2&&y>46&&y<82
+ const ash=(x,y)=>x>=80&&x<126&&y>=18&&y<27+Math.round(wave(x,y)*2)
+ for(let y=north;y<height;y++)for(let x=0;x<width;x++){
+  const i=index(x,y)
+  if(y<0&&x<400){
+   if(x>=98&&x<240&&y>=-9+wave(x,y)){
+    const summit=-5+Math.round(2.5*Math.sin(x*.15)+wave(x,y))
+    heights[i]=y<=summit&&x>115?1:0
+   }
+  }
+  if(x>=400&&x<531&&y>=-40&&y<70){
+   heights[i]=0
+   if(y<=-20&&y>=-26+wave(x,y)&&x>=410&&x<526)heights[i]=1+Number(y<-23+wave(x,y)&&x<518)
+   if(x>=524&&y<6+wave(x,y)&&x<528)heights[i]=1
+  }
+  if(meteor(x,y))heights[i]=Math.max(1,heights[i])
+  if(x>=284&&x<318&&y>=336&&y<350){
+   if(x<290||x>=313)heights[i]=1
+   if(y>=348)levels[i]=x===284||x===317?Number(y===348):8
+  }
+  if(ash(x,y)||fallarbor(x,y))heights[i]=0
+  // Leave a wooded ravine between the two distinct rock palettes.
+  if(x>=40&&x<118&&y>=48&&y<120&&!meteor(x,y)){
+   for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){
+    if(meteor(x+u,y+v))heights[i]=0
+   }
+  }
+  if(x>=24&&x<40&&y>=356&&y<366){
+   if(x>=28&&y<364)heights[i]=1
+   if(x>=26&&x<28)levels[i]=x-25
+  }
+  // Match Route 123's tree line, the palm beach south of Route 107
+  // and the small bay at the southern edge of Route 118.
+  if(x>=406&&x<415&&y>=139&&y<=140){levels[i]=8;heights[i]=0}
+  if(x===415&&y>=138&&y<140)levels[i]=1
+  if(x>=80&&x<=88&&y>=379&&y<=381)levels[i]=2
+  if(x>=290&&x<=296&&y===159)levels[i]=0
+  if(x>=290&&x<=296&&y===160)levels[i]=1
+  if(x>=40&&x<80&&y>=356&&y<390&&levels[i])levels[i]=Math.min(2,levels[i])
+  if(x>=2&&x<16&&y>=37&&y<42)levels[i]=8
+  if(x>=16&&x<40&&y>=34&&y<40&&x>=18+Math.max(0,38-y))heights[i]=1
+  if(x>=240&&x<244&&y<134)heights[i]=Math.max(1,heights[i])
+  if(x>=196&&x<200&&y>=210&&y<218)levels[i]=0
+  if(x>=144&&x<146&&y>=212&&y<220){levels[i]=8;heights[i]=0}
+  if(x>=546&&x<554&&y>=65&&y<72)heights[i]=1
+  if(x>=464&&x<468&&y>=149&&y<158)levels[i]=8
+  if(y>=214&&y<222&&x>=140&&x<146)levels[i]=8
+  if(y>=212&&y<222&&x>=158&&x<166){levels[i]=8;heights[i]=1}
+  if(y>=218&&y<222&&x>=158&&x<200){levels[i]=8;heights[i]=1}
+  // Match Route 110's shoreline in the adjacent elevation samples.
+  if(y===218&&x>=196&&x<200)levels[i]=1
+  if(y===218&&x===200)levels[i]=0
+  if(x===200&&y>=219&&y<=223){heights[i]=1;levels[i]=8}
+  if(x>=168&&x<200&&y>=118&&y<140){
+   const edge=y<120?192:y<122?195:y<126?198:y<130?199:200
+   if(x<edge)heights[i]=0
+  }
+  if(x>=46&&x<80&&y>=114&&y<120)heights[i]=0
+  if(y>=158&&y<164&&x>=120&&x<200)heights[i]=0
+ }
+ const altitude=(x,y)=>at(x,y)>2?heights[index(x,y)]||0:0
+ // An Emerald cliff has separate faces on opposite sides. A one-cell
+ // spur cannot show both. Keep each tier only where it is supported
+ // by a complete 2×2 patch, reading the original heights throughout.
+ const trims=[]
+ for(let y=north+1;y<height-1;y++)for(let x=1;x<width-1;x++){
+  const i=index(x,y),z=heights[i]
+  if(!z||levels[i]<=2||blocked[i])continue
+  const w=altitude(x-1,y),e=altitude(x+1,y),n=altitude(x,y-1),s=altitude(x,y+1)
+  const support=Math.max(
+   Math.min(w,n,altitude(x-1,y-1)),Math.min(e,n,altitude(x+1,y-1)),
+   Math.min(w,s,altitude(x-1,y+1)),Math.min(e,s,altitude(x+1,y+1)))
+  if(support<z)trims.push([i,support])
+ }
+ for(const [i,z] of trims)heights[i]=z
+ const grove=(x,y)=>{
+  // Continue the line of trunks beside the Day Care fence on Route 117.
+  if(x>=158&&x<=170&&(y===139||y===140))return true
+  if(x>=170&&x<200&&y>=122&&y<140&&(x<=197||y>=137))return false
+  if(at(x,y)<3||altitude(x,y)||fallarbor(x,y)||gate(x,y)||gate(x,y-1)||gate(x,y-2))return false
+  if(x>=400&&x<=528&&y>=58&&y<=80&&Math.abs(wave(x,y))<1.6)return true
+  if(x>=290&&x<313&&y>=344&&y<=350)return true
+  if(x>=96&&x<120&&y>=224&&y<238&&Math.hypot((x-108)*.7,y-231)<4.8+.8*wave(x,y))return false
+  if(x>=2&&x<16&&y>=37&&y<=40||ash(x,y)||x>=120&&x<200&&y>=160&&y<163||x>=40&&x<120&&y>=226||x<146&&y>=216&&y<226||x<46&&y>=118&&y<=232)return true
+  const density=wave(x,y)+.8*Math.sin(.53*x-.47*y)+Math.sin(.067*x+.041*y)
+  return density>(x>277&&x<425&&y<158?-1.35:-.65)
+ }
+ const big=(x,y)=>x<146&&y>=102&&(x<120||y>177)||x>404&&y<80
+ const canopy=(x,y)=>!(x>=502&&x<512&&y>=68&&y<=70)&&big(x,y)&&grove(x,y)&&grove(x+1,y)&&grove(x,y+1)&&grove(x+1,y+1)
+ const cliffInside=[['Route110',34,21],['Route110',35,21],['Route110',37,21],
+  ['Route103',38,0],['Route103',39,0],['Route103',79,0],
+  ['Route103',40,0],['Route103',74,0],['Route103',47,0]]
+ const olive=[['Route114',22,38],['Route114',7,34],['Route114',11,34],
+  ['Route114',33,32],['Route114',0,23],['Route114',16,46],
+  ['Route114',22,39],['Route115',18,40],['Route114',23,39]]
+ const oliveInside=[[37,28],[1,27],[0,25],[37,29],[0,23],[0,26],[29,51],[31,51],[2,41]]
+ const shoal=(x,y)=>y===257&&(x>=526&&x<533||x>=536&&x<541)
+ const outcrop=(x,y)=>x>=318&&x<322&&y>=381&&y<391
+ const shop=(x,y)=>x>=503&&x<512&&y===69
+ // Close Lilycove's hideout with the submerged cliff and reef on
+ // Route 128. Parentheses are the submerged bends, < and > are
+ // exposed walls. The fifth row meets the original map at y=70.
+ const reefTiles={
+  A:[22,4],'-':[23,4],B:[28,4],a:[22,5],b:[28,5],L:[21,6],'.':[23,5],
+  '(':[24,5],')':[27,5],'=':[25,5],'~':[67,0],'+':[14,0],
+  '<':[13,1],'>':[15,0],R:[27,6]
+ }
+ const reefRows=[
+  '    A----B',
+  '   Aa(==)bB',
+  '  Aa(~++>)bB',
+  '  L(<+++>>)b--B',
+  ' A(<<+++>>R...bB'
+ ]
+ const hideout=(x,y)=>x>=544&&x<560&&y>=65&&y<70
+ const volcanic=(x,y)=>x>=129&&x<200&&y<0&&y>=-4+Math.round(wave(x,y))&&at(x,y)>2
+ const terrainTile=(x,y)=>pass.contains(x,y)||crater(x,y)||summit(x,y)||eastSeam(x,y)||centralSeam(x,y)||shop(x,y)||hideout(x,y)||volcanic(x,y)||outcrop(x,y)||shoal(x,y)||x>=608&&x<625&&y>=320&&y<324
+ const openSea=(x,y)=>!(x>=274&&x<=315&&y>=-18&&y<0)&&vacant(x,y)&&!at(x,y)&&!terrainTile(x,y)&&!caldera.shelf(x,y)
+ // Collect cross-chunk features once. Apply them after the forest pass
+ // so neither canopies nor surf patches can overwrite a bank.
+ const donors=[...areas,caldera.city]
+ const stamps=[...caldera.extension]
+ const stamp=(...args)=>stamps.push(args)
+ const paintFallarbor=fallarborPlateau(at)
+ addWestWater(stamp)
+ addRiver(stamp)
+ addEastWater(stamp)
+ for(let x=406;x<415;x++)stamp('Route103',51,5,x,139)
+ for(let x=80;x<88;x++)stamp('Route106',78,14,x,380)
+ // Round the cropped north bank of Route 103 where it meets the sand.
+ stamp('Route103',26,15,146,211.5)
+ stamp('Route103',43,18,157,211.5)
+ stamp('MossdeepCity',52,4,158,211.5,.5,.5)
+ // Bend the beach into Route 110.
+ stamp('MossdeepCity',72.5,8,199,218.5,.5,.5)
+ stamp('Route109',33,32.5,199.5,218.5,.5,.5)
+ // Stagger the rock faces into the north rows of Ever Grande and
+ // Faraway Island. The native maps start halfway down those walls.
+ function terrace(x,y,bottom,east=false){
+  stamp('Route110',east?37:34,21,x,y)
+  for(let v=y+1;v<=bottom;v++)stamp('Route103',east?79:38,0,x,v)
+ }
+ for(let i=0;i<5;i++){
+  terrace(761+i,178-i,179)
+  terrace(792+i,175+i,179,true)
+  terrace(285+i,348-i,349)
+  if(i<4)terrace(316-i,348-i,349,true)
+ }
+ stamp('Route103',38,0,760,179)
+ // Two generated shelves meet the water in the first source row of
+ // Route 128 and the last of Route 132. Close their half-tile edges.
+ stamp('Route118',20.5,2.5,758,219,.5,.5)
+ stamp('Route118',30.5,2.5,758.5,219,.5,.5)
+ stamp('Route118',30,2.5,759,219,1,.5)
+ stamp('Route109',27,35,758,219.5,2,.5)
+ stamp('Route109',26.5,28,466,300,1.5,.5)
+ // One last shelf seals the open east end of the League's cliff.
+ stamp('Route109',28.5,28,799,178)
+ stamp('Route109',32.5,32,799,179,1,.5)
+ stamp('Route110',4.5,59.5,799.5,179.5,.5,.5)
+ stamp('Route118',19,5,797,179)
+ stamp('Route103',37,0,284,349)
+ stamp('Route103',26,0,317,349)
+ paintDayCare(stamp)
+ // Round off the end of Route 131 where the cape turns toward the cave.
+ for(let x=514;x<522;x++){
+  stamp('Route131',0,10,x,258)
+  stamp('Route131',x===521?54:52,11,x,259)
+ }
+ // Extend Fortree's canopy with the city's tall and partially hidden
+ // palms. Both forms include the small trees in front of the trunk.
+ for(const [x,y] of [[325,-7],[355,25]])stamp('FortreeCity',12,6,x,y,3,4)
+ for(const [x,y] of [[343,-10],[334,21]])stamp('FortreeCity',14,16,x,y,3,3)
+ const terrain=[southwest(areas)]
+ const chunk=80
+ for(let top=north;top<height;top=top<0?0:top+chunk)for(let left=0;left<width;left+=chunk){
+  const right=left+chunk,bottom=top<0?0:Math.min(top+chunk,height)
+  const regions=[]
+  for(let y=top;y<bottom;y++){
+   let x=left
+   while(x<right){
+    if(!vacant(x,y)){x++;continue}
+    const start=x
+    while(x<right&&vacant(x,y))x++
+    regions.push([start,y,x-start,1])
+   }
+  }
+  if(!regions.length)continue
+  const contains=(x,y)=>x>=left&&x<right&&y>=top&&y<bottom&&vacant(Math.floor(x),Math.floor(y))
+  function paint({tile,water,grass,rock,beach,ledge,g,atlas}){
+   const cliff=[['Route110',35,18],['Route110',36,18],['Route110',38,18],
+    ['Route110',35,19],['Route103',39,0],['Route103',49,5],
+    ['Route110',33,24],['Route103',58,4],['Route103',49,6]]
+   const dice=(x,y)=>{const a=Math.sin(x*71.37+y*123.77)*42417;return a-Math.floor(a)}
+   for(const [l,y,w] of regions)for(let x=l;x<l+w;x++){
+    if(pass.contains(x,y)){
+     g.drawImage(pass.img,x*16-pass.x,y*16-pass.y,16,16,x*16,y*16,16,16)
+     continue
+    }
+    if(crater(x,y)){paintCrater(peak,g,tile,x,y);continue}
+    if(summit(x,y)){paintSummit(peak,g,tile,x,y);continue}
+    const h=at(x,y),z=altitude(x,y)
+    if(eastSeam(x,y)){paintEast(tile,x,y,g,atlas);continue}
+    if(centralSeam(x,y)){paintCentral(tile,x,y);continue}
+    if(gate(x,y)){
+     if(y<=63||y>=77){
+      const u=x-(y<=63?485:435)
+      if(y===77)tile('SafariZone',u===4?85:70+u,69,x,y)
+      else if(y>=62&&y<=63)tile('Route121',35+u,y-58,x,y)
+      else tile('Route121',35+u,y===61?3:1,x,y)
+     }else if(!gate(x,y-1)||!gate(x,y+1))tile('Route121',32,4,x,y)
+     else if(!gate(x-1,y)||!gate(x+1,y))grass(x,y)
+     else tile('SafariZone',57,74,x,y)
+     continue
+    }
+    // Continue the sand-rooted palms on Route 106 and Dewford.
+    if(x>=60&&x<80&&y>=380&&y<386&&h>1){
+     const base=380+Math.max(0,Math.round(1.1*Math.sin(x*.98)+.5*wave(x,y)))
+     if(y<=base){tile('Route106',78,y===base?14:13,x,y);continue}
+    }
+    if(x>=40&&x<60&&y>=360&&y<380&&h>1){
+     if(x>=56&&y>=374){
+      tile('Route106',78,y===379?14:y===374?15:13,x,y)
+      continue
+     }
+     let end=360+Math.round(3+2*wave(x*.8,1))
+     if(x>=47&&x<=52||x===56||x===59)end=359
+     if(x>=53&&x<=58)end=360+[4,3,2,-1,1,0][x-53]
+     if(y<=end){tile('Route106',78,13,x,y);continue}
+     if(y===end+1){tile('Route106',78,14,x,y);continue}
+     const crown=374-Math.round(wave(x,374))
+     if(x<60&&x>46&&y>=crown&&y<=378){
+      tile('Route106',78,y===crown?15:13,x,y)
+      continue
+     }
+     if(y===379&&x>46&&x<60){tile('Route106',78,14,x,y);continue}
+    }
+    if(shop(x,y)){
+     // Close the cropped store with its own steel trim.
+     g.save()
+     g.translate(x*16,(y+1)*16)
+     g.scale(1,-1)
+     const u=(x-480)*16
+     for(let j=0;j<3;j++)g.drawImage(atlas.LilycoveCity,u,16,16,4,0,j*4,16,4)
+     g.drawImage(atlas.LilycoveCity,u,108,16,4,0,12,16,4)
+     g.restore()
+     continue
+    }
+    if(hideout(x,y)){
+     const cell=reefTiles[reefRows[y-65][x-544]]
+     if(cell)tile('Route128',...cell,x,y)
+     else water(x,y)
+     continue
+    }
+    if(fallarbor(x,y)&&h>2){paintFallarbor(tile,x,y);continue}
+    if(volcanic(x,y)){
+     // Route 113's ash field begins east of the town's last red cliff.
+     if(!volcanic(x,y-1)&&dice(x,y)<.4)tile('Route113',24,4,x,y)
+     else tile('Route113',2+x%2,16+(y&1),x,y)
+     continue
+    }
+    if(shoal(x,y)){
+     // Close the cropped rock faces off Sky Pillar's southern shore.
+     if(x<533)tile('FarawayIsland_Entrance',x===526?0:x===532?33:2,x===532?19:38,x,y)
+     else tile('Route131',x-536+(x>=539?51:50),13,x,y)
+     continue
+    }
+    if(outcrop(x,y)){
+     const name='FarawayIsland_Entrance'
+     if(x===321&&y===381){
+      g.save()
+      g.translate((x+1)*16,y*16)
+      g.scale(-1,1)
+      g.drawImage(atlas[name],31*16,31*16,16,16,0,0,16,16)
+      g.restore()
+     }else if(x===321)tile(name,33,y===390?19:12,x,y)
+     else tile(name,33,y-350,x,y)
+     continue
+    }
+    if(terrainTile(x,y))continue
+    if(x===146&&y>=212&&y<220){tile('Route103',26,19,x,y);continue}
+    if(x===157&&y>=212&&y<220){tile('Route103',43,19,x,y);continue}
+    if(!h){water(x,y);continue}
+    if(h<=2){beach(x,y,at);ledge(x,y,at);continue}
+    if(z){
+     const u=altitude(x-1,y)<z?0:altitude(x+1,y)<z?2:1
+     const v=altitude(x,y-1)<z?0:altitude(x,y+1)<z?2:1
+     const j=v*3+u
+     // A tall ridge can end directly on turf. Choose the backing
+     // from the exposed neighbors, including on the higher tiers.
+     const interior=at(x-1,y)>2&&at(x+1,y)>2&&at(x,y-1)>2&&at(x,y+1)>2&&
+      (u===1||altitude(x+u-1,y)>0)&&(v===1||altitude(x,y+v-1)>0)
+     if(meteor(x,y)){
+      if(interior)tile('Route114',...oliveInside[j],x,y)
+      else tile(...olive[j],x,y)
+     }else if(!interior&&j===0&&fallarbor(x-1,y)){
+      // The first bend beyond the plateau uses Route 113’s ash backing.
+      tile('Route113',48,4,x,y)
+     }else tile(...(interior?cliffInside:cliff)[j],x,y)
+     continue
+    }
+    const trees=grove(x,y)
+    if(ash(x,y)){
+     const trunk=!ash(x,y+1)
+     tile('Route113',2+x%2,16+(y%2),x,y)
+     if(trunk)tile('Route113',18-x%2,1,x,y)
+    }else if(trees&&!big(x,y)){
+     const above=grove(x,y-1),below=grove(x,y+1)
+     if(!above&&!below){grass(x,y);continue}
+     const [u,v]=above?(below?[51,6]:[63,5]):(below?[51,5]:[63,5])
+     tile('Route103',u,v,x,y)
+    }else if(!trees&&dice(x,y)<.066&&!(y%2&&canopy(x&~1,y+1)))tile('LittlerootTown',0,8,x,y)
+    else if(!trees&&wave(x*.77,y*.66)>1.05)tile('Route101',2,2,x,y)
+    else grass(x,y)
+   }
+   // The Frontier exterior ends mid-facade. Turn the building's own
+   // cornice upward and use the steel trim to close the tower on the sea.
+   if(contains(608,320)){
+    g.save()
+    g.translate(608*16,324*16)
+    g.scale(1,-1)
+    g.drawImage(atlas.BattleFrontier,64*16,10*16,17*16,4*16,0,0,17*16,4*16)
+    g.restore()
+   }
+   for(let y=top;y<=bottom;y+=2)for(let x=left;x<right;x+=2){
+    if(y===bottom){
+     if(vacant(x,y)&&canopy(x,y)){
+      const above=canopy(x,y-2)
+      g.drawImage(above?atlas.Route101:atlas.LittlerootTown,0,above?28:284,32,4,x*16,y*16-4,32,4)
+     }
+     continue
+    }
+    if(!contains(x,y))continue
+    if(!at(x,y)){
+     if(dice(x,y)<.035&&wave(x,y)>1.25&&openSea(x,y)&&openSea(x+1,y)&&openSea(x,y+1)&&openSea(x+1,y+1))rock(x,y,dice(y,x)>.4)
+     continue
+    }
+    if(!canopy(x,y)||terrainTile(x,y))continue
+    const above=canopy(x,y-2)
+    g.drawImage(above?atlas.Route101:atlas.LittlerootTown,0,above?28:284,32,4,x*16,y*16-4,32,4)
+    g.drawImage(atlas.Route101,32,176,32,32,x*16,y*16,32,32)
+   }
+   for(const [file,u,v,x,y,w=1,h=1,animate] of stamps){
+    if(x<right&&x+w>left&&y<bottom&&y+h>top)tile(file,u,v,x,y,w,h,animate)
+   }
+  }
+  terrain.push(renderTerrain(donors,regions,left,top,right-left,bottom-top,{contains,paint}))
+ }
+ // Only extend the atlas where a cropped coast meets the open ocean.
+ function rim(x,y,w,h,paint){
+  terrain.push(renderTerrain(areas,[[x,y,w,h]],x,y,w,h,{paint,contains:(u,v)=>u>=x&&v>=y&&u<x+w&&v<y+h}))
+ }
+ rim(-2,36,2,5,paintNorthwestRim)
+ rim(-12,140,12,100,paintWestRim)
+ rim(800,160,12,100,paintEastRim)
+ return terrain
+}

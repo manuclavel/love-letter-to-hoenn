@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Love Letter to Hoenn · Hoenn atlas</title>
+<link rel="icon" href="/interface/nav.png">
+<link rel="stylesheet" href="/emerald.css">
+<style>
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+header,footer,.row,.tools,.instructions,.music,.location,.volume,.options{display:flex;align-items:center}
+header{padding:0 24px 12px;min-height:68px;justify-content:space-between;gap:12px}
+h1{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#view{position:absolute;left:50%;translate:-50% 0;width:224px;height:48px;background:url('/interface/full.png') center / 100%}
+#view.zoom{background-image:url('/interface/zoom.png')}
+header a{display:flex;align-items:center;gap:10px;font:32px/1 var(--small)}
+header a:hover{color:#ffee62}
+#scene{position:relative;touch-action:none;cursor:grab;overflow:hidden;background:#9cd5ff url('/interface/ocean.png') repeat;background-size:16px}
+#scene:active{cursor:grabbing}
+#world,#labels,#scene::after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#scene::after{content:"";box-sizing:border-box;border:12px solid transparent;border-image:url('/interface/frame.png') 8 stretch}
+#world{image-rendering:pixelated}
+.tag{position:absolute;translate:-50% -50%;white-space:nowrap;color:white;font:24px/1 var(--small);
+ font-palette:--dark;text-shadow:-1px 0 #29315a,1px 0 #29315a,0 -1px #29315a,0 1px #29315a,2px 2px #29315a}
+.tag.active{color:#ffee62}
+.tag.active::before{content:"";display:block;width:32px;height:32px;position:absolute;bottom:100%;left:50%;translate:-50% 2px;background:url('/interface/cursor.png') 0 0 / 32px 64px;animation:blink .6697s steps(2) infinite}
+@keyframes blink{to{background-position-y:-64px}}
+#sign{position:absolute;left:18px;top:14px;display:grid;place-items:center;width:192px;height:80px;text-align:center;padding:0 10px 6px;font:32px/1 var(--narrow);text-transform:uppercase;pointer-events:none;background-size:100% 100%}
+#sign.long{font-size:26px}
+#tooltip,#message{position:absolute;z-index:2;pointer-events:none;max-width:min(360px,92%);padding:2px 8px;font:32px/1 var(--small)}
+#tooltip:empty,#message:empty,#excursions:empty{display:none}
+#message{top:50%;left:50%;translate:-50% -50%}
+#excursions,#inspect{position:absolute;top:18px;left:50%;translate:-50% 0;max-width:90%;z-index:1}
+#excursions{display:flex;flex-wrap:wrap;width:max-content;justify-content:center;gap:4px}
+#inspect{left:auto;right:18px;translate:none;width:min(400px,60%)}
+footer{flex-direction:column;border-top:4px solid #52524a}
+.row,.tools{width:100%;padding-inline:22px;gap:20px;justify-content:space-between}
+.row{padding-block:8px;gap:32px}
+.music{gap:16px;flex:1;min-width:0}
+#play{min-width:122px;padding-block:4px;font-family:var(--font)}
+#track,#artist{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#artist,.volume,.location{font:32px/1 var(--small)}
+#artist{color:#526a6a}
+.song{min-width:0;line-height:.9}
+.volume,.location{gap:12px}
+#volume{width:min(12vw,158px)}
+#place{width:min(27vw,350px)}
+.tools{background:var(--teal) url('/interface/help-stripe.png') repeat-x top / 16px 32px;
+ color:white;font:32px/1 var(--small);font-palette:--dark;min-height:46px}
+.instructions,.options{gap:18px}
+.tools button,.tools select{border:none;background-color:transparent;padding:4px 0;color:inherit;font:inherit;font-palette:--dark;min-height:40px}
+.tools select{width:218px;padding-right:24px}
+.tools :is(button,select):hover,.tools #lines[aria-pressed=true]{color:#ffee62}
+.tools #fill[aria-pressed=false],.tools #motion[aria-pressed=false]{color:#fff6d5}
+#settings{display:none}
+@media(min-width:1560px){.tag{font-size:28px}.instructions,.options{gap:28px}}
+@media(max-width:1110px){
+ .tools,.row{padding-inline:12px;gap:10px}.options,.instructions{gap:11px}
+ .tools{font-size:28px}.tools select{width:188px}
+ #view{left:54%}.location span{display:none}
+}
+@media(max-width:1010px){
+ .tools{position:relative;font-size:32px}
+ .instructions{flex:1;gap:20px}
+ #settings{display:inline-flex}
+ .options{position:absolute;bottom:calc(100% + 4px);right:6px;z-index:4;display:none;
+  flex-direction:column;align-items:stretch;gap:4px;padding:8px;min-width:230px;
+  border:14px solid transparent;border-image:url('/interface/panel.png') 14 fill;color:var(--ink)}
+ #settings[aria-expanded=true]+.options{display:flex}
+ .options button,.tools .options select{justify-content:start;padding-left:22px;font-palette:normal;width:100%;font-size:32px}
+ .options :is(button,select):hover,.tools .options #lines[aria-pressed=true],.tools .options #fill[aria-pressed=false],.tools .options #motion[aria-pressed=false]{color:#b43118}
+ .options :is(button,select):hover{background-color:#fff6d5}
+ #view{display:none}
+ #play{min-width:104px;font-family:var(--small)}.music{gap:8px}
+ .volume span{display:none}
+ #scene:has(#excursions:not(:empty),#inspect:not([hidden])) #sign{display:none}
+}
+@media(max-width:700px){
+ header{padding:0 10px 10px;gap:4px;min-height:58px}
+ h1,header a{font:28px/1 var(--small);gap:4px}
+ .nav-device{zoom:.75}
+ .tools{font-size:26px;padding:2px 8px;gap:5px}
+ .instructions{justify-content:space-between;gap:4px}
+ .tools{gap:16px}
+ .tools button{gap:4px}
+ .volume span,.library-long{display:none}
+ .row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:6px 9px}
+ .music{grid-column:1/-1}
+ .song{font-size:28px}
+ #artist{font-size:26px}
+ #play{min-width:96px;font-size:28px}
+ #place{width:100%;font-size:28px}
+ #volume{width:23vw}
+ .location{min-width:0;grid-column:1;grid-row:2}
+ .tag{font-size:20px}
+ #sign{left:10px;top:10px;scale:.85;transform-origin:top left}
+ #excursions button{font-size:26px}
+ #excursions{max-width:calc(100% - 20px)}
+ #scene::after{border-width:8px}
+}
+@media(max-width:520px){
+ .tools,.tools button{font-size:24px}
+ .key-start{display:none}
+ #settings .key{display:none}
+ .instructions .zoom-label,.instructions #minus .key,.instructions #plus .key{display:none}
+ #minus::after{content:"Zoom −"}
+ #plus::after{content:"Zoom +"}
+ .instructions #fit .key{display:none}
+ .tools{gap:10px}
+ .tools .key{height:12px;width:22px}
+ .tools .key-b{width:12px}
+}
+@media(max-width:374px){
+ header h1,header a{font-size:24px}
+ .instructions .key{display:none}
+ .tools,.tools button{font-size:22px;gap:6px}
+}
+@media(max-height:520px){
+ header{min-height:36px;padding:0 10px 6px}header h1,header a{font-size:24px}
+ .nav-device{zoom:.55}#view{display:none}.row{display:flex;padding-block:1px}
+ #artist,.volume span,.location span{display:none}
+ #volume{width:min(17vw,126px)}
+ #play{min-width:76px;padding:0 6px;font-size:26px}
+ .song{font:26px/1 var(--small)}
+ .row{gap:6px;padding-inline:6px}
+ #place{width:30vw;font-size:24px}
+ .tools{min-height:36px}
+ .options{max-height:calc(100dvh - 60px);overflow-y:auto}
+}
+@media(max-height:520px) and (max-width:470px){
+ .row{display:grid}.song{font-size:24px}
+ #place{width:100%}#volume{width:25vw}
+}
+@media(prefers-reduced-motion:reduce){.tag.active::before{animation:none}}
+body.still .nav-device,body.still .tag.active::before{animation-play-state:paused}
+</style>
+<main>
+<header class="titlebar">
+ <h1><span class="nav-device" aria-hidden="true"></span>Love Letter to Hoenn</h1>
+ <div id="view" role="img" aria-label="Hoenn map"></div>
+ <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" id="library" aria-keyshortcuts="Enter"><i class="key key-start" aria-hidden="true"></i><span><span class="library-long">Music </span>Library</span></a>
+</header>
+<div id="scene">
+ <canvas id="world" aria-label="Interactive Hoenn map"></canvas>
+ <div id="labels" aria-hidden="true"></div>
+ <div id="sign" hidden aria-hidden="true"></div>
+ <div id="tooltip" class="window"></div>
+ <nav id="excursions" aria-label="Island destinations"></nav>
+ <select hidden id="inspect" aria-label="Inspect connection"><option value="">Inspect a join</option></select>
+ <div id="message" class="window" role="status"></div>
+</div>
+<footer>
+ <div class="row">
+  <div class="music">
+   <button id="play" class="action" aria-keyshortcuts="A" aria-label="Play"><i class="key key-a" aria-hidden="true"></i><span id="verb">Play</span></button>
+   <div class="song" aria-live="polite"><strong id="track"></strong><small id="artist"></small></div>
+  </div>
+  <label class="volume"><span>Volume</span><input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value=".45"></label>
+  <label class="location"><span>Location</span><select id="place" aria-label="Go to location"></select></label>
+ </div>
+ <div class="tools">
+  <div class="instructions">
+   <button id="minus" aria-label="Zoom out" aria-keyshortcuts="L"><i class="key key-l" aria-hidden="true"></i><span class="zoom-label">Zoom out</span></button>
+   <button id="plus" aria-label="Zoom in" aria-keyshortcuts="R"><i class="key key-r" aria-hidden="true"></i><span class="zoom-label">Zoom in</span></button>
+   <button id="fit" aria-keyshortcuts="B Escape"><i class="key key-b" aria-hidden="true"></i>Hoenn</button>
+   <button id="coast">Southwest</button>
+  </div>
+  <button id="settings" aria-expanded="false" aria-controls="options"><i class="key key-select" aria-hidden="true"></i>Options</button>
+  <div class="options" id="options">
+   <select id="objects" aria-label="Sprite layer">
+    <option value="opening">Sprites · Opening</option>
+    <option value="ordinary">Sprites · Everyday</option>
+    <option value="all">All events</option>
+    <option value="off">No sprites</option>
+   </select>
+   <button id="fill" aria-pressed="true">Hide custom fill</button>
+   <button id="motion" aria-pressed="false">Motion off</button>
+   <button id="lines" aria-pressed="false">Joins</button>
+  </div>
+ </div>
+</footer></main>
+<script type="module">
+import "/emerald.js"
+import {walker,landscape,alternateLayout,oceanTile,frameMs} from '/motion.js'
+import {hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,abandonedShip} from '/southwest.js'
+const el=id=>document.getElementById(id)
+const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
+const themes=await (await fetch('/interface/themes.json')).json()
+const world=await (await fetch('/world')).json()
+placeLandmarks(world)
+// The summit supplies the tower's roof and sprite without a separate view.
+const sourceMaps=[...world.areas,...world.extra]
+const extras=world.extra.filter(a=>!a.sourceOnly&&!a.regionalOnly)
+const areas=[...world.areas,...extras]
+const destinations=areas.filter(a=>a.position||a.parent||a.file==='SkyPillar(Exterior)')
+const city=areas.find(a=>a.file==='SootopolisCity')
+const tracks=await (await fetch('/join')).json()
+for(const [title,group] of [['Towns and cities',world.areas.filter(a=>!a.name.startsWith('Route')&&!destinations.includes(a))],['Islands and Sky Pillar',destinations],['Routes',world.areas.filter(a=>a.name.startsWith('Route'))],['Separate maps',extras.filter(a=>!a.parent)]]){
+ const opt=document.createElement('optgroup')
+ opt.label=title
+ for(const a of [...group].sort((a,b)=>a.name.localeCompare(b.name))){
+  const label=a===city?'Sootopolis City · Original':a.name
+  opt.append(new Option(label+(a.encounter?' · '+a.encounter:''),areas.indexOf(a)))
+ }
+ el('place').append(opt)
+}
+for(const a of sourceMaps){
+ a.img=new Image()
+ a.img.src='/'+a.file+'.png'
+}
+for(const a of areas){
+ a.tag=document.createElement('span')
+ a.tag.textContent=a.name
+ el('labels').append(a.tag)
+}
+await Promise.all(sourceMaps.map(a=>a.img.decode()))
+const route130=areas.find(a=>a.file==='Route130')
+const island=alternateLayout(route130,'MirageIsland')
+// The island is the permanent Route 130 layout. Keep both names in the
+// location menu and the original route ID for music and swimmer paths.
+if(island){
+ const group=el('place').querySelector('optgroup[label="Islands and Sky Pillar"]')
+ const name='Mirage Island'
+ const next=[...group.children].find(o=>name.localeCompare(o.text)<0)
+ group.insertBefore(new Option(name,'MirageIsland'),next??null)
+ route130.tag.textContent=name
+}
+const objects=await (await fetch('/objects')).json()
+const sheets=new Map()
+for(const a of sourceMaps){
+ a.objects=objects[a.file]??[]
+ for(const o of a.objects){
+  if(!sheets.has(o.asset)){
+   const image=new Image()
+   image.src='/sprites/'+o.asset
+   sheets.set(o.asset,image)
+  }
+  o.sheet=sheets.get(o.asset)
+ }
+}
+await Promise.all([...sheets.values()].map(s=>s.decode()))
+let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let clock=0,active=false
+// Flattened map captures already contain the canopy. Reveal its pixels
+// through the sprite, keeping the mask in map space even when facing right.
+const maskedSheets=new WeakMap()
+function spriteSheet(o,sprite){
+ if(!o.cover)return sprite.sheet
+ let sheets=maskedSheets.get(o)
+ if(!sheets)maskedSheets.set(o,sheets=[])
+ const side=Number(!!sprite.flip)
+ if(sheets[side])return sheets[side]
+ const canvas=document.createElement('canvas')
+ canvas.width=sprite.sheet.width
+ canvas.height=o.h
+ const ctx=canvas.getContext('2d')
+ ctx.drawImage(sprite.sheet,0,0)
+ for(let left=0;left<canvas.width;left+=o.w){
+  for(const [x,y,length] of o.cover){
+   ctx.clearRect(left+(side?o.w-x-length:x),o.h-16+y,length,1)
+  }
+ }
+ sheets[side]=canvas
+ return canvas
+}
+// Alternate story events can share a tile, including the two levels
+// of the Route 120 bridge. Prefer the visible everyday occupant.
+const combinedEvents=new WeakMap()
+function combined(objects){
+ if(combinedEvents.has(objects))return combinedEvents.get(objects)
+ const byTile=new Map()
+ const rank=o=>o.ordinary?3:o.opening?2:o.cover?0:1
+ for(const o of objects){
+  const key=o.x+','+o.y
+  if(!byTile.has(key)||rank(o)>rank(byTile.get(key)))byTile.set(key,o)
+ }
+ const events=[...byTile.values()]
+ combinedEvents.set(objects,events)
+ return events
+}
+const visible=[]
+function drawObjects(){
+ visible.length=0
+ const mode=el('objects').value
+ // In short landscape views a focused landmark can fit below the
+ // usual sprite cutoff. Keep its inhabitants visible at that scale.
+ if(mode==='off')return
+ const small=z>=.42?null:focusedTower()?[tower.actor]:focusedYard()?yardActors:null
+ if(z<.42&&!small)return
+ pen.imageSmoothingEnabled=false
+ const actorsOnMap=detail?[detail]:filled?withActors:world.areas
+ for(const a of small??actorsOnMap){
+  for(const o of mode==='all'?combined(a.objects):a.objects){
+   if(a===route130&&!island&&o.kind==='berry_trees')continue
+   if(mode!=='all'&&!o[mode])continue
+   const motion=moving?walker(a.motionSource??a,o,clock):null
+   const sprite=motion??o
+   const l=Math.round(x+(a.x+16*o.x+8+(motion?.dx??0)-o.w/2)*z)
+   // The stitched peak capture is cropped by eight pixels at the
+   // crater and nine at the station. Preserve actor coordinates for motion.
+   const crop=a.file==='MtChimney-Peak'?(o.y<20?8:9):0
+   const t=Math.round(y+(a.y+16*o.y+16+(motion?.dy??0)-o.h-crop)*z)
+   const w=Math.round(o.w*z),h=Math.round(o.h*z)
+   if(l+w<0||l>W||t+h<0||t>H)continue
+   if(motion)active=true
+   pen.save()
+   pen.translate(sprite.flip?l+w:l,t)
+   if(sprite.flip)pen.scale(-1,1)
+   pen.drawImage(spriteSheet(o,sprite),sprite.frame*o.w,0,o.w,o.h,0,0,w,h)
+   pen.restore()
+   visible.push({l,t,w,h,title:o.title})
+  }
+ }
+}
+el('objects').onchange=()=>{
+ el('tooltip').textContent=''
+ render()
+}
+// Map name signs follow sMapSectionToThemeId, including the sea routes.
+const sign=el('sign')
+let hover=-1
+function updateSign(){
+ const id=hover>=0?hover:selected
+ const a=areas[id]
+ const view=onMap(a),b=view||bounds(a)
+ const inView=detail?detail===a:(view||world.areas.includes(a)||filled&&landmarkRoutes.has(a))&&x+b.x*z<W&&x+(b.x+b.w)*z>0&&y+b.y*z<H&&y+(b.y+b.h)*z>0
+ sign.hidden=hover<0&&(!inView||!detail&&z<=min*1.3)
+ if(sign.hidden)return
+ const name=view?mountainName(a):views.has(a)||landmarkRoutes.has(a)?a.name:a.tag.textContent.split(' · ')[0]
+ if(sign.textContent===name)return
+ const section=name.toLowerCase().replace(/[^a-z0-9]/g,'')
+ const theme=themes[section]||themes[a.file.toLowerCase().replace(/[^a-z0-9]/g,'')]||'wood'
+ sign.style.backgroundImage='url(/interface/sign-'+theme+'.png)'
+ sign.textContent=name
+ sign.classList.toggle('long',name.length>15)
+}
+const ocean=oceanTile(world.areas)
+const tower=skyPillar(sourceMaps)
+const bounds=a=>filled&&a===tower.island?tower.view:filled&&a===ship.area?ship.view:a
+const focusedTower=()=>filled&&!detail&&areas[selected]===tower.island&&z>=.16
+const {views,surface,actors,pass,caldera,swimmers}=mountains(areas)
+const yard=dayCare(areas,surface)
+const ship=abandonedShip(sourceMaps)
+const nursery=yard.area
+const landmarkRoutes=new Map([[ship.area,ship.route],[nursery,yard.route]])
+const yardActors=[yard.route,...yard.actors]
+const focusedYard=()=>filled&&!detail&&areas[selected]===nursery&&z>=.25
+const landmarks=document.createElement('optgroup')
+landmarks.label='Landmarks'
+for(const a of landmarkRoutes.keys()){
+ a.tag=document.createElement('span')
+ a.tag.textContent=a===nursery?'Day Care':a.name
+ el('labels').append(a.tag)
+ landmarks.append(new Option(a.name,areas.push(a)-1))
+}
+const terrain=hoennTerrain(world.areas,world.extra.find(a=>a.file==='MtChimney-Peak').img,pass,caldera)
+const regionLayers=[...terrain,...world.areas,ship.layer,tower.model]
+const regionalFiles={Sootopolis:city.file,SootopolisCity:city.file,MtChimney:'MtChimney-Peak',ChimneyCrater:'MtChimney-Peak',MtPyre:'MtPyre-Peak(2)',JaggedPass:'JaggedPass'}
+const peaks=document.createElement('optgroup')
+peaks.label='Mountains on the map'
+const mountainName=a=>a.file==='MtPyre-Peak(2)'?'Mt. Pyre':a.name
+for(const a of views.keys())if(a!==city)peaks.append(new Option(mountainName(a),'mountain:'+areas.indexOf(a)))
+const cityEntry=new Option(city.name,'city')
+function showRegionalOptions(show){
+ if(!show){peaks.remove();landmarks.remove();cityEntry.remove();return}
+ el('place').insertBefore(landmarks,el('place').querySelector('optgroup[label="Routes"]'))
+ const towns=el('place').querySelector('optgroup[label="Towns and cities"]')
+ const next=[...towns.children].find(o=>city.name.localeCompare(o.text)<0)
+ towns.insertBefore(cityEntry,next||null)
+ el('place').insertBefore(peaks,el('place').querySelector('optgroup[label="Separate maps"]'))
+}
+showRegionalOptions(true)
+let filled=true
+const onMap=a=>filled&&!detail&&views.get(a)
+const mappedValue=a=>a===city?'city':'mountain:'+areas.indexOf(a)
+const withActors=[...world.areas.filter(a=>a.file!=='Route126'),...swimmers,...actors,tower.actor,...yard.actors]
+const inspect=el('inspect')
+world.joins.forEach(([, , , ,a,b],i)=>inspect.add(new Option(a+' / '+b,i)))
+inspect.onchange=()=>{
+ if(inspect.value==='')return
+ const [u,v,w,h]=world.joins[+inspect.value]
+ const s=Math.min(W/(w+200),H/(h+200),3)
+ move(W/2-(u+w/2)*s,H/2-(v+h/2)*s,s)
+}
+let seams=false,detail=null,trackKey=areas[0].key
+const north=Math.min(...terrain.map(a=>a.y))
+// Extend Emerald's ocean behind the atlas when the screen is wider or
+// taller than the map. Separate views retain the PokéNav sea backdrop.
+const waves=pen.createPattern(ocean.img,'repeat')
+let liveWaves,waveTick
+const oceanEdge=Math.max(...world.areas.map(a=>a.x+a.w))
+const west=Math.min(...terrain.map(a=>a.x)),east=Math.max(...terrain.map(a=>a.x+a.w))
+const MW=east-west,MH=Math.max(...terrain.map(a=>a.y+a.h),...world.areas.map(a=>a.y+a.h))
+function draw(){
+ active=false
+ const ratio=canvas.width/W,vertical=canvas.height/H
+ pen.setTransform(ratio,0,0,vertical,0,0)
+ pen.clearRect(0,0,W,H)
+ pen.imageSmoothingEnabled=z<.5
+ for(const a of detail?[detail]:filled?regionLayers:world.areas){
+  const l=Math.round((x+a.x*z)*ratio)/ratio,t=Math.round((y+a.y*z)*vertical)/vertical
+  const r=Math.round((x+(a.x+a.w)*z)*ratio)/ratio,b=Math.round((y+(a.y+a.h)*z)*vertical)/vertical
+  if(r>0&&b>0&&l<W&&t<H){
+   const sourceMap=a===route130&&island?island:(filled&&!detail&&surface.get(a))||a
+   const layer=moving&&z>=.14&&landscape(sourceMap,clock)
+   if(layer)active=true
+   const source=layer||sourceMap.img
+   pen.drawImage(source,l,t,r-l,b-t)
+   // A resampled hole in a chunk can round a pixel wider than the map
+   // inside it. Extend only the four edge pixels behind transparent gaps.
+   if(filled&&!detail&&a.file&&z%1){
+    const dx=1/ratio,dy=1/vertical
+    pen.globalCompositeOperation='destination-over'
+    pen.drawImage(source,0,0,1,a.h,l-dx,t,dx,b-t)
+    pen.drawImage(source,a.w-1,0,1,a.h,r,t,dx,b-t)
+    pen.drawImage(source,0,0,a.w,1,l,t-dy,r-l,dy)
+    pen.drawImage(source,0,a.h-1,a.w,1,l,b,r-l,dy)
+    pen.globalCompositeOperation='source-over'
+   }
+  }
+ }
+ if(filled&&!detail&&(x>0||y+north*z>0||x+oceanEdge*z<W||y+MH*z<H)){
+  let pattern=waves
+  if(moving&&z>=.14){
+   // General_Water advances every 16 GBA ticks starting on tick 1.
+   const phase=Math.floor(clock/frameMs-1/16)
+   if(waveTick!==phase){
+    liveWaves=pen.createPattern(landscape(ocean,clock),'repeat')
+    waveTick=phase
+   }
+   pattern=liveWaves
+   active=true
+  }
+  pattern.setTransform(new DOMMatrix().translate(x,y).scale(z))
+  pen.imageSmoothingEnabled=z<.5
+  pen.fillStyle=pattern
+  pen.globalCompositeOperation='destination-over'
+  pen.fillRect(0,0,W,H)
+  pen.globalCompositeOperation='source-over'
+ }
+ drawObjects()
+ if(seams&&!detail){
+  pen.strokeStyle='#ff4933';pen.lineWidth=2
+  for(const [u,v,w,h] of world.joins){
+   pen.beginPath();pen.moveTo(x+u*z,y+v*z);pen.lineTo(x+(u+w)*z,y+(v+h)*z);pen.stroke()
+  }
+ }
+}
+let x,y,z,min,W,H,selected=0,animation
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
+const labelHits=[]
+function render(){
+ draw()
+ el('view').classList.toggle('zoom',!!detail||z>min*1.05)
+ updateSign()
+ labelHits.length=0
+ const placed=[]
+ const order=[areas[selected],...areas.filter(a=>!a.name.startsWith('Route')),...world.areas.filter(a=>a.name.startsWith('Route'))]
+ for(const a of areas)a.tag.hidden=true
+ for(const a of new Set(order)){
+  const view=onMap(a),b=view||bounds(a)
+  if(detail?a!==detail:world.extra.includes(a)&&!view)continue
+  if(!detail&&filled&&(a.file==='Route122'||a.file==='Route126'))continue
+  if(landmarkRoutes.has(a)&&(!filled||z>.68||z<.22&&areas[selected]!==a))continue
+  if(a===nursery&&focusedYard())continue
+  if(views.has(a))a.tag.textContent=view?mountainName(a):a.name
+  const i=areas.indexOf(a)
+
+  const left=x+(b.x+b.w/2)*z,top=y+(b.y+b.h/2)*z
+  a.tag.className='tag'+(i===selected?' active':'')
+  const half=a.tag.textContent.length*(W>=1560?4.8:W>700?4.15:3.6)+6
+  if((a.encounter||i===selected)&&z>=.42)continue
+  if(a===tower.island&&focusedTower())continue
+  if(z>.85&&visible.some(o=>Math.abs(o.l+o.w/2-left)<half+o.w/2&&Math.abs(o.t+o.h/2-top)<16+o.h/2))continue
+  if(left<half||left>W-half||top<18||top>H-(i===selected?40:18)||z*Math.min(b.w,b.h)>Math.min(H,W)*.72)continue
+  if(i!==selected&&((a.tag.textContent.startsWith('Route')&&z<.24)||placed.some(([u,v,r])=>Math.abs(u-left)<r+half&&Math.abs(v-top)<32)))continue
+  const labelY=top+(i===selected?24:0)
+  placed.push([left,labelY,half])
+  if(i===selected)placed.push([left,top,18])
+  labelHits.push({left,top:labelY,half,i})
+  a.tag.hidden=false
+  a.tag.style.left=Math.round(left)+'px'
+  a.tag.style.top=Math.round(labelY)+'px'
+ }
+}
+function move(X,Y,Z){
+ cancelAnimationFrame(animation)
+ hover=-1
+ const from=[x,y,z],t0=performance.now()
+ function tick(t){
+  const u=matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp((t-t0)/620,0,1)
+  const f=u*u*(3-2*u)
+  ;[x,y,z]=[X,Y,Z].map((v,i)=>from[i]+(v-from[i])*f)
+  render()
+  if(u<1)animation=requestAnimationFrame(tick)
+ }
+ animation=requestAnimationFrame(tick)
+}
+function fit(){
+ el('excursions').replaceChildren()
+ cancelAnimationFrame(animation)
+ detail=null
+ el('lines').disabled=false;inspect.hidden=!seams;inspect.value=''
+ el('tooltip').textContent=''
+ W=scene.clientWidth;H=scene.clientHeight
+ canvas.width=Math.round(W*devicePixelRatio);canvas.height=Math.round(H*devicePixelRatio)
+ z=min=Math.min((W-24)/MW,Math.max(60,H-26)/(MH-north))
+ x=(W-(east+west)*z)/2;y=(H-(MH+north)*z)/2
+ hover=-1
+ if(onMap(areas[selected]))el("place").value=mappedValue(areas[selected])
+ render()
+}
+function adjust(cx,cy,f,dx=0,dy=0){
+ cancelAnimationFrame(animation)
+ hover=-1
+ const next=clamp(z*f,min,8)
+ if(!detail&&f<1&&next===min){fit();return}
+ x=clamp(cx-(cx-x)*next/z+dx,40-(detail?.w??east)*next,W-40-(detail?0:west*next))
+ y=clamp(cy-(cy-y)*next/z+dy,40-(detail?.h??MH)*next,H-40-(detail?0:north*next))
+ z=next;render()
+}
+function focusScale(a){
+ if(a===nursery)return Math.min(W/a.w,H/a.h)*.82
+ if(a===tower.view||a===ship.view)return Math.min(W/a.w,H/a.h)*.92
+ return Math.min(W/a.w,(H-55)/a.h)*(a.file==='FarawayIsland_Entrance' ? .64 : .9)
+}
+function centerOn(a,s){
+ const offset=a.file==='FarawayIsland_Entrance'?112:0
+ move(W/2-(a.x+a.w/2)*s,H/2-(a.y+a.h/2-offset)*s,s)
+}
+function choose(i,u=0,mapped=false){
+ selected=i
+ hover=-1
+ const a=areas[i],view=mapped&&filled&&views.get(a),b=view||bounds(a),s=focusScale(b)
+ trackKey=a.file==='Route118'&&u-a.x>=384?world.east:a.key
+ el('tooltip').textContent=''
+ if(!view&&world.extra.includes(a)){
+  cancelAnimationFrame(animation)
+  detail=a;z=min=s;x=(W-a.w*s)/2;y=(H-a.h*s)/2
+  el('lines').disabled=true;inspect.hidden=true
+  render()
+ }else{
+ if(detail)fit()
+ centerOn(b,s)
+ }
+ info();music(true)
+}
+function excursions(a){
+ const nav=el('excursions')
+ nav.replaceChildren()
+ const root=a.parent||a.file
+ for(const target of destinations){
+  if(target===a||(target.parent||target.file)!==root)continue
+  const button=document.createElement('button')
+  button.textContent=target.file===root?'← '+target.name:target.name.split(' · ').at(-1)+' · '+target.encounter
+  button.onclick=()=>choose(areas.indexOf(target))
+  nav.append(button)
+ }
+}
+function info(){
+ const a=areas[selected],t=tracks[trackKey]
+ el('place').value=a===route130&&island?'MirageIsland':onMap(a)?mappedValue(a):selected
+ excursions(a)
+ el('track').textContent=t?.title??(trackKey==='FRLG-1-61'?'Sevii Islands':trackKey==='FRLG-1-30'?'Mt. Moon':'Birth Island')
+ el('artist').textContent=t?.artist??(trackKey?'Recording unavailable':'No background music')
+ el('play').disabled=!t
+ if(!t)music(false)
+}
+function hit(px,py){
+ const u=(px-x)/z,v=(py-y)/z
+ if(detail)return u>=0&&v>=0&&u<detail.w&&v<detail.h?areas.indexOf(detail):-1
+ if(filled)for(const a of landmarkRoutes.keys())if(a.contains(u,v))return areas.indexOf(a)
+ if(filled)for(const [a,view] of views)if(view.contains(u,v))return areas.indexOf(a)
+ if(filled&&tower.contains(u,v))return areas.indexOf(tower.island)
+ if(filled&&caldera.shelf(u/16,v/16))return areas.indexOf(caldera.route)
+ return world.areas.findIndex(a=>u>=a.x&&u<a.x+a.w&&v>=a.y&&v<a.y+a.h)
+}
+function pointerHit(px,py){
+ const label=labelHits.find(t=>Math.abs(t.left-px)<t.half&&Math.abs(t.top-py)<12)
+ return label?.i??hit(px,py)
+}
+const pts=new Map()
+let down,drag
+function pos(e){const r=scene.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function gesture(){
+ const [a,b=a]=pts.values()
+ return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]
+}
+scene.onpointerdown=e=>{
+ if(e.target.closest('button,select,#excursions')||e.button!==0)return
+ cancelAnimationFrame(animation)
+ scene.setPointerCapture(e.pointerId)
+ pts.set(e.pointerId,pos(e));down=pos(e);drag=pts.size>1
+}
+scene.onpointermove=e=>{
+ const p=pos(e)
+ if(!pts.has(e.pointerId)){
+  const i=e.target.closest('button,select,#excursions')?-1:pointerHit(...p),tip=el('tooltip')
+  if(i!==hover){hover=i;updateSign()}
+  scene.style.cursor=i>=0?'pointer':'grab'
+  const items=visible.filter(o=>p[0]>=o.l&&p[0]<o.l+o.w&&p[1]>=o.t&&p[1]<o.t+o.h)
+  tip.textContent=items.map(o=>o.title).join(' / ')
+  tip.style.left=Math.max(4,Math.min(p[0]+14,W-tip.offsetWidth-6))+'px'
+  tip.style.top=Math.max(0,p[1]-tip.offsetHeight-8)+'px'
+  return
+ }
+ const [a,b,d]=gesture()
+ pts.set(e.pointerId,p)
+ const [c,h,k]=gesture()
+ drag ||= Math.hypot(p[0]-down[0],p[1]-down[1])>4
+ if(drag)adjust(a,b,d?k/d:1,c-a,h-b)
+}
+scene.onpointerleave=()=>{el("tooltip").textContent="";hover=-1;updateSign()}
+scene.onpointercancel=e=>{pts.delete(e.pointerId);drag=true}
+scene.onpointerup=e=>{
+ if(!pts.delete(e.pointerId)||drag)return
+ const i=pointerHit(...pos(e))
+ if(i>=0)choose(i,(pos(e)[0]-x)/z,!detail)
+}
+scene.addEventListener('wheel',e=>{
+ e.preventDefault()
+ adjust(...pos(e),Math.exp(-e.deltaY*(e.ctrlKey?.012:.002)))
+},{passive:false})
+el('place').onchange=e=>{
+ const value=e.target.value
+ if(value==='city')return choose(areas.indexOf(city),0,true)
+ if(value.startsWith('mountain:'))return choose(+value.slice(9),0,true)
+ choose(value==='MirageIsland'?areas.indexOf(route130):Number(value))
+}
+el('fit').onclick=fit
+el('plus').onclick=()=>adjust(W/2,H/2,1.5)
+el('minus').onclick=()=>adjust(W/2,H/2,1/1.5)
+el('lines').onclick=e=>{
+ seams=!seams;inspect.hidden=!seams;inspect.value='';e.target.setAttribute('aria-pressed',seams)
+ e.target.textContent=seams?'Hide joins':'Joins';draw()
+}
+const settings=el('settings')
+const closeOptions=()=>settings.setAttribute('aria-expanded','false')
+settings.onclick=()=>settings.setAttribute('aria-expanded',settings.getAttribute('aria-expanded')!=='true')
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tools,.picker'))closeOptions()})
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.key==='Enter'&&e.target===document.body&&!e.repeat){el('library').click();return}
+ if(e.key!=='Escape'&&e.target.matches('select,input'))return
+ if(e.key==='Escape'&&settings.getAttribute('aria-expanded')==='true'){closeOptions();return}
+ const id={a:'play',b:'fit',escape:'fit',r:'plus',l:'minus','+':'plus','-':'minus'}[e.key.toLowerCase()]
+ if(id&&!e.repeat){e.preventDefault();el(id).click()}
+})
+function coast(){
+ fit()
+ const s=Math.min(W/(16*174),(H-24)/(16*126))
+ move(W/2-120*16*s,H/2-292*16*s,s)
+}
+el('coast').onclick=coast
+el('fill').onclick=e=>{
+ filled=!filled
+ e.target.textContent=filled?'Hide custom fill':'Show custom fill'
+ e.target.setAttribute('aria-pressed',filled)
+ showRegionalOptions(filled)
+ hover=-1
+ el('tooltip').textContent=''
+ const route=landmarkRoutes.get(areas[selected])
+ if(!filled&&route){
+  selected=areas.indexOf(route)
+  const changed=trackKey!==route.key
+  trackKey=route.key
+  info()
+  if(changed&&playing)music(true)
+ }else if(views.has(areas[selected]))info()
+ render()
+}
+function setMotion(value){
+ moving=value
+ document.body.classList.toggle('still',!value)
+ el('motion').textContent=value?'Motion on':'Motion off'
+ el('motion').setAttribute('aria-pressed',value)
+ render()
+}
+el('motion').onclick=()=>setMotion(!moving)
+let last=performance.now()
+function animate(){
+ requestAnimationFrame(animate)
+ const now=performance.now(),dt=now-last
+ last=now
+ if(!active||document.hidden||!moving)return
+ clock+=Math.min(dt,100)
+ draw()
+}
+requestAnimationFrame(animate)
+new ResizeObserver(fit).observe(scene)
+fit();info();setMotion(moving)
+function showLocation(){
+ if(location.hash==='#southwest')return coast()
+ const hash=decodeURIComponent(location.hash.slice(1))
+ const regional=Object.hasOwn(regionalFiles,hash)&&regionalFiles[hash]
+ const file=regional||({FallarborCoast:'FallarborTown',NorthRiver:'Route119',SouthRiver:'Route119',AbandonedShip:ship.area.file,SkyPillar:tower.island.file,SkyPillar_Top:tower.island.file,BirthIsland:'BirthIsland_Exterior',FarawayIsland:'FarawayIsland_Entrance',NavelRock:'NavelRock_Exterior'})[hash]||hash
+ const target=areas.find(a=>a.file===(file==='MirageIsland'?'Route130':file))
+ if(!target)return
+ const a=filled?target:landmarkRoutes.get(target)??target
+ const i=areas.indexOf(a)
+ if(detail)fit()
+ const view=regional&&filled&&views.get(a)
+ detail=!view&&world.extra.includes(a)?a:null
+ selected=i;trackKey=a.key;info()
+ if(hash==='ChimneyCrater'&&filled){
+  const s=Math.min(W/(46*16),H/(36*16))
+  return move(W/2-110*16*s,H/2-33*16*s,s)
+ }
+ if(hash==='FallarborCoast'&&filled){
+  const s=Math.min(W/(106*16),(H-28)/(42*16))
+  return move(W/2-77*16*s,H/2-2*16*s,s)
+ }
+ if(hash==='SouthRiver'&&filled){
+  const s=Math.min(W/(29*16),H/(21*16))
+  return move(W/2-269*16*s,H/2-121*16*s,s)
+ }
+ if(hash==='NorthRiver'&&filled){
+  const s=Math.min(W/(52*16),H/(30*16))
+  return move(W/2-296*16*s,H/2+7*16*s,s)
+ }
+ const b=view||bounds(a),s=focusScale(b)
+ if(detail){min=s;el('lines').disabled=true;inspect.hidden=true}
+ centerOn(b,s)
+}
+window.addEventListener('hashchange',showLocation)
+requestAnimationFrame(()=>requestAnimationFrame(showLocation))
+let context,master,current,playing=false,request=0
+const buffers=new Map()
+async function decode(key){
+ const {start,period}=tracks[key]
+ const response=await fetch('/'+key+'.flac')
+ if(!response.ok)throw Error()
+ const b=await context.decodeAudioData(await response.arrayBuffer())
+ for(let c=0;c<b.numberOfChannels;c++){
+  const data=b.getChannelData(c)
+  for(let j=1;j<=1764;j++){
+   const i=start+period-j
+   data[i]+=(data[i-period]-data[i])*(1+Math.cos(Math.PI*(j-1)/1763))/2
+  }
+ }
+ return b
+}
+async function music(on){
+ const n=++request,key=trackKey
+ playing=on&&Boolean(tracks[key])
+ on=playing
+ el('verb').textContent=on?'Pause':'Play'
+ el('play').setAttribute('aria-label',on?'Pause':'Play')
+ el('message').textContent=''
+ if(!on){await context?.suspend();return}
+ try{
+  if(!context){
+   context=new AudioContext({sampleRate:44100})
+   master=context.createGain()
+   master.gain.value=+el('volume').value
+   master.connect(context.destination)
+  }
+  await context.resume()
+  if(n!==request||current?.key===key)return
+  el('message').textContent='Loading music...'
+  if(!buffers.has(key))buffers.set(key,decode(key))
+  while(buffers.size>5)buffers.delete(buffers.keys().next().value)
+  const b=await buffers.get(key)
+  if(n!==request)return
+  const source=context.createBufferSource(),gain=context.createGain()
+  const {start,period}=tracks[key],now=context.currentTime
+  Object.assign(source,{buffer:b,loop:true,loopStart:start/44100,loopEnd:(start+period)/44100})
+  source.connect(gain).connect(master)
+  if(current){
+   current.gain.gain.cancelAndHoldAtTime(now)
+   current.gain.gain.linearRampToValueAtTime(0,now+.65)
+   current.source.stop(now+.65)
+   gain.gain.setValueAtTime(0,now)
+   gain.gain.linearRampToValueAtTime(1,now+.65)
+  }
+  source.start(now)
+  current={source,gain,key}
+  el('message').textContent=''
+ }catch{
+  buffers.delete(key)
+  if(n!==request)return
+  music(false)
+  el('message').textContent='Audio unavailable. Press play to retry.'
+ }
+}
+el('play').onclick=()=>music(!playing)
+el('volume').oninput=e=>master?.gain.setTargetAtTime(+e.target.value,context.currentTime,.015)
+</script></html>

@@ -1,0 +1,219 @@
+// Check the exact fill coverage, including the transparent areas of chunks.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome'})
+ try{
+  const page=await browser.newPage({viewport:{width:1200,height:800}})
+  const errors=[]
+  page.on('pageerror',err=>errors.push(err.message))
+  // A clipped source rectangle can leave a partly painted tree even
+  // if the ground underneath was already opaque.
+  await page.addInitScript(()=>{
+   const {drawImage}=CanvasRenderingContext2D.prototype
+   CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
+    if(args.length===8&&src instanceof HTMLImageElement){
+     const [x,y,w,h]=args
+     if(x<0||y<0||x+w>src.naturalWidth||y+h>src.naturalHeight)throw Error('Clipped donor '+[src.src,x,y,w,h])
+    }
+    return drawImage.call(this,src,...args)
+   }
+  })
+  await page.route('http://127.0.0.1:8767/',async route=>{
+   const res=await route.fetch()
+   await route.fulfill({response:res,body:(await res.text()).replace('</script>',
+    'window.audit={terrain,world,landscape,ocean,island,hit,canvas,view:(u,v,s)=>{x=W/2-u*16*s;y=H/2-v*16*s;z=s;draw()},focus:(u,v)=>{animation=null;x=W/2-u*16;y=H/2-v*16;z=1;render();return hit(W/2,H/2)}}</script>')})
+  })
+  await page.goto('http://127.0.0.1:8767/')
+  await page.waitForFunction(()=>window.audit)
+  const result=await page.evaluate(()=>{
+   const {world,terrain,landscape,focus}=window.audit
+   const north=-40,west=-12,width=824,height=416-north
+   const covered=new Uint8Array(width*height)
+   const outside=new Uint8Array(covered.length)
+   // Outside these coastlines the viewport pattern supplies open sea.
+   for(let y=north;y<416;y++)for(let x=west;x<812;x++){
+    if(x>=0&&x<800||x>=-2&&x<0&&y>=36&&y<41||
+       x<0&&y>=140&&y<240||x>=800&&y>=160&&y<260)continue
+    outside[(y-north)*width+x-west]=1
+   }
+   function cover(x,y){
+    const i=(y-north)*width+x-west
+    if(!Number.isInteger(x)||!Number.isInteger(y)||x<west||x>=812||y<north||y>=416||outside[i])
+     throw Error('Unexpected terrain '+[x,y])
+    covered[i]++
+   }
+   for(const a of world.areas){
+    for(let y=a.y/16;y<(a.y+a.h)/16;y++)for(let x=a.x/16;x<(a.x+a.w)/16;x++)cover(x,y)
+   }
+   let count=0,partial=0,patches=0
+   for(const a of terrain){
+    const data=a.img.getContext('2d').getImageData(0,0,a.w,a.h).data
+    for(let y=0;y<a.h;y+=16)for(let x=0;x<a.w;x+=16){
+     let n=0
+     for(let v=y;v<y+16;v++)for(let u=x;u<x+16;u++)if(data[(v*a.w+u)*4+3])n++
+     if(n&&n!==256)partial++
+     if(n){cover((a.x+x)/16,(a.y+y)/16);count++}
+    }
+    for(const xy of Object.values(a.patches))for(let i=0;i<xy.length;i+=2){
+     const x=xy[i],y=xy[i+1]
+     if(x<0||x>=a.w||y<0||y>=a.h||!data[(y*a.w+x)*4+3])throw Error('Patch outside fill '+[a.x,a.y,x,y])
+     patches++
+    }
+   }
+   const frontier=world.areas[focus(607,351)]?.file
+   const safari=world.areas[focus(476,53)]?.file
+   const islands=[[729,4],[300,373],[408,379],[528,239]].map(([x,y])=>world.areas[focus(x,y)]?.file)
+   return {frontier,safari,islands,count,partial,patches,holes:covered.filter((n,i)=>!n&&!outside[i]).length,overlap:covered.filter(n=>n>1).length}
+  })
+  console.log(result)
+  assert.deepEqual(result.islands,['BirthIsland_Exterior','FarawayIsland_Entrance','NavelRock_Exterior','SkyPillar(Exterior)'])
+  assert.equal(result.safari,'SafariZone')
+  assert.equal(result.frontier,'BattleFrontier')
+  assert.equal(result.partial+result.holes+result.overlap,0)
+  const checks=await page.evaluate(async()=>{
+   const {world,terrain,landscape,ocean,island}=window.audit
+   const {groups,locations,stillOcean}=await (await fetch('/animations/tiles.json')).json()
+   const areas=new Map([...world.areas,...world.extra,island].map(a=>[a.file,a]))
+   let native=0,sea=0
+   function validate(a,by){
+    const used=new Set()
+    for(const [id,xy] of Object.entries(by)){
+     if(!groups[id]||xy.length%2)throw Error('Invalid animation group '+id)
+     for(let i=0;i<xy.length;i+=2){
+      const x=xy[i],y=xy[i+1],key=y*a.w+x
+      if(x%8||y%8||x<0||y<0||x+8>a.w||y+8>a.h||used.has(key))
+       throw Error('Clipped or duplicate patch '+[a.file||[a.x,a.y],x,y])
+      used.add(key)
+     }
+    }
+    return used.size
+   }
+   for(const [file,by] of Object.entries(locations))native+=validate(areas.get(file),by)
+   for(const a of terrain)validate(a,a.patches)
+   // These seams use water from three different tilesets. Compare each
+   // generated section to its donor in both still and moving views.
+   const samples=[
+    // The stepped bank south of Route 103 and the small island to the
+    // southwest. Check both wall orientations, rear rims and front bends.
+    [144,246,'Route118',5.5,0,16,8],[93.5,308,'Route118',29,0,16,8],
+    [144,247.5,'MossdeepCity',46,7,8,8],[144.5,247.5,'MossdeepCity',72.5,8,8,8],
+    [95,307.5,'MossdeepCity',52,4,2],[46,268,'Route119',15,1],
+    [144,244,'Route118',19.5,2.5,8,8],[165.5,244,'Route118',31,2.5,8,8],
+    [93.5,312,'Route118',29,2.5,8,8],[94,312,'Route118',30,2.5,8],
+    [100,312,'Route118',20.5,2.5,8,8],
+    // Fallarbor's plateau, the western return above Route 114's river,
+    // the two red cliff ends and Route 113's transition to pale ash.
+    [46,-2,'Route114',0,0],[64,-1,'Route114',22,0],
+    [39,14,'Route114',19,0],[39,15,'Route114',19,1],
+    [59,-3,'Route114',17,0],[60,-1,'Route114',19,0],
+    [108,-6,'Route114',18,1],[114,-1,'Route114',19,0],
+    [126,-10,'Route113',55,3],[127,-7,'Route113',48,4],
+    [70,-12,'Route109',27,28,8],
+    // Northern sandbars, their boulders and the two ends of the cliff seam.
+    // beach() takes the top 8px of each straight surf tile. The lower
+    // quadrants use dry sand or a ledge depending on the land behind it.
+    [281,-14,'Route109',27,28,8],[307,-12,'Route109',27,28,8],
+    [288,-8,'Route118',17,5],[304,-8,'Route118',19,7],[291,-6,'Route118',17,8],
+    [293,-10,'Route118',25,4],[295,-1,'Route119',15,0],[298,-1,'Route119',18,0],
+    [296,-9,'Route119',16,0],[296,-1,'Route119',16,0],[275,112,'Route119',16,0],
+    [270,117,'Route119',16,0],[38,17,'Route114',0,17],[528,44,'SafariZone',113,64],
+    // The full west wall must close on sand before the surf turns.
+    // The east bank, both bends and Route 118's join are half a tile off-grid.
+    [264.5,119,'Route119',12,1],[267,119,'Route119',13,103],[268,119,'Route119',14,102],
+    [264,120,'Route118',20,2],[268,121.5,'Route118',22,3],[272,119,'Route109',26.5,28],
+    [272,122,'Route109',24.5,32],[274,122,'Route118',29,0],[260,137,'Route109',29,28,8],
+    [258,138,'Route103',51,5],[269.5,138,'MossdeepCity',72.5,8,8,8],
+    [295,-2.5,'Route109',3,13],[298,-2.5,'Route109',2,13],
+    [146,244,'Route103',26,4,8],[163,244,'Route103',37,2,8],[158,211.5,'MossdeepCity',52,4,8,8],
+    [199,218.5,'MossdeepCity',72.5,8,8,8],[36,20,'MossdeepCity',52,4],[532.5,46,'Route109',27,28,8,8],
+    // Route 120 lake slopes need the matching foot on both banks.
+    [380,103,'Route120',20,20],[380,104,'Route120',20,21],
+    [390,103,'Route120',18,20],[390,104,'Route120',18,21],
+    [197,-6,'Route103',49,6],[202,-6,'Route110',35,18],[77,107,'Route110',33,24],
+    [88,72,'Route114',23,39],[410,-27,'Route110',35,18],
+    [285,349,'Route103',38,0],[316,349,'Route103',79,0],
+    [761,178,'Route110',34,21],[792,175,'Route110',37,21],
+    [532,43,'Route109',29.5,35],[533,46,'Route109',28.5,28],
+    [264,139,'Route118',23,0],[533,259,'Route131',25,0],
+    [533,258,'Route131',24,0],[537,257,'Route131',51,13],[521,259,'Route131',54,11],
+    [544,323,'BattleFrontier',0,0],[625,323,'Route105',8,0],
+    [80,352,'Route106',79,12],[290,349,'Route103',51,6],
+    [378,100,'Route120',11,13],
+    // Four independent inside-corner foam animations on the southwest coast.
+    [145.5,248,'Route109',29,29,8,8],[166,251.5,'Route109',26.5,34,8,8],
+    [145.5,253.5,'Route109',30,34,8,8],[172,266,'Route109',26.5,29,8,8],
+    // The Rustboro rim has water on the outside, sand at the foot and
+    // continuous rock on the inside, including consecutive turns.
+    [-9,201,'Route109',2,13],[-10,203,'Route109',26,28],[-9,204,'Route104',4,39],
+    [-8,206,'Route104',4,38],[-9,206,'Route104',4,40],[-1,219,'Route104',0,39],
+    [271,109,'Route103',51,5],[524,27,'SafariZone',118,47,8],[526,27,'MossdeepCity',72.5,8,8,8],
+    [533,42.5,'Route109',29.5,35,8],[409,139,'Route103',51,5],[82,380,'Route106',78,14],
+    [797,179,'Route118',19,5],[799,178,'Route109',28.5,28],
+    [759,219,'Route118',30,2.5,8],[466,300,'Route109',26.5,28,8],
+    // Lilycove's outer reef, cap and inner columns.
+    [548,65,'Route128',22,4],[549,66,'Route128',24,5],[547,69,'Route128',13,1],
+    [553,69,'Route128',15,0],[554,69,'Route128',27,6],[559,69,'Route128',28,4]
+   ]
+   const ctx=Object.assign(document.createElement('canvas'),{width:16,height:16}).getContext('2d',{willReadFrequently:true})
+   function pixels(a,x,y,time,h=16,w=16){
+    ctx.clearRect(0,0,16,16)
+    ctx.drawImage((time!==null&&landscape(a,time))||a.img,x*16,y*16,16,16,0,0,16,16)
+    return new Uint32Array(ctx.getImageData(0,0,w,h).data.buffer)
+   }
+   const same=(a,b)=>a.every((v,i)=>v===b[i])
+   const still=pixels(ocean,0,0,null)
+   for(const [file,xy] of Object.entries(stillOcean)){
+    for(let i=0;i<xy.length;i+=2){
+     if(!same(still,pixels(areas.get(file),xy[i]/16,xy[i+1]/16,null)))throw Error('Paused wave mismatch '+[file,xy[i],xy[i+1]])
+     sea++
+    }
+   }
+   function terrainPixels(x,y,time,height,width){
+    const a=terrain.find(a=>a.x<=x*16&&x*16<a.x+a.w&&a.y<=y*16&&y*16<a.y+a.h)
+    return pixels(a,x-a.x/16,y-a.y/16,time,height,width)
+   }
+   // The dry cap has the same pixels as Route 106 only in the still atlas.
+   const dry=pixels(areas.get('Route106'),40.5,12,null,8,8)
+   const {frameMs}=await import('/motion.js')
+   for(const time of [null,...Array.from({length:8},(_,i)=>(i+.5)*frameMs)]){
+    for(const [x,y] of [[93.5,307.5],[172.5,265.5],[37.5,19],[269,138]]){
+     if(!same(terrainPixels(x,y,time,8,8),dry))throw Error('Surf on dry rock '+[x,y,time])
+    }
+    for(const [x,y,file,u,v,height,width] of samples){
+     const actual=terrainPixels(x,y,time,height,width)
+     const expected=pixels(areas.get(file),u,v,time,height,width)
+     if(!same(actual,expected))throw Error('Seam mismatch '+[x,y,file,time])
+    }
+    // Above Fallarbor, the same rear rim meets dusty soil.
+    const rim=terrainPixels(70,-10.5,time,8,8)
+    const lip=pixels(areas.get('MossdeepCity'),52,4,time,2,8)
+    const ash=pixels(areas.get('Route114'),22,0,time,8,8)
+    if(!rim.every((v,i)=>v===(i<lip.length?lip[i]:ash[i])))throw Error('Fallarbor rim mismatch at '+time)
+    // The east cap at the Route 103 bend keeps every rock pixel of
+    // Route 118's grass-backed cap and replaces only the green ground.
+    const cap=terrainPixels(145,247.5,time,8,8)
+    const rock=pixels(areas.get('Route118'),5.5,9,time,8,8)
+    const sand=pixels(areas.get('Route118'),21.5,0,time,8,8)
+    const rgba=new Uint8Array(rock.buffer)
+    if(!cap.every((v,i)=>v===(rgba[4*i+1]>rgba[4*i]?sand[i]:rock[i])))throw Error('East ledge cap mismatch at '+time)
+    if(!same(pixels(ocean,0,0,time),pixels(areas.get('BattleFrontier'),0,0,time)))throw Error('Ocean margin mismatch at '+time)
+   }
+   // Include the ocean outside the finite atlas at non-integer zoom.
+   const {view,canvas}=window.audit
+   for(const [x,y,z] of [[0,170,.71],[800,180,1.25],[765,67,1],[310,-29,.42],[404,400,.33]]){
+    view(x,y,z)
+    const rgba=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
+    for(let i=3;i<rgba.length;i+=4)if(rgba[i]<255)throw Error('Transparent viewport pixel '+[x,y,z,i])
+   }
+   return {native,sea,samples:samples.length,layouts:Object.keys(locations).length}
+  })
+  console.log(checks)
+  assert(checks.native>0&&checks.sea>0)
+  await page.evaluate(()=>location.hash='SafariZone')
+  await page.waitForFunction(()=>document.querySelector('#track').textContent==='Safari Zone',null,{timeout:4000})
+  assert.equal(await page.locator('#inspect').isDisabled(),false)
+  assert.equal(await page.evaluate(()=>window.audit.world.areas.find(a=>a.file==='SafariZone').key),'2-05')
+  assert.deepEqual(errors,[])
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

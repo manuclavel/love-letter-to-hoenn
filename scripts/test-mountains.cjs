@@ -1,0 +1,109 @@
+// Run against the local atlas. Check the regional mountains and their
+// full, separate source maps, including the actual click and music path.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+  const p=await b.newPage({viewport:{width:1366,height:850},reducedMotion:'reduce'})
+  const url='http://127.0.0.1:8767/',errors=[]
+  p.setDefaultTimeout(7500)
+  p.on('pageerror',err=>errors.push(err.message))
+  await p.route(url,async route=>{
+   const res=await route.fetch()
+   const hook=`window.testMap={
+    state:()=>[areas[selected].file,trackKey,!!detail],
+    at:(u,v)=>areas[hit(x+u*16*z,y+v*16*z)]?.file,
+    point:(u,v)=>[x+u*16*z,y+v*16*z],
+    areas,views,surface,actors,landscape,terrain
+   }`
+   await route.fulfill({response:res,body:(await res.text()).replace('</script>',hook+'</script>')})
+  })
+  await p.goto(url+'#MtPyre')
+  await p.waitForFunction(()=>window.testMap&&document.querySelector('#place').value.startsWith('mountain:'))
+  await p.fill('#volume','0')
+  const locations=await p.evaluate(()=>{
+   const {at,views,actors,areas,surface,landscape,terrain}=window.testMap
+   // The north lip closes both lava channels before the ash forest.
+   // Check its three bands, the unscaled device and the lower terrace.
+   const peak=areas.find(a=>a.file==='MtChimney-Peak')
+   const section=terrain.find(a=>a.x<=110*16&&a.x+a.w>110*16&&a.y<=30*16&&a.y+a.h>30*16)
+   const probe=Object.assign(document.createElement('canvas'),{width:16,height:16}).getContext('2d',{willReadFrequently:true})
+   function pixels(img,x,y){
+    probe.drawImage(img,x*16,y*16,16,16,0,0,16,16)
+    return probe.getImageData(0,0,16,16).data
+   }
+   for(const [x,y,u,v] of [[110,24,8,11.5],[110,25,19,1.5],[108,26,15,1.5],[113,26,18,1.5],
+      [105,30,14,5],[105,31,14,6],[110,35,19,10],[110,44,19,22]]){
+    const src=pixels(peak.img,u,v)
+    const actual=pixels(section.img,x-section.x/16,y-section.y/16)
+    if(!src.every((c,i)=>c===actual[i]))throw Error('Mt. Chimney tile mismatch '+[x,y])
+   }
+   const chimney=actors.filter(a=>a.file===peak.file)
+   for(const [u,v,y] of [[13,6,31],[14,7,32],[12,11,36],[7,7,29],[23,19,41]]){
+    const a=chimney.find(a=>a.objects.some(o=>o.x===u&&o.y===v))
+    if(!a||a.y/16+v!==y)throw Error('Wrong crater ledge '+[u,v])
+   }
+   const files=[[439,112],[442,129],[421,101],[110,29],[137,31],[140,36],[140,38],[166,65],[166,66],[144,67]]
+   for(const a of actors)for(const o of a.objects){
+    if(at(a.x/16+o.x+.5,a.y/16+o.y+.5)!==a.file)throw Error('Displaced actor '+[a.file,o.title,o.x,o.y])
+   }
+   for(const [a,alt] of surface){
+    // Land stamps remain static. A rebuilt coastline can explicitly
+    // assign new animated 8px water patches outside the city.
+    const waves=new Set()
+    for(const xy of Object.values(alt.patches||{}))for(let j=0;j<xy.length;j+=2)waves.add(xy[j+1]*a.w+xy[j])
+    const ctx=Object.assign(document.createElement('canvas'),{width:a.w,height:a.h}).getContext('2d',{willReadFrequently:true})
+    function read(img){
+     ctx.drawImage(img,0,0)
+     return new Uint32Array(ctx.getImageData(0,0,a.w,a.h).data.buffer)
+    }
+    const before=read(a.img),after=read(alt.img)
+    let diff=0
+    for(let i=0;i<before.length;i++)if(before[i]!==after[i])diff++
+    if(!diff)throw Error('Missing mountain '+a.file)
+    for(const t of [0,456,1040]){
+     const frame=read(landscape(alt,t)||alt.img)
+     for(let i=0;i<before.length;i++)
+      if(before[i]!==after[i]&&frame[i]!==after[i]&&!waves.has((Math.floor(i/a.w)&~7)*a.w+(i%a.w&~7)))
+       throw Error('Animation overwrote mountain '+a.file)
+    }
+   }
+   return files.map(([u,v])=>at(u+.5,v+.5))
+  })
+  assert.deepEqual(locations,['MtPyre-Peak(2)','MtPyre-Peak(2)','Route122','MtChimney-Peak','MtChimney-Peak','MtChimney-Peak','JaggedPass','JaggedPass','Route112','LavaridgeTown'])
+  const state=()=>p.evaluate(()=>testMap.state())
+  const clickAt=async(u,v,file,key)=>{
+   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+   const [x,y]=await p.evaluate(([u,v])=>testMap.point(u+.5,v+.5),[u,v])
+   const box=await p.locator('#scene').boundingBox()
+   await p.mouse.click(box.x+x,box.y+y)
+   assert.deepEqual(await state(),[file,key,false])
+   await p.waitForFunction(()=>document.querySelector('#play').getAttribute('aria-label')==='Pause')
+   await p.click('#play')
+  }
+  await clickAt(439,112,'MtPyre-Peak(2)','2-18')
+  await p.click('#fill')
+  assert.equal(await p.evaluate(()=>testMap.at(439,112)),'Route122')
+  await p.click('#fill')
+  assert.equal(await p.evaluate(()=>testMap.at(439,112)),'MtPyre-Peak(2)')
+  await p.evaluate(()=>location.hash='ChimneyCrater')
+  await p.waitForFunction(()=>testMap.state()[0]==='MtChimney-Peak')
+  await clickAt(110,30,'MtChimney-Peak','1-46')
+  await p.evaluate(()=>location.hash='MtChimney')
+  await p.waitForFunction(()=>testMap.state()[0]==='MtChimney-Peak')
+  await clickAt(137,31,'MtChimney-Peak','1-46')
+  await clickAt(140,38,'JaggedPass','1-23')
+  for(const name of ['MtChimney-Peak','JaggedPass','MtPyre-Peak(1)','MtPyre-Peak(2)']){
+   const i=await p.evaluate(n=>testMap.areas.findIndex(a=>a.file===n),name)
+   await p.selectOption('#place',String(i))
+   const [f,,detail]=await state()
+   assert.equal(f,name)
+   assert.equal(detail,true)
+  }
+  await p.evaluate(()=>location.hash='JaggedPass')
+  await p.waitForFunction(()=>testMap.state()[0]==='JaggedPass'&&!testMap.state()[2])
+  assert.deepEqual(errors,[])
+  console.log('Mountain placement, actor anchors, animation, clicks, music and separate views passed.')
+ }finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

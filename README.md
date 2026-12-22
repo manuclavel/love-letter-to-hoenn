@@ -6,4 +6,137 @@ Start with [the track list](data/tracks.csv), [location mappings](data/locations
 
 The map style is still open. To regenerate the sketches on macOS with Pillow installed, run `python3 ../scripts/map.py` from assets/.
 
-No audio is included. Recording permissions and loop alignment remain open. The website and player have yet to be built.
+No audio is included. Recording permissions and loop alignment remain open. The map runs locally.
+
+## Emerald interface
+
+The atlas and playback lab use a shared browser interface. Build it once from the same local Emerald checkout as the map, with Pillow and fontTools installed. Run these commands from the repository root before starting either server.
+
+```sh
+python3 scripts/emerald_ui.py /path/to/pokeemerald
+python3 scripts/emerald_fonts.py /path/to/pokeemerald
+```
+
+The generated PNGs, location themes and fonts stay in `~/Library/Caches/love-letter-to-hoenn/interface` outside Git. The compiler reads the PokéNav tilemaps, palette banks, key icons, map signs and menu frames. It uses the location assignments in `src/map_name_popup.c`. The font builder preserves each Latin glyph’s spacing and both pixel layers. Playback controls adapt the original menu buttons, battle meter and ball icon to the browser. The screen layout adapts to the viewport.
+
+On the map, A toggles playback, L and R zoom, and B or Escape returns to the region. Use Options on narrow displays to switch the sprite layer, motion, fill and joins. In the library, L and R move between tracks and A toggles playback. The controls also work with a mouse or touch. With both servers running, `node scripts/test-interface.cjs` checks the desktop and phone layouts in Chrome.
+
+## Local playback lab
+
+Run `python3 scripts/lab.py` from the repository root and open http://127.0.0.1:8765 in Chrome. The server binds to loopback only. It expects 136 verified FLACs in `~/Library/Caches/love-letter-to-hoenn` on macOS. If the cache is missing, `python3 scripts/cache.py` fetches the Archive files for local testing. No audio belongs in Git.
+
+Select a track, then press **Test loop** to hear the last three seconds before the join. Restart includes the original introduction. Switching tracks blends them over 650 ms.
+
+Search by title, composer or Emerald location. The Pilot filter shows the four original tracks. One-shot cues and bonus arrangements play once. Review indicates a weaker automatic match.
+
+The server supplies frame positions for these exact recordings. We compared repeated passages near the MIDI period, then searched for a close stereo match over 40 ms. The player blends that window into the corresponding audio before the return frame. The return can be later than the musical downbeat. These offsets are specific to the cached files.
+
+With Playwright and Chrome installed, run `node scripts/test-loop.cjs` while the server is running. It checks both channels for one second on either side of each join against the prepared buffer. This checks rendering continuity, not musical perception.
+
+
+The local lab uses data/joins.json in addition to the research catalogue. To regenerate weaker joins, run `python3 scripts/align.py --refine` with NumPy and ffmpeg installed. Start and period are stereo frame counts at 44,100 Hz. Error is normalized RMS difference over the 40 ms join. Spectral is the relative difference between repeated spectra. Review flags error above 0.22 or spectral above 0.85. These are heuristics. Render tests cannot replace listening.
+
+## Continuous Hoenn map
+
+With the recordings cached, run `python3 scripts/fetch_maps.py`, then build the local assets and start the server as described under Emerald animation preview. Visit http://127.0.0.1:8767/. Click a place to focus and listen, drag to pan, pinch or scroll to zoom, and press Escape or Hoenn to fit. Joins shows the edges and opens a selector for inspecting each connection. Separate maps are in the location menu. The optional library runs on port 8765.
+
+The 49 connected [VGMaps Emerald](https://www.vgmaps.com/Atlas/GBA/index.htm#PokemonEmeraldVersion) surface PNGs span 12,800 × 6,128 pixels. The browser draws only the visible viewport. The preview places the Battle Frontier island south of Route 130. The Safari Zone sits north of Route 121. The surface also includes Sky Pillar and three event islands. Sootopolis City sits inside the expanded Route 126 crater. The separate views include the original city capture and three encounter maps. All downloaded artwork remains in the local cache. No public usage permission has been verified.
+
+To rebuild data/world.json run `python3 scripts/world.py /path/to/pokeemerald` after caching the images. The [game connections](https://github.com/pret/pokeemerald/tree/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/data/maps) use 16-pixel metatiles. Placement starts at Littleroot. All 56 horizontal and vertical connections agree using image dimensions. The builder checks for conflicting placements and overlapping rectangles. The music uses map defaults with a split at x=24 on Route 118. Weather and story overrides are not simulated.
+
+### Alignment notes
+
+Route 103 measures 80 × 20 metatiles in the PNG and 80 × 22 in Emerald's layout. Keeping the original 320-pixel image height resolves conflicting placements at Route 116 / Verdanturf, Route 114 / Fallarbor and Route 107 / Dewford. The image was neither stretched nor padded. Terrain and palette changes remain untouched.
+
+Before the decorative layer, five enclosed holes exist inside the connected footprint, measured by four-way flood fill in metatiles. Other empty areas are open to the outer edge.
+
+| Surrounding landmarks | Blank metatiles |
+|---|---:|
+| Fallarbor, Lavaridge, Routes 114–117 | 12,000 |
+| Rustboro, Verdanturf, Petalburg, Route 110 | 12,500 |
+| Littleroot, Slateport, Routes 105–109 | 15,600 |
+| Fortree, Routes 119–123 | 7,200 |
+| Route 110, Lilycove, Route 126, Pacifidlog | 40,400 |
+
+### Regional terrain
+
+Open http://127.0.0.1:8767/ or http://127.0.0.1:8767/#BattleFrontier. The PokéNav places the Frontier at (22,12), two rows below Route 130. Its 128 × 72 exterior sits at (544,324) on the stitched grid. The island position and the cap assembled from the tower facade are atlas choices. The two exterior maps retain their own objects and music.
+
+The six Safari Zone sections use their native 120 × 80 layout at (404,−20). The northern margin extends 40 tiles beyond the original origin. A fenced path links the two gatehouses. Open http://127.0.0.1:8767/#SafariZone to focus the park.
+
+The fill covers 219,952 otherwise blank metatiles inside the 800 × 456 atlas and another 2,410 along the outer edges of Route 115, Rustboro, Route 104 and Ever Grande. Its contours interpret the illustrated reference and PokéNav. Source map tiles supply the palette, foliage, cliffs, water and shores. The regional mountains, crater, Abandoned Ship and Day Care have actors and music triggers. The rest of the generated terrain is scenery. Hide custom fill reveals the source footprints. Use `node scripts/test-terrain.cjs` to check coverage, animation bounds, sampled joins, viewport edges and Frontier selection against the running preview.
+
+### Abandoned Ship
+
+[Open the Abandoned Ship](http://127.0.0.1:8767/#AbandonedShip) or choose it under Landmarks. The regional view replaces Route 108’s miniature wreck with the deck from Emerald. The right gangway stair is five tiles north of the boarding warp, keeping open water beside Carolina and Cory. The deck ends mid-ship on three sides, so the atlas extends its railings, hull and portholes around the exposed edges. The shallows use Route 108’s animated tiles.
+
+Selecting the hull or gangway plays Abandoned Ship. The surrounding water and the trainers’ islet keep Route 108’s music. Hide custom fill restores the miniature. Run `node scripts/test-ship.cjs` to check the artwork, music, animation and clearance.
+
+### Pokémon Day Care
+
+[Open the Day Care](http://127.0.0.1:8767/#DayCare) or choose it under Landmarks. The outdoor yard uses Route 117’s music, listed as Route 110 in the soundtrack. The extra space north of the gate is an original layout made from Emerald tiles. The fence goes around a second hut and pond and meets the posts beside Mauville. Hide custom fill restores the original routes.
+
+The four Pokémon on Route 117 keep their original positions. The new yard borrows Azurill from Fallarbor Town, Poochyena from Mt. Chimney and Zigzagoon from Route 109. Each keeps its source movement and has an independent animation state. Run `node scripts/test-day-care.cjs` to check the fence, ponds, guests, selection and music.
+
+### Waterways
+
+With custom fill on, the [Route 119 river](http://127.0.0.1:8767/#Route119) runs from the north coast past Fortree, under two bridges and through Route 118 to the southern sea. [Open the northern river mouth](http://127.0.0.1:8767/#NorthRiver) to see the stepped beaches, low ledges and Route 118 boulders that lead into the original two-tile channel. The [Route 114 pond](http://127.0.0.1:8767/#Route114) opens west and the [Safari Zone pond](http://127.0.0.1:8767/#SafariZone) opens east. The atlas extends the banks with Emerald tiles and replaces six blocking rocks with water and bank tiles. Hide custom fill restores the original maps.
+
+Run `node scripts/test-waterways.cjs` to trace all three waterways and the channel beside Sky Pillar in still mode and through eight wave phases. The check follows adjacent water tiles, allowing water beneath the bridge decks. These edits affect the regional artwork only. Emerald’s movement data stays unchanged.
+
+### Sootopolis City
+
+[Open Sootopolis City](http://127.0.0.1:8767/#SootopolisCity) or select it under Towns and cities. The 60 × 60 city begins at (544,164) on the stitched grid. The crater extends west and south of Route 126 toward Sky Pillar. Its position leaves the original northern headlands and eastern approach to Routes 124 and 127 intact. Select the crater for Sootopolis music or the surrounding sea for Route 126.
+
+Four of the eight swimmers use new starting positions. Their movement graphs and animations are unchanged. Hide custom fill restores the original Route 126 and swimmer positions. Sootopolis City · Original under Separate maps shows the city alone.
+
+Run `node scripts/test-sootopolis.cjs` against the local server to compare the city and both approaches in still and moving views, verify all 56 swimmer positions on water, and check music, selection and mobile framing.
+
+### Mountains on the map
+
+Open [Mt. Chimney](http://127.0.0.1:8767/#MtChimney), [Jagged Pass](http://127.0.0.1:8767/#JaggedPass) or [Mt. Pyre](http://127.0.0.1:8767/#MtPyre) with custom fill enabled. The maps use Emerald’s original pixels at native scale. The continuous layout is an atlas interpretation. The complete individual maps remain under Separate maps.
+
+The crater sits west of the upper station to clear Route 113. A ridge links the two. Jagged Pass bends east to reach Route 112’s stairs beside Lavaridge. It replaces 72 blocked tree tiles on Route 112. Five actors retain their original placements within the pass. The camper and item at the shortened bend appear only in the complete map.
+
+On Route 122 the summit altar, side graves and part of the exterior fit above the original cave. Open water keeps Route 122’s music. The full mountain exterior and summit do not fit together at this scale. Where alternative story events would overlap in the same cell, the regional view draws one sprite. Run `node scripts/test-mountains.cjs` to check placement, motion, music, selection and the original views.
+
+### Static object layer
+
+Before running the map server, run `python3 scripts/objects.py /path/to/pokeemerald` with the same revision as the map build. It reads map events, graphics tables, sprite sheets and new-game berry assignments from the checkout. The generated index and PNGs stay in the local cache outside Git.
+
+Sprites appear at zoom 0.42 and above. Opening illustrates the move to Littleroot and the Route 101 rescue. Everyday omits most story actors. Both are curated approximations. All events combines mutually exclusive scenes and draws one occupant per shared event tile. The exporter checks NPC and Pokémon feet against local collision blocks before applying atlas offsets. It uses scripted stops for the rescue, Mom, Scott, the Route 104 and Lavaridge rivals and the Rustboro scientist. The falling player from Mirage Tower’s collapse is omitted. Four Route 109 trainers and a Route 110 cyclist stand one tile clear of parasols or railings. It omits three alternate Winstrates sharing Victor’s position and two unresolved Southern Island story slots. Hover to inspect names. Variable rivals use May. Static frames use the sheet palettes. No simulation of save flags, berry growth, hidden pickups or random encounters is included.
+
+### Emerald animation preview
+
+Use the same local Emerald checkout for all four steps. The sprite and movement exporters require Pillow. The tile compiler also requires NumPy. The generated graphics, frame tables and tile locations live in the local cache outside Git.
+
+```sh
+python3 scripts/objects.py /path/to/pokeemerald
+python3 scripts/motion.py /path/to/pokeemerald
+python3 scripts/check_motion.py /path/to/pokeemerald
+python3 scripts/animation_cache.py /path/to/pokeemerald
+python3 scripts/map_server.py
+```
+
+Open /#Route104 and enable Motion if reduced motion is set. Sprite animation starts at zoom 0.42 and terrain at 0.14. Motion off uses a matching still frame on plain ocean tiles in the five captures whose wave patterns differ. Regenerate the local animation cache after updating the compiler. The regional fill reuses the animation assignments of each source tile, including the staggered shoreline updates. Motion off keeps the fill visible as a static layer.
+
+The compiler reads the object picture tables, animation commands, directions and delays, then resolves the two layers of each animated tile from local layout blocks, tile indices, flips and palettes. Water and shoreline layers can change on separate ticks. The preview uses a shared terrain clock and independent random seeds for actors. The movement exporter checks solid blocks, elevation changes, one-way edges, warps and occupied positions. Walkers avoid foreground pixels across the width of their feet, including bicycles. Fixed actors behind foliage use the original foreground as a mask. These checks and the reserved routes can shorten walks. It does not simulate player interaction, game flags, encounters or cutscenes.
+
+Run `node scripts/test-motion.cjs` with Playwright and Chrome against the running preview to verify frame bounds, directions, land and water updates and the motion switch. Run `node scripts/test-collision-overlays.cjs` to check Boy 2, foreground masks and the ground under the regional routes against the original maps.
+
+### Mirage Island
+
+Mirage Island is always visible on Route 130. Choose Mirage Island under Islands and Sky Pillar or open http://127.0.0.1:8767/#MirageIsland. The Route 130 link opens the same island with the same Route 119 music. The layout and shoreline animation come from animation_cache.py. Run `node scripts/test-mirage.cjs` to verify the overview, both links and animated terrain.
+
+
+### Event islands and Sky Pillar
+
+Open [Birth Island](http://127.0.0.1:8767/#BirthIsland), [Navel Rock](http://127.0.0.1:8767/#NavelRock), [Faraway Island](http://127.0.0.1:8767/#FarawayIsland) or [Sky Pillar](http://127.0.0.1:8767/#SkyPillar). The menu and the buttons above the map open Faraway Island’s forest and Navel Rock’s summit and depths. Deoxys and Ho-Oh appear after their scripted approaches. Mew and Lugia appear at their map positions. These are encounter snapshots. There are no battles, puzzles or ticket checks.
+
+Sky Pillar sits at (514,234) facing Route 131. The atlas builds a three-dimensional tower from octagonal sections, using the exterior wall, summit floor and trim from the local Emerald maps. It draws the tower once from a fixed angle. The roof shows the original sleeping Rayquaza sprite. The summit artwork is used only on the regional tower. Old links to `#SkyPillar_Top` open that same view. No sprites hides Rayquaza, and Hide custom fill shows the original exterior. Run `node scripts/test-sky-pillar.cjs` to check the tower, sprite layers, music and phone layouts.
+
+The three event island positions in `data/islands.json` are invented for the atlas and stay fixed. The caps, connecting terrain and shoreline extensions reuse existing tiles. Eight maps, including the Abandoned Ship deck, are built from the supplied local Emerald layouts by `animation_cache.py`. After editing island metadata, run the world builder and the animation preview steps again. Birth Island's default map music is silent. The local library lacks the recordings for Navel Rock. Run `node scripts/test-islands.cjs` to check navigation and player states.
+
+### Rendering checks
+
+The renderer groups identical animated 16-pixel tiles into rectangles and prepares a repeating pattern from the original four frame indices. Each quadrant retains its own timing. Partial tiles keep the individual 8-pixel draws. Run `node scripts/test-rendering.cjs` to compare the grouped renderer with separate draws at three points on the animation clock.

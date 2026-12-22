@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Love Letter to Hoenn · Map studies</title>
+<style>body{margin:0;background:#102e2a;color:#fff4cd;text-align:center;font:14px system-ui}nav{padding:10px}button{background:none;color:inherit;border:0;border-radius:6px;padding:10px;cursor:pointer}button[aria-pressed=true]{background:#fff4cd;color:#102e2a}img{width:100%;height:calc(100dvh - 118px);object-fit:contain;cursor:zoom-in}p{margin:6px}</style>
+<nav><button>1 Regional</button><button>2 Illustrated</button><button>3 Overworld</button></nav>
+<a><img alt="Littleroot Town map study"></a>
+<p>Use 1, 2 or 3 to compare. Click the artwork for full size.</p>
+<script>
+const buttons=[...document.querySelectorAll('button')]
+function show(n){
+ document.querySelector('a').href=document.querySelector('img').src=n+'.png'
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i+1===n))
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i+1))
+onkeydown=e=>{if(/^[123]$/.test(e.key))show(+e.key)}
+show(1)
+</script>
