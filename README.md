@@ -40,7 +40,7 @@ The local lab uses data/joins.json in addition to the research catalogue. To reg
 
 With the recordings cached, run `python3 scripts/fetch_maps.py`, then build the local assets and start the server as described under Emerald animation preview. Visit http://127.0.0.1:8767/. Click a place to focus and listen, drag to pan, pinch or scroll to zoom, and press Escape or Hoenn to fit. Joins shows the edges and opens a selector for inspecting each connection. Separate maps are in the location menu. The optional library runs on port 8765.
 
-The 49 connected [VGMaps Emerald](https://www.vgmaps.com/Atlas/GBA/index.htm#PokemonEmeraldVersion) surface PNGs span 12,800 × 6,128 pixels. The browser draws only the visible viewport. The preview places the Battle Frontier island south of Route 130. The Safari Zone sits north of Route 121. The surface also includes Sky Pillar and three event islands. Sootopolis City sits inside the expanded Route 126 crater. The separate views include the original city capture and three encounter maps. All downloaded artwork remains in the local cache. No public usage permission has been verified.
+The 49 connected [VGMaps Emerald](https://www.vgmaps.com/Atlas/GBA/index.htm#PokemonEmeraldVersion) surface PNGs span 12,800 × 6,128 pixels. The browser draws only the visible viewport. The preview places the Battle Frontier island south of Route 130. The Safari Zone sits north of Route 121. The surface also includes Sky Pillar and four event islands. Sootopolis City sits inside the expanded Route 126 crater. The separate views include the original city capture and three encounter maps. All downloaded artwork remains in the local cache. No public usage permission has been verified.
 
 To rebuild data/world.json run `python3 scripts/world.py /path/to/pokeemerald` after caching the images. The [game connections](https://github.com/pret/pokeemerald/tree/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/data/maps) use 16-pixel metatiles. Placement starts at Littleroot. All 56 horizontal and vertical connections agree using image dimensions. The builder checks for conflicting placements and overlapping rectangles. The music uses map defaults with a split at x=24 on Route 118. Weather and story overrides are not simulated.
 
@@ -128,6 +128,12 @@ Run `node scripts/test-motion.cjs` with Playwright and Chrome against the runnin
 
 Mirage Island is always visible on Route 130. Choose Mirage Island under Islands and Sky Pillar or open http://127.0.0.1:8767/#MirageIsland. The Route 130 link opens the same island with the same Route 119 music. The layout and shoreline animation come from animation_cache.py. Run `node scripts/test-mirage.cjs` to verify the overview, both links and animated terrain.
 
+
+### Southern Island
+
+[Open Southern Island](http://127.0.0.1:8767/#SouthernIsland) or choose it under Islands and Sky Pillar. Emerald puts Southern Island at PokéNav cell (12,14), south of Route 133. The atlas places the landing between Faraway Island and Navel Rock. Both areas use the Abandoned Ship theme.
+
+The dock, stairs, sailor, ship and forest clearing come from the two original maps. The atlas joins their two-tile entrances with grass and extends the forest and cliffs to close the island. The [exterior](http://127.0.0.1:8767/#SouthernIsland-1) and [interior](http://127.0.0.1:8767/#SouthernIsland-2) remain available under Separate maps. Run `node scripts/test-southern-island.cjs` to check the joins, animation, selection, music and phone layouts.
 
 ### Event islands and Sky Pillar
 

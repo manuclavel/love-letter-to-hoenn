@@ -179,7 +179,7 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
 <script type="module">
 import "/emerald.js"
 import {walker,landscape,alternateLayout,oceanTile,frameMs} from '/motion.js'
-import {hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,abandonedShip} from '/southwest.js'
+import {hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,abandonedShip,southernIsland} from '/southwest.js'
 const el=id=>document.getElementById(id)
 const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
 const themes=await (await fetch('/interface/themes.json')).json()
@@ -282,7 +282,7 @@ function drawObjects(){
  // In short landscape views a focused landmark can fit below the
  // usual sprite cutoff. Keep its inhabitants visible at that scale.
  if(mode==='off')return
- const small=z>=.42?null:focusedTower()?[tower.actor]:focusedYard()?yardActors:null
+ const small=z>=.42?null:focusedTower()?[tower.actor]:focusedYard()?yardActors:focusedSouthern()?[southern.actors]:null
  if(z<.42&&!small)return
  pen.imageSmoothingEnabled=false
  const actorsOnMap=detail?[detail]:filled?withActors:world.areas
@@ -323,7 +323,7 @@ function updateSign(){
  const inView=detail?detail===a:(view||world.areas.includes(a)||filled&&landmarkRoutes.has(a))&&x+b.x*z<W&&x+(b.x+b.w)*z>0&&y+b.y*z<H&&y+(b.y+b.h)*z>0
  sign.hidden=hover<0&&(!inView||!detail&&z<=min*1.3)
  if(sign.hidden)return
- const name=view?mountainName(a):views.has(a)||landmarkRoutes.has(a)?a.name:a.tag.textContent.split(' · ')[0]
+ const name=view?regionalName(a):views.has(a)||landmarkRoutes.has(a)?a.name:a.tag.textContent.split(' · ')[0]
  if(sign.textContent===name)return
  const section=name.toLowerCase().replace(/[^a-z0-9]/g,'')
  const theme=themes[section]||themes[a.file.toLowerCase().replace(/[^a-z0-9]/g,'')]||'wood'
@@ -336,11 +336,14 @@ const tower=skyPillar(sourceMaps)
 const bounds=a=>filled&&a===tower.island?tower.view:filled&&a===ship.area?ship.view:a
 const focusedTower=()=>filled&&!detail&&areas[selected]===tower.island&&z>=.16
 const {views,surface,actors,pass,caldera,swimmers}=mountains(areas)
+const southern=southernIsland(sourceMaps)
+views.set(southern.exterior,southern.view)
 const yard=dayCare(areas,surface)
 const ship=abandonedShip(sourceMaps)
 const nursery=yard.area
 const landmarkRoutes=new Map([[ship.area,ship.route],[nursery,yard.route]])
 const yardActors=[yard.route,...yard.actors]
+const focusedSouthern=()=>filled&&!detail&&areas[selected]===southern.exterior&&z>=.16
 const focusedYard=()=>filled&&!detail&&areas[selected]===nursery&&z>=.25
 const landmarks=document.createElement('optgroup')
 landmarks.label='Landmarks'
@@ -351,15 +354,18 @@ for(const a of landmarkRoutes.keys()){
  landmarks.append(new Option(a.name,areas.push(a)-1))
 }
 const terrain=hoennTerrain(world.areas,world.extra.find(a=>a.file==='MtChimney-Peak').img,pass,caldera)
-const regionLayers=[...terrain,...world.areas,ship.layer,tower.model]
-const regionalFiles={Sootopolis:city.file,SootopolisCity:city.file,MtChimney:'MtChimney-Peak',ChimneyCrater:'MtChimney-Peak',MtPyre:'MtPyre-Peak(2)',JaggedPass:'JaggedPass'}
+const regionLayers=[...terrain,...world.areas,southern.layer,ship.layer,tower.model]
+const regionalFiles={SouthernIsland:southern.exterior.file,Sootopolis:city.file,SootopolisCity:city.file,MtChimney:'MtChimney-Peak',ChimneyCrater:'MtChimney-Peak',MtPyre:'MtPyre-Peak(2)',JaggedPass:'JaggedPass'}
 const peaks=document.createElement('optgroup')
 peaks.label='Mountains on the map'
-const mountainName=a=>a.file==='MtPyre-Peak(2)'?'Mt. Pyre':a.name
-for(const a of views.keys())if(a!==city)peaks.append(new Option(mountainName(a),'mountain:'+areas.indexOf(a)))
+const regionalName=a=>a===southern.exterior?'Southern Island':a.file==='MtPyre-Peak(2)'?'Mt. Pyre':a.name
+for(const a of views.keys())if(a!==city&&a!==southern.exterior)peaks.append(new Option(regionalName(a),'mountain:'+areas.indexOf(a)))
 const cityEntry=new Option(city.name,'city')
+const southernEntry=new Option(regionalName(southern.exterior),'SouthernIsland')
 function showRegionalOptions(show){
- if(!show){peaks.remove();landmarks.remove();cityEntry.remove();return}
+ if(!show){peaks.remove();landmarks.remove();cityEntry.remove();southernEntry.remove();return}
+ const islands=el('place').querySelector('optgroup[label="Islands and Sky Pillar"]')
+ islands.insertBefore(southernEntry,[...islands.children].find(o=>southernEntry.text.localeCompare(o.text)<0)??null)
  el('place').insertBefore(landmarks,el('place').querySelector('optgroup[label="Routes"]'))
  const towns=el('place').querySelector('optgroup[label="Towns and cities"]')
  const next=[...towns.children].find(o=>city.name.localeCompare(o.text)<0)
@@ -369,8 +375,8 @@ function showRegionalOptions(show){
 showRegionalOptions(true)
 let filled=true
 const onMap=a=>filled&&!detail&&views.get(a)
-const mappedValue=a=>a===city?'city':'mountain:'+areas.indexOf(a)
-const withActors=[...world.areas.filter(a=>a.file!=='Route126'),...swimmers,...actors,tower.actor,...yard.actors]
+const mappedValue=a=>a===southern.exterior?'SouthernIsland':a===city?'city':'mountain:'+areas.indexOf(a)
+const withActors=[...world.areas.filter(a=>a.file!=='Route126'),...swimmers,...actors,southern.actors,tower.actor,...yard.actors]
 const inspect=el('inspect')
 world.joins.forEach(([, , , ,a,b],i)=>inspect.add(new Option(a+' / '+b,i)))
 inspect.onchange=()=>{
@@ -460,13 +466,14 @@ function render(){
   if(!detail&&filled&&(a.file==='Route122'||a.file==='Route126'))continue
   if(landmarkRoutes.has(a)&&(!filled||z>.68||z<.22&&areas[selected]!==a))continue
   if(a===nursery&&focusedYard())continue
-  if(views.has(a))a.tag.textContent=view?mountainName(a):a.name
+  if(views.has(a))a.tag.textContent=view?regionalName(a):a.name
   const i=areas.indexOf(a)
 
   const left=x+(b.x+b.w/2)*z,top=y+(b.y+b.h/2)*z
   a.tag.className='tag'+(i===selected?' active':'')
   const half=a.tag.textContent.length*(W>=1560?4.8:W>700?4.15:3.6)+6
   if((a.encounter||i===selected)&&z>=.42)continue
+  if(view===southern.view&&(z>.38||focusedSouthern()))continue
   if(a===tower.island&&focusedTower())continue
   if(z>.85&&visible.some(o=>Math.abs(o.l+o.w/2-left)<half+o.w/2&&Math.abs(o.t+o.h/2-top)<16+o.h/2))continue
   if(left<half||left>W-half||top<18||top>H-(i===selected?40:18)||z*Math.min(b.w,b.h)>Math.min(H,W)*.72)continue
@@ -525,7 +532,7 @@ function centerOn(a,s){
  const offset=a.file==='FarawayIsland_Entrance'?112:0
  move(W/2-(a.x+a.w/2)*s,H/2-(a.y+a.h/2-offset)*s,s)
 }
-function choose(i,u=0,mapped=false){
+function focusLocation(i,u=0,mapped=false){
  selected=i
  hover=-1
  const a=areas[i],view=mapped&&filled&&views.get(a),b=view||bounds(a),s=focusScale(b)
@@ -540,7 +547,11 @@ function choose(i,u=0,mapped=false){
  if(detail)fit()
  centerOn(b,s)
  }
- info();music(true)
+ info()
+}
+function choose(i,u,mapped){
+ focusLocation(i,u,mapped)
+ music(true)
 }
 function excursions(a){
  const nav=el('excursions')
@@ -620,6 +631,7 @@ scene.addEventListener('wheel',e=>{
 },{passive:false})
 el('place').onchange=e=>{
  const value=e.target.value
+ if(value==='SouthernIsland')return choose(areas.indexOf(southern.exterior),0,true)
  if(value==='city')return choose(areas.indexOf(city),0,true)
  if(value.startsWith('mountain:'))return choose(+value.slice(9),0,true)
  choose(value==='MirageIsland'?areas.indexOf(route130):Number(value))
@@ -656,6 +668,11 @@ el('fill').onclick=e=>{
  showRegionalOptions(filled)
  hover=-1
  el('tooltip').textContent=''
+ // Switch between the complete island and the original pier without restarting the music.
+ if(areas[selected]===southern.exterior){
+  if(!filled&&!detail)return focusLocation(selected)
+  if(filled&&detail)return focusLocation(selected,0,true)
+ }
  const route=landmarkRoutes.get(areas[selected])
  if(!filled&&route){
   selected=areas.indexOf(route)

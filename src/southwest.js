@@ -263,6 +263,133 @@ export function placeLandmarks(world){
  }
 }
 
+// The PokéNav places Southern Island at (12,14), directly south of Route
+// 133. Keep both captures available separately. Local (0,0) is the
+// northwest corner of the original pier map, not the completed island.
+export function southernIsland(areas){
+ const exterior=areas.find(a=>a.file==='SouthernIsland-1')
+ const interior=areas.find(a=>a.file==='SouthernIsland-2')
+ const x0=342,y0=366
+ const left=-6,top=-22,width=42,height=51
+ // Inclusive tile bounds for each row, from the north rim (y=-20)
+ // to the pier and ship (y=25). The same outline drives clicks and cliffs.
+ const rows=[
+  [11,19],[8,22],[6,24],[5,24],[5,26],[3,27],[3,28],[2,28],[0,28],[0,30],
+  [-1,31],[-2,31],[-2,31],[-2,32],[-3,32],[-3,32],[-3,32],[-4,32],[-4,32],[-4,32],
+  // The exterior supplies the east wall and front terraces from y=0.
+  [-4,32],[-4,32],[-4,32],[-4,32],[-3,32],[-3,32],[-3,32],[-3,32],[-3,32],[-2,31],
+  [-2,31],[-2,31],[-1,31],[-1,31],[0,31],[0,31],[0,30],[0,30],[0,29],[3,27],
+  [6,22],[10,17],[10,17],[10,17],[10,17],[10,16]
+ ]
+ function contains(u,v){
+  const x=Math.floor(u/16)-x0,y=Math.floor(v/16)-y0
+  const row=rows[y+20]
+  return !!row&&x>=row[0]&&x<=row[1]
+ }
+ function paint({tile}){
+  const coast=exterior.file,grove=interior.file
+  const put=(u,v,x,y,w=1,h=1)=>tile(coast,u,v,x,y,w,h)
+  const grass=(x,y)=>put(14,8,x,y)
+  const crown=(x,y)=>put(20,8,x,y)
+  const trunk=(x,y)=>put(3,5,x,y)
+  const wall=(x,y,side)=>put(side<0?1:side>0?28:0,0,x,y)
+  // Use native water-to-rock corners, never a flipped south-facing cliff.
+  for(let y=-20;y<14;y++){
+   const [l,r]=rows[y+20]
+   const [prevL,prevR]=rows[y+19]??[r+1,l-1]
+   const [nextL,nextR]=rows[y+21]
+   for(let x=l;x<=(y<0?r:-1);x++){
+    if(x===l&&y<0&&x<prevL&&x===nextL)tile('Route110',15,23,x,y)
+    else if(x===r&&y<0&&x>prevR&&x===nextR)tile('Route110',18,23,x,y)
+    else if(x===l&&x<nextL)put(0,18,x,y)
+    else if(x===l&&x>prevL)put(0,13,x,y)
+    else if(x<prevL||x>prevR){
+     if(x===l)tile('MossdeepCity',47,3,x,y)
+     else tile('Route110',x===r?4:0,59,x,y)
+    }else if(x===l)put(0,14,x,y)
+    else if(x===r)put(32,0,x,y)
+    else if(x===prevL&&x>l)tile('Route110',35,20,x,y)
+    else if(x===prevR&&x<r)tile('Route110',4,61,x,y)
+    else wall(x,y,x===l+1?-1:x===r-1?1:0)
+   }
+  }
+  put(0,0,0,0,33,26)
+  // Carry the high ridge down the flanks to the existing terraces.
+  const contour=[
+   [10,20],[8,22],[7,22],[6,23],[6,25],[4,25],[4,26],[3,27],[2,27],[2,28],
+   [1,28],[1,29],[0,29],[0,29],[0,29],[0,30],[-1,30],[-1,30]
+  ]
+  for(let i=0;i<contour.length;i++){
+   const [l,r]=contour[i],y=i-18
+   const [pl,pr]=contour[i-1]??[r+1,l-1]
+   for(let x=l;x<=r;x++){
+    if(x<pl||x>pr)tile('Route110',x===l?34:x===r?37:35,21,x,y)
+    else if(x===l||x===r)wall(x,y,x===l?-1:1)
+    else if(x===pl||x===pr)tile('Route110',x===pl?35:4,x===pl?20:61,x,y)
+   }
+  }
+  for(let y=0;y<10;y++)wall(-1,y,-1)
+  for(let y=-9;y<5;y++)wall(1,y,-1)
+  for(let y=-6;y<0;y++)wall(28,y,1)
+  put(3,7,-2,-1)
+  put(2,7,-3,-1)
+  put(0,6,-1,-1)
+  put(2,7,-1,10)
+  put(2,7,-2,7);put(0,6,-1,7)
+  put(2,7,-3,3);put(3,7,-2,3);put(0,6,-1,3)
+  // Close the north end with the same small trees as the landing.
+  const forest=[
+   [11,18],[8,21],[7,22],[7,23],[5,23],[5,25],[5,25],[4,25],
+   [3,26],[3,26],[3,26],[2,26],[2,26],[2,26],[3,26],[3,26],[3,26]
+  ]
+  for(let i=0;i<forest.length;i++){
+   const [l,r]=forest[i],y=i-17
+   for(let x=l;x<=r;x++){
+    const above=i>0&&x>=forest[i-1][0]&&x<=forest[i-1][1]
+    if(above)put(3,0,x,y)
+    else crown(x,y)
+   }
+  }
+  trunk(2,-3)
+  // Finish the lone patch of grass at the east edge of the old map.
+  crown(27,-1)
+  trunk(27,0)
+  // Interior exits (13–14,18) meet the exterior entrances (14–15,5).
+  // Replace both warp fades with grass to keep the path continuous.
+  const inside=(u,v,x,y,w=1,h=1)=>tile(grove,u,v,x+1,y-14,w,h)
+  // Outer trees end in a trunk, then the 4px crown of a larger tree.
+  function crowns(x,y,n){
+   for(let i=0;i<2*n;i++)trunk(x+i+1,y-16)
+   for(let i=0;i<n;i++)inside(0,3,x+i*2,y-1,2)
+  }
+  crowns(10,2,4)
+  crowns(6,4,2)
+  crowns(18,4,2)
+  crowns(4,6,1)
+  inside(10,2,10,2,8,2)
+  inside(6,4,6,4,16)
+  // Keep the entire clearing, its native staggered canopy, the stone
+  // and all eight flowers, right down to the two-tile exit.
+  inside(4,5,4,5,19,12)
+  inside(7,17,7,17,14,2)
+  crown(7,3)
+  for(const x of [4,21]){
+   inside(10,5,x,17,2)
+   for(let i=0;i<2;i++)crown(x+1+i,4)
+  }
+  for(const x of [7,9,11,15,17,19]){
+   inside(10,5,x,19,2)
+   for(let i=0;i<2;i++)crown(x+1+i,6)
+  }
+  for(let y=4;y<=6;y++)for(const x of [14,15])grass(x,y)
+  grass(13,6);grass(16,6)
+ }
+ const layer=renderTerrain(areas,[[left,top,width,height]],left,top,width,height,{paint})
+ layer.x+=x0*16;layer.y+=y0*16
+ const view={x:(x0+left)*16,y:(y0+top)*16,w:width*16,h:height*16,contains}
+ return {exterior,layer,view,actors:{...exterior,x:x0*16,y:y0*16}}
+}
+
 // The original exterior cuts off at the north edge. Extrude its wall
 // and the clean summit as a stack of octagonal solids. A fixed camera
 // projects (x, depth, height) to (x, depth/2 - height) in native pixels.
