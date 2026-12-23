@@ -1,8 +1,8 @@
 [
- {"file":"BirthIsland_Exterior","name":"Birth Island","w":480,"h":480,"key":null,"position":[714,-6],"encounter":"Deoxys"},
- {"file":"FarawayIsland_Entrance","name":"Faraway Island","w":544,"h":736,"key":"2-40","position":[284,350]},
+ {"file":"BirthIsland_Exterior","name":"Birth Island","w":480,"h":480,"key":null,"position":[734,59],"encounter":"Deoxys"},
+ {"file":"FarawayIsland_Entrance","name":"Faraway Island","w":544,"h":736,"key":"2-40","position":[596,4]},
  {"file":"FarawayIsland_Interior","name":"Faraway Island · Forest","w":464,"h":416,"key":"2-40","parent":"FarawayIsland_Entrance","encounter":"Mew"},
- {"file":"NavelRock_Exterior","name":"Navel Rock","w":336,"h":384,"key":"FRLG-1-61","position":[398,366]},
+ {"file":"NavelRock_Exterior","name":"Navel Rock","w":336,"h":384,"key":"FRLG-1-61","position":[749,302]},
  {"file":"NavelRock_Top","name":"Navel Rock · Summit","w":400,"h":448,"key":"FRLG-1-30","parent":"NavelRock_Exterior","encounter":"Ho-Oh"},
  {"file":"NavelRock_Bottom","name":"Navel Rock · Depths","w":352,"h":352,"key":"FRLG-1-30","parent":"NavelRock_Exterior","encounter":"Lugia"},
  {"file":"SkyPillar_Top","name":"Sky Pillar · Summit","w":432,"h":384,"key":"1-46","sourceOnly":true},

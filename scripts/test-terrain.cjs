@@ -22,7 +22,7 @@ const assert=require('node:assert/strict')
   await page.route('http://127.0.0.1:8767/',async route=>{
    const res=await route.fetch()
    await route.fulfill({response:res,body:(await res.text()).replace('</script>',
-    'window.audit={terrain,world,landscape,ocean,island,hit,canvas,view:(u,v,s)=>{x=W/2-u*16*s;y=H/2-v*16*s;z=s;draw()},focus:(u,v)=>{animation=null;x=W/2-u*16;y=H/2-v*16;z=1;render();return hit(W/2,H/2)}}</script>')})
+    'window.audit={terrain,world,areas,landscape,ocean,island,hit,canvas,view:(u,v,s)=>{x=W/2-u*16*s;y=H/2-v*16*s;z=s;draw()},focus:(u,v)=>{animation=null;x=W/2-u*16;y=H/2-v*16;z=1;render();return hit(W/2,H/2)}}</script>')})
   })
   await page.goto('http://127.0.0.1:8767/')
   await page.waitForFunction(()=>window.audit)
@@ -63,11 +63,13 @@ const assert=require('node:assert/strict')
    }
    const frontier=world.areas[focus(607,351)]?.file
    const safari=world.areas[focus(476,53)]?.file
-   const islands=[[729,4],[300,373],[408,379],[528,239]].map(([x,y])=>world.areas[focus(x,y)]?.file)
+   // Check both halves of Faraway Island, including the forest north of row zero.
+   const islands=[[749,69],[612,27],[612,-10],[759,315],[357,369],[528,239]]
+    .map(([x,y])=>window.audit.areas[focus(x,y)]?.file)
    return {frontier,safari,islands,count,partial,patches,holes:covered.filter((n,i)=>!n&&!outside[i]).length,overlap:covered.filter(n=>n>1).length}
   })
   console.log(result)
-  assert.deepEqual(result.islands,['BirthIsland_Exterior','FarawayIsland_Entrance','NavelRock_Exterior','SkyPillar(Exterior)'])
+  assert.deepEqual(result.islands,['BirthIsland_Exterior','FarawayIsland_Entrance','FarawayIsland_Interior','NavelRock_Exterior','SouthernIsland-1','SkyPillar(Exterior)'])
   assert.equal(result.safari,'SafariZone')
   assert.equal(result.frontier,'BattleFrontier')
   assert.equal(result.partial+result.holes+result.overlap,0)
@@ -75,6 +77,7 @@ const assert=require('node:assert/strict')
    const {world,terrain,landscape,ocean,island}=window.audit
    const {groups,locations,stillOcean}=await (await fetch('/animations/tiles.json')).json()
    const areas=new Map([...world.areas,...world.extra,island].map(a=>[a.file,a]))
+   const [fx,fy]=areas.get('FarawayIsland_Entrance').position
    let native=0,sea=0
    function validate(a,by){
     const used=new Set()
@@ -132,13 +135,14 @@ const assert=require('node:assert/strict')
     [390,103,'Route120',18,20],[390,104,'Route120',18,21],
     [197,-6,'Route103',49,6],[202,-6,'Route110',35,18],[77,107,'Route110',33,24],
     [88,72,'Route114',23,39],[410,-27,'Route110',35,18],
-    [285,349,'Route103',38,0],[316,349,'Route103',79,0],
+    [fx+1,fy-1,'Route103',38,0],[fx+32,fy-1,'Route103',79,0],
+    [fx+34,fy+31,'FarawayIsland_Entrance',33,31],
     [761,178,'Route110',34,21],[792,175,'Route110',37,21],
     [532,43,'Route109',29.5,35],[533,46,'Route109',28.5,28],
     [264,139,'Route118',23,0],[533,259,'Route131',25,0],
     [533,258,'Route131',24,0],[537,257,'Route131',51,13],[521,259,'Route131',54,11],
     [544,323,'BattleFrontier',0,0],[625,323,'Route105',8,0],
-    [80,352,'Route106',79,12],[290,349,'Route103',51,6],
+    [80,352,'Route106',79,12],[fx+6,fy-1,'Route103',51,6],
     [378,100,'Route120',11,13],
     // Four independent inside-corner foam animations on the southwest coast.
     [145.5,248,'Route109',29,29,8,8],[166,251.5,'Route109',26.5,34,8,8],
@@ -184,6 +188,10 @@ const assert=require('node:assert/strict')
      const actual=terrainPixels(x,y,time,height,width)
      const expected=pixels(areas.get(file),u,v,time,height,width)
      if(!same(actual,expected))throw Error('Seam mismatch '+[x,y,file,time])
+    }
+    // The former forest, landing, reef, Navel Rock and Birth Island are open water.
+    for(const [x,y] of [[298,333],[300,373],[321,381],[408,379],[729,4]]){
+     if(!same(terrainPixels(x,y,time),pixels(ocean,0,0,time)))throw Error('Leftover island terrain '+[x,y,time])
     }
     // Above Fallarbor, the same rear rim meets dusty soil.
     const rim=terrainPixels(70,-10.5,time,8,8)
