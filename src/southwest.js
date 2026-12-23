@@ -1728,7 +1728,10 @@ export function mountains(areas){
  project(chimney,120,-5,o=>o.y>=25)
  // The shortened lower bend replaces the camper's and item ball's tiles.
  project(jagged,127,31,o=>!(o.x===16&&o.y===35||o.x===23&&o.y===24))
- project(pyre,417,107,()=>true)
+ // The west grass plot is stamped separately from the main summit.
+ const westPlot=o=>o.x>=10&&o.x<=12&&o.y>=4&&o.y<=5
+ project(pyre,417,107,o=>!westPlot(o))
+ project(pyre,420,110,westPlot)
  project(city,caldera.x,caldera.y,()=>true)
  return {views,surface,actors,pass,caldera,swimmers:caldera.swimmers}
 }

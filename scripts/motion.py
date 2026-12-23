@@ -22,7 +22,7 @@ def pattern(move):
     if move.startswith('WALK_'):return 'sequence' if 'SEQUENCE' in move else 'patrol',dirs
     return None,''
 
-def build(name,ox,oy,actors,*,map_data=None):
+def build(name,ox,oy,actors,*,map_data=None,walkable=None):
     m=map_data if map_data is not None else json.loads((root/'data/maps'/name/'map.json').read_text())
     layout=layouts[atlas_layout(name,m)]
     ground=Ground(root,layout)
@@ -66,6 +66,7 @@ def build(name,ox,oy,actors,*,map_data=None):
                     u,v=x+a,y+b
                     if abs(a)>(e['movement_range_x'] or 1) or abs(b)>(e['movement_range_y'] or 1):continue
                     if (u,v) in taken and (a,b)!=(0,0):continue
+                    if walkable is not None and (u,v) not in walkable:continue
                     src,dst=ground.cell(x+i,y+j),ground.cell(u,v)
                     if not ground.can_step(src,dst,d,elevation):continue
                     # A collision-free block may still be under a canopy.

@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image
 from atlas_maps import atlas_layout, maps,world,islands
 from cache import cache
+from wildlife import compile_wildlife
 
 root=Path(sys.argv[1])
 out=cache/'animations'
@@ -291,54 +292,19 @@ def southern_flight():
         orbit.append([cx,cy,direction])
     return dict(objects=guests,orbit=orbit)
 
-# Wild Wynaut have no field event or walking sheet. Pair their actual
-# party icon with the wandering Azurill's movement type and range.
-def mirage_wynaut():
-    from collision import Ground
-    from motion import build
-    source=json.loads((root/'data/maps/BattleFrontier_BattlePalaceCorridor/map.json').read_text())
-    azurill=next(e for e in source['object_events'] if e['graphics_id']=='OBJ_EVENT_GFX_AZURILL')
-    assert azurill['movement_type']=='MOVEMENT_TYPE_WANDER_AROUND'
-    route=json.loads((root/'data/maps/Route130/map.json').read_text())
-    route['layout']='LAYOUT_ROUTE130_MIRAGE_ISLAND'
-    ground=Ground(root,layouts[route['layout']])
-    guests=[]
-    for x,y in [(40,5),(48,8),(36,12)]:
-        route['object_events'].append(dict(azurill,x=x,y=y))
-        guests.append(dict(title='Wynaut',kind='pokemon',anim='WynautIcon',x=x,y=y,
-                           w=32,h=32,frame=0,flip=False,ordinary=True,opening=True))
-    paths=build('Route130',0,0,guests,map_data=route)
-    for o in guests:
-        o['path']=paths[f"{o['x']},{o['y']}"]
-        assert o['path']['graph']['0,0']
-        for key in o['path']['graph']:
-            i,j=map(int,key.split(','))
-            u,v=o['x']+i,o['y']+j
-            # Only clear ground or tall grass on the upper plateau.
-            assert ground.cell(u,v) in (0x3001,0x300d), (u,v)
-            assert not ground.foreground(u,v,3,32,24), (u,v)
-
-    # Repack the two vertical frames for the horizontal atlas renderer.
-    # Align the opaque feet to the tile baseline without resizing the art.
-    icon=Image.open(root/'graphics/pokemon/wynaut/icon.png')
-    assert icon.mode=='P' and icon.size==(32,64)
-    sheet=Image.new('P',(64,32))
-    sheet.putpalette(icon.getpalette())
-    for i in range(2):
-        frame=icon.crop((0,i*32,32,i*32+32))
-        sheet.paste(frame,(32*i,32-frame.getbbox()[3]))
+def party_animation():
     # Full-health party animation. UpdateMonIconFrame counts the frame
     # load tick as well as the delay, and the final jump takes one tick.
     code=(root/'src/pokemon_icon.c').read_text()
     seq=[(int(f),int(t)+1) for f,t in re.findall(r'ANIMCMD_FRAME\((\d+),\s*(\d+)\)',block(code,'sAnim_0'))]
     assert [f for f,t in seq]==[0,1] and 'ANIMCMD_JUMP(0)' in block(code,'sAnim_0')
-    table=actors['WynautIcon']={}
+    table=actors['WildIcon']={}
     for d in 'URDL':
         table['FACE'+d]=[[0,1,d=='R']]
         table['GO'+d]=[[f,t+int(f==1),d=='R'] for f,t in seq]
-    return dict(sheet=sheet_url(sheet),objects=guests)
 
-mirage=mirage_wynaut()
+party_animation()
+wildlife=compile_wildlife(routes,objects,sheet_url)
 eon=southern_flight()
-(out/'actors.json').write_text(json.dumps(dict(actors=actors,initial=initial,rules=rules,mirage=mirage,eon=eon)))
+(out/'actors.json').write_text(json.dumps(dict(actors=actors,initial=initial,rules=rules,wildlife=wildlife,eon=eon)))
 print(len(actors),'animation tables',len(rules),'random movement types')

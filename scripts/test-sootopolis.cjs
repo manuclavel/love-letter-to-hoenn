@@ -88,7 +88,9 @@ const assert=require('node:assert/strict')
     }
     if(time!==null)for(let i=0;i<image.length;i++)if(image[i]!==still[i])changes++
    }
-   return {swimmers:swimmers.length-1,moved,steps,changes,actors:locals.objects.length}
+   // Route 126 now includes wild Pokémon as well as the item and swimmers.
+   const trainers=swimmers.filter(a=>a.objects[0].kind==='people')
+   return {swimmers:trainers.length,moved,steps,changes,actors:locals.objects.length}
   })
   console.log(result)
   assert.equal(result.swimmers,8)

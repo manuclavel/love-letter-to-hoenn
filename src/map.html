@@ -178,7 +178,7 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
 </footer></main>
 <script type="module">
 import "/emerald.js"
-import {walker,landscape,alternateLayout,oceanTile,frameMs,mirage,eon} from '/motion.js'
+import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon} from '/motion.js'
 import {farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,abandonedShip,southernIsland} from '/southwest.js'
 const el=id=>document.getElementById(id)
 const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
@@ -234,13 +234,18 @@ for(const a of sourceMaps){
   }
   o.sheet=sheets.get(o.asset)
  }
-}
-// The guests belong to the island layout. Never place them in open sea.
-if(island&&mirage){
- const sheet=new Image()
- sheet.src=mirage.sheet
- sheets.set('WynautIcon',sheet)
- for(const o of mirage.objects)route130.objects.push({...o,sheet})
+ // Keep original events and their movement tables intact. The roaming
+ // icons share one decoded sheet per species, including the three Wynaut.
+ if(a===route130&&!island)continue
+ for(const o of wildlife?.maps[a.file]??[]){
+  const key='wild:'+o.title
+  if(!sheets.has(key)){
+   const image=new Image()
+   image.src=wildlife.sheets[o.title]
+   sheets.set(key,image)
+  }
+  a.objects.push({...o,sheet:sheets.get(key)})
+ }
 }
 // Southern Island's two palette variants share the same picture table.
 // Attach them only to the clearing. The landing has its own sailor and ship.
@@ -293,7 +298,9 @@ function combined(objects){
  combinedEvents.set(objects,events)
  return events
 }
-const focusedMirage=()=>island&&!detail&&areas[selected]===route130&&z>=.16
+// Keep even Route 123 visible at phone width while its 16px icons
+// still occupy at least two screen pixels.
+const focusedHabitat=()=>z>=.125&&(detail||z>min*1.3)&&wildlife?.maps[areas[selected].file]
 const focusedFaraway=()=>filled&&!detail&&z>min*1.3&&(areas[selected]===faraway.entrance||areas[selected]===faraway.forest)
 function focusedActors(){
  if(focusedSouthern())return [southern.actors,southern.flight]
@@ -301,7 +308,13 @@ function focusedActors(){
  if(focusedFaraway())return [faraway.entrance,faraway.actor]
  if(focusedTower())return [tower.actor]
  if(focusedYard())return yardActors
- if(focusedMirage())return [route130]
+ if(focusedHabitat()){
+  const a=areas[selected]
+  if(detail===a)return [a]
+  if(filled&&a.file==='Route126')return swimmers
+  if(onMap(a))return actors.filter(layer=>layer.file===a.file)
+  if(world.areas.includes(a))return [a]
+ }
 }
 const visible=[]
 function drawObjects(){
@@ -507,7 +520,7 @@ function render(){
   if((a.encounter||i===selected)&&z>=.42)continue
   if(view===southern.view&&(z>.38||focusedSouthern()))continue
   if(a===tower.island&&focusedTower())continue
-  if(a===route130&&focusedMirage())continue
+  if(i===selected&&focusedHabitat())continue
   if(z>.85&&visible.some(o=>Math.abs(o.l+o.w/2-left)<half+o.w/2&&Math.abs(o.t+o.h/2-top)<16+o.h/2))continue
   if(left<half||left>W-half||top<18||top>H-(i===selected?40:18)||z*Math.min(b.w,b.h)>Math.min(H,W)*.72)continue
   if(i!==selected&&((a.tag.textContent.startsWith('Route')&&z<.24)||placed.some(([u,v,r])=>Math.abs(u-left)<r+half&&Math.abs(v-top)<32)))continue

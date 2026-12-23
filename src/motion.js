@@ -1,6 +1,6 @@
 const paths=await (await fetch('/motion.json')).json()
-const {actors,initial,rules,mirage,eon}=await (await fetch('/animations/actors.json')).json()
-export {mirage,eon}
+const {actors,initial,rules,wildlife,eon}=await (await fetch('/animations/actors.json')).json()
+export {wildlife,eon}
 const {groups,locations,variants,stillOcean={}}=await (await fetch('/animations/tiles.json')).json()
 const atlas=new Image()
 atlas.src='/animations/tiles.png'

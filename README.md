@@ -124,6 +124,14 @@ The compiler reads the object picture tables, animation commands, directions and
 
 Run `node scripts/test-motion.cjs` with Playwright and Chrome against the running preview to verify frame bounds, directions, land and water updates and the motion switch. Run `node scripts/test-collision-overlays.cjs` to check Boy 2, foreground masks and the ground under the regional routes against the original maps.
 
+### Wild Pokémon
+
+The atlas places a small selection of wild Pokémon on the map. These sightings are fixed for the atlas, so rare species appear on every visit. The atlas does not simulate encounter odds or levels.
+
+Each entry in `data/wildlife.json` records a species and its starting tile in local Emerald coordinates. The animation compiler checks the species against `src/data/wild_encounters.json` in the supplied Emerald checkout. It checks land, Surf and fishing encounters separately and uses each Safari Zone section’s own table. Land Pokémon stay in encounter grass, ash or desert sand. Water Pokémon stay on open water. The Mirage Island group can also step onto the grass beside its encounter patch.
+
+The sprites use Emerald’s two party icon frames and its Azurill wandering routine. These icons lack front and back walking poses. Run `python3 scripts/animation_cache.py /path/to/pokeemerald` to refresh the local cache, then run `node scripts/test-collision-overlays.cjs` with the preview open to check the walks and rendered terrain. Motion off freezes the Pokémon at their starting tiles. No sprites hides them.
+
 ### Mirage Island
 
 Mirage Island is always visible on Route 130. Choose Mirage Island under Islands and Sky Pillar or open http://127.0.0.1:8767/#MirageIsland. The Route 130 link opens the same island with the same Route 119 music. The layout and shoreline animation come from animation_cache.py. Run `node scripts/test-mirage.cjs` to verify the overview, both links, animated terrain and wandering Pokémon.

@@ -2,6 +2,7 @@
 // Source collision checks run separately in scripts/check_motion.py.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
+const expected=require('../data/wildlife.json')
 ;(async()=>{
  const b=await chromium.launch({channel:'chrome'})
  try{
@@ -74,16 +75,22 @@ const assert=require('node:assert/strict')
    counts.masks=masks
    // Check every intermediate pixel, including turns and long pauses.
    // The segment containing a pose must be an edge in the checked graph.
+   const wild=[]
    let walks=0
    for(const a of sourceMaps)for(const source of a.objects){
     const graph=source.path?.graph??paths[a.file]?.[source.x+','+source.y]?.graph
     if(!graph?.['0,0'])continue
     walks++
     const o={...source}
-    let x=0,y=0
+    let x=0,y=0,moved=false,frames=0
     for(let i=0;i<4096;i++){
      const tick=i+(i>=2048?36000:0)
-     const {dx,dy}=walker(a,o,(tick+.5)*frameMs/16)
+     const {dx,dy,frame}=walker(a,o,(tick+.5)*frameMs/16)
+     if(o.encounter){
+      if((frame+1)*o.w>o.sheet.width||o.h>o.sheet.height)throw Error('Missing icon '+o.title)
+      frames|=1<<frame
+      if(dx||dy)moved=true
+     }
      const key=Math.floor(dx/16)+','+Math.floor(dy/16)
      const legal=graph[key]
      if(legal===undefined||(dx%16&&dy%16)||(dx%16&&!legal.includes('R'))||(dy%16&&!legal.includes('D'))){
@@ -91,6 +98,10 @@ const assert=require('node:assert/strict')
      }
      if(i!==2048&&Math.abs(x-dx)+Math.abs(y-dy)>4)throw Error('Jump '+a.file+' '+o.title)
      x=dx;y=dy
+    }
+    if(o.encounter){
+     if(!moved||frames!==3||o.path.move!=='WANDER_AROUND')throw Error('Wild animation '+o.title)
+     wild.push(o.source+'/'+o.title)
     }
    }
    if(!walks)throw Error('Missing movement graphs')
@@ -154,9 +165,11 @@ const assert=require('node:assert/strict')
      throw Error('Ground changed beneath '+where+' at '+[x/16,y/16,time])
     }
    }
-   return counts
+   return {...counts,wild}
   })
-  console.log(result)
+  const {wild,...counts}=result
+  assert.deepEqual(wild.sort(),Object.entries(expected).flatMap(([name,group])=>group.map(([title])=>name+'/'+title)).sort())
+  console.log({...counts,roaming:wild.length})
   assert(result.regional&&result.original&&result.separate&&result.mirage&&result.positions>result.regional)
   assert.deepEqual(errors,[])
  }finally{await b.close()}
