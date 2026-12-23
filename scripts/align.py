@@ -1,7 +1,7 @@
 """Estimate local joins for the exact archive FLACs. Needs ffmpeg and NumPy."""
 import csv, subprocess, json, time, sys
 import numpy as np
-from cache import cache
+from cache import cache, NAVEL_ROCK
 R=44100
 pilot={'1-05':(209916,2362731),'1-11':(441000,1492212),
        '1-12':(215208,1701166),'1-20':(257544,1350448)}
@@ -73,6 +73,11 @@ if __name__=='__main__':
         results={k:v for k,v in results.items() if v.get('error',0)<=.10}
     while True:
         rows=[t for t in csv.DictReader(open('data/tracks.csv')) if t['loop']=='marked' and t['archive_id'] not in results]
+        # Supplementary recordings use Emerald's own marked sequences.
+        with open('data/sequences.csv') as sequences:
+            rows.extend(t for t in csv.DictReader(sequences)
+                        if t['game']=='E' and t['loop']=='marked' and
+                        t['archive_id'] in NAVEL_ROCK and t['archive_id'] not in results)
         if not rows: break
         for t in rows:
             key=t['archive_id']

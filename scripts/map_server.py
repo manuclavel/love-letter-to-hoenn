@@ -1,8 +1,8 @@
 """From the repository root run python3 scripts/map_server.py."""
-import json, hashlib, csv, shutil
+import json, hashlib, shutil
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-from cache import cache
+from cache import cache, recordings, NAVEL_ROCK
 from interface_assets import assets
 paths={'/':('text/html; charset=utf-8',Path('src/map.html'))}
 paths.update(assets())
@@ -16,12 +16,17 @@ from atlas_maps import world
 all_maps=world['areas']+world['extra']
 keys={m['key'] for m in all_maps}|{world['east']}
 tracks={}
-for t in csv.DictReader(open('data/tracks.csv')):
+for t in recordings():
     key=t['archive_id']
     if key not in keys:
         continue
     audio=cache/(key+'.flac')
-    assert hashlib.sha1(audio.read_bytes()).hexdigest()==t['sha1']
+    # Older caches have only the Ruby/Sapphire album. Leave the existing
+    # unavailable state intact until the two supplemental files are cached.
+    if key in NAVEL_ROCK and not audio.is_file():
+        continue
+    if hashlib.sha1(audio.read_bytes()).hexdigest()!=t['sha1']:
+        raise ValueError(f'Unexpected recording at {audio}')
     tracks[key]=dict(**points[key],title=t['title'],artist=t['artist'])
     paths['/'+key+'.flac']=('audio/flac',audio)
 paths['/world']=('application/json',Path('data/world.json'))

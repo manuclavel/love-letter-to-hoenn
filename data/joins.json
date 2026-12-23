@@ -774,5 +774,19 @@
     "spectral": 0.2731,
     "start": 1579172,
     "status": "Calibrated"
+  },
+  "FRLG-1-30": {
+    "error": 0.06631,
+    "period": 4077926,
+    "spectral": 0.5191,
+    "start": 3659418,
+    "status": "Calibrated"
+  },
+  "FRLG-1-61": {
+    "error": 0.14704,
+    "period": 1457510,
+    "spectral": 0.8248,
+    "start": 1148805,
+    "status": "Calibrated"
   }
 }
