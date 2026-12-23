@@ -194,28 +194,33 @@ def block(text,key):
 objects=json.loads((cache/'sprites/objects.json').read_text())
 routes=json.loads(Path('data/motion.json').read_text())
 actors={}
+def compile_frames(o,width,dirs):
+    anim,pic=o['anim'].split(':')
+    slots=[int(i) for i in re.findall(r'overworld_frame\([^)]*,\s*(\d+)\)',block(pictures,pic))]
+    table_commands=dict(re.findall(r'\[ANIM_STD_(\w+)\] = (\w+)',block(commands,anim)))
+    result=actors.setdefault(o['anim'],{})
+    for d in dirs:
+        direction=dict(U='NORTH',D='SOUTH',L='WEST',R='EAST')[d]
+        for prefix in ['FACE','GO','GO_FAST','GO_FASTER']:
+            cmd=table_commands[prefix+'_'+direction]
+            frameset=[]
+            for slot,duration,flags in re.findall(r'ANIMCMD_FRAME\((\d+),\s*(\d+)([^)]*)\)',block(commands,cmd)):
+                if int(slot)>=len(slots):break
+                index=slots[int(slot)]
+                assert (index+1)*o['w']<=width,(pic,index,width)
+                frameset.append([index,int(duration),'hFlip = TRUE' in flags])
+            if frameset:result[prefix+d]=frameset
+    return result
+
 for file,group in objects.items():
     for o in group:
         r=routes[file].get(f"{o['x']},{o['y']}")
         if not r:continue
-        anim,pic=o['anim'].split(':')
-        slots=[int(i) for i in re.findall(r'overworld_frame\([^)]*,\s*(\d+)\)',block(pictures,pic))]
-        width=Image.open(cache/'sprites'/o['asset']).width
-        table_commands=dict(re.findall(r'\[ANIM_STD_(\w+)\] = (\w+)',block(commands,anim)))
-        result=actors.setdefault(o['anim'],{})
+        with Image.open(cache/'sprites'/o['asset']) as sheet:
+            result=compile_frames(o,sheet.width,r['dirs'])
         for d in r['dirs']:
-            direction=dict(U='NORTH',D='SOUTH',L='WEST',R='EAST')[d]
-            for prefix in ['FACE','GO','GO_FAST','GO_FASTER']:
-                cmd=table_commands[prefix+'_'+direction]
-                frameset=[]
-                for slot,duration,flags in re.findall(r'ANIMCMD_FRAME\((\d+),\s*(\d+)([^)]*)\)',block(commands,cmd)):
-                    if int(slot)>=len(slots):break
-                    index=slots[int(slot)]
-                    assert (index+1)*o['w']<=width,(pic,index,width)
-                    frameset.append([index,int(duration),'hFlip = TRUE' in flags])
-                if frameset:result[prefix+d]=frameset
             speed='GO_FASTER' if r['move'].startswith('RUN') else 'GO_FAST' if r['move'].startswith('JOG') else 'GO'
-            assert result.get(('FACE' if r['mode'] in ('turn','rotate') else speed)+d),(pic,r['move'],d,slots)
+            assert result.get(('FACE' if r['mode'] in ('turn','rotate') else speed)+d),(o['anim'],r['move'],d)
 
 # Source direction lists intentionally repeat some choices.
 movement_tables=(obj/'movement_type_func_tables.h').read_text()
@@ -237,11 +242,58 @@ for group in routes.values():
             raise ValueError((move,name,delay,directions))
         rules[move]=[choices[directions[1]],delays[delay[1]]]
 
+def sheet_url(sheet):
+    from base64 import b64encode
+    from io import BytesIO
+    png=BytesIO()
+    sheet.save(png,format='PNG',transparency=0,bits=4)
+    return 'data:image/png;base64,'+b64encode(png.getvalue()).decode()
+
+def southern_flight():
+    from math import cos,sin,tau
+    from collision import Ground
+    # In Emerald the story picks one of the two. Both use the same
+    # indexed pixels, but their field graphics descriptors load different palettes.
+    info=(obj/'object_event_graphics_info.h').read_text()
+    graphics=root/'graphics/object_events'
+    sheet=Image.open(graphics/'pics/pokemon/latias_latios.png')
+    assert sheet.mode=='P' and sheet.size==(96,32)
+    guests=[]
+    period=352  # 11 complete 32-tick animation cycles per circuit.
+    for title,x,phase in [('Latios',9,period//2),('Latias',17,0)]:
+        body=re.search(r'gObjectEventGraphicsInfo_'+title+r'\s*=\s*\{([^}]+)',info)[1]
+        def field(name):
+            return re.search(r'\.'+name+r'\s*=\s*(\w+)',body)[1]
+        tag=field('paletteTag').removeprefix('OBJ_EVENT_PAL_TAG_').lower()
+        colors=(graphics/'palettes'/(tag+'.pal')).read_text().splitlines()[3:19]
+        sheet.putpalette([int(c) for line in colors for c in line.split()])
+        guest=dict(title=title,kind='pokemon',anim=field('anims')+':'+field('images'),
+                   x=x,y=12,w=int(field('width')),h=int(field('height')),frame=0,flip=False,
+                   opening=True,ordinary=True,orbit=phase,sheet=sheet_url(sheet))
+        table=compile_frames(guest,sheet.width,'URDL')
+        assert all(sum(t for _,t,_ in table['GO'+d])==32 for d in 'URDL')
+        guests.append(guest)
+
+    # The orbit is specific to the atlas. Check every 32×32 footprint
+    # against the island's grass and pond tiles, excluding flowers and trees.
+    ground=Ground(root,layouts['LAYOUT_SOUTHERN_ISLAND_INTERIOR'])
+    clear={0x001,0x0c8,0x0c9,0x0ca,0x0d0,0x0d1,0x0d2,0x0d8,0x0d9,0x0da}
+    orbit=[]
+    for tick in range(period):
+        theta=tau*tick/period
+        cx=round(216+64*cos(theta))
+        cy=round(184+50*sin(theta))
+        for y in range((cy-16)//16,(cy+15)//16+1):
+            for x in range((cx-16)//16,(cx+15)//16+1):
+                assert ground.cell(x,y)&0xfff in clear,(tick,x,y)
+        vx,vy=-64*sin(theta),50*cos(theta)
+        direction=('R' if vx>0 else 'L') if abs(vx)>abs(vy) else ('D' if vy>0 else 'U')
+        orbit.append([cx,cy,direction])
+    return dict(objects=guests,orbit=orbit)
+
 # Wild Wynaut have no field event or walking sheet. Pair their actual
 # party icon with the wandering Azurill's movement type and range.
 def mirage_wynaut():
-    from base64 import b64encode
-    from io import BytesIO
     from collision import Ground
     from motion import build
     source=json.loads((root/'data/maps/BattleFrontier_BattlePalaceCorridor/map.json').read_text())
@@ -275,8 +327,6 @@ def mirage_wynaut():
     for i in range(2):
         frame=icon.crop((0,i*32,32,i*32+32))
         sheet.paste(frame,(32*i,32-frame.getbbox()[3]))
-    png=BytesIO()
-    sheet.save(png,format='PNG',transparency=0,bits=4)
     # Full-health party animation. UpdateMonIconFrame counts the frame
     # load tick as well as the delay, and the final jump takes one tick.
     code=(root/'src/pokemon_icon.c').read_text()
@@ -286,8 +336,9 @@ def mirage_wynaut():
     for d in 'URDL':
         table['FACE'+d]=[[0,1,d=='R']]
         table['GO'+d]=[[f,t+int(f==1),d=='R'] for f,t in seq]
-    return dict(sheet='data:image/png;base64,'+b64encode(png.getvalue()).decode(),objects=guests)
+    return dict(sheet=sheet_url(sheet),objects=guests)
 
 mirage=mirage_wynaut()
-(out/'actors.json').write_text(json.dumps(dict(actors=actors,initial=initial,rules=rules,mirage=mirage)))
+eon=southern_flight()
+(out/'actors.json').write_text(json.dumps(dict(actors=actors,initial=initial,rules=rules,mirage=mirage,eon=eon)))
 print(len(actors),'animation tables',len(rules),'random movement types')

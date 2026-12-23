@@ -1,6 +1,6 @@
 const paths=await (await fetch('/motion.json')).json()
-const {actors,initial,rules,mirage}=await (await fetch('/animations/actors.json')).json()
-export {mirage}
+const {actors,initial,rules,mirage,eon}=await (await fetch('/animations/actors.json')).json()
+export {mirage,eon}
 const {groups,locations,variants,stillOcean={}}=await (await fetch('/animations/tiles.json')).json()
 const atlas=new Image()
 atlas.src='/animations/tiles.png'
@@ -47,6 +47,13 @@ function advance(s,r){
  s.leg*=-1
 }
 export function pose(a,o,t){
+ // Share one clock between both views of the island. Each orbit sample
+ // is the center of a native 32px frame in the forest clearing.
+ if(o.orbit!==undefined){
+  const tick=Math.floor(t*16/frameMs)+o.orbit
+  const [cx,cy,dir]=eon.orbit[tick%eon.orbit.length]
+  return {dx:cx-(o.x*16+8),dy:cy-o.y*16,dir,walking:true,elapsed:tick,leg:-1,duration:16}
+ }
  const r=o.path??paths[a.file]?.[o.x+','+o.y]
  if(!r)return
  let s=states.get(o)

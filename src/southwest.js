@@ -269,7 +269,7 @@ export function placeLandmarks(world){
 export function southernIsland(areas){
  const exterior=areas.find(a=>a.file==='SouthernIsland-1')
  const interior=areas.find(a=>a.file==='SouthernIsland-2')
- const x0=342,y0=366
+ const x0=342,y0=366,forestX=1,forestY=-14
  const left=-6,top=-22,width=42,height=51
  // Inclusive tile bounds for each row, from the north rim (y=-20)
  // to the pier and ship (y=25). The same outline drives clicks and cliffs.
@@ -356,7 +356,7 @@ export function southernIsland(areas){
   trunk(27,0)
   // Interior exits (13–14,18) meet the exterior entrances (14–15,5).
   // Replace both warp fades with grass to keep the path continuous.
-  const inside=(u,v,x,y,w=1,h=1)=>tile(grove,u,v,x+1,y-14,w,h)
+  const inside=(u,v,x,y,w=1,h=1)=>tile(grove,u,v,x+forestX,y+forestY,w,h)
   // Outer trees end in a trunk, then the 4px crown of a larger tree.
   function crowns(x,y,n){
    for(let i=0;i<2*n;i++)trunk(x+i+1,y-16)
@@ -387,7 +387,8 @@ export function southernIsland(areas){
  const layer=renderTerrain(areas,[[left,top,width,height]],left,top,width,height,{paint})
  layer.x+=x0*16;layer.y+=y0*16
  const view={x:(x0+left)*16,y:(y0+top)*16,w:width*16,h:height*16,contains}
- return {exterior,layer,view,actors:{...exterior,x:x0*16,y:y0*16}}
+ const flight={...interior,x:(x0+forestX)*16,y:(y0+forestY)*16}
+ return {exterior,interior,layer,view,flight,actors:{...exterior,x:x0*16,y:y0*16}}
 }
 
 // The original exterior cuts off at the north edge. Extrude its wall

@@ -135,6 +135,8 @@ The three Wynaut are atlas additions. Emerald has wild encounters on the island 
 
 [Open Southern Island](http://127.0.0.1:8767/#SouthernIsland) or choose it under Islands and Sky Pillar. Emerald puts Southern Island at PokéNav cell (12,14), south of Route 133. The atlas places the landing between Faraway Island and Navel Rock. Both areas use the Abandoned Ship theme.
 
+Latios and Latias circle the pond together in the regional view and the original clearing. Emerald normally sends one of them straight toward the player. The shared flight path is an atlas addition. The three overworld frames, their timing and the two palettes come from Emerald. The local animation compiler checks each frame’s footprint against the pond and surrounding grass. Rebuild the animation cache to see them. Run `node scripts/test-southern-flight.cjs` to check the full loop and sprite controls.
+
 The dock, stairs, sailor, ship and forest clearing come from the two original maps. The atlas joins their two-tile entrances with grass and extends the forest and cliffs to close the island. The [exterior](http://127.0.0.1:8767/#SouthernIsland-1) and [interior](http://127.0.0.1:8767/#SouthernIsland-2) remain available under Separate maps. Run `node scripts/test-southern-island.cjs` to check the joins, animation, selection, music and phone layouts.
 
 ### Event islands and Sky Pillar
