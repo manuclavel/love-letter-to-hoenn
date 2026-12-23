@@ -156,6 +156,16 @@ const assert=require('node:assert/strict')
     [88,72,'Route114',23,39],[410,-27,'Route110',35,18],
     [fx+1,fy-1,'Route103',38,0],[fx+32,fy-1,'Route103',79,0],
     [fx+34,fy+31,'FarawayIsland_Entrance',33,31],
+    // The outer wall, lower turn and submerged rim must stay connected.
+    [fx+37,fy+31,'Route125',56,1],[fx+37,fy+32,'Route103',79,0],
+    [fx+37,fy+40,'Route103',47,0],[fx+38,fy+41,'FarawayIsland_Entrance',33,20],
+    ...Array.from({length:4},(_,i)=>[fx+34+i,fy+41,'FarawayIsland_Entrance',30,20]),
+    // Lavaridge's stepped face and the rear rim below it.
+    [139,81,'JaggedPass',3,2],[144,80,'JaggedPass',22,2],[158,80,'JaggedPass',5,2],
+    [166,81,'JaggedPass',24,2],[176,80,'JaggedPass',24,2],[150,82,'Route110',36,18],
+    // Right halves on the east edge of Route 115.
+    ...Array.from({length:17},(_,i)=>[40,91+i,'Route115',38,51+i]),
+    [40,108,'Route101',7,1],
     [761,178,'Route110',34,21],[792,175,'Route110',37,21],
     [532,43,'Route109',29.5,35],[533,46,'Route109',28.5,28],
     [264,139,'Route118',23,0],[533,259,'Route131',25,0],
@@ -217,6 +227,22 @@ const assert=require('node:assert/strict')
     const a=terrain.find(a=>a.x<=x*16&&x*16<a.x+a.w&&a.y<=y*16&&y*16<a.y+a.h)
     return pixels(a,x-a.x/16,y-a.y/16,time,height,width)
    }
+   // The pixels shared by an isolated and a stacked crown are the
+   // leaves. Their background may be grass, another tree or a cliff.
+   const single=pixels(areas.get('LittlerootTown'),.5,17.75,null,4)
+   const stacked=pixels(areas.get('Route101'),.5,1.75,null,4)
+   function checkTip(x,y,time){
+    // A native edge may own one half and a generated chunk the other.
+    for(const side of [0,1]){
+     const u=x+.5+side*.5,v=y-.25
+     const a=world.areas.find(r=>u*16>=r.x&&u*16<r.x+r.w&&v*16>=r.y&&v*16<r.y+r.h)
+     const actual=a?pixels(window.audit.surface.get(a)||a,u-a.x/16,v-a.y/16,time,4,8):terrainPixels(u,v,time,4,8)
+     for(let i=0;i<actual.length;i++){
+      const j=(i>>3)*16+side*8+i%8
+      if(single[j]===stacked[j]&&actual[i]!==single[j])throw Error('Clipped treetop '+[x,y,side,time])
+     }
+    }
+   }
    // The dry cap has the same pixels as Route 106 only in the still atlas.
    const dry=pixels(areas.get('Route106'),40.5,12,null,8,8)
    const {frameMs}=await import('/motion.js')
@@ -224,13 +250,23 @@ const assert=require('node:assert/strict')
     for(const [x,y] of [[93.5,307.5],[172.5,265.5],[269,138]]){
      if(!same(terrainPixels(x,y,time,8,8),dry))throw Error('Surf on dry rock '+[x,y,time])
     }
+    for(const [x,y,n] of [[70,240,25],[120,220,13],[40,120,20],[406,80,10],
+       [427,80,4],[440,80,1],[446,80,17],[404,-20,2],[482,70,1],[514,70,1],
+       [-4,210,2],[40,260,15],[38,120,1],[102,140,9],[490,60,2],[523,10,1],
+       [39,91,1],[40,110,1],[499,71,2],[512,71,1]]){
+     for(let i=0;i<n;i++)checkTip(x+2*i,y,time)
+    }
     // Where two source maps touch, check the regional copies as well.
-    for(const [file,x,y,n,u,v] of [['Route112',0,0,40,35,10],['MauvilleCity',37,0,3,22,0],
+    for(const [file,x,y,n,u,v,from=file] of [['Route112',0,0,40,35,10],['MauvilleCity',37,0,3,22,0],
+       ['Route112',0,4,9,9,4],['Route112',16,5,5,9,4],
+       ['SafariZone',119,21,1,6,0],['SafariZone',119,22,1,11,0,'Route101'],
+       ['LilycoveCity',4,0,4,11,0,'Route101'],['LilycoveCity',15,0,4,11,0,'Route101'],
+       ['MossdeepCity',2,0,1,2,4],['MossdeepCity',3,0,1,3,4],
        ['Route119',0,139,1,12,0],['Route112',0,45,6,35,10],['Route112',8,45,1,35,10]]){
      const source=areas.get(file),region=window.audit.surface.get(source)
-     const donor=pixels(source,u,v,time)
+     const donor=pixels(areas.get(from),u,v,time)
      for(let i=0;i<n;i++)if(!same(pixels(region,x+i,y,time),donor))
-      throw Error('Tree seam mismatch '+[file,x+i,y,time])
+      throw Error('Map seam mismatch '+[file,x+i,y,time])
     }
     for(const [x,y,file,u,v,height,width] of samples){
      const actual=terrainPixels(x,y,time,height,width)
