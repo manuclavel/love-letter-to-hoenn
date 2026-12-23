@@ -108,6 +108,7 @@ const assert=require('node:assert/strict')
     // Fallarbor's plateau, the western return above Route 114's river,
     // the two red cliff ends and Route 113's transition to pale ash.
     [46,-2,'Route114',0,0],[64,-1,'Route114',22,0],
+    [28,22,'Route114',19,1],[36,20,'FallarborTown',13,1],[37,22,'Route114',37,26],
     [39,14,'Route114',19,0],[39,15,'Route114',19,1],
     [59,-3,'Route114',17,0],[60,-1,'Route114',19,0],
     [108,-6,'Route114',18,1],[114,-1,'Route114',19,0],
@@ -129,7 +130,7 @@ const assert=require('node:assert/strict')
     [258,138,'Route103',51,5],[269.5,138,'MossdeepCity',72.5,8,8,8],
     [295,-2.5,'Route109',3,13],[298,-2.5,'Route109',2,13],
     [146,244,'Route103',26,4,8],[163,244,'Route103',37,2,8],[158,211.5,'MossdeepCity',52,4,8,8],
-    [199,218.5,'MossdeepCity',72.5,8,8,8],[36,20,'MossdeepCity',52,4],[532.5,46,'Route109',27,28,8,8],
+    [199,218.5,'MossdeepCity',72.5,8,8,8],[532.5,46,'Route109',27,28,8,8],
     // Route 120 lake slopes need the matching foot on both banks.
     [380,103,'Route120',20,20],[380,104,'Route120',20,21],
     [390,103,'Route120',18,20],[390,104,'Route120',18,21],
@@ -159,6 +160,9 @@ const assert=require('node:assert/strict')
     [548,65,'Route128',22,4],[549,66,'Route128',24,5],[547,69,'Route128',13,1],
     [553,69,'Route128',15,0],[554,69,'Route128',27,6],[559,69,'Route128',28,4]
    ]
+   // All three rows of the western drop and the pool shadow must
+   // use the same animated tiles as the original falls upstream.
+   for(let j=0;j<4;j++)for(let i=0;i<4;i++)samples.push([30+i,20+j,'Route114',9+i,10+j])
    const ctx=Object.assign(document.createElement('canvas'),{width:16,height:16}).getContext('2d',{willReadFrequently:true})
    function pixels(a,x,y,time,h=16,w=16){
     ctx.clearRect(0,0,16,16)
@@ -181,7 +185,7 @@ const assert=require('node:assert/strict')
    const dry=pixels(areas.get('Route106'),40.5,12,null,8,8)
    const {frameMs}=await import('/motion.js')
    for(const time of [null,...Array.from({length:8},(_,i)=>(i+.5)*frameMs)]){
-    for(const [x,y] of [[93.5,307.5],[172.5,265.5],[37.5,19],[269,138]]){
+    for(const [x,y] of [[93.5,307.5],[172.5,265.5],[269,138]]){
      if(!same(terrainPixels(x,y,time,8,8),dry))throw Error('Surf on dry rock '+[x,y,time])
     }
     for(const [x,y,file,u,v,height,width] of samples){

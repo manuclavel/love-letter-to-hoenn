@@ -660,10 +660,13 @@ const shapes=shores.map(poly=>{
 })
 const wave=(x,y)=>Math.sin(x*.17+y*.09)+Math.sin(y*.28-x*.11)+.6*Math.cos(x*.31+y*.22)
 function dry(x,y){
- // Extend the coast around the northwest corner of Route 114, then
- // taper both banks of the river before it reaches the open sea.
- if(x>=26&&x<40&&y>=0&&y<16)return x>=(y<2?36:y<6?34:y<10?32:y<14?30:32)
- if(x>=22&&x<38&&y>=16&&y<(x>=24&&x<28?22:x>=34?18:20))return false
+ // Make room for the bend above Route 114's outlet. The lower bay
+ // opens west below the ledge, between the cape and Meteor Falls.
+ if(x>=14&&x<40&&y>=0&&y<24){
+  if(y>=22&&x<18)return true
+  return x>=[36,34,34,32,30,28,26,24,24,24,24,24][y>>1]
+ }
+ if(x>=14&&x<40&&y>=24&&y<32)return y>=28||x<(y<26?22:26)||x>=(y<26?36:32)
  // The two woods north of Route 102 enclose a clearing, not an inlet.
  if(x>=94&&x<122&&y>=228&&y<=244)return true
  if(y<0){
@@ -808,7 +811,7 @@ export function dayCare(areas,surface){
 
 // The headland ends at Route 114's river. Follow the bend into Route 113
 // on the east so the ash trees meet the field above the glass workshop.
-const fallarbor=(x,y)=>x>=30&&x<(y<-4?127:129)&&y>=-16&&y<16&&(y<0||x<40)
+const fallarbor=(x,y)=>y>=0?x>=22&&x<40&&y<24:x>=30&&x<(y<-4?127:129)&&y>=-16
 
 function fallarborPlateau(at){
  const ground=new Map(),trees=new Set()
@@ -820,7 +823,8 @@ function fallarborPlateau(at){
  // Each row follows the original crest, lit edges, wall and bottom trim.
  const pieces={
   '+':[16,0],'-':[17,0],'*':[14,0,'FallarborTown'],'[':[16,1],']':[21,0],
-  '<':[17,1],'=':[18,1],'|':[19,0],'>':[19,1],'_':[8,5],'a':[13,1,'FallarborTown']
+  '<':[17,1],'=':[18,1],'|':[19,0],'>':[19,1],'_':[8,5],'a':[13,1,'FallarborTown'],
+  'r':[13,2,'FallarborTown'],'^':[21,2],'t':[28,6]
  }
  function wall(x,y,rows){
   rows.forEach((row,j)=>{
@@ -837,6 +841,19 @@ function fallarborPlateau(at){
   ' _>|',
   '  [|',
   '  [>'
+ ])
+ wall(26,18,[
+  '+-* ',
+  '[<^-',
+  '[|<=',
+  '[>|<',
+  't_>='
+ ])
+ wall(34,19,[
+  '---*',
+  '==a^',
+  '=ar=',
+  '=r= '
  ])
  wall(58,-3,['+--*','[||]','[||]'])
  wall(104,-7,[
@@ -860,7 +877,7 @@ function fallarborPlateau(at){
   trees.add(key(x,y))
  }
  for(const [cx,cy,w,h] of [
-  [39,3,4,4],[42,-2,6,4],[47,-7,4,5],[50,-2,6,4],
+  [31,12,4,2],[28,14,2,2],[39,3,4,4],[42,-2,6,4],[47,-7,4,5],[50,-2,6,4],
   [53,-5,6,3],[63,-6,4,3],[68,-7,6,4],[74,-8,4,2],
   [78,-5,5,4],[83,-4,5,3],[92,-2,5,2],[99,-3,4,4],
   [108,-10,5,3],[114,-11,6,4],[118,-6,5,5],[122,-2,7,4],[120,-10,6,5]
@@ -878,9 +895,9 @@ function fallarborPlateau(at){
  for(let y=0;y<6;y+=2)trees.add(key(40,y))
  for(let x=116;x<=126;x+=2)trees.add(key(x,0))
  // Small sprouts in the open dust, using the same sparse cover as town.
- for(const [x,y] of [[35,12],[58,-5],[68,-2],[69,-2],[71,-1],[101,-6],[104,-1],[110,-1]])
+ for(const [x,y] of [[35,12],[36,14],[58,-5],[68,-2],[69,-2],[71,-1],[101,-6],[104,-1],[110,-1]])
   put(x,y,23,8)
- for(let y=-16;y<16;y++)for(let x=30;x<129;x++){
+ for(let y=-16;y<24;y++)for(let x=22;x<129;x++){
   if(!field(x,y))continue
   const p=key(x,y)
   const gray=x>=115
@@ -910,26 +927,38 @@ function fallarborPlateau(at){
  }
 }
 
-// Carry Route 114’s northern bank and low southern ledge to the sea.
+// Route 114 flows west, then south over the same three courses of
+// rock as the upstream waterfall. The fourth row is the pool below.
 function addWestWater(stamp){
- for(let x=34;x<38;x++)stamp('Route114',0,17,x,18)
- stamp('Route109',26,28,34,19)
- for(let x=35;x<38;x++)stamp('Route109',27,28,x,19)
- for(let x=35;x<38;x++)stamp('MossdeepCity',52,4,x,20)
- for(let x=35;x<38;x++)stamp('Route103',51,5,x,21)
- for(let x=38;x<40;x++){
-  stamp('Route114',0,16,x,16,1,4)
-  stamp('Route103',51,5,x,20)
+ const put=(u,v,x,y,w=1,h=1)=>stamp('Route114',u,v,x,y,w,h)
+ put(9,5,30,16,4,4)
+ for(let x=34;x<40;x++){
+  put(0,16,x,16,1,3)
+  if(x>=38)put(8,5,x,19)
  }
- // The reverse edge meets the ash at the river bend. Both tips use
- // only the dry frame of the Route 106 quadrant.
- stamp('Route114',23,6,38,19)
- stamp('Route106',40.5,12,37.5,19,.5,.5,false)
- stamp('Route118',29,.5,37.5,19.5,.5,.5)
- stamp('MossdeepCity',72.5,8,37.5,20,.5,.5)
- stamp('Route106',40.5,12,34.5,20,.5,.5,false)
- stamp('Route114',1,17,29,17,2,2)
- stamp('Route114',1,17,24,15,2,2)
+ // Inset the northern bank by one tile and bend the southern return.
+ put(9,5,32,15,3,2)
+ put(18,5,35,15)
+ put(12,17,35,16)
+ put(9,15,32,16)
+ put(12,9,33,19)
+ put(9,10,30,20,4,4)
+ put(9,5,28,23,2,1)
+ put(0,16,34,23,2,1)
+ put(18,5,36,23)
+ put(18,6,36,24)
+ put(18,6,36,25)
+ // Shoulder between the ash bank and Meteor Falls.
+ put(37,26,38,20)
+ put(3,24,39,20)
+ put(33,28,38,21)
+ put(36,27,38,22)
+ put(37,26,37,22)
+ for(let y=23;y<=25;y++)put(33,28,37,y)
+ put(0,23,39,21,1,2)
+ put(0,28,38,23,2,3)
+ put(1,17,20,14,2,2)
+ put(1,17,26,24,2,2)
 }
 
 // The shore widens on the way out of Route 119. Before tracing the foam
@@ -1815,7 +1844,10 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  }
  // Join Route 103's exact width and carry its banks upstream. Keep
  // Meteor Falls' olive rock and Route 113's ash trees on the same ridge.
- const meteor=(x,y)=>x<40&&y>=32&&y<=40&&x>=16||x<80&&y<101+Math.round(wave(x,y)*2)&&y>36&&x>=(y<40?18:y<80?16:0)||x>=80&&x<88+wave(x,y)*2&&y>46&&y<82
+ const spur=(x,y)=>y>=26&&y<32&&x>=Math.min(36,63-y)&&x<=40
+ const shoulder=(x,y)=>y>=32&&y<=40&&x<40&&x>=Math.max(16,54-y)&&
+  (x>=30||y>=(x>=26?34:33))
+ const meteor=(x,y)=>spur(x,y)||shoulder(x,y)||x<80&&y<101+Math.round(wave(x,y)*2)&&y>36&&x>=(y<40?18:y<80?16:0)||x>=80&&x<88+wave(x,y)*2&&y>46&&y<82
  const ash=(x,y)=>x>=80&&x<126&&y>=18&&y<27+Math.round(wave(x,y)*2)
  for(let y=north;y<height;y++)for(let x=0;x<width;x++){
   const i=index(x,y)
@@ -1836,6 +1868,11 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
    if(y>=fy-2)levels[i]=x===fx||x===fx+33?Number(y===fy-2):8
   }
   if(ash(x,y)||fallarbor(x,y))heights[i]=0
+  // Keep the cliff foot dry and the plunge pool free of beach foam.
+  if(x>=26&&x<=36&&y===22)levels[i]=8
+  if(x>=28&&x<=36&&y===23)levels[i]=0
+  // Carry the ridge under the west edge of Route 114.
+  if(x>=36&&x<=40&&y>=24&&y<28){levels[i]=8;heights[i]=1}
   // Leave a wooded ravine between the two distinct rock palettes.
   if(x>=40&&x<118&&y>=48&&y<120&&!meteor(x,y)){
    for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){
