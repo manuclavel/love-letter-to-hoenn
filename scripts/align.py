@@ -81,8 +81,22 @@ def measure(t):
                 scores[power<.1]=np.inf
                 index=int(scores.argmin())
                 best=min(best,(float(scores[index]),begin+1764*(index+1),delay))
-    if ratio>.85 and best[2]:
+    # Route 120 benefits from the sample-level search even though its
+    # coarse spectral score falls just below the automatic threshold.
+    if best[2] and (ratio>.85 or key=='2-03' or best[0]==0):
         best=refine_join(x,first,last,best)
+        # In a rest (Petalburg Woods), silence alone cannot tell us the
+        # delay. Match the next note while keeping the entire blend silent.
+        error,start,period=best
+        if error==0 and not x[start-1764:start].any():
+            end=start+period
+            def next_note(pos):
+                return np.flatnonzero(x[pos:pos+R//4].any(axis=1))
+            a,b=next_note(start),next_note(end)
+            if a.size and b.size:
+                shift=int(b[0]-a[0])
+                if abs(shift)<=1150 and not x[end+shift-1764:end+shift].any():
+                    best=(error,start,period+shift)
         # Recheck the same spectral windows at the actual return offset.
         lag=best[2]
         aligned=mono[first*441+lag:last*441+lag]
