@@ -105,6 +105,16 @@ const assert=require('node:assert/strict')
     [144,244,'Route118',19.5,2.5,8,8],[165.5,244,'Route118',31,2.5,8,8],
     [93.5,312,'Route118',29,2.5,8,8],[94,312,'Route118',30,2.5,8],
     [100,312,'Route118',20.5,2.5,8,8],
+    // Day Care ridge. Check the opposing bends on the narrow spur,
+    // the two rear turns and the joins with Routes 112 and 111.
+    [154,95,'Route103',41,0],[155,95,'Route103',46,0],
+    [190,96,'Route110',35,20],[145,122,'Route110',4,61],
+    [183,80,'Route110',35,20],[199,95,'Route103',39,0],
+    [199,101,'Route110',35,21],[199,125,'Route103',40,0],
+    [199,128,'Route103',74,0],[199,130,'Route103',58,4],
+    // The olive cliffs have their own four bends and straight front face.
+    [84,54,'Route114',36,27],[88,58,'Route114',0,22],
+    [84,61,'Route114',31,51],[90,66,'Route114',1,41],[83,61,'Route114',4,44],
     // Fallarbor's plateau, the western return above Route 114's river,
     // the two red cliff ends and Route 113's transition to pale ash.
     [46,-2,'Route114',0,0],[64,-1,'Route114',22,0],

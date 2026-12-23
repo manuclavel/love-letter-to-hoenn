@@ -1905,9 +1905,25 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
   if(y===218&&x>=196&&x<200)levels[i]=1
   if(y===218&&x===200)levels[i]=0
   if(x===200&&y>=219&&y<=223){heights[i]=1;levels[i]=8}
-  if(x>=168&&x<200&&y>=118&&y<140){
-   const edge=y<120?192:y<122?195:y<126?198:y<130?199:200
-   if(x<edge)heights[i]=0
+  // Match Route 112's southern edge. Its two rocky terraces begin
+  // at columns 183 and 189, with trees west of the lower terrace.
+  if(y===79&&x>=180&&x<200)heights[i]=x<183?0:x<189?1:2
+  if(y>=80&&y<84&&x>=180&&x<190){
+   const foot=y<82?182:180,upper=y<82?187:186
+   heights[i]=x<foot?0:x<upper?1:2
+  }
+  // Sample the western wall of Route 111 and carry its three tiers
+  // around the Day Care. The original faces end on rows 125, 128 and 130.
+  if(x===200&&y>=80&&y<101)heights[i]=2
+  if(x>=168&&x<=200&&y>=101&&y<140){
+   if(y>=118){
+    const foot=y<120?192:y<122?195:y<=130?197:201
+    heights[i]=Number(x>=foot)
+   }
+   const middle=y<108?192:y<112?193:y<118?194:y<120?195:y===120?197:198
+   const high=y<103?195:y<108?194:y<112?196:y<118?197:y<120?198:199
+   if(y<=125&&x>=high)heights[i]=3
+   else if(y<=128&&x>=middle)heights[i]=2
   }
   if(x>=46&&x<80&&y>=114&&y<120)heights[i]=0
   if(y>=158&&y<164&&x>=120&&x<200)heights[i]=0
@@ -1947,7 +1963,10 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  const olive=[['Route114',22,38],['Route114',7,34],['Route114',11,34],
   ['Route114',33,32],['Route114',0,23],['Route114',16,46],
   ['Route114',22,39],['Route115',18,40],['Route114',23,39]]
- const oliveInside=[[37,28],[1,27],[0,25],[37,29],[0,23],[0,26],[29,51],[31,51],[2,41]]
+ const oliveInside=[[37,28],[1,27],[0,25],[37,29],[0,23],[0,26],[29,51],[4,44],[2,41]]
+ // Inner bends in order of the lower diagonal (NW, NE, SW, SE).
+ const cliffBends=[['Route110',35,20],['Route110',4,61],['Route103',41,0],['Route103',46,0]]
+ const oliveBends=[['Route114',36,27],['Route114',0,22],['Route114',31,51],['Route114',1,41]]
  const shoal=(x,y)=>y===257&&(x>=526&&x<533||x>=536&&x<541)
  const outcrop=(x,y)=>x>=fx+34&&x<fx+38&&y>=fy+31&&y<fy+41
  const shop=(x,y)=>x>=503&&x<512&&y===69
@@ -2140,7 +2159,15 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
      // from the exposed neighbors, including on the higher tiers.
      const interior=at(x-1,y)>2&&at(x+1,y)>2&&at(x,y-1)>2&&at(x,y+1)>2&&
       (u===1||altitude(x+u-1,y)>0)&&(v===1||altitude(x,y+v-1)>0)
-     if(meteor(x,y)){
+     const isOlive=meteor(x,y)
+     // A corner can have all four sides at the same elevation.
+     // The missing diagonal joins the two faces on either side.
+     if(j===4){
+      const bend=altitude(x-1,y-1)<z?0:altitude(x+1,y-1)<z?1:
+       altitude(x-1,y+1)<z?2:altitude(x+1,y+1)<z?3:-1
+      if(bend>=0){tile(...(isOlive?oliveBends:cliffBends)[bend],x,y);continue}
+     }
+     if(isOlive){
       if(interior)tile('Route114',...oliveInside[j],x,y)
       else tile(...olive[j],x,y)
      }else if(!interior&&j===0&&fallarbor(x-1,y)){
