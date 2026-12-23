@@ -1,5 +1,5 @@
 [
- {"file":"BirthIsland_Exterior","name":"Birth Island","w":480,"h":480,"key":null,"position":[734,59],"encounter":"Deoxys"},
+ {"file":"BirthIsland_Exterior","name":"Birth Island","w":480,"h":480,"key":"FRLG-2-01","position":[734,59],"encounter":"Deoxys"},
  {"file":"FarawayIsland_Entrance","name":"Faraway Island","w":544,"h":736,"key":"2-40","position":[596,4]},
  {"file":"FarawayIsland_Interior","name":"Faraway Island · Forest","w":464,"h":416,"key":"2-40","parent":"FarawayIsland_Entrance","encounter":"Mew"},
  {"file":"NavelRock_Exterior","name":"Navel Rock","w":336,"h":384,"key":"FRLG-1-61","position":[749,302]},

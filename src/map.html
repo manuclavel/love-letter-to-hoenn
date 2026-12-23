@@ -191,6 +191,8 @@ const extras=world.extra.filter(a=>!a.sourceOnly&&!a.regionalOnly)
 const areas=[...world.areas,...extras]
 const destinations=areas.filter(a=>a.position||a.parent||a.file==='SkyPillar(Exterior)')
 const city=areas.find(a=>a.file==='SootopolisCity')
+const route111=areas.find(a=>a.file==='Route111')
+const desert={x:route111.x,y:route111.y+34*16,w:route111.w,h:74*16}
 const tracks=await (await fetch('/join')).json()
 for(const [title,group] of [['Towns and cities',world.areas.filter(a=>!a.name.startsWith('Route')&&!destinations.includes(a))],['Islands and Sky Pillar',destinations],['Routes',world.areas.filter(a=>a.name.startsWith('Route'))],['Separate maps',extras.filter(a=>!a.parent)]]){
  const opt=document.createElement('optgroup')
@@ -198,6 +200,7 @@ for(const [title,group] of [['Towns and cities',world.areas.filter(a=>!a.name.st
  for(const a of [...group].sort((a,b)=>a.name.localeCompare(b.name))){
   const label=a===city?'Sootopolis City · Original':a.name
   opt.append(new Option(label+(a.encounter?' · '+a.encounter:''),areas.indexOf(a)))
+  if(a===route111)opt.append(new Option('Route 111 · Desert','Route111Desert'))
  }
  el('place').append(opt)
 }
@@ -580,11 +583,22 @@ function centerOn(a,s){
  const shift=island?clamp(68-(H-a.h*s)/2,0,30):0
  move(W/2-(a.x+a.w/2)*s,H/2+shift-(a.y+a.h/2)*s,s)
 }
-function focusLocation(i,u=0,mapped=false){
+// Route111_EventScript_CheckSetSandstorm uses local metatile coordinates.
+// The western bypass stays clear until row 73.
+function musicAt(a,u,v){
+ const col=Math.floor((u-a.x)/16),row=Math.floor((v-a.y)/16)
+ if(a===route111&&row>=34&&row<=107&&(row>72||col>=8))return world.desert
+ if(a.file==='Route118'&&col>=24)return world.east
+ return a.key
+}
+function musicBounds(a){
+ return a===route111&&trackKey===world.desert?desert:bounds(a)
+}
+function focusLocation(i,mapped=false,key=areas[i].key){
  selected=i
  hover=-1
- const a=areas[i],view=(mapped||a===faraway.forest)&&filled&&views.get(a),b=view||bounds(a),s=focusScale(b)
- trackKey=a.file==='Route118'&&u-a.x>=384?world.east:a.key
+ trackKey=key
+ const a=areas[i],view=(mapped||a===faraway.forest)&&filled&&views.get(a),b=view||musicBounds(a),s=focusScale(b)
  el('tooltip').textContent=''
  if(!view&&world.extra.includes(a)){
   cancelAnimationFrame(animation)
@@ -597,8 +611,8 @@ function focusLocation(i,u=0,mapped=false){
  }
  info()
 }
-function choose(i,u,mapped){
- focusLocation(i,u,mapped)
+function choose(i,mapped,key){
+ focusLocation(i,mapped,key)
  music(true)
 }
 function excursions(a){
@@ -615,9 +629,10 @@ function excursions(a){
 }
 function info(){
  const a=areas[selected],t=tracks[trackKey]
- el('place').value=a===route130&&island?'MirageIsland':onMap(a)?mappedValue(a):selected
+ el('place').value=a===route111&&trackKey===world.desert?'Route111Desert':
+  a===route130&&island?'MirageIsland':onMap(a)?mappedValue(a):selected
  excursions(a)
- el('track').textContent=t?.title??(trackKey==='FRLG-1-61'?'Sevii Islands':trackKey==='FRLG-1-30'?'Mt. Moon':'Birth Island')
+ el('track').textContent=t?.title??({'FRLG-1-61':'Sevii Islands','FRLG-1-30':'Mt. Moon','FRLG-2-01':"Deoxys' Appearance"}[trackKey]||a.name)
  el('artist').textContent=t?.artist??(trackKey?'Recording unavailable':'No background music')
  el('play').disabled=!t
  if(!t)music(false)
@@ -670,8 +685,8 @@ scene.onpointerleave=()=>{el("tooltip").textContent="";hover=-1;updateSign()}
 scene.onpointercancel=e=>{pts.delete(e.pointerId);drag=true}
 scene.onpointerup=e=>{
  if(!pts.delete(e.pointerId)||drag)return
- const i=pointerHit(...pos(e))
- if(i>=0)choose(i,(pos(e)[0]-x)/z,!detail)
+ const [px,py]=pos(e),i=pointerHit(px,py)
+ if(i>=0)choose(i,!detail,musicAt(areas[i],(px-x)/z,(py-y)/z))
 }
 scene.addEventListener('wheel',e=>{
  e.preventDefault()
@@ -679,9 +694,10 @@ scene.addEventListener('wheel',e=>{
 },{passive:false})
 el('place').onchange=e=>{
  const value=e.target.value
- if(value==='SouthernIsland')return choose(areas.indexOf(southern.exterior),0,true)
- if(value==='city')return choose(areas.indexOf(city),0,true)
- if(value.startsWith('mountain:'))return choose(+value.slice(9),0,true)
+ if(value==='Route111Desert')return choose(areas.indexOf(route111),false,world.desert)
+ if(value==='SouthernIsland')return choose(areas.indexOf(southern.exterior),true)
+ if(value==='city')return choose(areas.indexOf(city),true)
+ if(value.startsWith('mountain:'))return choose(+value.slice(9),true)
  choose(value==='MirageIsland'?areas.indexOf(route130):Number(value))
 }
 el('fit').onclick=fit
@@ -719,7 +735,7 @@ el('fill').onclick=e=>{
  // Switch between stitched islands and original maps without restarting the music.
  if(areas[selected]===southern.exterior||areas[selected]===faraway.forest){
   if(!filled&&!detail)return focusLocation(selected)
-  if(filled&&detail)return focusLocation(selected,0,true)
+  if(filled&&detail)return focusLocation(selected,true)
  }
  const route=landmarkRoutes.get(areas[selected])
  if(!filled&&route){
@@ -756,14 +772,18 @@ function showLocation(){
  const hash=decodeURIComponent(location.hash.slice(1))
  const regional=Object.hasOwn(regionalFiles,hash)&&regionalFiles[hash]
  const file=regional||({FallarborCoast:'FallarborTown',NorthRiver:'Route119',SouthRiver:'Route119',AbandonedShip:ship.area.file,SkyPillar:tower.island.file,SkyPillar_Top:tower.island.file,BirthIsland:'BirthIsland_Exterior',FarawayIsland:'FarawayIsland_Entrance',NavelRock:'NavelRock_Exterior'})[hash]||hash
- const target=areas.find(a=>a.file===(file==='MirageIsland'?'Route130':file))
+ const target=file==='Route111Desert'?route111:areas.find(a=>a.file===(file==='MirageIsland'?'Route130':file))
  if(!target)return
  const a=filled?target:landmarkRoutes.get(target)??target
  const i=areas.indexOf(a)
  if(detail)fit()
  const view=regional&&filled&&views.get(a)
  detail=!view&&world.extra.includes(a)?a:null
- selected=i;trackKey=a.key;info()
+ selected=i
+ trackKey=file==='Route111Desert'?world.desert:a.key
+ info()
+ // Follow in-page links only after playback has been started by the listener.
+ if(playing)music(true)
  if(hash==='ChimneyCrater'&&filled){
   const s=Math.min(W/(46*16),H/(36*16))
   return move(W/2-110*16*s,H/2-33*16*s,s)
@@ -780,7 +800,7 @@ function showLocation(){
   const s=Math.min(W/(52*16),H/(30*16))
   return move(W/2-296*16*s,H/2+7*16*s,s)
  }
- const b=view||bounds(a),s=focusScale(b)
+ const b=view||musicBounds(a),s=focusScale(b)
  if(detail){min=s;el('lines').disabled=true;inspect.hidden=true}
  centerOn(b,s)
 }

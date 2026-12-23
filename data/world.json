@@ -999,7 +999,7 @@
       "name": "Birth Island",
       "w": 480,
       "h": 480,
-      "key": null,
+      "key": "FRLG-2-01",
       "position": [
         734,
         59
@@ -1086,5 +1086,6 @@
       "regionalOnly": true
     }
   ],
-  "east": "2-01"
+  "east": "2-01",
+  "desert": "1-48"
 }

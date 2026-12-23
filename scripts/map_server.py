@@ -2,7 +2,7 @@
 import json, hashlib, shutil
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-from cache import cache, recordings, NAVEL_ROCK
+from cache import cache, recordings, FRLG_TRACKS
 from interface_assets import assets
 paths={'/':('text/html; charset=utf-8',Path('src/map.html'))}
 paths.update(assets())
@@ -14,7 +14,7 @@ for file in ('tiles.png','tiles.json','actors.json'):
 points=json.loads(Path('data/joins.json').read_text())
 from atlas_maps import world
 all_maps=world['areas']+world['extra']
-keys={m['key'] for m in all_maps}|{world['east']}
+keys={m['key'] for m in all_maps}|{world['east'],world['desert']}
 tracks={}
 for t in recordings():
     key=t['archive_id']
@@ -22,8 +22,8 @@ for t in recordings():
         continue
     audio=cache/(key+'.flac')
     # Older caches have only the Ruby/Sapphire album. Leave the existing
-    # unavailable state intact until the two supplemental files are cached.
-    if key in NAVEL_ROCK and not audio.is_file():
+    # unavailable state intact until the supplemental files are cached.
+    if key in FRLG_TRACKS and not audio.is_file():
         continue
     if hashlib.sha1(audio.read_bytes()).hexdigest()!=t['sha1']:
         raise ValueError(f'Unexpected recording at {audio}')

@@ -1,10 +1,28 @@
 """Estimate local joins for the exact archive FLACs. Needs ffmpeg and NumPy."""
 import csv, subprocess, json, time, sys
 import numpy as np
-from cache import cache, NAVEL_ROCK
+from cache import cache, FRLG_TRACKS
 R=44100
 pilot={'1-05':(209916,2362731),'1-11':(441000,1492212),
        '1-12':(215208,1701166),'1-20':(257544,1350448)}
+
+def refine_join(x, first, last, best):
+    # A repeat can fall between 10 ms grid points. Slide the full 40 ms
+    # blend one sample at a time near the measured stereo delay.
+    def energy(samples):
+        total=np.cumsum(np.sum(samples*samples, axis=1), dtype=np.float64)
+        return total[1763:]-np.r_[0.,total[:-1764]]
+    start,end=first*441,last*441
+    a=x[start:end]
+    power=energy(a)
+    for lag in range(best[2]-1,best[2]+2):
+        if lag<=0 or end+lag>len(x):continue
+        residual=energy(a-x[start+lag:end+lag])
+        costs=residual/np.maximum(power,.001)
+        costs[power<.1]=np.inf
+        index=int(costs.argmin())
+        best=min(best,(float(np.sqrt(costs[index])),start+index+1764,lag))
+    return best
 
 def measure(t):
     key=t['archive_id']
@@ -18,18 +36,21 @@ def measure(t):
     expected=float(t['end_s'])-intro
     # Compare spectral envelopes every 10 ms across the repeated passage.
     blocks=mono[:len(x)//441*441].reshape(-1,441)
-    spectrum=np.log1p(10*abs(np.fft.rfft(blocks*np.hanning(441)))[:,:150:3]).astype('f')
+    def envelopes(windows):
+        return np.log1p(10*abs(np.fft.rfft(windows*np.hanning(441)))[:,:150:3]).astype('f')
+    spectrum=envelopes(blocks)
     first=int(100*(intro*1.005+.12))
     last=min(first+int(expected*90),len(blocks)-int(expected*105)-150)
     if last-first<90:
         return dict(start=0,period=0,status='Review')
-    a=spectrum[first:last:4]
+    reference=spectrum[first:last:4]
     def distance(k):
-        return np.mean((a-spectrum[first+k:last+k:4])**2)
+        return np.mean((reference-spectrum[first+k:last+k:4])**2)
     mid=round(expected*100.46)
     radius=max(25,min(130,int(expected*4)))
     k=min(range(mid-radius,mid+radius+1),key=distance)
-    ratio=float(distance(k)/max(1e-8,np.mean((a-a.mean(axis=0))**2)))
+    variance=max(1e-8,np.mean((reference-reference.mean(axis=0))**2))
+    ratio=float(distance(k)/variance)
     # Locate matching sample phases at distributed points, then measure both channels.
     lags=[]
     best=(float('inf'),0,0)
@@ -60,6 +81,14 @@ def measure(t):
                 scores[power<.1]=np.inf
                 index=int(scores.argmin())
                 best=min(best,(float(scores[index]),begin+1764*(index+1),delay))
+    if ratio>.85 and best[2]:
+        best=refine_join(x,first,last,best)
+        # Recheck the same spectral windows at the actual return offset.
+        lag=best[2]
+        aligned=mono[first*441+lag:last*441+lag]
+        if len(aligned)==(last-first)*441:
+            repeated=envelopes(aligned.reshape(-1,441)[::4])
+            ratio=float(np.mean((reference-repeated)**2)/variance)
     error,start,period=best
     if not period: return dict(start=0,period=0,status='Review')
     return dict(start=start,period=period,error=round(error,5),spectral=round(ratio,4),
@@ -70,14 +99,14 @@ if __name__=='__main__':
     dest=Path('data/joins.json')
     results=json.loads(dest.read_text()) if dest.exists() else {}
     if '--refine' in sys.argv:
-        results={k:v for k,v in results.items() if v.get('error',0)<=.10}
+        results={k:v for k,v in results.items() if v.get('error',0)<=.10 and v.get('spectral',0)<=.85}
     while True:
         rows=[t for t in csv.DictReader(open('data/tracks.csv')) if t['loop']=='marked' and t['archive_id'] not in results]
         # Supplementary recordings use Emerald's own marked sequences.
         with open('data/sequences.csv') as sequences:
             rows.extend(t for t in csv.DictReader(sequences)
                         if t['game']=='E' and t['loop']=='marked' and
-                        t['archive_id'] in NAVEL_ROCK and t['archive_id'] not in results)
+                        t['archive_id'] in FRLG_TRACKS and t['archive_id'] not in results)
         if not rows: break
         for t in rows:
             key=t['archive_id']

@@ -63,4 +63,4 @@ for file,loc,name in [
     extra.append(dict(file=file,name=name,x=0,y=0,w=w,h=h,key=music[loc,'default']))
 extra.extend(dict(x=0,y=0,**a) for a in json.loads(Path('data/islands.json').read_text()))
 print(len(areas),len(joins),len(extra))
-Path('data/world.json').write_text(json.dumps(dict(areas=areas,joins=joins,extra=extra,east=music['Route118','x >= 24']),indent=2)+'\n')
+Path('data/world.json').write_text(json.dumps(dict(areas=areas,joins=joins,extra=extra,east=music['Route118','x >= 24'],desert=music['Route111','sandstorm']),indent=2)+'\n')
