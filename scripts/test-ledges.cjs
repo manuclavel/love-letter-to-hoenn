@@ -16,7 +16,7 @@ const assert=require('node:assert/strict')
    const res=await r.fetch()
    // Terrain chunks share the atlas but each has its own patch list. Forget a
    // quadrant when a later rock, bank or other landmark replaces it.
-   let code='window.stats={low:0,inner:0,ridges:0,spurs:0,wrongBacking:0}\n'+await res.text()
+   let code='window.stats={low:0,inner:0,ridges:0,missingTiers:0,spurs:0,wrongBacking:0}\n'+await res.text()
    const hook=(needle,more)=>{
     assert.equal(code.split(needle).length,2,'Expected one renderer hook for '+needle)
     code=code.replace(needle,needle+more)
@@ -36,6 +36,12 @@ const assert=require('node:assert/strict')
       const ns=[altitude(x-1,y),altitude(x+1,y),altitude(x,y-1),altitude(x,y+1)]
       const stats=window.stats
       stats.ridges++
+      // Bespoke landmarks and the original maps have their own walls.
+      // An ordinary generated face can only draw a single tier.
+      for(const [u,v] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){
+       if(!vacant(u,v)||terrainTile(u,v)||caldera.shelf(u,v))continue
+       if(z-altitude(u,v)>1)stats.missingTiers++
+      }
       if(Math.max(ns[0],ns[1])<z||Math.max(ns[2],ns[3])<z)stats.spurs++
 `)
    hook('&&(v===1||altitude(x,y+v-1)>0)',`
@@ -84,6 +90,7 @@ const assert=require('node:assert/strict')
   })
   console.log(result)
   assert(result.ridges>0&&result.dry>0&&result.foam>0)
+  assert.equal(result.missingTiers,0,'Generated cliffs must descend one tier at a time')
   assert.equal(result.spurs+result.wrongBacking+result.movingRock+result.missingFoam,0)
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})

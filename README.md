@@ -95,9 +95,9 @@ The four Pokémon on Route 117 keep their original positions. The new yard borro
 
 ### Waterways
 
-With custom fill on, the [Route 119 river](http://127.0.0.1:8767/#Route119) runs from the north coast past Fortree, under two bridges and through Route 118 to the southern sea. [Open the northern river mouth](http://127.0.0.1:8767/#NorthRiver) to see the stepped beaches, low ledges and Route 118 boulders that lead into the original two-tile channel. The [Route 114 pond](http://127.0.0.1:8767/#Route114) opens west and the [Safari Zone pond](http://127.0.0.1:8767/#SafariZone) opens east. The atlas extends the banks with Emerald tiles and replaces six blocking rocks with water and bank tiles. Hide custom fill restores the original maps.
+With custom fill on, the [Route 119 river](http://127.0.0.1:8767/#Route119) starts in a [high lake north of Fortree](http://127.0.0.1:8767/#NorthRiver). Two four-row waterfalls feed each coast. The northern branch doubles back to the sea beneath the cliffs. The southern branch follows Emerald’s original falls and bridges through Route 119 to Route 118. The [Route 114 pond](http://127.0.0.1:8767/#Route114) opens west and the [Safari Zone pond](http://127.0.0.1:8767/#SafariZone) opens east. The atlas extends the banks with Emerald tiles and replaces six blocking rocks with water and bank tiles. Hide custom fill restores the original maps.
 
-Run `node scripts/test-waterways.cjs` to trace all three waterways and the channel beside Sky Pillar in still mode and through eight wave phases. The check follows adjacent water tiles, allowing water beneath the bridge decks. These edits affect the regional artwork only. Emerald’s movement data stays unchanged.
+Run `node scripts/test-waterways.cjs` against the local map server to trace the waterways in still mode and through eight wave phases. The check allows water beneath the bridge decks and treats each visible waterfall row as one step down. Both outlets must reach sea level, with no route around the falls at a different height. Run `node scripts/test-ledges.cjs` to check that generated cliffs have space for each tier. These edits affect the regional artwork only. Emerald’s movement data stays unchanged.
 
 ### Sootopolis City
 

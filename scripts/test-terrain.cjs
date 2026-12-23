@@ -123,8 +123,8 @@ const assert=require('node:assert/strict')
     [199,101,'Route110',35,21],[199,125,'Route103',40,0],
     [199,128,'Route103',74,0],[199,130,'Route103',58,4],
     // The olive cliffs have their own four bends and straight front face.
-    [84,54,'Route114',36,27],[88,58,'Route114',0,22],
-    [84,61,'Route114',31,51],[90,66,'Route114',1,41],[83,61,'Route114',4,44],
+    [84,54,'Route114',36,27],[87,58,'Route114',0,22],
+    [84,61,'Route114',31,51],[89,66,'Route114',1,41],[83,61,'Route114',4,44],
     // Fallarbor's plateau, the western return above Route 114's river,
     // the two red cliff ends and Route 113's transition to pale ash.
     [46,-2,'Route114',0,0],[64,-1,'Route114',22,0],
@@ -134,12 +134,11 @@ const assert=require('node:assert/strict')
     [108,-6,'Route114',18,1],[114,-1,'Route114',19,0],
     [126,-10,'Route113',55,3],[127,-7,'Route113',48,4],
     [70,-12,'Route109',27,28,8],
-    // Northern sandbars, their boulders and the two ends of the cliff seam.
-    // beach() takes the top 8px of each straight surf tile. The lower
-    // quadrants use dry sand or a ledge depending on the land behind it.
-    [281,-14,'Route109',27,28,8],[307,-12,'Route109',27,28,8],
-    [288,-8,'Route118',17,5],[304,-8,'Route118',19,7],[291,-6,'Route118',17,8],
-    [293,-10,'Route118',25,4],[295,-1,'Route119',15,0],[298,-1,'Route119',18,0],
+    // Both branches leave the same lake. Check the inlet, cliff ends
+    // and banks where they cross the northern Route 119 boundary.
+    [293,-34,'Route109',27,28,8],[274,-16,'Route118',24,3],
+    [294,-22,'Route114',1,17],[274,-5,'Route119',16,0],
+    [295,-1,'Route119',15,0],[298,-1,'Route119',18,0],
     [296,-9,'Route119',16,0],[296,-1,'Route119',16,0],[275,112,'Route119',16,0],
     [270,117,'Route119',16,0],[38,17,'Route114',0,17],[528,44,'SafariZone',113,64],
     // The full west wall must close on sand before the surf turns.
@@ -148,7 +147,6 @@ const assert=require('node:assert/strict')
     [264,120,'Route118',20,2],[268,121.5,'Route118',22,3],[272,119,'Route109',26.5,28],
     [272,122,'Route109',24.5,32],[274,122,'Route118',29,0],[260,137,'Route109',29,28,8],
     [258,138,'Route103',51,5],[269.5,138,'MossdeepCity',72.5,8,8,8],
-    [295,-2.5,'Route109',3,13],[298,-2.5,'Route109',2,13],
     [146,244,'Route103',26,4,8],[163,244,'Route103',37,2,8],[158,211.5,'MossdeepCity',52,4,8,8],
     [199,218.5,'MossdeepCity',72.5,8,8,8],[532.5,46,'Route109',27,28,8,8],
     // Route 120 lake slopes need the matching foot on both banks.
@@ -188,12 +186,16 @@ const assert=require('node:assert/strict')
     [-8,206,'Route104',4,38],[-9,206,'Route104',4,40],[-1,219,'Route104',0,39],
     [271,109,'Route103',51,5],[524,27,'SafariZone',118,47,8],[526,27,'MossdeepCity',72.5,8,8,8],
     [533,42.5,'Route109',29.5,35,8],[409,139,'Route103',51,5],[82,380,'Route106',78,14],
-    [797,179,'Route118',19,5],[799,178,'Route109',28.5,28],
+    [794,177,'Route110',37,21],[795,178,'Route110',37,21],[796,179,'Route110',37,21],
+    [797,179,'LittlerootTown',10,0],[799,178,'Route109',28.5,28],
     [759,219,'Route118',30,2.5,8],[466,300,'Route109',26.5,28,8],
     // Lilycove's outer reef, cap and inner columns.
     [548,65,'Route128',22,4],[549,66,'Route128',24,5],[547,69,'Route128',13,1],
     [553,69,'Route128',15,0],[554,69,'Route128',27,6],[559,69,'Route128',28,4]
    ]
+   // Keep the new cascades and each landing shadow in sync with Route 119.
+   for(const [x,y,u,v] of [[285,-15,17,25],[283,-9,21,79]])
+    for(let j=0;j<5;j++)for(let i=0;i<3;i++)samples.push([x+i,y+j,'Route119',u+i,v+j])
    // All three rows of the western drop and the pool shadow must
    // use the same animated tiles as the original falls upstream.
    for(let j=0;j<4;j++)for(let i=0;i<4;i++)samples.push([30+i,20+j,'Route114',9+i,10+j])
