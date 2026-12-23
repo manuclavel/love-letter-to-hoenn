@@ -154,6 +154,20 @@ const assert=require('node:assert/strict')
     [533,258,'Route131',24,0],[537,257,'Route131',51,13],[521,259,'Route131',54,11],
     [544,323,'BattleFrontier',0,0],[625,323,'Route105',8,0],
     [80,352,'Route106',79,12],[fx+6,fy-1,'Route103',51,6],
+    // No surf on the palm border behind Dewford's Pokémon Center.
+    [59,360,'DewfordTown',0,0],[59,361,'DewfordTown',0,0],[59,362,'DewfordTown',0,0],
+    [51,366,'DewfordTown',0,3],[59,369,'DewfordTown',0,0],[59,379,'DewfordTown',0,2],
+    // Continue the grove to Granite Cave with sand between the palms.
+    [42,366,'DewfordTown',0,3],[41,365,'DewfordTown',0,0],[44,372,'DewfordTown',0,0],
+    [48,372,'DewfordTown',0,2],[49,373,'DewfordTown',0,2],
+    // Match both tiers at Route 106's cut edge and the sand below Granite Cave.
+    [27,360,'Route106',27,19],[27,361,'Route106',27,19],[28,360,'Route106',28,19],
+    [27,362,'Route104',4,40],[28,363,'Route104',4,40],[29.5,364,'Route118',29,0,16,8],
+    [37,360,'Route106',38,18],[36,361,'Route106',38,18],[35,362,'Route106',46,16],
+    [39,360,'Route106',50,13],
+    // The ledge joins Granite Cave one tile west, with sand beside the corner.
+    [39,363,'Route106',50,16],[40,363,'Route106',51,16],[40,364,'Route106',51,17],
+    [39,364,'Route118',5.5,0,16,8],[39,371,'Route118',5.5,0,16,8],[40,371,'Route109',27,32],
     [378,100,'Route120',11,13],
     // Four independent inside-corner foam animations on the southwest coast.
     [145.5,248,'Route109',29,29,8,8],[166,251.5,'Route109',26.5,34,8,8],

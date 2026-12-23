@@ -18,6 +18,33 @@ function paintPalms(tile,x,y){
  tile('Route106',78,trunk?14:13,x,y)
 }
 
+// Dewford's western border repeats palm foliage (0x243) in Emerald.
+// Continue Route 106's palms to Granite Cave and the south beach.
+// ^ crown, # foliage, v trunk. Spaces leave small clearings in the sand.
+const dewfordPalms=[
+ '#######v##vv####v###',
+ '#######^#v  ####^###',
+ 'v#######v  ^v##v##v#',
+ ' v#v####^^^#^#v^##^#',
+ ' ^v #########v^##v##',
+ ' #  vv#v#vvvv^###^##',
+ ' #^^^^#^#^^^^#######',
+ ' v####v#v######v##v#',
+ ' ^v###^#^####v#^##^#',
+ ' #^#v#vv###v#^######',
+ ' ###^v  ###^###v####',
+ ' ####  ^##v###v^####',
+ ' ##v#^^#v#^v##^##v##',
+ ' v# ###v v# v####^##',
+ '  v vvv   v^^###v###',
+ '           #####^###',
+ '           ##v####v#',
+ '           #v^##v#^#',
+ '           v^###^###',
+ '            vvvvvvvv'
+]
+const dewfordTiles={'^':[0,3],'#':[0,0],v:[0,2]}
+
 const sourceIndex={}
 function renderTerrain(areas,regions,left,top,width,height,part){
  const img=document.createElement('canvas')
@@ -698,6 +725,9 @@ function dry(x,y){
   return y<122||Math.abs(x-center)>3
  }
  if(x>=24&&x<60&&y>=358&&y<=364)return x>=26
+ // Beach corners also sample the reserved town. Its west edge is
+ // solid ground, including the corner where Route 106 meets the town.
+ if(x>=60&&x<64&&y>=358&&y<372)return true
  if(x>=50&&x<80&&y>=372&&y<390){
   // Carry the sand under the last line of palms, curling toward the gym.
   const limit=x<54?381:x<58?383:x<62?385:x<70?387:x<74?385:383
@@ -1890,7 +1920,8 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
   if(x>=80&&x<=88&&y>=379&&y<=381)levels[i]=2
   if(x>=290&&x<=296&&y===159)levels[i]=0
   if(x>=290&&x<=296&&y===160)levels[i]=1
-  if(x>=40&&x<80&&y>=356&&y<390&&levels[i])levels[i]=Math.min(2,levels[i])
+  // Tuck the east edge of the grass one tile under Granite Cave.
+  if(x>=(y<364?40:39)&&x<80&&y>=356&&y<390&&levels[i])levels[i]=Math.min(2,levels[i])
   if(x>=2&&x<16&&y>=37&&y<42)levels[i]=8
   if(x>=16&&x<40&&y>=34&&y<40&&x>=18+Math.max(0,38-y))heights[i]=1
   if(x>=240&&x<244&&y<134)heights[i]=Math.max(1,heights[i])
@@ -2000,6 +2031,24 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  addEastWater(stamp)
  for(let x=406;x<415;x++)stamp('Route103',51,5,x,139)
  for(let x=80;x<88;x++)stamp('Route106',78,14,x,380)
+ // Continue Granite Cave's upper terrace from Route 106's last row.
+ stamp('Route106',27,19,27,360,2,1)
+ stamp('Route103',40,0,28,361,2,1)
+ stamp('Route103',40,0,29,362)
+ stamp('Route106',41,16,30,362,6,1)
+ stamp('Route106',37,18,35,361,2,1)
+ stamp('Route106',37,18,36,360,2,1)
+ // Keep sand behind the outer faces and join both low ledges at the foot.
+ stamp('Route106',27,19,27,361)
+ stamp('Route104',4,40,27,362,2,1)
+ stamp('Route106',51,17,27,363)
+ stamp('Route104',4,40,28,363)
+ stamp('Route106',49,16,29,363)
+ stamp('Route106',51,17,28,364,2,1)
+ stamp('Route118',29,0,29.5,364,.5,1,false)
+ for(let y=360;y<363;y++)stamp('Route106',50,13,39,y)
+ stamp('Route106',50,16,39,363,2,2)
+ stamp('Route118',5.5,0,39,364,.5,1,false)
  // Round the cropped north bank of Route 103 where it meets the sand.
  stamp('Route103',26,15,146,211.5)
  stamp('Route103',43,18,157,211.5)
@@ -2088,21 +2137,8 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
      if(y<=base){tile('Route106',78,y===base?14:13,x,y);continue}
     }
     if(x>=40&&x<60&&y>=360&&y<380&&h>1){
-     if(x>=56&&y>=374){
-      tile('Route106',78,y===379?14:y===374?15:13,x,y)
-      continue
-     }
-     let end=360+Math.round(3+2*wave(x*.8,1))
-     if(x>=47&&x<=52||x===56||x===59)end=359
-     if(x>=53&&x<=58)end=360+[4,3,2,-1,1,0][x-53]
-     if(y<=end){tile('Route106',78,13,x,y);continue}
-     if(y===end+1){tile('Route106',78,14,x,y);continue}
-     const crown=374-Math.round(wave(x,374))
-     if(x<60&&x>46&&y>=crown&&y<=378){
-      tile('Route106',78,y===crown?15:13,x,y)
-      continue
-     }
-     if(y===379&&x>46&&x<60){tile('Route106',78,14,x,y);continue}
+     const donor=dewfordTiles[dewfordPalms[y-360][x-40]]
+     if(donor){tile('DewfordTown',...donor,x,y);continue}
     }
     if(shop(x,y)){
      // Close the cropped store with its own steel trim.
