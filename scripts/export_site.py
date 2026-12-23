@@ -1,16 +1,13 @@
-"""Build the private preview offline. Run python3 scripts/export_preview.py from the repo root."""
+"""Assemble the static site from the project sources and verified local caches."""
 import hashlib
 import json
 from pathlib import Path
 import re
 import shutil
-import tempfile
 
 from atlas_maps import world
 from dex_assets import dex_assets
 from cache import cache, FRLG_TRACKS, recordings
-
-OUTPUT = Path('dist/preview')
 
 
 def save_json(path, data):
@@ -21,7 +18,7 @@ def export_catalogue(site, areas):
     """Emit the same metadata as map_server.py and lab.py. Leave FLACs in the cache."""
     points = json.loads(Path('data/joins.json').read_text())
     keys = {area['key'] for area in areas} | {world['east'], world['desert']}
-    tracks, joins, audio = [], {}, {}
+    tracks, joins, audio = [], {}, set()
     for track in recordings():
         key = track['archive_id']
         if not re.fullmatch(r'(?:FRLG-)?[1-4]-\d{2}', key):
@@ -29,7 +26,7 @@ def export_catalogue(site, areas):
         path = cache / f'{key}.flac'
         if path.name in audio or path.is_symlink() or hashlib.sha1(path.read_bytes()).hexdigest() != track['sha1']:
             raise ValueError(f'Expected a unique verified recording at {path}')
-        audio[path.name] = path.stat().st_size
+        audio.add(path.name)
         if key in keys:
             joins[key] = dict(points[key], title=track['title'], artist=track['artist'])
         if key not in FRLG_TRACKS:
@@ -43,8 +40,7 @@ def export_catalogue(site, areas):
         raise ValueError('Incomplete library or missing map music')
     save_json(site/'tracks.json', tracks)
     save_json(site/'join.json', joins)
-    save_json(site.parent/'audio.json', audio)
-    return audio
+    return sorted(audio)
 
 
 def export_pages(site):
@@ -91,28 +87,9 @@ def export_site(site):
         for name in filenames:
             path = cache/folder/name
             if not re.fullmatch(r'[\w()-]+\.(?:png|ttf|json)', name) or path.is_symlink():
-                raise ValueError(f'Unexpected preview asset {path}')
+                raise ValueError(f'Unexpected site asset {path}')
             shutil.copyfile(path, site/folder/name)
     shutil.copyfile('data/motion.json', site/'motion.json')
     save_json(site/'world.json', world)
     save_json(site/'objects.json', objects)
     return export_catalogue(site, areas)
-
-
-def main():
-    # Build from scratch, then replace only our generated output. An incomplete
-    # cache must never leave a partially populated preview for the next upload.
-    OUTPUT.parent.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=OUTPUT.parent) as tmp:
-        stage = Path(tmp)/'new'
-        audio = export_site(stage/'site')
-        if OUTPUT.exists():
-            if OUTPUT.is_symlink() or not (OUTPUT/'audio.json').is_file():
-                raise ValueError(f'Refusing to overwrite an unrelated directory at {OUTPUT}')
-            OUTPUT.rename(Path(tmp)/'old')
-        stage.rename(OUTPUT)
-    print(f'Built {OUTPUT}/site and verified {len(audio)} recordings ({sum(audio.values()):,} bytes).')
-
-
-if __name__ == '__main__':
-    main()
