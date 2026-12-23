@@ -76,7 +76,7 @@ const assert=require('node:assert/strict')
    // The segment containing a pose must be an edge in the checked graph.
    let walks=0
    for(const a of sourceMaps)for(const source of a.objects){
-    const graph=paths[a.file]?.[source.x+','+source.y]?.graph
+    const graph=source.path?.graph??paths[a.file]?.[source.x+','+source.y]?.graph
     if(!graph?.['0,0'])continue
     walks++
     const o={...source}
@@ -99,10 +99,10 @@ const assert=require('node:assert/strict')
    const checks=[]
    function collect(rows,mode){
     for(const {a,o,l,t} of rows.filter(actor)){
-     const src=a.motionSource||byFile.get(a.file)
+     const src=a===route130&&o.path?island:a.motionSource||byFile.get(a.file)
      const crop=a.file==='MtChimney-Peak'?(o.y<20?8:9):0
      const key=o.x+','+o.y
-     const graph=paths[src.file]?.[key]?.graph||{}
+     const graph=o.path?.graph??paths[src.file]?.[key]?.graph??{}
      const where=src.file+' '+key
      if(l!==a.x+16*o.x||t!==a.y+16*o.y-crop)throw Error('Displaced anchor '+where)
      counts[mode]++
@@ -116,7 +116,7 @@ const assert=require('node:assert/strict')
       // 16px samples cover each margin and the center of the sprite.
       const margin=offsets.size>1?(o.w-16)/2:0
       for(const shift of margin?[-margin,margin]:[0]){
-       const layers=regionLayers.filter(r=>r.x<x+shift+16&&r.y<y+16&&r.x+r.w>x+shift&&r.y+r.h>y).map(r=>surface.get(r)||r)
+       const layers=regionLayers.filter(r=>r.x<x+shift+16&&r.y<y+16&&r.x+r.w>x+shift&&r.y+r.h>y).map(r=>r===route130&&island?island:surface.get(r)||r)
        if(!layers.length)throw Error('Missing ground '+where)
        checks.push({a,src,x:x+shift,y,u:u+shift,v,layers,where:where+' + '+pos,stationary:offsets.size===1})
       }

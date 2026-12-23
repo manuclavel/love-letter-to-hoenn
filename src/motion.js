@@ -1,5 +1,6 @@
 const paths=await (await fetch('/motion.json')).json()
-const {actors,initial,rules}=await (await fetch('/animations/actors.json')).json()
+const {actors,initial,rules,mirage}=await (await fetch('/animations/actors.json')).json()
+export {mirage}
 const {groups,locations,variants,stillOcean={}}=await (await fetch('/animations/tiles.json')).json()
 const atlas=new Image()
 atlas.src='/animations/tiles.png'
@@ -46,7 +47,7 @@ function advance(s,r){
  s.leg*=-1
 }
 export function pose(a,o,t){
- const r=paths[a.file]?.[o.x+','+o.y]
+ const r=o.path??paths[a.file]?.[o.x+','+o.y]
  if(!r)return
  let s=states.get(o)
  const tick=Math.floor(t*16/frameMs)

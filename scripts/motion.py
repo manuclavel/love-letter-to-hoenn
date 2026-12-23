@@ -22,8 +22,8 @@ def pattern(move):
     if move.startswith('WALK_'):return 'sequence' if 'SEQUENCE' in move else 'patrol',dirs
     return None,''
 
-def build(name,ox,oy,actors):
-    m=json.loads((root/'data/maps'/name/'map.json').read_text())
+def build(name,ox,oy,actors,*,map_data=None):
+    m=map_data if map_data is not None else json.loads((root/'data/maps'/name/'map.json').read_text())
     layout=layouts[atlas_layout(name,m)]
     ground=Ground(root,layout)
     taken={(e['x'],e['y']) for e in m['object_events']+m['warp_events']}

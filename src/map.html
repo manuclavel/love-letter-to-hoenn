@@ -178,7 +178,7 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
 </footer></main>
 <script type="module">
 import "/emerald.js"
-import {walker,landscape,alternateLayout,oceanTile,frameMs} from '/motion.js'
+import {walker,landscape,alternateLayout,oceanTile,frameMs,mirage} from '/motion.js'
 import {hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,abandonedShip,southernIsland} from '/southwest.js'
 const el=id=>document.getElementById(id)
 const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
@@ -235,6 +235,13 @@ for(const a of sourceMaps){
   o.sheet=sheets.get(o.asset)
  }
 }
+// The guests belong to the island layout. Never place them in open sea.
+if(island&&mirage){
+ const sheet=new Image()
+ sheet.src=mirage.sheet
+ sheets.set('WynautIcon',sheet)
+ for(const o of mirage.objects)route130.objects.push({...o,sheet})
+}
 await Promise.all([...sheets.values()].map(s=>s.decode()))
 let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches
 let clock=0,active=false
@@ -275,6 +282,7 @@ function combined(objects){
  combinedEvents.set(objects,events)
  return events
 }
+const focusedMirage=()=>island&&!detail&&areas[selected]===route130&&z>=.16
 const visible=[]
 function drawObjects(){
  visible.length=0
@@ -282,7 +290,7 @@ function drawObjects(){
  // In short landscape views a focused landmark can fit below the
  // usual sprite cutoff. Keep its inhabitants visible at that scale.
  if(mode==='off')return
- const small=z>=.42?null:focusedTower()?[tower.actor]:focusedYard()?yardActors:focusedSouthern()?[southern.actors]:null
+ const small=z>=.42?null:focusedTower()?[tower.actor]:focusedYard()?yardActors:focusedSouthern()?[southern.actors]:focusedMirage()?[route130]:null
  if(z<.42&&!small)return
  pen.imageSmoothingEnabled=false
  const actorsOnMap=detail?[detail]:filled?withActors:world.areas
@@ -475,6 +483,7 @@ function render(){
   if((a.encounter||i===selected)&&z>=.42)continue
   if(view===southern.view&&(z>.38||focusedSouthern()))continue
   if(a===tower.island&&focusedTower())continue
+  if(a===route130&&focusedMirage())continue
   if(z>.85&&visible.some(o=>Math.abs(o.l+o.w/2-left)<half+o.w/2&&Math.abs(o.t+o.h/2-top)<16+o.h/2))continue
   if(left<half||left>W-half||top<18||top>H-(i===selected?40:18)||z*Math.min(b.w,b.h)>Math.min(H,W)*.72)continue
   if(i!==selected&&((a.tag.textContent.startsWith('Route')&&z<.24)||placed.some(([u,v,r])=>Math.abs(u-left)<r+half&&Math.abs(v-top)<32)))continue

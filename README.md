@@ -126,7 +126,9 @@ Run `node scripts/test-motion.cjs` with Playwright and Chrome against the runnin
 
 ### Mirage Island
 
-Mirage Island is always visible on Route 130. Choose Mirage Island under Islands and Sky Pillar or open http://127.0.0.1:8767/#MirageIsland. The Route 130 link opens the same island with the same Route 119 music. The layout and shoreline animation come from animation_cache.py. Run `node scripts/test-mirage.cjs` to verify the overview, both links and animated terrain.
+Mirage Island is always visible on Route 130. Choose Mirage Island under Islands and Sky Pillar or open http://127.0.0.1:8767/#MirageIsland. The Route 130 link opens the same island with the same Route 119 music. The layout and shoreline animation come from animation_cache.py. Run `node scripts/test-mirage.cjs` to verify the overview, both links, animated terrain and wandering Pokémon.
+
+The three Wynaut are atlas additions. Emerald has wild encounters on the island but no overworld Wynaut walking sheet. The atlas uses both frames of the original party icon and the wandering Azurill’s movement routine from the Battle Palace corridor. The compiler checks their routes against the island layout and keeps the sprites in the local animation cache. Rebuild with `python3 scripts/animation_cache.py /path/to/pokeemerald` after updating.
 
 
 ### Southern Island

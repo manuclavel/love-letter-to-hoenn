@@ -9,7 +9,22 @@ const assert=require('node:assert/strict')
   const url='http://127.0.0.1:8767/'
   await p.route(url,async route=>{
    const res=await route.fetch()
-   const hook=`window.checkMirage=()=>{
+   const hook=`window.mirageWalks=()=>{
+    const visitors=route130.objects.filter(o=>o.title==='Wynaut')
+    return visitors.map(source=>{
+     // Give each probe an independent clock so visible sprites stay put.
+     const o={...source}
+     const frames=new Set(),tiles=new Set()
+     for(let i=0;i<4096;i++){
+      const {dx,dy,frame}=walker(route130,o,(i+.5)*frameMs/16)
+      if(Math.abs(dx)>16||Math.abs(dy)>16||dx%16&&dy%16)throw Error('Wynaut left its patch')
+      frames.add(frame)
+      if(!(dx%16||dy%16))tiles.add(dx+','+dy)
+     }
+     return {move:o.path.move,frames:[...frames].sort(),moved:tiles.size>1}
+    })
+   }
+   window.checkMirage=()=>{
     // Observe the actual terrain drawn to the world canvas, even when
     // Route 130 occupies only a few pixels in the regional overview.
     const expected=moving&&z>=.14&&landscape(island,clock)||island.img
@@ -20,13 +35,14 @@ const assert=require('node:assert/strict')
      return drawImage.call(this,image,...args)
     }
     try{draw()}finally{pen.drawImage=drawImage}
-    return {found,animated:expected!==island.img,berry:visible.some(o=>o.title==='Liechi Berry')}
+    return {found,animated:expected!==island.img,berry:visible.some(o=>o.title==='Liechi Berry'),
+     wynaut:visible.filter(o=>o.title==='Wynaut').length}
    }`
    await route.fulfill({response:res,body:(await res.text()).replace('</script>',hook+'</script>')})
   })
   const check=async(animated=false,berry=false)=>{
    const actual=await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(checkMirage()))))
-   assert.deepEqual(actual,{found:true,animated,berry})
+   assert.deepEqual(actual,{found:true,animated,berry,wynaut:berry?3:0})
   }
   await p.goto(url)
   await p.waitForFunction(()=>window.checkMirage)
@@ -35,6 +51,12 @@ const assert=require('node:assert/strict')
   assert.equal(await p.locator('#place option[value="MirageIsland"]').evaluate(o=>o.parentElement.label),'Islands and Sky Pillar')
   await p.evaluate(()=>location.hash='Route130')
   await p.waitForFunction(()=>document.querySelector('#place').value==='MirageIsland')
+  await check(false,true)
+  const walks=await p.evaluate(()=>mirageWalks())
+  assert.deepEqual(walks,Array(3).fill({move:'WANDER_AROUND',frames:[0,1],moved:true}))
+  await p.selectOption('#objects','off')
+  await check()
+  await p.selectOption('#objects','ordinary')
   await check(false,true)
   const track=await p.textContent('#track')
   await p.evaluate(()=>location.hash='MirageIsland')
@@ -56,7 +78,11 @@ const assert=require('node:assert/strict')
   await p.selectOption('#place','MirageIsland')
   await check(false,true)
   assert.equal(await p.textContent('#track'),track)
+  await p.setViewportSize({width:390,height:844})
+  await p.reload()
+  await p.waitForFunction(()=>document.querySelector('#place').value==='MirageIsland')
+  await check(false,true)
   assert.deepEqual(errors,[])
-  console.log('Permanent Mirage Island verified on overview, reload, links, fill and motion settings.',track)
+  console.log('Mirage Island and three wandering Wynaut verified on overview, reload, links, sprite, fill and motion settings.',track)
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})
