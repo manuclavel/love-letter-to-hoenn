@@ -22,7 +22,7 @@ const assert=require('node:assert/strict')
   await page.route('http://127.0.0.1:8767/',async route=>{
    const res=await route.fetch()
    await route.fulfill({response:res,body:(await res.text()).replace('</script>',
-    'window.audit={terrain,world,areas,landscape,ocean,island,hit,canvas,view:(u,v,s)=>{x=W/2-u*16*s;y=H/2-v*16*s;z=s;draw()},focus:(u,v)=>{animation=null;x=W/2-u*16;y=H/2-v*16;z=1;render();return hit(W/2,H/2)}}</script>')})
+    'window.audit={terrain,world,areas,surface,landscape,ocean,island,hit,canvas,view:(u,v,s)=>{x=W/2-u*16*s;y=H/2-v*16*s;z=s;draw()},focus:(u,v)=>{animation=null;x=W/2-u*16;y=H/2-v*16;z=1;render();return hit(W/2,H/2)}}</script>')})
   })
   await page.goto('http://127.0.0.1:8767/')
   await page.waitForFunction(()=>window.audit)
@@ -97,6 +97,16 @@ const assert=require('node:assert/strict')
    // These seams use water from three different tilesets. Compare each
    // generated section to its donor in both still and moving views.
    const samples=[
+    // The last source row south of Verdanturf and Route 117 contains
+    // both plain and grass-backed crowns. All 80 continue on row 160.
+    ...Array.from({length:80},(_,i)=>[120+i,160,'Route103',51,6]),
+    // Check where the forest starts, continues or ends beside a route.
+    [140,139,'Route103',51,5],[155,139,'Route103',51,6],[240,139,'Route103',51,6],
+    [297,160,'Route103',51,5],[305,160,'Route103',63,5],[354,139,'Route103',51,5],
+    [365,160,'Route103',63,5],[329,20,'Route103',51,6],[357,20,'Route103',63,5],
+    [360,100,'Route120',0,94],[158,59,'Route112',1,26],[154,52,'Route112',9,10],
+    [182,80,'Route103',63,5],[275,116,'Route103',51,5],[-4,211,'Route104',0,31],
+    [fx+5,fy-5,'FarawayIsland_Interior',3,21],[fx+21,fy-5,'FarawayIsland_Entrance',9,1],
     // The stepped bank south of Route 103 and the small island to the
     // southwest. Check both wall orientations, rear rims and front bends.
     [144,246,'Route118',5.5,0,16,8],[93.5,308,'Route118',29,0,16,8],
@@ -211,6 +221,14 @@ const assert=require('node:assert/strict')
    for(const time of [null,...Array.from({length:8},(_,i)=>(i+.5)*frameMs)]){
     for(const [x,y] of [[93.5,307.5],[172.5,265.5],[269,138]]){
      if(!same(terrainPixels(x,y,time,8,8),dry))throw Error('Surf on dry rock '+[x,y,time])
+    }
+    // Where two source maps touch, check the regional copies as well.
+    for(const [file,x,y,n,u,v] of [['Route112',0,0,40,35,10],['MauvilleCity',37,0,3,22,0],
+       ['Route119',0,139,1,12,0],['Route112',0,45,6,35,10],['Route112',8,45,1,35,10]]){
+     const source=areas.get(file),region=window.audit.surface.get(source)
+     const donor=pixels(source,u,v,time)
+     for(let i=0;i<n;i++)if(!same(pixels(region,x+i,y,time),donor))
+      throw Error('Tree seam mismatch '+[file,x+i,y,time])
     }
     for(const [x,y,file,u,v,height,width] of samples){
      const actual=terrainPixels(x,y,time,height,width)

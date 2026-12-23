@@ -392,6 +392,7 @@ export function southernIsland(areas){
   crowns(10,2,4)
   crowns(6,4,2)
   crowns(18,4,2)
+  trunk(23,-10) // Last small tree above the eastern edge of the clearing.
   crowns(4,6,1)
   inside(10,2,10,2,8,2)
   inside(6,4,6,4,16)
@@ -1059,6 +1060,8 @@ function addRiver(stamp){
    bank(15,1,left,y)
   }else bank(15,0,left,y)
  }
+ // The short eastern bank ends one row above this tree.
+ stamp('Route103',51,5,275,116)
  // Follow the stepped sand shelf at Route 119 (13,102). End the tall
  // wall on its sand-backed foot and continue the low ledge half a
  // tile farther west. The surf turns half a tile below the last row.
@@ -1236,6 +1239,8 @@ export function farawayIsland(areas,surface){
    const inset=Math.min(3,row-19)
    put(inset,row,inset,row,29-2*inset)
   }
+  // The next narrower row exposes these two trees above the cliffs.
+  for(const x of [2,26])put(3,21,x,21)
   const landing=(u,v,x,y,w=1)=>stamp(entrance.file,u,v,ax+x,ay+y,w)
   trail(landing,0,8)
   // Continue the five west and four east cliff faces to the source map.
@@ -1243,6 +1248,9 @@ export function farawayIsland(areas,surface){
    landing(1,0,1,y,5)
    landing(29,0,29,y,4)
   }
+  // Two one-tile trees between the pond and trail have no room
+  // for crowns. Continue the clearing right up to the water instead.
+  for(const x of [21,22])landing(9,1,x,-5)
   landing(0,0,0,-1)
   landing(33,0,33,-1)
  }
@@ -1352,7 +1360,7 @@ function paintWestRim({tile,water,grass,rock,g,atlas}){
  tile('Route103',51,5,-5,209)
  for(let x=-5;x<0;x++){
   const last=x===-5?212:x===-4?213:x===-3?215:217
-  for(let y=210;y<=last;y++)tile('Route104',x&1,y===last?37:y===210&&x>=-4?30:36,x,y)
+  for(let y=210;y<=last;y++)tile('Route104',x&1,y===last?37:x>=-4&&y<=211?30+(y-210):36,x,y)
  }
  for(const [x,y] of [[-9,156],[-7,159],[-11,175],[-8,185],[-11,188],[-12,201],[-9,217],[-6,223],[-3,226]])rock(x,y,true)
 }
@@ -1565,16 +1573,25 @@ function jaggedPass(areas){
  // Lower ledges east of the cave.
  stamp(131,53,4,22,20,7)
  stamp(151,53,24,22,3,2)
- stamp(154,52,0,0,6,3,route)
- for(let x=154;x<160;x++)stamp(x,54,9,11,1,1,route)
+ // Route 112 starts mid-tree. Use the volcanic crowns and roots
+ // from its lower slope, with one crown a row higher to the north.
+ stamp(154,52,0,0,6,2,route)
+ for(let x=154;x<160;x++){
+  stamp(x,x===157?51:52,9,10,1,1,route)
+  stamp(x,54,9,11,1,1,route)
+ }
  stamp(151,55,9,20,9,2)
  stamp(151,57,14,26,6,3)
  stamp(149,55,12,20,2)
  stamp(149,56,22,24,2,3)
  stamp(157,57,11,20,3,3)
- stamp(158,58,13,13,2)
- stamp(158,59,12,20,2)
+ // Keep the steps west of Lavaridge’s two tree crowns.
+ stamp(156,58,13,13,2)
+ stamp(158,59,1,26,2,1,route)
  // Keep every walkable Route 112 cell intact.
+ // The pass covers the bottoms of a tree row at its upper edge
+ // and the crowns of the surviving trees along its lower edge.
+ stamp(160,57,9,37,9,1,route)
  stamp(160,58,8,30,9,8)
  stamp(160,58,10,30,4)
  stamp(161,60,10,30,1)
@@ -1586,6 +1603,7 @@ function jaggedPass(areas){
  stamp(160,62,7,33)
 
  stamp(160,61,7,33)
+ for(const x of [160,161,162,163,164,165,168])stamp(x,65,35,10,1,1,route)
  const contains=(x,y)=>x>=128&&x<170&&y>=37&&y<66&&cells.has(Math.floor(y)*256+Math.floor(x))
  return {img,x:128*16,y:37*16,w:img.width,h:img.height,patches:{},contains}
 }
@@ -1802,6 +1820,22 @@ export function mountains(areas){
  const surface=new Map([[route112,{...route112,img:slope}],[route122,{...route122,img:island.img}]])
  surface.set(route126,caldera.area)
  openChannels(surface,areas)
+ // Three source rectangles meet without a generated row in between.
+ // Replace only static, blocked edge tiles in the regional copies.
+ // Each donor is a complete crown or trunk from the same route.
+ function finishRow(file,x,y,count,u,v){
+  const a=find(file)
+  if(!surface.has(a)){
+   const img=Object.assign(document.createElement('canvas'),{width:a.w,height:a.h})
+   img.getContext('2d').drawImage(a.img,0,0)
+   surface.set(a,{...a,img})
+  }
+  const g=surface.get(a).img.getContext('2d')
+  for(let i=0;i<count;i++)g.drawImage(a.img,u*16,v*16,16,16,(x+i)*16,y*16,16,16)
+ }
+ finishRow('Route112',0,0,40,35,10) // Below Route 113's ash trees
+ finishRow('MauvilleCity',37,0,3,22,0) // Below Route 111's clearing
+ finishRow('Route119',0,139,1,12,0) // Above Route 118's cliff
  const views=new Map([[city,caldera.view]])
  function view(a,x,y,w,h,owns){
   views.set(a,{x:x*16,y:y*16,w:w*16,h:h*16,contains:(u,v)=>owns(Math.floor(u/16),Math.floor(v/16))})
@@ -1881,7 +1915,7 @@ function paintSummit(peak,g,tile,x,y){
   if(edge(x-1)<end&&y<end&&y>=edge(x-1)){mt(0,18);return}
   if(edge(x+1)<end&&y<end&&y>=edge(x+1)){mt(19,22);return}
  }
- for(const [l,t,w] of [[126,35,2],[127,37,2],[138,46,3],[149,45,3],[130,45,3]]){
+ for(const [l,t,w] of [[126,35,2],[127,37,2],[138,46,3],[130,45,3]]){
   if(x>=l&&x<l+w&&y>=t&&y<t+2){rt(9,10+y-t);return}
  }
  mt(16,18)
@@ -1997,6 +2031,8 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
    else if(y<=128&&x>=middle)heights[i]=2
   }
   if(x>=46&&x<80&&y>=114&&y<120)heights[i]=0
+  // Leave one row for tree crowns above Route 118's western edge.
+  if(y===139&&x>=240&&x<=241)heights[i]=0
   if(y>=158&&y<164&&x>=120&&x<200)heights[i]=0
  }
  const altitude=(x,y)=>at(x,y)>2?heights[index(x,y)]||0:0
@@ -2015,8 +2051,6 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  }
  for(const [i,z] of trims)heights[i]=z
  const grove=(x,y)=>{
-  // Continue the line of trunks beside the Day Care fence on Route 117.
-  if(x>=158&&x<=170&&(y===139||y===140))return true
   if(x>=170&&x<200&&y>=122&&y<140&&(x<=197||y>=137))return false
   if(at(x,y)<3||altitude(x,y)||fallarbor(x,y)||gate(x,y)||gate(x,y-1)||gate(x,y-2))return false
   if(x>=400&&x<=528&&y>=58&&y<=80&&Math.abs(wave(x,y))<1.6)return true
@@ -2059,6 +2093,28 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  const hideout=(x,y)=>x>=544&&x<560&&y>=65&&y<70
  const volcanic=(x,y)=>x>=129&&x<200&&y<0&&y>=-4+Math.round(wave(x,y))&&at(x,y)>2
  const terrainTile=(x,y)=>pass.contains(x,y)||crater(x,y)||summit(x,y)||eastSeam(x,y)||centralSeam(x,y)||shop(x,y)||hideout(x,y)||volcanic(x,y)||outcrop(x,y)||shoal(x,y)||x>=608&&x<625&&y>=320&&y<324
+ // The edge of a map can split a conifer halfway through its crown.
+ // Each run lists the upper row and inclusive columns where the two
+ // tiles belong together. Only use forest density on generated ground.
+ const coniferEdges=new Set()
+ function join(y,left,right){
+  for(let x=left;x<=right;x++){
+   coniferEdges.add(index(x,y))
+   coniferEdges.add(index(x,y+1))
+  }
+ }
+ // Route 119, Fortree and Route 120. Keep the gaps for the river and huts.
+ join(-1,280,294);join(-1,299,350);join(-1,354,399)
+ join(19,320,359)
+ join(39,2,15) // Route 115
+ join(79,177,182);join(79,400,403) // Routes 112 and 121
+ // North of Routes 117, 118 and 123, up to the Day Care and riverbanks.
+ join(139,140,170);join(139,240,244);join(139,254,259);join(139,270,278);join(139,320,414)
+ // Verdanturf and the southern edge of the same routes. Route 117's
+ // grass-backed crowns (0x25) continue into the same foliage as 0x0F.
+ join(159,120,199);join(159,298,459)
+ const conifer=(x,y)=>coniferEdges.has(index(x,y))||
+  vacant(x,y)&&!big(x,y)&&!ash(x,y)&&!volcanic(x,y)&&grove(x,y)
  const openSea=(x,y)=>!(x>=274&&x<=315&&y>=-18&&y<0)&&vacant(x,y)&&!at(x,y)&&!terrainTile(x,y)&&!caldera.shelf(x,y)
  // Collect cross-chunk features once. Apply them after the forest pass
  // so neither canopies nor surf patches can overwrite a bank.
@@ -2069,6 +2125,10 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  addWestWater(stamp)
  addRiver(stamp)
  addEastWater(stamp)
+ // Close Route 112's last tree in front of the cliff's inside bend.
+ stamp('Route103',63,5,182,80)
+ // Finish the trees with Route 120’s cliffside trunks west of the lake.
+ for(let x=360;x<=368;x++)stamp('Route120',0,94,x,100)
  for(let x=406;x<415;x++)stamp('Route103',51,5,x,139)
  for(let x=80;x<88;x++)stamp('Route106',78,14,x,380)
  // Continue Granite Cave's upper terrace from Route 106's last row.
@@ -2129,6 +2189,8 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  // palms. Both forms include the small trees in front of the trunk.
  for(const [x,y] of [[325,-7],[355,25]])stamp('FortreeCity',12,6,x,y,3,4)
  for(const [x,y] of [[343,-10],[334,21]])stamp('FortreeCity',14,16,x,y,3,3)
+ // The short northern palm needs foliage behind its left frond.
+ stamp('Route103',51,6,343,-11)
  const terrain=[southwest(areas)]
  const chunk=80
  for(let top=north;top<height;top=top<0?0:top+chunk)for(let left=0;left<width;left+=chunk){
@@ -2256,7 +2318,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
      }else tile(...(interior?cliffInside:cliff)[j],x,y)
      continue
     }
-    const trees=grove(x,y)
+    const trees=coniferEdges.has(index(x,y))||grove(x,y)
     if(ash(x,y)){
      // The forest also ends where the mountain steps into the ash field.
      if(x===93&&y===24)tile('Route113',21,5,x,y)
@@ -2264,9 +2326,9 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
       tile('Route113',19+((x+y)&1),1,x,y)
      else tile('Route113',2+x%2,16+(y%2),x,y)
     }else if(trees&&!big(x,y)){
-     const above=grove(x,y-1),below=grove(x,y+1)
+     const above=conifer(x,y-1),below=conifer(x,y+1)
      if(!above&&!below){grass(x,y);continue}
-     const [u,v]=above?(below?[51,6]:[63,5]):(below?[51,5]:[63,5])
+     const [u,v]=!above?[51,5]:below?[51,6]:[63,5]
      tile('Route103',u,v,x,y)
     }else if(!trees&&dice(x,y)<.066&&!(y%2&&canopy(x&~1,y+1)))tile('LittlerootTown',0,8,x,y)
     else if(!trees&&wave(x*.77,y*.66)>1.05)tile('Route101',2,2,x,y)
