@@ -69,6 +69,30 @@ const assert=require('node:assert/strict')
      [131,30,3,26],[128,27,5,28],[128,28,8,28],[146,28,26,27],[146,29,8,10,8],
      [146,30,26,27],[148,28,29,26],[149,30,29,26],[159,30,31,28],[159,31,29,26]])ridgeTile(...args)
    for(let x=134;x<=156;x++)for(let row=31;row<=32;row++)ridgeTile(x,row,x-120,row)
+   // The station capture and pass have different tile origins. Check
+   // full corners on each grid, including the turns on both sides of
+   // the cable and both landings above the Route 112 forest.
+   for(const [x,col,row] of [[135,3,26],[140,20,41],[148,29,26]])ridgeTile(x,41,col,row)
+   for(const [x,y,col,row,crop] of [[128,41,7,10,8],[129,42,7,10,8],[129,44,3,18,9],[130,48,3,18,9]]){
+    const src=pixels(peak.img,col,row-crop/16),actual=terrainAt(x,y)
+    if(!src.every((c,i)=>actual[i]===c))throw Error('Cut station slope '+[x,y])
+   }
+   const pass=areas.find(a=>a.file==='JaggedPass').img
+   const route=areas.find(a=>a.file==='Route112')
+   const passTile=(x,y,u,v)=>{
+    const actual=x<160?terrainAt(x,y):pixels(surface.get(route).img,x-route.x/16,y-route.y/16)
+    if(!pixels(pass,u,v).every((c,i)=>actual[i]===c))throw Error('Cut pass tile '+[x,y])
+   }
+   for(const [x,y] of [[139,38],[142,38],[134,44],[150,45],[142,49],[151,53],[156,55]])
+    passTile(x,y,x-127,y-31)
+   for(let y=41;y<=45;y++)for(let x=151;x<=156;x++)passTile(x,y,x-127,y-31)
+   for(const [x,y] of [[156,58],[162,60],[166,65]]){
+    for(let i=0;i<2;i++){
+     passTile(x+i,y,13+i,13)
+     passTile(x+i,y-1,12,0)
+     if(y!==65)passTile(x+i,y+1,12,0)
+    }
+   }
    const chimney=actors.filter(a=>a.file===peak.file)
    for(const [u,v,y] of [[13,6,31],[14,7,32],[12,11,36],[7,7,29],[23,19,41]]){
     const a=chimney.find(a=>a.objects.some(o=>o.x===u&&o.y===v))
