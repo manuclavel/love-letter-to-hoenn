@@ -1520,6 +1520,20 @@ function paintNorthRidge(peak,g,tile,ashBank,x){
 const craterEdge=y=>y<23?97:y<26?94:y<35?92:y<40?93:y<43?94:y<46?96:y<48?99:102
 const crater=(x,y)=>y>=20&&y<50&&x>=craterEdge(y)&&
  (x<128-Math.max(0,y-44)||y<=24&&x<148||y===25&&x===128)
+// The outer terraces share the station's grid, nine pixels above the
+// atlas rows. L and J finish a wall, p and q turn the face downhill.
+// Rows start at y=25. Leave the untouched inner slopes on the source map.
+const slopeTiles={'|':[0,18],L:[3,18],p:[4,18],'-':[10,18],'.':[16,18],q:[28,21],J:[28,22]}
+const slopeRows=[
+ [94,'Lp'],...Array(7).fill([95,'|']),[94,'||'],
+ [92,'Lp||'],[93,'||'],[93,'||'],[93,'|Lp'],[93,'|.|'],[93,'Lp|.'],
+ [94,'|LpLp.L-p'],[94,'|.LpL--p|'],[94,'L-pL--p'],[96,'|...|'],[96,'|...|'],
+ [96,'L--pL-pL--pL--J......q--JqJ..qJ'],
+ [99,'|..L-p.Lp..q------J..qJ..qJ'],
+ [99,'L--p.L-pL--J......q--Jq--J'],
+ [102,'L-p.L----------J.q-J'],
+ [104,'L--------------J']
+]
 function paintCrater(peak,g,tile,ashBank,x,y){
  const u=x-91,v=y-22
  const mt=(a,b)=>g.drawImage(peak,a*16,b*16,16,16,x*16,y*16,16,16)
@@ -1537,9 +1551,27 @@ function paintCrater(peak,g,tile,ashBank,x,y){
   else mt(u,2-7/16)
   return
  }
- if(x===craterEdge(y)){
-  mt(0,craterEdge(y+1)>x?22:18);return
+ if(y>=25){
+  const [left,row]=slopeRows[y-25]
+  const donor=slopeTiles[row[x-left]]
+  // Carry the underlying shelf (including both vertical walls) up to
+  // the last pixel of the overhanging face. Rows are painted north first.
+  const exposed=x<craterEdge(y+1)||y===49||y>=47&&x>=122||y===48&&(x<104||x>=120)
+  if(exposed){
+   if(x===124)mt(0,21) // Upper half of the station side's last corner.
+   else if(y===34)tile('Route114',0,23,x,y)
+   else tile('Route103',x===97?79:x===118?38:39,0,x,y)
+  }else if(donor){
+   if(y<45)mt(u,v)
+   else ground()
+  }
+  if(donor){
+   g.drawImage(peak,donor[0]*16,donor[1]*16-9,16,16,x*16,y*16-9,16,16)
+   return
+  }
+  if(exposed)return
  }
+ if(x===craterEdge(y)){mt(0,18);return}
  if(v<craterRim.length&&u>=7&&u<=29){
   const [a,b,crop=8]=rimTiles[craterRim[v][u-7]]
   g.drawImage(peak,a*16,b*16-crop,16,16,x*16,y*16,16,16)
@@ -1554,18 +1586,9 @@ function paintCrater(peak,g,tile,ashBank,x,y){
   return
  }
  if(u>=11&&u<=29&&v<=18){mt(u,v-craterDrop);return}
- // The original south stairs lead to the station. With the station
- // east of the crater here, close both stair treads with matching ledges.
- if(x===116&&y>=43&&y<=44||x===111&&y===45){mt(22,y-22);return}
- if(y<=44){mt(u,v);return}
- if(y===45&&x<=120){mt(u,v);return}
- if(y===46&&x>=110&&x<119){mt(22,21);return}
- if(y===47&&x>=110&&x<119){mt(22,22);return}
- const edge=48-(x<108||x>119?1:0)
- if(y===edge){mt(1,21);return}
- if(y===edge+1){mt(1,22);return}
- if(y<47&&x<109){mt(u,v);return}
- ground()
+ // The southern stair now leads east. Close the upper tread with rock.
+ if(x===116&&y>=43&&y<=44){mt(22,y-22);return}
+ mt(u,v)
 }
 
 
@@ -1999,6 +2022,8 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
    if(x>=524&&y<6+wave(x,y)&&x<528)heights[i]=1
   }
   if(meteor(x,y))heights[i]=Math.max(1,heights[i])
+  // Step the pink ridge back above Route 114 before the wooded ravine.
+  if(x>=86&&x<=90&&y>=(x<88?45:47)&&y<50&&heights[i]>1)heights[i]=1
   if(x>=fx&&x<fx+34&&y>=fy-4&&y<fy){
    if(x<fx+6||x>=fx+29)heights[i]=1
    if(y>=fy-2)levels[i]=x===fx||x===fx+33?Number(y===fy-2):8
@@ -2334,7 +2359,9 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
      // from the exposed neighbors, including on the higher tiers.
      const interior=at(x-1,y)>2&&at(x+1,y)>2&&at(x,y-1)>2&&at(x,y+1)>2&&
       (u===1||altitude(x+u-1,y)>0)&&(v===1||altitude(x,y+v-1)>0)
-     const isOlive=meteor(x,y)
+     // Follow the lower shelf around Mt. Chimney's west face.
+     const westShelf=z===1&&x>=80&&x<94&&y>=34&&y<47
+     const isOlive=meteor(x,y)||westShelf
      // A corner can have all four sides at the same elevation.
      // The missing diagonal joins the two faces on either side.
      if(j===4){

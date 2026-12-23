@@ -23,11 +23,11 @@ const assert=require('node:assert/strict')
    }
    hook('const cells=new Map()',`
  const observed=img.observed=new Map()
- function mark(u,v,type){
-  if(contains(u/16,v/16))observed.set((v-top*16)*img.width+u-left*16,type)
+ function mark(u,v,type,width=8,height=8){
+  if(contains(u/16,v/16))observed.set((v-top*16)*img.width+u-left*16,{type,width:Math.min(8,width),height:Math.min(8,height)})
  }`)
    hook('const key=(y+j-top*16)*img.width+x+i-left*16','\n   observed.delete(key)')
-   hook('record(animate?name:null,u*16,v*16,x*16,y*16,w*16,h*16)',"\n  if(!animate)mark(x*16,y*16,'dry')")
+   hook('record(animate?name:null,u*16,v*16,x*16,y*16,w*16,h*16)',"\n  if(!animate)mark(x*16,y*16,'dry',w*16,h*16)")
    hook('record(\'Route109\',sx,sy,l,t)',"\n   if(inner&&contains(l/16,t/16)){window.stats.inner++;mark(l,t,'foam')}")
    hook('else tile(name,u,v,l,t,.5,.5,false)',"\n    if(contains(l,t)){window.stats.low++;mark(l*16,t*16,'dry')}")
    // These checks use the surrounding elevations independently of the
@@ -62,15 +62,16 @@ const assert=require('node:assert/strict')
      g.clearRect(0,0,a.w,a.h)
      g.drawImage(landscape(a,(i+.5)*frameMs)||a.img,0,0)
      const frame=new Uint32Array(g.getImageData(0,0,a.w,a.h).data.buffer)
-     for(const k of obs.keys()){
+     for(const [k,{width,height}] of obs){
       if(changes.has(k))continue
-      compare:for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+      // Narrow roof trim borders animated water. Only sample inside the painted rectangle.
+      compare:for(let y=0;y<height;y++)for(let x=0;x<width;x++){
        const q=k+y*a.w+x
        if(base[q]!==frame[q]){changes.add(k);break compare}
       }
      }
     }
-    for(const [k,type] of obs){
+    for(const [k,{type}] of obs){
      stats[type]++
      if(changes.has(k)===(type==='foam'))continue
      const fault=type==='dry'?'movingRock':'missingFoam'
