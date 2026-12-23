@@ -1275,7 +1275,7 @@ const trench=(x,y)=>(y===258&&x>=527&&x<=535)||(y===259&&x>=524&&x<=542)
 // rock has its left half behind the tower.
 const eastSeam=(x,y)=>trench(x,y)||
  (y===323&&(x===625||x>=628&&x<=665&&x%4<2))||
- (x>=773&&x<=783&&y>=178&&y<=179)
+ (x>=773&&x<=783&&y>=174&&y<=179)
 function paintEast(tile,x,y,g,atlas){
  if(trench(x,y)){
   const rim=!trench(x,y-1)||!trench(x-1,y)||!trench(x+1,y)
@@ -1286,18 +1286,50 @@ function paintEast(tile,x,y,g,atlas){
   tile('Route105',7+x%2,0,x,y)
   return
  }
- // The League ends at the window row. Extend the roof of the native
- // orange arch at (24,19), with the same rocky ground behind the eaves.
- const col=x-773, u=col<2?24+col:col>8?18+col:26
- tile('EverGrandeCity',7,0,x,y)
- const offset=(y-178)*16
- for(let j=0;j<16;j++){
-  const k=offset+j
-  if(k<2)continue
-  const inset=k<9?16-k:1
-  const left=col===0?inset:0, width=col===0||col===10?16-inset:16
-  g.drawImage(atlas.EverGrandeCity,u*16+left,19*16+k,width,1,x*16+left,y*16+j,width,1)
+ // Continue the League's wall band under the eaves, with stone behind the slopes.
+ if(y===179)tile('EverGrandeCity',x-760,1,x,y)
+ else tile('EverGrandeCity',7,0,x,y)
+ // The gate at (24,19) has two end tiles on each side and a repeatable
+ // central slat. Crop out the path and grass along its beveled outline.
+ function tier(start,top,width){
+  const col=x-start
+  if(col<0||col>=width)return
+  const u=col<2?24+col:col>=width-2?29+col-width:26
+  for(let j=0;j<16;j++){
+   const k=y*16+j-top
+   if(k<0||k>=42)continue
+   const inset=k<7?14-k:k===7?1:0
+   const left=col===0?inset:0,right=col===width-1?inset:0
+   const w=16-left-right
+   g.drawImage(atlas.EverGrandeCity,u*16+left,305+k,w,1,x*16+left,y*16+j,w,1)
+  }
  }
+ tier(773,177*16,11)
+ tier(775,175*16-4,7)
+}
+
+function addLandmarkRoofs(stamp){
+ // Inset Fallarbor's gold roof tiles between the upper League tier's two bevels.
+ stamp('FallarborTown',0,61/16,776.5,175+2/16,4,1.5,false)
+
+ // The Battle Tower straddles the y=320 chunk boundary. Stamping both
+ // sides after the sea pass clears the wave animation under each panel.
+ function deck(x,y,width){
+  for(let i=0;i<width;i++){
+   const u=i===0?28:i===width-1?32:29
+   stamp('RustboroCity',u,24,x+i,y,1,3,false)
+  }
+ }
+ deck(608,321,17)
+ // Align the raised glass section with the tower's existing window bays.
+ stamp('BattleFrontier',68,10,612,319,9,3.5,false)
+ for(let j=0;j<3;j++){
+  stamp('RustboroCity',28,25,612,319+j,.25,1,false)
+  stamp('RustboroCity',32.75,25,620.75,319+j,.25,1,false)
+ }
+ deck(612,316,9)
+ // Center Rustboro's vents above the two red columns.
+ for(const x of [610,623])stamp('RustboroCity',16.5,401/16,x-10/16,321.75,20/16,21/16,false)
 }
 
 // Route 115's western cliff ends on a concave surf tile. Carry its
@@ -2061,7 +2093,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
   return density>(x>277&&x<425&&y<158?-1.35:-.65)
  }
  const big=(x,y)=>(x<146&&y>=102&&(x<120||y>177)||x>404&&y<80)&&!faraway.onCoast(x,y)
- const canopy=(x,y)=>!(x>=502&&x<512&&y>=68&&y<=70)&&big(x,y)&&grove(x,y)&&grove(x+1,y)&&grove(x,y+1)&&grove(x+1,y+1)
+ const canopy=(x,y)=>!(x>=502&&x<512&&y>=66&&y<=70)&&big(x,y)&&grove(x,y)&&grove(x+1,y)&&grove(x,y+1)&&grove(x+1,y+1)
  const cliffInside=[['Route110',34,21],['Route110',35,21],['Route110',37,21],
   ['Route103',38,0],['Route103',39,0],['Route103',79,0],
   ['Route103',40,0],['Route103',74,0],['Route103',47,0]]
@@ -2074,7 +2106,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  const oliveBends=[['Route114',36,27],['Route114',0,22],['Route114',31,51],['Route114',1,41]]
  const shoal=(x,y)=>y===257&&(x>=526&&x<533||x>=536&&x<541)
  const outcrop=(x,y)=>x>=fx+34&&x<fx+38&&y>=fy+31&&y<fy+41
- const shop=(x,y)=>x>=503&&x<512&&y===69
+ const shop=(x,y)=>x>=503&&x<512&&y>=66&&y<70
  // Close Lilycove's hideout with the submerged cliff and reef on
  // Route 128. Parentheses are the submerged bends, < and > are
  // exposed walls. The fifth row meets the original map at y=70.
@@ -2092,7 +2124,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  ]
  const hideout=(x,y)=>x>=544&&x<560&&y>=65&&y<70
  const volcanic=(x,y)=>x>=129&&x<200&&y<0&&y>=-4+Math.round(wave(x,y))&&at(x,y)>2
- const terrainTile=(x,y)=>pass.contains(x,y)||crater(x,y)||summit(x,y)||eastSeam(x,y)||centralSeam(x,y)||shop(x,y)||hideout(x,y)||volcanic(x,y)||outcrop(x,y)||shoal(x,y)||x>=608&&x<625&&y>=320&&y<324
+ const terrainTile=(x,y)=>pass.contains(x,y)||crater(x,y)||summit(x,y)||eastSeam(x,y)||centralSeam(x,y)||shop(x,y)||hideout(x,y)||volcanic(x,y)||outcrop(x,y)||shoal(x,y)
  // The edge of a map can split a conifer halfway through its crown.
  // Each run lists the upper row and inclusive columns where the two
  // tiles belong together. Only use forest density on generated ground.
@@ -2125,6 +2157,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  addWestWater(stamp)
  addRiver(stamp)
  addEastWater(stamp)
+ addLandmarkRoofs(stamp)
  // Close Route 112's last tree in front of the cliff's inside bend.
  stamp('Route103',63,5,182,80)
  // Finish the trees with Route 120’s cliffside trunks west of the lake.
@@ -2247,14 +2280,14 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
      if(donor){tile('DewfordTown',...donor,x,y);continue}
     }
     if(shop(x,y)){
-     // Close the cropped store with its own steel trim.
-     g.save()
-     g.translate(x*16,(y+1)*16)
-     g.scale(1,-1)
-     const u=(x-480)*16
-     for(let j=0;j<3;j++)g.drawImage(atlas.LilycoveCity,u,16,16,4,0,j*4,16,4)
-     g.drawImage(atlas.LilycoveCity,u,108,16,4,0,12,16,4)
-     g.restore()
+     // Repeat the Contest Hall's silver panels between its beveled edges.
+     // Below the eaves, leave half a tile of store wall above the windows.
+     const u=x===503?20:x===511?26:21
+     if(y<69)tile('LilycoveCity',u,18.5+(y-66),x,y)
+     else{
+      tile('LilycoveCity',u,22.5,x,y,1,.5)
+      tile('LilycoveCity',x-480,1,x,y+.5,1,.5)
+     }
      continue
     }
     if(hideout(x,y)){
@@ -2333,15 +2366,6 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
     }else if(!trees&&dice(x,y)<.066&&!(y%2&&canopy(x&~1,y+1)))tile('LittlerootTown',0,8,x,y)
     else if(!trees&&wave(x*.77,y*.66)>1.05)tile('Route101',2,2,x,y)
     else grass(x,y)
-   }
-   // The Frontier exterior ends mid-facade. Turn the building's own
-   // cornice upward and use the steel trim to close the tower on the sea.
-   if(contains(608,320)){
-    g.save()
-    g.translate(608*16,324*16)
-    g.scale(1,-1)
-    g.drawImage(atlas.BattleFrontier,64*16,10*16,17*16,4*16,0,0,17*16,4*16)
-    g.restore()
    }
    for(let y=top;y<=bottom;y+=2)for(let x=left;x<right;x+=2){
     if(y===bottom){
