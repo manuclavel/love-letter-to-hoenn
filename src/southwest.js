@@ -108,26 +108,26 @@ function renderTerrain(areas,regions,left,top,width,height,part){
    g.drawImage(atlas.Route109,sx,sy,8,8,l,t,8,8)
   }
  }
- // The original ledges have a grass underlay. Cache each exposed 8px
- // corner over the local soil, preserving every pixel of the rock face.
+ // The original ledges have a grass underlay. Cache each exposed
+ // corner or full rim tile over the local soil, preserving every pixel of the rock face.
  const ashBanks=new Map()
- function ashBank(name,u,v,x,y,gray){
-  const k=[name,u,v,gray].join(',')
+ function ashBank(name,u,v,x,y,gray,size=8){
+  const k=[name,u,v,gray,size].join(',')
   let img=ashBanks.get(k)
   if(!img){
    img=document.createElement('canvas')
-   img.width=img.height=8
+   img.width=img.height=size
    const c=img.getContext('2d',{willReadFrequently:true})
-   c.drawImage(atlas[name],u*16,v*16,8,8,0,0,8,8)
-   const face=c.getImageData(0,0,8,8)
+   c.drawImage(atlas[name],u*16,v*16,size,size,0,0,size,size)
+   const face=c.getImageData(0,0,size,size)
    const p=face.data
    for(let i=0;i<p.length;i+=4)if(p[i+1]>p[i])p[i+3]=0
    c.putImageData(face,0,0)
    c.globalCompositeOperation='destination-over'
-   c.drawImage(gray?atlas.Route113:atlas.Route114,gray?336:352,gray?80:0,8,8,0,0,8,8)
+   c.drawImage(gray?atlas.Route113:atlas.Route114,gray?336:352,gray?80:0,size,size,0,0,size,size)
    ashBanks.set(k,img)
   }
-  record(null,0,0,x*16,y*16)
+  record(null,0,0,x*16,y*16,size,size)
   g.drawImage(img,x*16,y*16)
  }
  // Emerald's low ledges use separate lit west and shaded east walls.
@@ -164,7 +164,7 @@ function renderTerrain(areas,regions,left,top,width,height,part){
   }
  }
  if(part){
-  part.paint({tile,water,grass,rock,beach,ledge,g,atlas})
+  part.paint({tile,water,grass,rock,beach,ledge,ashBank,g,atlas})
   return finish()
  }
  function paintSouthwest(){
@@ -1417,42 +1417,86 @@ const rimTiles={
 // walls (W,R). The last row joins the original basin below the rim.
 const craterRim=[
  '.......................',
- '........./______\\...../',
- '......./__[====]__\\../a',
- '...../__[=J----L=]__\\(.',
- '..../_[=J-D~~~~B-L=]_a.',
+ '........./______\\......',
+ '......./__[====]__\\....',
+ '...../__[=J----L=]__\\..',
+ '..../_[=J-D~~~~B-L=]_/.',
  '....[==WD~~*~~~*~BR/a(/'
 ]
+
+// The top contour (~) is Route 112's exposed rim against Route 113 ash.
+// Interior ledges use the summit's rock-backed rims (_), side walls (| :)
+// and opposite turns (Lp and rJ). Keep a landing between each stair (=).
+// Spaces leave the original station fence and lower staircase in place.
+const northRidge=[
+ '####(~~~~~~~~~~)#######################',
+ '#(~~7.aaa..a./_f~~~~~~~~~~~)###########',
+ '.|....ttt..t.|.......r---=-J~~~~~)#####',
+ '.L-=------p..L-------J/_____>_>..:~~~~)',
+ '..........L----------pL--=--J.:rd:....:',
+ '.............                       r-J'
+]
+const ridgeTiles={
+ '.':[0,26],'-':[11,26],'=':[26,27],L:[3,26],p:[4,26],r:[27,26],J:[29,26],
+ '|':[0,18],':':[31,28],a:[5,28],d:[32,27],t:[8,28],
+ '/':[7,10,8],'_':[8,10,8],'>':[9,10,8],'7':[3,2,7],f:[11,6,7]
+}
+// Lavaridge metatiles 0x26B, 0x26C and 0x26D, in order.
+const exposedRim={'(':[25,8],'~':[10,5],')':[13,5]}
+function paintNorthRidge(peak,g,tile,ashBank,x){
+ const u=x-120,left=x*16
+ // The station capture starts nine pixels into a metatile. Carry the
+ // original columns down to the fence, using flat ground to the west.
+ g.drawImage(peak,(u<9?10:u)*16,25*16,16,7*16,left,20*16,16,7*16)
+ // The spur just west of the station shares the crater's higher grid.
+ if(x===127)g.drawImage(peak,9*16,10*16-8,16,16,left,26*16,16,16)
+ tile('Route113',21,5,x,20)
+ for(let row=0;row<northRidge.length;row++){
+  const key=northRidge[row][u-1],y=21+row-9/16
+  if(key===' ')continue
+  if(key==='#'){tile('Route113',21,5,x,y);continue}
+  if(exposedRim[key]){
+   ashBank('Route112',...exposedRim[key],x,y,true,16)
+   continue
+  }
+  const [col,line,crop=9]=ridgeTiles[key]
+  g.drawImage(peak,col*16,line*16-crop,16,16,left,y*16,16,16)
+ }
+ // Close the paired canopies on the route grid, above the rock edge.
+ if(u===1){
+  tile('Route113',3,16,x,20)
+  tile('Route113',19,1,x,21)
+  ashBank('Route112',...exposedRim['~'],x,22,true,16)
+ }else if(u<=4||u>=17&&u<=32)tile('Route113',19+x%2,1,x,20)
+ if(u>=36){
+  // The easternmost crown continues the tree at Route 113 (59,19).
+  const crown=[[16,0],[76,1],[16,0],[17,0]][u-36]
+  tile('Route113',...crown,x,20)
+  tile('Route113',u-20,1,x,21)
+  if(u===37||u===38)tile('Route113',19+x%2,1,x,22)
+ }
+}
+
 const craterEdge=y=>y<23?97:y<26?94:y<35?92:y<40?93:y<43?94:y<46?96:y<48?99:102
 const crater=(x,y)=>y>=20&&y<50&&x>=craterEdge(y)&&
  (x<128-Math.max(0,y-44)||y<=24&&x<148||y===25&&x===128)
-function paintCrater(peak,g,tile,x,y){
+function paintCrater(peak,g,tile,ashBank,x,y){
  const u=x-91,v=y-22
  const mt=(a,b)=>g.drawImage(peak,a*16,b*16,16,16,x*16,y*16,16,16)
  const ground=()=>mt(16,18)
- // The ridge bends down towards the east rim of the lava pool.
- if(x>=121&&y<=26){
-  if(y<=22&&(x>=127&&x<130||x===139||x===140)){
-   if(y===20)mt(10,32)
-   else mt(y===21?11:34,34)
-   return
-  }
-  if(y===20){tile('Route113',18-x%2,1,x,y);return}
-  if(y<23){ground();return}
-  if(x<=125){
-   if(y===23){mt(x===124?25:22,21);return}
-   if(y===24){mt(x===124?25:22,22);return}
-   ground();return
-  }
-  const step=x>129&&x<135||x===140||x===141?24:23
-  if(y===step){mt(x===146?25:22,21);return}
-  if(y===step+1){mt(x===146?25:22,22);return}
-  if(y<step){ground();return}
-  if(x===127&&y===26){mt(9,9.5);return}
-  ground();return
- }
  if(y===20){tile('Route113',2+x%2,16,x,y);return}
- if(y===21){tile('Route113',18-x%2,1,x,y);return}
+ if(y===21){tile('Route113',20-x%2,1,x,y);return}
+ // The two western shelves step out one row below the forest.
+ if(y===22||y===23&&x<97){
+  const edge=x===craterEdge(y)?'(':'~'
+  ashBank('Route112',...exposedRim[edge],x,y,true,16)
+  return
+ }
+ if(y===26&&x<=94){
+  if(x===92)tile('Route112',...exposedRim['('],x,y)
+  else mt(u,2-7/16)
+  return
+ }
  if(x===craterEdge(y)){
   mt(0,craterEdge(y+1)>x?22:18);return
  }
@@ -1803,8 +1847,6 @@ function paintSummit(peak,g,tile,x,y){
  const u=x-120,v=y+5
  const mt=(a,b)=>g.drawImage(peak,a*16,b*16,16,16,x*16,y*16,16,16)
  const rt=(a,b)=>tile('Route112',a,b,x,y)
- const treeLine=u<13?24:Math.min(24,20+Math.floor(Math.abs(22-u)*.36))
- if(y<treeLine){rt(0,0);return}
  // Finish the ash trees with the summit's own trunk and ground shadow.
  const endAsh=39+Math.round(.8*Math.sin(.63*x)+.3*Math.sin(1.7*x))
  if(u>=30&&y===endAsh-1){mt(10,32);return}
@@ -1816,13 +1858,11 @@ function paintSummit(peak,g,tile,x,y){
   g.drawImage(peak,u*16,v*16-dy,16,16,x*16,y*16,16,16)
   return
  }
- if(y<25){rt(0,y-20);return}
  const green=54+Math.round(2*Math.sin(x*.67)+.5*wave(x,54))
  if(x>=147&&y>=green){rt(0,0);return}
  if(!summit(x-1,y)){mt(0,summit(x,y+1)?18:22);return}
  if(!summit(x,y+2)&&summit(x,y+1)&&y<58){mt(1,21);return}
  if(!summit(x,y+1)&&y<59){mt(1,22);return}
- if(y===25){rt(0,5);return}
  if(y>=36&&x>=129&&x<135&&y<endAsh){mt(16+(x&1),45);return}
 
  if(x>=158&&y>=42&&y<54){rt(x-158,y-20);return}
@@ -2105,7 +2145,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
   }
   if(!regions.length)continue
   const contains=(x,y)=>x>=left&&x<right&&y>=top&&y<bottom&&vacant(Math.floor(x),Math.floor(y))
-  function paint({tile,water,grass,rock,beach,ledge,g,atlas}){
+  function paint({tile,water,grass,rock,beach,ledge,ashBank,g,atlas}){
    const cliff=[['Route110',35,18],['Route110',36,18],['Route110',38,18],
     ['Route110',35,19],['Route103',39,0],['Route103',49,5],
     ['Route110',33,24],['Route103',58,4],['Route103',49,6]]
@@ -2115,7 +2155,11 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
      g.drawImage(pass.img,x*16-pass.x,y*16-pass.y,16,16,x*16,y*16,16,16)
      continue
     }
-    if(crater(x,y)){paintCrater(peak,g,tile,x,y);continue}
+    if(x>=121&&x<160&&y>=20&&y<=26){
+     if(y===20)paintNorthRidge(peak,g,tile,ashBank,x)
+     continue
+    }
+    if(crater(x,y)){paintCrater(peak,g,tile,ashBank,x,y);continue}
     if(summit(x,y)){paintSummit(peak,g,tile,x,y);continue}
     const h=at(x,y),z=altitude(x,y)
     if(eastSeam(x,y)){paintEast(tile,x,y,g,atlas);continue}
@@ -2214,9 +2258,11 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
     }
     const trees=grove(x,y)
     if(ash(x,y)){
-     const trunk=!ash(x,y+1)
-     tile('Route113',2+x%2,16+(y%2),x,y)
-     if(trunk)tile('Route113',18-x%2,1,x,y)
+     // The forest also ends where the mountain steps into the ash field.
+     if(x===93&&y===24)tile('Route113',21,5,x,y)
+     else if(!ash(x,y+1)||crater(x,y+1)||x===93&&y===23)
+      tile('Route113',19+((x+y)&1),1,x,y)
+     else tile('Route113',2+x%2,16+(y%2),x,y)
     }else if(trees&&!big(x,y)){
      const above=grove(x,y-1),below=grove(x,y+1)
      if(!above&&!below){grass(x,y);continue}

@@ -39,6 +39,36 @@ const assert=require('node:assert/strict')
     const actual=pixels(section.img,x-section.x/16,y-section.y/16)
     if(!src.every((c,i)=>c===actual[i]))throw Error('Mt. Chimney tile mismatch '+[x,y])
    }
+   // Follow the entire exposed contour. The Route 112 corners must keep
+   // their original rock pixels and show Route 113 ash through the gaps.
+   const route112=areas.find(a=>a.file==='Route112').img
+   const ash=pixels(areas.find(a=>a.file==='Route113').img,21,5)
+   const terrainAt=(x,y)=>pixels(section.img,x-section.x/16,y-section.y/16)
+   for(const [start,end,y,left,right] of [
+    [94,96,23,true,false],[97,121,22,true,false],[122,124,22-9/16,true,false],
+    [125,136,21-9/16,true,true],[137,148,22-9/16,false,true],
+    [149,154,23-9/16,false,true],[155,159,24-9/16,false,true]
+   ]){
+    for(let x=start;x<=end;x++){
+     const [u,v]=left&&x===start?[25,8]:right&&x===end?[13,5]:[10,5]
+     const edge=pixels(route112,u,v),actual=terrainAt(x,y)
+     for(let i=0;i<edge.length;i+=4){
+      const expected=edge[i+1]>edge[i]?ash:edge
+      for(let j=i;j<i+4;j++)if(actual[j]!==expected[j])throw Error('Broken north rim '+[x,y])
+     }
+    }
+   }
+   // The station capture starts 9px into a metatile. Check both sides
+   // of the steps, the level landings and the unchanged lower approach.
+   const ridgeTile=(x,row,col,sourceRow,crop=9)=>{
+    const original=pixels(peak.img,col,sourceRow-crop/16)
+    const actual=terrainAt(x,row-5-9/16)
+    if(!original.every((c,i)=>c===actual[i]))throw Error('Cut summit tile '+[x,row])
+   }
+   for(const args of [[122,28,0,18],[122,29,3,26],[124,29,26,27],[131,29,4,26],
+     [131,30,3,26],[128,27,5,28],[128,28,8,28],[146,28,26,27],[146,29,8,10,8],
+     [146,30,26,27],[148,28,29,26],[149,30,29,26],[159,30,31,28],[159,31,29,26]])ridgeTile(...args)
+   for(let x=134;x<=156;x++)for(let row=31;row<=32;row++)ridgeTile(x,row,x-120,row)
    const chimney=actors.filter(a=>a.file===peak.file)
    for(const [u,v,y] of [[13,6,31],[14,7,32],[12,11,36],[7,7,29],[23,19,41]]){
     const a=chimney.find(a=>a.objects.some(o=>o.x===u&&o.y===v))
