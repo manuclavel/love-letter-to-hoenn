@@ -234,8 +234,8 @@ for(const a of sourceMaps){
   }
   o.sheet=sheets.get(o.asset)
  }
- // Keep original events and their movement tables intact. The roaming
- // icons share one decoded sheet per species, including the three Wynaut.
+ // Each wild species shares one decoded sheet, whether it uses a
+ // field sprite or a party icon. Keep the original story events intact.
  if(a===route130&&!island)continue
  for(const o of wildlife?.maps[a.file]??[]){
   const key='wild:'+o.title

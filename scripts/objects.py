@@ -4,15 +4,11 @@ import json,re,struct,zlib,collections,sys
 from cache import cache
 from placements import position
 from collision import Ground
+from field_graphics import FieldGraphics
 root=Path(sys.argv[1]) if len(sys.argv)>1 else cache/'maps'
 out=cache/'sprites'
 out.mkdir(exist_ok=True)
-def header(name):
-    return (root/'src/data/object_events'/('object_event_'+name+'.h')).read_text()
-ptr=dict(re.findall(r'\[OBJ_EVENT_GFX_(\w+)\]\s*=\s*&gObjectEventGraphicsInfo_(\w+)',header('graphics_info_pointers')))
-infos=dict(re.findall(r'const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_(\w+) = \{(.*?)\};',header('graphics_info'),re.S))
-pics=dict(re.findall(r'sPicTable_(\w+)\[\] = \{\s*\w+\(gObjectEventPic_(\w+)',header('pic_tables')))
-files=dict(re.findall(r'gObjectEventPic_(\w+)\[\] = INCGFX_U32\("graphics/object_events/pics/([^"]+)',header('graphics')))
+graphics=FieldGraphics(root)
 init=(root/'data/scripts/new_game.inc').read_text()
 berries=dict(re.findall(r'setberrytree (\w+),\s+ITEM_TO_BERRY\(ITEM_(\w+)_BERRY\)',init))
 hidden=set(re.findall(r'setflag (FLAG_\w+)',init))
@@ -37,13 +33,10 @@ def sprite(o):
         return 'berry_trees/'+fruit+'.png',16,32,4,False,None
     if k.startswith('VAR_'):
         k='RIVAL_MAY_MACH_BIKE' if 'BIKE' in o['flag'] else 'RIVAL_MAY_NORMAL'
-    body=infos[ptr[k]]
-    def field(name):return re.search(r'\.'+name+r'\s*=\s*(\w+)',body)[1]
-    path=files[pics[field('images').removeprefix('sPicTable_')]]
-    w,h=int(field('width')),int(field('height'))
+    path,w,h,anim=graphics.resolve(graphics.ids[k])
     face=o['movement_type'].split('_')[-1]
     if k=='PROF_BIRCH' and 'BATTLE' in o['flag']:face='RIGHT'
-    return path,w,h,{'LEFT':2,'RIGHT':2,'UP':1}.get(face,0),face=='RIGHT',field('anims')+':'+field('images')
+    return path,w,h,{'LEFT':2,'RIGHT':2,'UP':1}.get(face,0),face=='RIGHT',anim
 layouts={l['id']:l for l in json.loads((root/'data/layouts/layouts.json').read_text())['layouts']}
 checked=omitted=0
 data={};errors=collections.Counter();stats=collections.Counter()

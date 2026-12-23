@@ -6,6 +6,7 @@ import re
 from PIL import Image
 from atlas_maps import atlas_layout, maps
 from collision import Ground
+from field_graphics import FieldGraphics
 from motion import build, layouts, root
 
 LAND={'MB_TALL_GRASS','MB_LONG_GRASS','MB_ASHGRASS','MB_DEEP_SAND'}
@@ -29,6 +30,26 @@ def party_icon(species):
         return sheet
 
 
+def wild_sprite(title, graphics, sheet_url, compile_frames):
+    # Use the regular species descriptor. This excludes dolls, bridge
+    # shadows and the separate EnemyZigzagoon used in Birch's rescue.
+    if title in graphics.info:
+        path,w,h,anim=graphics.resolve(title)
+        if path.startswith('pokemon/'):
+            # Preserve the indexed palette and all native offsets, including
+            # the transparent space underneath Wingull's wings.
+            with Image.open(root/'graphics/object_events/pics'/path) as sheet:
+                assert sheet.mode=='P' and sheet.height==h and sheet.width%w==0, path
+                sprite=dict(w=w,h=h,anim=anim)
+                table=compile_frames(sprite,sheet.width,'URDL')
+                assert all(table.get(action+d) for action in ('FACE','GO') for d in 'URDL'), title
+                frame,_,flip=table['FACED'][0]
+                return sheet_url(sheet),dict(sprite,frame=frame,flip=flip)
+
+    sheet=party_icon(title)
+    return sheet_url(sheet),dict(w=sheet.width//2,h=sheet.height,anim='WildIcon',frame=0,flip=False)
+
+
 def occupied(events, paths):
     # Leave an extra tile on all sides of every object's footprint and
     # every square a walker can visit. This also separates nearby sprites.
@@ -42,7 +63,8 @@ def occupied(events, paths):
     return blocked
 
 
-def compile_wildlife(routes, objects, sheet_url):
+def compile_wildlife(routes, objects, sheet_url, compile_frames):
+    graphics=FieldGraphics(root)
     placements=json.loads(Path('data/wildlife.json').read_text())
     groups=json.loads((root/'src/data/wild_encounters.json').read_text())['wild_encounter_groups']
     tables=next(g for g in groups if g['label']=='gWildMonHeaders')
@@ -52,7 +74,7 @@ def compile_wildlife(routes, objects, sheet_url):
     azurill=next(e for e in source['object_events'] if e['graphics_id']=='OBJ_EVENT_GFX_AZURILL')
     assert azurill['movement_type']=='MOVEMENT_TYPE_WANDER_AROUND'
     sheets={}
-    widths={}
+    sprites={}
     visitors=defaultdict(list)
     for file,parts in maps.items():
         blocked=occupied(objects[file],routes[file])
@@ -80,10 +102,9 @@ def compile_wildlife(routes, objects, sheet_url):
                 if name=='Route130':
                     habitat=LAND|{'MB_NORMAL'}
                 if title not in sheets:
-                    sheet=party_icon(title)
-                    sheets[title]=sheet_url(sheet)
-                    widths[title]=sheet.width//2
-                width=widths[title]
+                    sheets[title],sprites[title]=wild_sprite(title,graphics,sheet_url,compile_frames)
+                sprite=sprites[title]
+                width=sprite['w']
                 # Zero movement range becomes one in event_object_movement.c.
                 for u in range(x-1,x+2):
                     for v in range(y-1,y+2):
@@ -91,13 +112,13 @@ def compile_wildlife(routes, objects, sheet_url):
                         if width>16 and any(ground.cell(u+k,v)&0xc00 for k in (-1,1)):continue
                         cell=ground.cell(u,v)
                         if cell&0xc00 or names[ground.attributes(cell)&255] not in habitat:continue
-                        if ground.foreground(u,v,cell>>12,width,24):continue
+                        if ground.foreground(u,v,cell>>12,width,min(24,sprite['h'])):continue
                         walkable.add((u,v))
                 if (x,y) not in walkable:
                     raise ValueError((name,title,x,y,'blocked home'))
                 m['object_events'].append(dict(azurill,x=x,y=y))
-                guests.append(dict(title=title,kind='pokemon',anim='WildIcon',x=x+ox,y=y+oy,
-                                   w=width,h=32,frame=0,flip=False,ordinary=True,opening=True,
+                guests.append(dict(sprite,title=title,kind='pokemon',x=x+ox,y=y+oy,
+                                   ordinary=True,opening=True,
                                    encounter=method,source=name))
             # The same graph builder as the residents, restricted to habitat.
             paths=build(name,ox,oy,guests,map_data=m,walkable=walkable)

@@ -304,7 +304,7 @@ def party_animation():
         table['GO'+d]=[[f,t+int(f==1),d=='R'] for f,t in seq]
 
 party_animation()
-wildlife=compile_wildlife(routes,objects,sheet_url)
+wildlife=compile_wildlife(routes,objects,sheet_url,compile_frames)
 eon=southern_flight()
 (out/'actors.json').write_text(json.dumps(dict(actors=actors,initial=initial,rules=rules,wildlife=wildlife,eon=eon)))
 print(len(actors),'animation tables',len(rules),'random movement types')

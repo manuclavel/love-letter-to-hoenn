@@ -130,7 +130,9 @@ The atlas places a small selection of wild Pokémon on the map. These sightings 
 
 Each entry in `data/wildlife.json` records a species and its starting tile in local Emerald coordinates. The animation compiler checks the species against `src/data/wild_encounters.json` in the supplied Emerald checkout. It checks land, Surf and fishing encounters separately and uses each Safari Zone section’s own table. Land Pokémon stay in encounter grass, ash or desert sand. Water Pokémon stay on open water. The Mirage Island group can also step onto the grass beside its encounter patch.
 
-The sprites use Emerald’s two party icon frames and its Azurill wandering routine. These icons lack front and back walking poses. Run `python3 scripts/animation_cache.py /path/to/pokeemerald` to refresh the local cache, then run `node scripts/test-collision-overlays.cjs` with the preview open to check the walks and rendered terrain. Motion off freezes the Pokémon at their starting tiles. No sprites hides them.
+Wild Pokémon use Emerald’s overworld sprites and directional frame tables when available. The current matches are Wingull, Poochyena, Pikachu, Zigzagoon and Kecleon. Wingull flaps and Poochyena has a full walking cycle. The other three reuse one pose per direction. The remaining species use their two-frame party icons. All use Emerald’s Azurill wandering routine.
+
+Run `python3 scripts/animation_cache.py /path/to/pokeemerald` to refresh the local cache, then run `node scripts/test-collision-overlays.cjs` with the preview open to check the walks and rendered terrain. Motion off freezes the Pokémon at their starting tiles. No sprites hides them.
 
 ### Mirage Island
 

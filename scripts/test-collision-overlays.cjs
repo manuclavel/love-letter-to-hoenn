@@ -76,18 +76,41 @@ const expected=require('../data/wildlife.json')
    // Check every intermediate pixel, including turns and long pauses.
    // The segment containing a pose must be an edge in the checked graph.
    const wild=[]
-   let walks=0
+   // Expected picture slots from Emerald's object_event_pic_tables.h.
+   // Each direction lists its standing frame followed by both stepping frames.
+   const facing=[[0,0,0],[1,1,1],[2,2,2]]
+   const native={
+    Pikachu:facing,Kecleon:facing,Zigzagoon:facing,
+    Wingull:[[0,1,1],[2,3,3],[4,5,5]],
+    Poochyena:[[0,3,4],[1,5,6],[2,7,8]]
+   }
+   let walks=0,overworld=0
    for(const a of sourceMaps)for(const source of a.objects){
     const graph=source.path?.graph??paths[a.file]?.[source.x+','+source.y]?.graph
     if(!graph?.['0,0'])continue
     walks++
     const o={...source}
+    const poses=o.encounter&&native[o.title]
+    if(poses){
+     overworld++
+     const size=o.title==='Poochyena'?32:16
+     const width=(Math.max(...poses.flat())+1)*size
+     if(o.anim!=='sAnimTable_Standard:sPicTable_'+o.title||o.w!==size||o.h!==size||
+        o.sheet.width!==width||o.sheet.height!==size||o.frame!==poses[0][0]||o.flip)
+      throw Error('Wrong field sprite '+o.title)
+    }else if(o.encounter&&o.anim!=='WildIcon')throw Error('Missing icon fallback '+o.title)
     let x=0,y=0,moved=false,frames=0
     for(let i=0;i<4096;i++){
      const tick=i+(i>=2048?36000:0)
-     const {dx,dy,frame}=walker(a,o,(tick+.5)*frameMs/16)
+     const {dx,dy,frame,flip,dir,walking,elapsed,leg}=walker(a,o,(tick+.5)*frameMs/16)
      if(o.encounter){
-      if((frame+1)*o.w>o.sheet.width||o.h>o.sheet.height)throw Error('Missing icon '+o.title)
+      if(!Number.isInteger(frame)||frame<0||(frame+1)*o.w>o.sheet.width||o.h>o.sheet.height)
+       throw Error('Missing frame '+o.title)
+      if(poses){
+       const row=poses[dir==='D'?0:dir==='U'?1:2]
+       const slot=walking&&elapsed<8?(leg<0?1:2):0
+       if(frame!==row[slot]||flip!==(dir==='R'))throw Error('Wild pose '+[o.title,dir,tick])
+      }
       frames|=1<<frame
       if(dx||dy)moved=true
      }
@@ -100,7 +123,9 @@ const expected=require('../data/wildlife.json')
      x=dx;y=dy
     }
     if(o.encounter){
-     if(!moved||frames!==3||o.path.move!=='WANDER_AROUND')throw Error('Wild animation '+o.title)
+     const allFrames=(1<<(o.sheet.width/o.w))-1
+     if(!moved||frames!==allFrames||(!poses&&frames!==3)||o.path.move!=='WANDER_AROUND')
+      throw Error('Wild animation '+[o.title,o.source,frames,allFrames])
      wild.push(o.source+'/'+o.title)
     }
    }
@@ -165,7 +190,7 @@ const expected=require('../data/wildlife.json')
      throw Error('Ground changed beneath '+where+' at '+[x/16,y/16,time])
     }
    }
-   return {...counts,wild}
+   return {...counts,wild,overworld}
   })
   const {wild,...counts}=result
   assert.deepEqual(wild.sort(),Object.entries(expected).flatMap(([name,group])=>group.map(([title])=>name+'/'+title)).sort())
