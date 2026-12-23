@@ -5,7 +5,9 @@ from pathlib import Path
 from cache import cache, recordings, FRLG_TRACKS
 from interface_assets import assets
 paths={'/':('text/html; charset=utf-8',Path('src/map.html'))}
+from dex_assets import dex_assets
 paths.update(assets())
+paths.update(dex_assets())
 paths['/southwest.js']=('text/javascript',Path('src/southwest.js'))
 paths['/motion.js']=('text/javascript',Path('src/motion.js'))
 paths['/motion.json']=('application/json',Path('data/motion.json'))

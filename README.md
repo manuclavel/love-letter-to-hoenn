@@ -21,6 +21,21 @@ The generated PNGs, location themes and fonts stay in `~/Library/Caches/love-let
 
 On the map, A toggles playback, L and R zoom, and B or Escape returns to the region. Use Options on narrow displays to switch the sprite layer, motion, fill and joins. In the library, L and R move between tracks and A toggles playback. The controls also work with a mouse or touch. With both servers running, `node scripts/test-interface.cjs` checks the desktop and phone layouts in Chrome.
 
+## National Pokédex
+
+Open **Pokédex** on the map, press D or tap a Pokémon while zoomed in. The map player keeps its current playback state. Search by name or number, choose National or Hoenn numbering, or sort by name, height or weight. Up and Down move one species at a time, as do L and R. With the list focused, Left and Right jump seven places. The frame stays still while the wheel or a swipe moves the list. Area links focus the atlas and Back returns to the entry. **Show special encounters** reveals event, gift and other conditional notes for the current Pokémon. In Size, press the trainer name to switch between May and Brendan.
+
+Rebuild from the same user-supplied Emerald checkout with Pillow installed. This runs offline. The server and Pages exporter share the asset allowlist in `scripts/dex_assets.py`. Generated data and sprite sheets live in the local cache, outside Git.
+
+```sh
+python3 scripts/pokedex.py /path/to/pokeemerald
+python3 scripts/test-dex-data.py /path/to/pokeemerald
+```
+
+With the local map server running, use `node scripts/test-pokedex.cjs` to test navigation, screen fit, filters, sprite taps, trainer comparisons, audio and location targets. Share an entry with `/#pokedex/280/info`, `/#pokedex/280/area` or `/#pokedex/280/size`. Shared links always use the National number.
+
+Emerald’s text, sprite palettes, size offsets and Pokédex tilemaps come from the supplied source. The atlas uses explicit representative forms for first-seen Pokémon such as Unown A and a fixed Spinda personality. Wild tables and scripts determine habitats independently of the small selection of Pokémon drawn on the map. Percentages describe encounters for a method or rod. Interior links marked “via” take you to the exterior. No save data is needed. The site gives conditions for roaming, moving caves and Feebas fishing spots without trying to reconstruct an individual save.
+
 ## Local playback lab
 
 Run `python3 scripts/lab.py` from the repository root and open http://127.0.0.1:8765 in Chrome. The server binds to loopback only. It expects 136 verified FLACs in `~/Library/Caches/love-letter-to-hoenn` on macOS. If the cache is missing, `python3 scripts/cache.py` fetches the Archive files for local testing. No audio belongs in Git.

@@ -1,0 +1,409 @@
+// An overlay keeps the map camera and the active Web Audio graph alive.
+const pages=['info','area','size']
+const pad=n=>String(n).padStart(3,'0')
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]/g,'')
+const url=(id,tab)=>'#pokedex/'+pad(id)+'/'+tab
+const element=(tag,cls,text)=>{
+ const node=document.createElement(tag)
+ node.className=cls
+ if(text)node.textContent=text
+ return node
+}
+const markup=`
+<div class="dex-body">
+ <div class="dex-controls">
+  <div class="dex-caption"><img src="/pokedex/title.png" alt="Pokédex"><span id="dex-count"></span></div>
+  <div class="dex-find"><input id="dex-search" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search Pokémon by name or number" placeholder="Name or number"><button id="dex-clear" aria-label="Clear search" hidden>×</button></div>
+  <div class="dex-filters">
+   <select id="dex-region" aria-label="Pokédex region"><option value="national">National</option><option value="hoenn">Hoenn</option></select>
+   <select id="dex-sort" aria-label="Pokédex order"><option value="number">Number</option><option value="name">Name</option><option value="height">Tallest</option><option value="weight">Heaviest</option></select>
+  </div>
+ </div>
+ <div class="dex-catalog">
+  <div id="dex-list" aria-label="Pokémon" role="listbox"><div class="dex-reel" role="presentation"></div></div>
+  <div id="dex-empty" hidden>No matching Pokémon.</div>
+ </div>
+ <div class="dex-entry">
+  <div class="dex-tabs">
+   <div role="tablist" aria-label="Pokédex screens">
+    <button id="dex-tab-info" role="tab" aria-label="Info" aria-controls="dex-info">INFO</button>
+    <button id="dex-tab-area" role="tab" aria-label="Area" aria-controls="dex-area"></button>
+    <button id="dex-tab-size" role="tab" aria-label="Size" aria-controls="dex-size"></button>
+   </div>
+   <button id="dex-close" aria-label="Close Pokédex" title="Back to the map (Esc)"></button>
+  </div>
+  <section id="dex-info" role="tabpanel" aria-labelledby="dex-tab-info">
+   <div id="dex-front" class="dex-art" role="img"></div>
+   <div id="dex-number"></div><h2 id="dex-name"></h2>
+   <div id="dex-category"></div>
+   <div class="dex-measure dex-ht"><abbr title="Height">HT</abbr><span id="dex-height"></span></div>
+   <div class="dex-measure dex-wt"><abbr title="Weight">WT</abbr><span id="dex-weight"></span></div>
+   <div id="dex-print" class="dex-art" role="img"></div>
+   <div id="dex-description"></div>
+  </section>
+  <section id="dex-area" role="tabpanel" aria-labelledby="dex-tab-area" hidden>
+   <div class="dex-region">
+    <div class="dex-map-slot"><div id="dex-map">
+     <canvas width="240" height="144" aria-label="Hoenn habitats"></canvas>
+     <div id="dex-spots"></div>
+     <img id="dex-unknown" src="/pokedex/area_unknown.png" alt="Area unknown" hidden>
+    </div></div>
+    <button id="dex-special" aria-pressed="false" hidden>Show special encounters</button>
+    <div id="dex-odds" hidden>Percentages are per encounter using the listed method.</div>
+   </div>
+   <div id="dex-places" class="window" tabindex="0" aria-label="Locations and how to obtain"></div>
+  </section>
+  <section id="dex-size" role="tabpanel" aria-labelledby="dex-tab-size" hidden>
+   <canvas width="240" height="144" role="img"></canvas>
+   <button id="dex-trainer" aria-label="Switch trainer"></button>
+  </section>
+  <div class="dex-step">
+   <button id="dex-prev" aria-label="Previous Pokémon"><i class="key key-l"></i>Prev</button>
+   <div aria-live="polite"><strong id="dex-current"></strong><small id="dex-types"></small></div>
+   <button id="dex-next" aria-label="Next Pokémon">Next<i class="key key-r"></i></button>
+  </div>
+ </div>
+</div>`
+
+function cell(node,id){
+ // Packed sheets contain 16 columns by 25 rows, in National order.
+ node.style.backgroundPosition=((id-1)%16*100/15)+'% '+(Math.floor((id-1)/16)*100/24)+'%'
+}
+
+function drawSize(canvas,mon,trainer,images){
+ const ctx=canvas.getContext('2d')
+ ctx.clearRect(0,0,240,144)
+ ctx.imageSmoothingEnabled=false
+ const stamp=(sheet,idx,x,scale,offset)=>{
+  const w=Math.round(64*256/scale)
+  ctx.drawImage(images[sheet],idx%16*64,Math.floor(idx/16)*64,64,64,
+   Math.round(x-w/2),Math.round(40+offset-w/2),w,w)
+ }
+ stamp('fronts',mon.id-1,88,mon.pokemonScale,mon.pokemonOffset)
+ stamp(trainer,0,152,mon.trainerScale,mon.trainerOffset)
+ canvas.setAttribute('aria-label',mon.name+' compared with '+trainer)
+}
+
+// As in BuildAreaGlowTilemap, neighbors of a full tile receive direction
+// bits. Emerald's lookup selects the precise edge or corner from the sheet.
+function drawAreas(canvas,spots,rows,images,glow){
+ const ctx=canvas.getContext('2d')
+ ctx.clearRect(0,0,240,144)
+ const flags=new Uint16Array(30*18),pins=new Map(),links=new Map()
+ for(const row of rows){
+  const cells=row.cells||[]
+  if(!cells.length)continue
+  if(row.marker){
+   const xy=[0,1].map(i=>4*(Math.min(...cells.map(c=>c[i]))+Math.max(...cells.map(c=>c[i]))))
+   pins.set(xy.join(','),xy)
+  }
+  for(const [x,y] of cells){
+   const index=(y+1)*30+x+1
+   if(row.target&&(!links.has(index)||row.marker&&!links.get(index).marker))links.set(index,row)
+   if(row.marker)continue
+   flags[index]=256
+   for(const [diff,bit] of [[1,1],[-1,2],[30,4],[-30,8],[-31,16],[29,32],[-29,64],[31,128]])
+    flags[index+diff]|=bit
+  }
+ }
+ flags.forEach((v,i)=>{
+  if(!v)return
+  const tile=v>=256?16:glow[v]
+  ctx.drawImage(images.area_glow,tile%4*8,Math.floor(tile/4)*8,8,8,i%30*8,Math.floor(i/30)*8,8,8)
+ })
+ for(const [x,y] of pins.values())ctx.drawImage(images.area_marker,x+4,y+4)
+ // Repeated cells have an equivalent, named link in the keyboard-accessible list.
+ spots.replaceChildren()
+ for(const [index,row] of links){
+  const link=element('a',row.marker?'dex-spot pin':'dex-spot')
+  link.style.left=index%30/30*100+'%'
+  link.style.top=Math.floor(index/30)/18*100+'%'
+  link.href='#'+row.target
+  link.title=row.place
+  link.tabIndex=-1
+  link.setAttribute('aria-hidden','true')
+  spots.append(link)
+ }
+ return links.size||pins.size||flags.some(Boolean)
+}
+
+function encounter(row){
+ const item=element('div','dex-way')
+ const title=row.via?row.place+' · via '+row.via:row.place
+ const link=element(row.target?'a':'strong','dex-place',title)
+ if(row.target)link.href='#'+row.target
+ item.append(link)
+ item.append(element('div','dex-method',[row.method,row.level&&'Lv. '+row.level,row.chance].filter(Boolean).join(' · ')))
+ if(row.note)item.append(element('div','dex-note',row.note))
+ return item
+}
+
+async function load(){
+ const names=['fronts','icons','footprints','may','brendan','area_marker','area_glow','area_unknown','info','size','tabs','title','region']
+ const images={}
+ const [data]=await Promise.all([
+  fetch('/pokedex/entries.json').then(response=>{
+   if(!response.ok)throw Error('Missing Pokédex')
+   return response.json()
+  }),
+  ...names.map(name=>{
+   const image=images[name]=new Image()
+   image.src='/pokedex/'+name+'.png'
+   return image.decode()
+  })
+ ])
+ return {...data,images}
+}
+
+export function createPokedex(launcher){
+ const dialog=element('dialog','pokedex')
+ dialog.setAttribute('aria-label','National Pokédex')
+ document.body.append(dialog)
+ const $=id=>dialog.querySelector('#dex-'+id)
+ let ready,model,selected,results=[],tab='info',special=false,trainer='may'
+ let returnHash='',opening=false,restoring=false
+ const active=()=>dialog.open
+ const number=mon=>$('region').value==='hoenn'?mon.hoenn:mon.id
+ const buttons=new Map()
+
+ function updateEntry(mon){
+  if(mon!==selected)special=false
+  const old=buttons.get(selected?.id)
+  const button=buttons.get(mon.id)
+  if(old){old.setAttribute('aria-selected','false');old.tabIndex=-1}
+  selected=mon
+  if(button){
+   button.setAttribute('aria-selected','true')
+   button.tabIndex=0
+   const index=results.indexOf(mon)
+   $('list').firstElementChild.style.transform='translateY(calc(50% - '+(index+.5)+' * var(--row)))'
+   $('prev').disabled=index<=0
+   $('next').disabled=index>=results.length-1
+  }
+  $('number').textContent='No.'+pad(number(mon))
+  $('name').textContent=mon.name.toUpperCase()
+  $('category').textContent=mon.category.toUpperCase()+' POKéMON'
+  $('height').textContent=mon.height.toFixed(1)+' m'
+  $('weight').textContent=mon.weight.toFixed(1)+' kg'
+  $('description').textContent=mon.description
+  cell($('front'),mon.id)
+  $('front').setAttribute('aria-label',mon.name)
+  cell($('print'),mon.id)
+  $('print').hidden=!mon.hasFootprint
+  $('print').setAttribute('aria-label',mon.name+' footprint')
+  $('current').textContent='No.'+pad(number(mon))+' '+mon.name
+  $('types').textContent=mon.types.join(' / ')
+  updatePage()
+ }
+ function updatePage(){
+  dialog.dataset.tab=tab
+  for(const page of pages){
+   $(page).hidden=page!==tab
+   $('tab-'+page).setAttribute('aria-selected',page===tab)
+   $('tab-'+page).tabIndex=page===tab?0:-1
+  }
+  if(tab==='area')updateAreas()
+  if(tab==='size'){
+   drawSize($('size').querySelector('canvas'),selected,trainer,model.images)
+   $('trainer').textContent='Size compared to '+trainer.toUpperCase()
+  }
+  if(active()&&location.hash!==url(selected.id,tab))history.replaceState(history.state,'',url(selected.id,tab))
+ }
+ function updateAreas(){
+  const rows=selected.areas.filter(r=>special||!r.special)
+  const toggle=$('special')
+  toggle.hidden=!selected.areas.some(r=>r.special)
+  toggle.textContent=special?'Hide special encounters':'Show special encounters'
+  toggle.setAttribute('aria-pressed',special)
+  $('odds').hidden=!rows.some(r=>r.chance)
+  const places=$('places')
+  places.replaceChildren()
+  if(!rows.length)places.append(element('div','dex-way','No regular wild encounter. Reveal special encounters to see how to find '+selected.name+'.'))
+  for(const row of rows){
+   const item=encounter(row)
+   if(row.related){
+    const related=model.entries[row.related-1]
+    const link=element('button','dex-related','View '+related.name)
+    link.onclick=()=>{showRelated(related);$('tab-info').focus()}
+    item.append(link)
+   }
+   places.append(item)
+  }
+  places.scrollTop=0
+  $('unknown').hidden=!!drawAreas($('map').querySelector('canvas'),$('spots'),rows,model.images,model.glow)
+ }
+ function showRelated(mon){
+  $('search').value=''
+  if(!mon.hoenn)$('region').value='national'
+  tab='info'
+  filter(mon)
+ }
+ function filter(preferred=selected){
+  const query=normalize($('search').value)
+  $('clear').hidden=!$('search').value
+  results=model.entries.filter(mon=>number(mon)&&(
+   !query||(/^\d+$/.test(query)?Number(query)===number(mon):
+    normalize(mon.name).includes(query)||normalize(mon.key).includes(query))))
+  const sort=$('sort').value
+  results.sort((a,b)=>sort==='number'?number(a)-number(b):
+   sort==='name'?a.name.localeCompare(b.name,'en'):b[sort]-a[sort]||number(a)-number(b))
+  $('count').textContent=results.length+' / '+($('region').value==='national'?386:202)
+  const list=$('list')
+  const rows=results.map(mon=>{
+   let button=buttons.get(mon.id)
+   if(!button){
+    button=element('button','dex-row')
+    button.setAttribute('role','option')
+    button.setAttribute('aria-selected','false')
+    button.tabIndex=-1
+    const icon=element('span','dex-icon dex-art')
+    cell(icon,mon.id)
+    button.append(icon,element('span','dex-n'),element('span','',mon.name))
+    button.onclick=()=>updateEntry(mon)
+    buttons.set(mon.id,button)
+   }
+   button.children[1].textContent=pad(number(mon))
+   return button
+  })
+  list.firstElementChild.replaceChildren(...rows)
+  $('empty').hidden=!!results.length
+  $('prev').disabled=$('next').disabled=results.length<2
+  if(results.length)updateEntry(results.includes(preferred)?preferred:results[0])
+ }
+ function step(delta){
+  if(!results.length)return
+  const next=results[Math.max(0,Math.min(results.length-1,results.indexOf(selected)+delta))]
+  if(next===selected)return
+  const focused=document.activeElement.matches('[role=option]')
+  updateEntry(next)
+  if(focused)buttons.get(selected.id).focus({preventScroll:true})
+ }
+ function bindList(){
+  // Move the selection, never the dialog. Wheel and swipes act like D-pad input.
+  const list=$('list')
+  let last=-Infinity,drag
+  list.onwheel=e=>{
+   if(e.ctrlKey||!e.deltaY)return
+   e.preventDefault()
+   if(e.timeStamp-last<85||Math.abs(e.deltaY)<(e.deltaMode?1:4))return
+   last=e.timeStamp
+   step(Math.sign(e.deltaY))
+  }
+  list.onpointerdown=e=>{
+   if(!e.isPrimary)return
+   if(e.pointerType==='mouse'){drag=null;return}
+   drag={id:e.pointerId,y:e.clientY,moved:false}
+  }
+  list.onpointermove=e=>{
+   if(e.pointerId!==drag?.id)return
+   const height=list.querySelector('[aria-selected=true]')?.offsetHeight
+   if(!height)return
+   const rows=Math.trunc((drag.y-e.clientY)/height)
+   if(rows){
+    drag.moved=true
+    drag.y-=rows*height
+    step(rows)
+   }
+  }
+  list.onpointerup=()=>{if(drag)drag.id=null}
+  list.onpointercancel=()=>{drag=null}
+  list.addEventListener('click',e=>{
+   if(drag?.moved&&e.detail)e.stopPropagation()
+   drag=null
+  },true)
+ }
+ function close(){
+  if(!active())return
+  dialog.close()
+  if(history.state?.dex){restoring=true;history.back()}
+  else if(location.hash.startsWith('#pokedex'))history.replaceState(null,'',location.pathname+location.search+returnHash)
+ }
+ function init(){
+  dialog.innerHTML=markup
+  bindList()
+  $('close').onclick=close
+  $('search').oninput=()=>filter()
+  $('clear').onclick=()=>{$('search').value='';filter();$('search').focus()}
+  $('region').onchange=$('sort').onchange=()=>filter()
+  $('special').onclick=()=>{special=!special;updateAreas()}
+  $('trainer').onclick=()=>{trainer=trainer==='may'?'brendan':'may';updatePage()}
+  $('prev').onclick=()=>step(-1)
+  $('next').onclick=()=>step(1)
+  for(const page of pages)$('tab-'+page).onclick=()=>{tab=page;updatePage()}
+  dialog.onkeydown=e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select'))return
+   if(e.target.closest('#dex-places')&&['ArrowUp','ArrowDown'].includes(e.key))return
+   if(e.target===$('search')){
+    if(e.key==='Enter'&&results.length){buttons.get(selected.id).focus();e.preventDefault()}
+    return
+   }
+   const key=e.key.toLowerCase()
+   const inTabs=e.target.matches('[role=tab]')
+   if(inTabs&&['arrowleft','arrowright'].includes(key)){
+    tab=pages[(pages.indexOf(tab)+(key==='arrowright'?1:2))%3]
+    updatePage();$('tab-'+tab).focus()
+   }else if(e.target.matches('[role=option]')&&['arrowleft','arrowright','pageup','pagedown','home','end'].includes(key)){
+    // TryDoPokedexScroll jumps seven species for a horizontal D-pad press.
+    step(({arrowleft:-7,arrowright:7,pageup:-7,pagedown:7,home:-results.length,end:results.length})[key])
+   }else if(key==='b')close()
+   else if(['arrowup','arrowdown','l','r'].includes(key)){
+    step(key==='arrowup'||key==='l'?-1:1)
+   }else return
+   e.preventDefault();e.stopPropagation()
+  }
+ }
+ dialog.oncancel=e=>{e.preventDefault();close()}
+ dialog.onclick=e=>{
+  if(e.target===dialog){
+   const r=dialog.getBoundingClientRect()
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()
+  }
+ }
+ async function open(species=null,page=null,fromHash=false){
+  if(opening)return
+  const hash=location.hash
+  if(!fromHash)returnHash=hash
+  if(!active()){
+   if(!model)dialog.innerHTML='<div class="window dex-status" role="status">Loading Pokédex…</div>'
+   dialog.showModal()
+  }
+  if(!model){
+   opening=true
+   try{
+    ready??=load()
+    model=await ready
+    init()
+   }catch(error){
+    console.error(error)
+    ready=null
+    dialog.innerHTML='<div class="window dex-status">Pokédex unavailable. <button>Back to map</button></div>'
+    dialog.querySelector('button').onclick=close
+    return
+   }finally{opening=false}
+  }
+  if(!active())return
+  if(!fromHash)history.pushState({dex:true},'',url(selected?.id||1,tab))
+  const mon=typeof species==='number'?model.entries[species-1]:
+   species&&model.entries.find(m=>normalize(m.name)===normalize(species)||normalize(m.key)===normalize(species))
+  if((species&&!fromHash)||(mon&&mon!==selected)){
+   special=false
+   $('search').value=''
+   if(!mon?.hoenn||fromHash)$('region').value='national'
+   tab='info'
+  }
+  if(page)tab=page
+  const where=$('places').scrollTop
+  const restore=mon&&mon===selected&&fromHash
+  filter(mon||selected)
+  if(restore)$('places').scrollTop=where
+  $('tab-'+tab).focus({preventScroll:true})
+ }
+ launcher.onclick=()=>open()
+ return {open,get active(){return active()},sync(){
+  if(restoring){restoring=false;return true}
+  const match=location.hash.match(/^#pokedex(?:\/(\d{1,3})(?:\/(info|area|size))?)?$/i)
+  if(match){open(Number(match[1])||null,match[2]?.toLowerCase(),true);return true}
+  if(active())dialog.close()
+  return false
+ }}
+}

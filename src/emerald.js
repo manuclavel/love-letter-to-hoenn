@@ -76,7 +76,7 @@ function open(owner){
 }
 document.addEventListener('pointerdown',e=>{
  const target=e.target
- if(target instanceof HTMLSelectElement&&target.options.length&&!target.disabled&&e.button===0){
+ if(target instanceof HTMLSelectElement&&!target.closest('dialog')&&target.options.length&&!target.disabled&&e.button===0){
   e.preventDefault()
   open(target)
  }else if(!dropdown?.menu.contains(target))close()
@@ -84,7 +84,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('keydown',e=>{
  const target=e.target
  if(!dropdown){
-  if(target instanceof HTMLSelectElement&&target.options.length&&['Enter',' '].includes(e.key)){
+  if(target instanceof HTMLSelectElement&&!target.closest('dialog')&&target.options.length&&['Enter',' '].includes(e.key)){
    e.preventDefault();e.stopPropagation();open(target)
   }
   return

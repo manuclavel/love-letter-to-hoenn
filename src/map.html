@@ -3,6 +3,7 @@
 <title>Love Letter to Hoenn · Hoenn atlas</title>
 <link rel="icon" href="/interface/nav.png">
 <link rel="stylesheet" href="/emerald.css">
+<link rel="stylesheet" href="/pokedex.css">
 <style>
 main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 header,footer,.row,.tools,.instructions,.music,.location,.volume,.options{display:flex;align-items:center}
@@ -135,7 +136,10 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
 <header class="titlebar">
  <h1><span class="nav-device" aria-hidden="true"></span>Love Letter to Hoenn</h1>
  <div id="view" role="img" aria-label="Hoenn map"></div>
+ <nav class="atlas-links" aria-label="Explore Hoenn">
+ <button type="button" id="open-dex" aria-haspopup="dialog" aria-keyshortcuts="D"><i class="key key-select" aria-hidden="true"></i>Pokédex</button>
  <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" id="library" aria-keyshortcuts="Enter"><i class="key key-start" aria-hidden="true"></i><span><span class="library-long">Music </span>Library</span></a>
+ </nav>
 </header>
 <div id="scene">
  <canvas id="world" aria-label="Interactive Hoenn map"></canvas>
@@ -178,9 +182,11 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
 </footer></main>
 <script type="module">
 import "/emerald.js"
+import {createPokedex} from "/pokedex.js"
 import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon} from '/motion.js'
 import {farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,abandonedShip,southernIsland} from '/southwest.js'
 const el=id=>document.getElementById(id)
+const dex=createPokedex(el('open-dex'))
 const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
 const themes=await (await fetch('/interface/themes.json')).json()
 const world=await (await fetch('/world')).json()
@@ -349,7 +355,7 @@ function drawObjects(){
    if(sprite.flip)pen.scale(-1,1)
    pen.drawImage(spriteSheet(o,sprite),sprite.frame*o.w,0,o.w,o.h,0,0,w,h)
    pen.restore()
-   visible.push({l,t,w,h,title:o.title})
+   visible.push({l,t,w,h,title:o.title,pokemon:o.kind==='pokemon'})
   }
  }
 }
@@ -651,7 +657,22 @@ function pointerHit(px,py){
  return label?.i??hit(px,py)
 }
 const pts=new Map()
-let down,drag
+let down,drag,pressedMon
+// Hit-test the actual rendered frame, including soaring, moving and
+// landmark sprites. Pick the topmost Pokémon at pointer-down so walking
+// out from under a held finger does not turn a tap into a map selection.
+function pokemonAt(px,py,pad=0){
+ let nearest,dist=Infinity
+ for(let k=visible.length-1;k>=0;k--){
+  const o=visible[k]
+  const dx=Math.abs(px-o.l-o.w/2),dy=Math.abs(py-o.t-o.h/2)
+  if(dx<=o.w/2&&dy<=o.h/2)return o.pokemon?o.title:null
+  if(pad&&o.pokemon&&dx<=Math.max(o.w/2,pad)&&dy<=Math.max(o.h/2,pad)&&dx*dx+dy*dy<dist){
+   dist=dx*dx+dy*dy;nearest=o.title
+  }
+ }
+ return nearest
+}
 function pos(e){const r=scene.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 function gesture(){
  const [a,b=a]=pts.values()
@@ -662,13 +683,14 @@ scene.onpointerdown=e=>{
  cancelAnimationFrame(animation)
  scene.setPointerCapture(e.pointerId)
  pts.set(e.pointerId,pos(e));down=pos(e);drag=pts.size>1
+ pressedMon=pokemonAt(...down,e.pointerType==='touch'?11:0)
 }
 scene.onpointermove=e=>{
  const p=pos(e)
  if(!pts.has(e.pointerId)){
   const i=e.target.closest('button,select,#excursions')?-1:pointerHit(...p),tip=el('tooltip')
   if(i!==hover){hover=i;updateSign()}
-  scene.style.cursor=i>=0?'pointer':'grab'
+  scene.style.cursor=i>=0||pokemonAt(...p)?'pointer':'grab'
   const items=visible.filter(o=>p[0]>=o.l&&p[0]<o.l+o.w&&p[1]>=o.t&&p[1]<o.t+o.h)
   tip.textContent=items.map(o=>o.title).join(' / ')
   tip.style.left=Math.max(4,Math.min(p[0]+14,W-tip.offsetWidth-6))+'px'
@@ -685,6 +707,10 @@ scene.onpointerleave=()=>{el("tooltip").textContent="";hover=-1;updateSign()}
 scene.onpointercancel=e=>{pts.delete(e.pointerId);drag=true}
 scene.onpointerup=e=>{
  if(!pts.delete(e.pointerId)||drag)return
+ if(pressedMon){
+  el('tooltip').textContent=''
+  return dex.open(pressedMon)
+ }
  const [px,py]=pos(e),i=pointerHit(px,py)
  if(i>=0)choose(i,!detail,musicAt(areas[i],(px-x)/z,(py-y)/z))
 }
@@ -712,11 +738,11 @@ const closeOptions=()=>settings.setAttribute('aria-expanded','false')
 settings.onclick=()=>settings.setAttribute('aria-expanded',settings.getAttribute('aria-expanded')!=='true')
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tools,.picker'))closeOptions()})
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(dex.active||e.ctrlKey||e.altKey||e.metaKey)return
  if(e.key==='Enter'&&e.target===document.body&&!e.repeat){el('library').click();return}
  if(e.key!=='Escape'&&e.target.matches('select,input'))return
  if(e.key==='Escape'&&settings.getAttribute('aria-expanded')==='true'){closeOptions();return}
- const id={a:'play',b:'fit',escape:'fit',r:'plus',l:'minus','+':'plus','-':'minus'}[e.key.toLowerCase()]
+ const id={d:'open-dex',a:'play',b:'fit',escape:'fit',r:'plus',l:'minus','+':'plus','-':'minus'}[e.key.toLowerCase()]
  if(id&&!e.repeat){e.preventDefault();el(id).click()}
 })
 function coast(){
@@ -760,7 +786,7 @@ function animate(){
  requestAnimationFrame(animate)
  const now=performance.now(),dt=now-last
  last=now
- if(!active||document.hidden||!moving)return
+ if(!active||document.hidden||!moving||dex.active)return
  clock+=Math.min(dt,100)
  draw()
 }
@@ -768,6 +794,7 @@ requestAnimationFrame(animate)
 new ResizeObserver(fit).observe(scene)
 fit();info();setMotion(moving)
 function showLocation(){
+ if(dex.sync())return
  if(location.hash==='#southwest')return coast()
  const hash=decodeURIComponent(location.hash.slice(1))
  const regional=Object.hasOwn(regionalFiles,hash)&&regionalFiles[hash]

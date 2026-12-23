@@ -22,7 +22,7 @@ const expected=require('../data/wildlife.json')
      delete window.inspectAnchor
      return rows
     }}`
-   const body=(await res.text()).replace('visible.push({l,t,w,h,title:o.title})',
+   const body=(await res.text()).replace('visible.push({l,t,w,h,title:o.title,',
     'window.inspectAnchor?.(a,o,l+w/2-8-x,t+h-16-y);$&').replace('</script>',hook+'</script>')
    await r.fulfill({response:res,body})
   })

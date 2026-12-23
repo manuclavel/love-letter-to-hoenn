@@ -23,7 +23,7 @@ const assert=require('node:assert/strict')
      origin:[island.x/16,island.y/16],native:source.objects.includes(ray),
      listed:areas.includes(source),selected:areas[selected].file,
      actors:visible.filter(o=>o.title==='Rayquaza').map(o=>[o.l+o.w/2,o.t+o.h/2]),
-     deck,top:y+model.y*z,bottom:y+(island.y+island.h)*z,H,
+     deck,wall:point(u,island.y-32),top:y+model.y*z,bottom:y+(island.y+island.h)*z,H,
      targets:[at(u,v),at(u,island.y-32),at(island.x+232,island.y+87)],
      outside:[at(model.x+1,model.y+1),at(537*16,229*16)],
      track:trackKey,detail:detail?.file
@@ -80,9 +80,16 @@ const assert=require('node:assert/strict')
   assert.equal(raw.actors.length,0)
   assert.deepEqual(raw.targets,[undefined,undefined,exterior])
   await p.click('#fill')
-  const {deck}=await check()
+  const {deck,wall}=await check()
   const box=await p.locator('#scene').boundingBox()
   await p.mouse.click(box.x+deck[0],box.y+deck[1])
+  // The resident opens its entry. Tapping the structure still starts music.
+  await p.waitForSelector('#dex-name')
+  assert.equal(await p.textContent('#dex-name'),'RAYQUAZA')
+  assert.equal(await p.getAttribute('#play','aria-label'),'Play')
+  await p.click('#dex-close')
+  await p.waitForURL('**/#SkyPillar')
+  await p.mouse.click(box.x+wall[0],box.y+wall[1])
   await p.waitForFunction(()=>document.querySelector('#play').getAttribute('aria-label')==='Pause')
   await settle()
   const roof=await check()
@@ -103,6 +110,6 @@ const assert=require('node:assert/strict')
   assert.equal(legacy.track,'1-46')
   assert.equal(await p.locator('#excursions button').count(),0)
   assert.deepEqual(errors,[])
-  console.log('Layer controls, roof click, music and summit bookmark passed.')
+  console.log('Layer controls, Rayquaza entry, tower click, music and summit bookmark passed.')
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})

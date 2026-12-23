@@ -1,0 +1,118 @@
+"""Build the private preview offline. Run python3 scripts/export_preview.py from the repo root."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import tempfile
+
+from atlas_maps import world
+from dex_assets import dex_assets
+from cache import cache, FRLG_TRACKS, recordings
+
+OUTPUT = Path('dist/preview')
+
+
+def save_json(path, data):
+    path.write_text(json.dumps(data, sort_keys=True, separators=(',', ':')) + '\n')
+
+
+def export_catalogue(site, areas):
+    """Emit the same metadata as map_server.py and lab.py. Leave FLACs in the cache."""
+    points = json.loads(Path('data/joins.json').read_text())
+    keys = {area['key'] for area in areas} | {world['east'], world['desert']}
+    tracks, joins, audio = [], {}, {}
+    for track in recordings():
+        key = track['archive_id']
+        if not re.fullmatch(r'(?:FRLG-)?[1-4]-\d{2}', key):
+            raise ValueError(f'Unexpected recording ID {key}')
+        path = cache / f'{key}.flac'
+        if path.name in audio or path.is_symlink() or hashlib.sha1(path.read_bytes()).hexdigest() != track['sha1']:
+            raise ValueError(f'Expected a unique verified recording at {path}')
+        audio[path.name] = path.stat().st_size
+        if key in keys:
+            joins[key] = dict(points[key], title=track['title'], artist=track['artist'])
+        if key not in FRLG_TRACKS:
+            if track['loop'] == 'marked' and key not in points:
+                raise ValueError(f'No loop points for {key}. Run scripts/align.py first.')
+            status = 'Bonus' if track['loop'] == 'unmatched' else 'One-shot'
+            join = points.get(key, dict(start=0, period=0, status=status))
+            tracks.append(dict(id=key, title=track['title'], artist=track['artist'],
+                               duration=float(track['duration_s']), locations=track['emerald_locations'], **join))
+    if len(tracks) != 136 or not FRLG_TRACKS.issubset(joins) or joins.keys() != keys:
+        raise ValueError('Incomplete library or missing map music')
+    save_json(site/'tracks.json', tracks)
+    save_json(site/'join.json', joins)
+    save_json(site.parent/'audio.json', audio)
+    return audio
+
+
+def export_pages(site):
+    # Both local servers become one origin. Keep links root-relative, including
+    # the atlas URL that the music library uses to build location hashes.
+    pages = {'map.html': 'index.html', 'index.html': 'library/index.html',
+             'player.js': 'player.js', 'motion.js': 'motion.js', 'southwest.js': 'southwest.js',
+             'emerald.css': 'emerald.css', 'emerald.js': 'emerald.js'}
+    (site / 'pokedex').mkdir()
+    for url, (_, source) in dex_assets():
+        if source.is_symlink() or not source.is_file():
+            raise ValueError(f'Missing Pokédex asset {source}. Build scripts/pokedex.py first.')
+        shutil.copyfile(source, site / url.lstrip('/'))
+    interface = set(re.findall(r'/interface/([\w-]+\.png)', Path('src/pokedex.css').read_text()))
+    for source, target in pages.items():
+        text = (Path('src')/source).read_text()
+        text = text.replace('http://127.0.0.1:8765/', '/library/').replace('http://127.0.0.1:8767/', '/')
+        for name in ('world', 'objects', 'join', 'tracks'):
+            text = text.replace(f"fetch('/{name}')", f"fetch('/{name}.json')")
+        text = text.replace("a.img.src='/'+a.file", "a.img.src='/maps/'+a.file")
+        text = text.replace('Check the local cache and retry in Chrome.', 'Reload the page and retry.')
+        if '127.0.0.1' in text or 'localhost' in text:
+            raise ValueError(f'Local URL left in {source}')
+        interface.update(re.findall(r'/interface/([\w-]+\.(?:png|ttf|json))', text))
+        (site/target).write_text(text)
+    themes = json.loads((cache/'interface/themes.json').read_text())
+    interface.update(f'sign-{name}.png' for name in set(themes.values()) | {'wood'})
+    return interface
+
+
+def export_site(site):
+    for folder in ('library', 'animations', 'interface', 'sprites', 'maps'):
+        (site/folder).mkdir(parents=True)
+    areas = world['areas'] + world['extra']
+    objects = json.loads((cache/'sprites/objects.json').read_text())
+    assets = {
+        'interface': export_pages(site),
+        'animations': {'actors.json', 'tiles.json', 'tiles.png'},
+        'sprites': {obj['asset'] for group in objects.values() for obj in group},
+        'maps': {a['file'] + '.png' for a in areas},
+    }
+    # Never publish a whole cache directory. It can contain unrelated files.
+    for folder, filenames in assets.items():
+        for name in filenames:
+            path = cache/folder/name
+            if not re.fullmatch(r'[\w()-]+\.(?:png|ttf|json)', name) or path.is_symlink():
+                raise ValueError(f'Unexpected preview asset {path}')
+            shutil.copyfile(path, site/folder/name)
+    shutil.copyfile('data/motion.json', site/'motion.json')
+    save_json(site/'world.json', world)
+    save_json(site/'objects.json', objects)
+    return export_catalogue(site, areas)
+
+
+def main():
+    # Build from scratch, then replace only our generated output. An incomplete
+    # cache must never leave a partially populated preview for the next upload.
+    OUTPUT.parent.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=OUTPUT.parent) as tmp:
+        stage = Path(tmp)/'new'
+        audio = export_site(stage/'site')
+        if OUTPUT.exists():
+            if OUTPUT.is_symlink() or not (OUTPUT/'audio.json').is_file():
+                raise ValueError(f'Refusing to overwrite an unrelated directory at {OUTPUT}')
+            OUTPUT.rename(Path(tmp)/'old')
+        stage.rename(OUTPUT)
+    print(f'Built {OUTPUT}/site and verified {len(audio)} recordings ({sum(audio.values()):,} bytes).')
+
+
+if __name__ == '__main__':
+    main()

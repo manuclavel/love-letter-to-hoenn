@@ -1,0 +1,207 @@
+// Run from the repository root with the local map server, Chrome and Playwright.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+  const p=await b.newPage({viewport:{width:1366,height:800},reducedMotion:'reduce'})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
+  p.setDefaultTimeout(12000)
+  await p.route(origin+'/',async route=>{
+   const res=await route.fetch()
+   const hook=`window.testAtlas={view:()=>[selected,x,y,z],file:()=>areas[selected].file,
+    visible:()=>visible.filter(o=>o.pokemon),play:()=>current?.key,playing:()=>playing}`
+   await route.fulfill({response:res,body:(await res.text()).replace('</script>',hook+'</script>')})
+  })
+  const checkLogo=async page=>{
+   const logo=await page.locator('.dex-caption img').boundingBox()
+   const neighbor=await page.locator(await page.isVisible('#dex-count')?'#dex-count':'#dex-search').boundingBox()
+   assert.ok(logo.width>=120&&logo.height>=24&&logo.width/logo.height<=6,'Pokédex lettering is too shallow')
+   assert.ok(logo.x+logo.width<neighbor.x,'Pokédex title overlaps the count or search')
+  }
+  const checkFrame=async page=>{
+   const layout=await page.evaluate(()=>{
+    const dialog=document.querySelector('dialog'),root=document.scrollingElement
+    const box=s=>dialog.querySelector(s).getBoundingClientRect()
+    const mid=r=>r.y+r.height/2
+    const list=box('#dex-list'),entry=box('.dex-entry'),tab=box('.dex-tabs'),panel=box('[role=tabpanel]:not([hidden])')
+    const row=box('[aria-selected=true].dex-row')
+    return {
+     fixed:dialog.scrollHeight<=dialog.clientHeight+1&&!dialog.scrollTop&&!root.scrollTop&&
+       root.scrollHeight<=innerHeight+1&&dialog.getBoundingClientRect().bottom<=innerHeight,
+     singleBackground:getComputedStyle(dialog).backgroundImage==='none',
+     ratio:Math.abs(tab.height+panel.height-entry.width*160/240)<1,
+     centered:Math.abs(mid(list)-mid(row))<1&&row.top>=list.top-1&&row.bottom<=list.bottom+1
+    }
+   })
+   assert.deepEqual(layout,{fixed:true,singleBackground:true,ratio:true,centered:true})
+  }
+  const hit=async name=>{
+   await p.waitForFunction(title=>testAtlas.visible().some(o=>o.title===title),name)
+   const {l,t,w,h}=await p.evaluate(title=>testAtlas.visible().find(o=>o.title===title),name)
+   const box=await p.locator('#scene').boundingBox()
+   return [box.x+l+w/2,box.y+t+h/2]
+  }
+  const go=async file=>p.waitForFunction(f=>testAtlas.file()===f,file)
+  const close=()=>p.waitForSelector('.pokedex',{state:'hidden'})
+  await p.goto(origin+'/#SouthernIsland')
+  await p.waitForFunction(()=>window.testAtlas)
+  await p.mouse.click(...await hit('Latios'))
+  await p.waitForSelector('#dex-name')
+  await checkLogo(p)
+  assert.equal(await p.textContent('#dex-name'),'LATIOS')
+  assert.equal(await p.locator('.dex-row').count(),386)
+  await p.keyboard.press('Escape')
+  await close()
+  await p.waitForURL('**/#SouthernIsland')
+  await p.mouse.move(...await hit('Latias'))
+  await p.mouse.down()
+  await p.mouse.move(400,265,{steps:4})
+  await p.mouse.up()
+  assert.equal(await p.locator('dialog[open]').count(),0)
+  const camera=await p.evaluate(()=>testAtlas.view())
+  await p.click('#open-dex')
+  await p.click('#dex-close')
+  await p.waitForURL('**/#SouthernIsland')
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+  assert.deepEqual(await p.evaluate(()=>testAtlas.view()),camera)
+  console.log('Sprite clicks, drag suppression and preserved camera passed')
+  await p.click('#open-dex')
+  const search=async term=>p.fill('#dex-search',term)
+  await search('ralts')
+  await p.click('#dex-clear')
+  const picked=()=>p.locator('.dex-row[aria-selected=true] .dex-n').textContent()
+  await p.locator('.dex-row[aria-selected=true]').focus()
+  for(const [key,num] of [['ArrowDown','281'],['ArrowLeft','274'],['ArrowRight','281'],['ArrowUp','280'],
+                         ['End','386'],['ArrowDown','386'],['Home','001'],['ArrowUp','001']]){
+   await p.keyboard.press(key)
+   assert.equal(await picked(),num)
+   await checkFrame(p)
+  }
+  await p.locator('#dex-list').hover()
+  await p.mouse.wheel(0,120)
+  await p.waitForFunction(()=>document.querySelector('.dex-row[aria-selected=true] .dex-n').textContent==='002')
+  await p.locator('#dex-info').hover()
+  await p.mouse.wheel(0,480)
+  await checkFrame(p)
+  assert.equal(await picked(),'002')
+  await search('ralts')
+  console.log('Fixed frame, D-pad paging, endpoints and wheel selection passed')
+  assert.equal(await p.textContent('#dex-height'),'0.4 m')
+  assert.equal(await p.textContent('#dex-weight'),'6.6 kg')
+  await p.click('#dex-tab-size')
+  await p.click('#dex-trainer')
+  assert.match(await p.textContent('#dex-trainer'),/BRENDAN/)
+  await p.click('#dex-tab-area')
+  assert.match(await p.textContent('#dex-places'),/4%/)
+  await p.click('.dex-place[href="#Route102"]')
+  await close()
+  await go('Route102')
+  assert.equal(await p.getAttribute('#play','aria-label'),'Play')
+  await p.goBack()
+  await p.waitForSelector('#dex-area')
+  assert.equal(await p.inputValue('#dex-search'),'ralts')
+  await search('360')
+  assert.equal(await p.locator('a[href="#MirageIsland"]').count(),0)
+  await p.click('#dex-special')
+  assert.equal(await p.locator('.dex-place[href="#MirageIsland"]').count(),1)
+  await p.click('.dex-place[href="#MirageIsland"]')
+  await go('Route130')
+  await p.goBack()
+  await p.waitForSelector('.dex-place[href="#MirageIsland"]')
+  await search('386')
+  await p.click('#dex-special')
+  await p.click('.dex-place[href="#BirthIsland"]')
+  await go('BirthIsland_Exterior')
+  await close()
+  console.log('Ralts, trainer switching, paused links, Wynaut and Deoxys passed')
+  await p.fill('#volume','0')
+  await p.click('#play')
+  await p.waitForFunction(()=>testAtlas.play())
+  const track=await p.evaluate(()=>testAtlas.play())
+  await p.click('#open-dex')
+  await p.click('#dex-tab-info')
+  await search('280')
+  assert.equal(track,await p.evaluate(()=>testAtlas.play()))
+  await p.click('#dex-tab-area')
+  await p.click('#dex-places [href="#Route102"]')
+  await go('Route102')
+  await p.waitForFunction(k=>testAtlas.play()!==k,track)
+  assert.equal(await p.getAttribute('#play','aria-label'),'Pause')
+  await p.click('#play')
+  await p.click('#open-dex')
+  await p.click('#dex-tab-info')
+  await search('nidoran')
+  assert.equal(await p.locator('.dex-row').count(),2)
+  await p.click('#dex-clear')
+  await p.selectOption('#dex-region','hoenn')
+  assert.equal(await p.locator('.dex-row').count(),202)
+  await search('029')
+  assert.equal(await p.textContent('#dex-name'),'RALTS')
+  await search('zzzz')
+  assert.ok(await p.isVisible('#dex-empty'))
+  await p.click('#dex-clear')
+  await p.selectOption('#dex-region','national')
+  await p.selectOption('#dex-sort','height')
+  assert.match(await p.locator('.dex-row').first().textContent(),/Wailord/)
+  await p.selectOption('#dex-sort','number')
+  console.log('Audio continuity, sorting and searching passed')
+  const audit=await p.evaluate(async()=>{
+   await document.fonts.ready
+   const results=[]
+   const measure=(id)=>document.querySelector('#dex-'+id).getBoundingClientRect()
+   for(const btn of document.querySelectorAll('.dex-row')){
+    btn.click()
+    const info=measure('info'),description=measure('description')
+    if(description.width>info.width*.97||description.bottom>info.bottom+1||
+      measure('category').right>info.right||measure('name').right>info.right||
+      measure('weight').right>measure('print').left&&measure('print').width)
+     results.push(btn.textContent)
+   }
+   return results
+  })
+  assert.deepEqual(audit,[])
+  const data=await p.evaluate(()=>fetch('/pokedex/entries.json').then(r=>r.json()))
+  const targets=Array.from(new Set(data.entries.flatMap(m=>m.areas).map(r=>r.target).filter(Boolean)))
+  const aliases={SouthernIsland:'SouthernIsland-1',BirthIsland:'BirthIsland_Exterior',MewForest:'FarawayIsland_Interior',
+   SkyPillar:'SkyPillar(Exterior)',AbandonedShip:'AbandonedShip_Deck',MirageIsland:'Route130',MtPyre:'MtPyre-Peak(2)',Route111Desert:'Route111'}
+  for(const hash of targets){
+   const file=aliases[hash]||hash
+   await p.evaluate(h=>location.hash=h,hash)
+   const actual=await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(testAtlas.file())))))
+   assert.equal(actual,file,hash+' resolved to '+actual+' instead of '+file)
+  }
+  console.log('All 386 info panels and '+targets.length+' atlas destinations passed')
+  await p.close()
+  for(const [width,height] of [[320,568],[390,844],[568,320],[740,360],[815,500],[1024,768],[1280,611]]){
+   const q=await b.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'})
+   q.on('pageerror',e=>errors.push(e.message))
+   q.setDefaultTimeout(12000)
+   await q.goto(origin+'/#pokedex/280/info')
+   await q.waitForSelector('#dex-info')
+   await checkLogo(q)
+   const frame=await q.locator('.pokedex').boundingBox()
+   for(const tab of ['info','size','area']){
+    await q.tap('#dex-tab-'+tab)
+    await checkFrame(q)
+    const current=await q.locator('.pokedex').boundingBox()
+    assert.ok(Math.abs(frame.height-current.height)<1,tab+' shifted the frame')
+    const result=await q.evaluate(()=>[...document.querySelectorAll('dialog,.dex-body,.dex-entry,#dex-places,.dex-tabs,.atlas-links,header,body')].filter(el=>el.scrollWidth>el.clientWidth+1).map(e=>[e.className,e.id,e.scrollWidth,e.clientWidth]))
+    assert.deepEqual(result,[],width+'px '+tab+' overflow: '+JSON.stringify(result))
+   }
+   await q.fill('#dex-search','360')
+   await q.tap('#dex-special')
+   await checkFrame(q)
+   assert.ok(await q.locator('#dex-places').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   await q.fill('#dex-search','280')
+   await q.tap('.dex-place[href="#Route102"]')
+   await q.waitForURL('**/#Route102')
+   await q.close()
+  }
+  assert.deepEqual(errors,[])
+  console.log('Phone, landscape and tablet navigation passed')
+ }finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})
