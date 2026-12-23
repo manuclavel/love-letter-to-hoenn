@@ -139,7 +139,9 @@ The dock, stairs, sailor, ship and forest clearing come from the two original ma
 
 ### Event islands and Sky Pillar
 
-Open [Birth Island](http://127.0.0.1:8767/#BirthIsland), [Navel Rock](http://127.0.0.1:8767/#NavelRock), [Faraway Island](http://127.0.0.1:8767/#FarawayIsland) or [Sky Pillar](http://127.0.0.1:8767/#SkyPillar). The menu and the buttons above the map open Faraway Island’s forest and Navel Rock’s summit and depths. Deoxys and Ho-Oh appear after their scripted approaches. Mew and Lugia appear at their map positions. These are encounter snapshots. There are no battles, puzzles or ticket checks.
+Open [Birth Island](http://127.0.0.1:8767/#BirthIsland), [Navel Rock](http://127.0.0.1:8767/#NavelRock), [Faraway Island](http://127.0.0.1:8767/#FarawayIsland) or [Sky Pillar](http://127.0.0.1:8767/#SkyPillar). The menu and the buttons above the map let you explore the islands. Deoxys and Ho-Oh appear after their scripted approaches. Mew and Lugia appear at their map positions. These are encounter snapshots. There are no battles, puzzles or ticket checks.
+
+The [Mew Forest](http://127.0.0.1:8767/#MewForest) clearing sits at the north end of Faraway Island. The atlas extends the coast around the original forest and adds a path through the trees where Emerald switches maps. Forest · Mew zooms into the clearing without interrupting the music. Hide custom fill or open the [original forest](http://127.0.0.1:8767/#FarawayIsland_Interior) to see it separately.
 
 Sky Pillar sits at (514,234) facing Route 131. The atlas builds a three-dimensional tower from octagonal sections, using the exterior wall, summit floor and trim from the local Emerald maps. It draws the tower once from a fixed angle. The roof shows the original sleeping Rayquaza sprite. The summit artwork is used only on the regional tower. Old links to `#SkyPillar_Top` open that same view. No sprites hides Rayquaza, and Hide custom fill shows the original exterior. Run `node scripts/test-sky-pillar.cjs` to check the tower, sprite layers, music and phone layouts.
 

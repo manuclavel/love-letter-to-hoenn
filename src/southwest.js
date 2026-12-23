@@ -628,7 +628,9 @@ function gate(x,y){
 
 // Contours are in world metatiles. Sample on a 2x2 grid so the smallest
 // cape has room for both corner pieces, even on a diagonal coast.
+const farawayShore=[[284,350],[282,345],[282,341],[278,336],[280,328],[284,325],[284,322],[290,320],[298,316],[306,318],[311,318],[318,320],[322,329],[322,334],[323,337],[320,342],[318,347],[318,350]]
 const shores=[
+ farawayShore,
  [[-4,38],[10,30],[14,20],[30,14],[42,4],[60,-6],[396,-6],[418,10],[414,20],[438,24],[450,36],[463,34],[477,48],[504,52],[516,66],[536,62],[548,70],[546,77],[472,95],[404,96],[410,110],[400,120],[404,132],[416,140],[447,143],[454,156],[468,166],[466,176],[451,184],[430,179],[410,186],[397,198],[374,209],[357,202],[343,200],[326,192],[318,178],[300,168],[294,160],[279,149],[259,141],[238,143],[230,164],[202,163],[192,176],[185,186],[189,198],[198,206],[202,220],[156,226],[158,208],[168,198],[164,190],[148,188],[136,194],[128,192],[118,200],[130,206],[142,206],[146,216],[146,226],[114,238],[98,243],[38,250],[5,193]],
  [[474,107],[488,117],[493,126],[497,113],[507,118],[514,130],[504,146],[506,156],[495,167],[481,166],[468,158],[454,158],[454,148],[465,145],[475,133],[483,122]],
  [[264,180],[277,188],[283,202],[302,210],[314,224],[303,232],[287,236],[271,231],[258,219],[260,207],[269,203]],
@@ -665,14 +667,6 @@ function dry(x,y){
  if(x>=22&&x<38&&y>=16&&y<(x>=24&&x<28?22:x>=34?18:20))return false
  // The two woods north of Route 102 enclose a clearing, not an inlet.
  if(x>=94&&x<122&&y>=228&&y<=244)return true
- // Faraway Island's playable edge cuts through the north forest and a
- // second outcrop on the east. Complete their contours outside the map.
- if(x>=284&&x<318&&y>=334&&y<350){
-  const inset=Math.max(0,Math.abs(x-301)-8)
-  return y>=336+inset+Math.round(wave(x,y))
- }
-
-
  if(y<0){
   // Let the new northern margin follow the ridges instead of a straight cut.
   const western=-13-4*Math.sin(x*.057)-3*Math.cos(x*.17)-Math.max(0,7-Math.abs(x-165)/6)
@@ -1133,19 +1127,84 @@ function paintCentral(tile,x,y){
  }
 }
 
-// Faraway starts inside a continuous grove. Tile 0xc6 is the crown
-// between two trees, 0x16 would draw a trunk across the join.
-const farJoin=(x,y)=>x>=290&&x<=312&&y===349
+// The entrance starts at (284,350). The forest ends just above its
+// first row, with the original clearing, ponds and Mew all at 1:1 scale.
+export function farawayIsland(areas,surface){
+ const entrance=areas.find(a=>a.file==='FarawayIsland_Entrance')
+ const forest=areas.find(a=>a.file==='FarawayIsland_Interior')
+ const x0=entrance.x/16+3,y0=entrance.y/16-26
+ const actor={...forest,x:x0*16,y:y0*16}
+ const whole={x:278*16,y:316*16,w:46*16,h:78*16}
+ const view={x:actor.x+3*16,y:actor.y+3*16,w:22*16,h:20*16,
+  contains(u,v){
+   const x=Math.floor(u/16),y=Math.floor(v/16)
+   return y>=316&&y<350&&x>=278&&x<324&&insideShape(farawayShore,(x&~1)+1,(y&~1)+1)
+  }}
+ // Inclusive grass spans in entrance coordinates, from the forest exit
+ // (12–13,19) to the entrance warp (22–23,7). End trees above each bend
+ // with a trunk and start new trees below it with a complete crown.
+ const path=[
+  [15,16],[15,16],[15,18],[15,19],[18,22],[19,23],[22,23],[22,23],
+  [22,23],[22,25],[22,26],[24,26],[24,26],[22,26],[22,25],[22,23],[22,23]
+ ]
+ function trail(put,start,end){
+  for(let i=start;i<end;i++){
+   const [l,r]=path[i],y=i-8
+   for(let x=l;x<=r;x++){
+    put(9,1,x,y)
+    if(i&&(x<path[i-1][0]||x>path[i-1][1]))put(9,0,x,y-1)
+    if(i+1<path.length&&(x<path[i+1][0]||x>path[i+1][1]))put(11,3,x,y+1)
+   }
+  }
+ }
+ function paint(stamp){
+  const put=(u,v,x,y,w=1,h=1)=>stamp(forest.file,u,v,x0+x,y0+y,w,h)
+  // Carry the grove up to the three ponds along the cropped north edge.
+  for(let x=0;x<29;x++){
+   if(x<3||x===23||x>=27)put(0,0,x,-1)
+   else if(x>=8&&x<=14){
+    put(2,1,x,-2)
+    put(x===10||x===14?10:9,5,x,-1)
+   }else put(2,1,x,-1)
+  }
+  put(0,0,0,0,29,20)
+  // Taper only the outer tree rows where they meet the cliff terraces.
+  for(let row=20;row<26;row++){
+   const inset=Math.min(3,row-19)
+   put(inset,row,inset,row,29-2*inset)
+  }
+  trail((u,v,x,y)=>stamp(entrance.file,u,v,x+entrance.x/16,y+entrance.y/16),0,8)
+  // Continue the five west and four east cliff faces to the source map.
+  for(let y=347;y<350;y++){
+   stamp(entrance.file,1,0,285,y,5)
+   stamp(entrance.file,29,0,313,y,4)
+  }
+  stamp(entrance.file,0,0,284,349)
+  stamp(entrance.file,33,0,317,349)
+ }
+ // Rebuild only the regional entrance, preserving native flower and sea
+ // animation groups. The standalone captures keep their original warps.
+ const w=entrance.w/16,h=entrance.h/16
+ const {img,patches}=renderTerrain([entrance],[[0,0,w,h]],0,0,w,h,{paint({tile}){
+  const put=(...args)=>tile(entrance.file,...args)
+  put(0,0,0,0,w,h)
+  trail(put,8,path.length)
+  put(18,1,22,2)
+  put(18,1,26,5)
+ }})
+ surface.set(entrance,{...entrance,img,patches})
+ return {forest,entrance,actor,view,whole,paint}
+}
+
 // Continue Route 131's deep-water marking up to the cave entrance.
 const trench=(x,y)=>(y===258&&x>=527&&x<=535)||(y===259&&x>=524&&x<=542)
 // Complete the visible bottom halves (0x158/159) of the Frontier reef
 // with their native 0x150/151 upper halves from Route 105. The first
 // rock has its left half behind the tower.
-const eastSeam=(x,y)=>farJoin(x,y)||trench(x,y)||
+const eastSeam=(x,y)=>trench(x,y)||
  (y===323&&(x===625||x>=628&&x<=665&&x%4<2))||
  (x>=773&&x<=783&&y>=178&&y<=179)
 function paintEast(tile,x,y,g,atlas){
- if(farJoin(x,y)){tile('Route103',51,6,x,y);return}
  if(trench(x,y)){
   const rim=!trench(x,y-1)||!trench(x-1,y)||!trench(x+1,y)
   tile('Route131',rim?24:25,0,x,y)
@@ -1721,7 +1780,7 @@ function paintSummit(peak,g,tile,x,y){
  mt(16,18)
 }
 
-export function hoennTerrain(areas,peak,pass,caldera){
+export function hoennTerrain(areas,peak,pass,caldera,faraway){
  const width=800,height=416,north=-40
  const index=(x,y)=>(y-north)*width+x
  const blocked=new Uint8Array(width*(height-north))
@@ -1763,7 +1822,7 @@ export function hoennTerrain(areas,peak,pass,caldera){
    if(x>=524&&y<6+wave(x,y)&&x<528)heights[i]=1
   }
   if(meteor(x,y))heights[i]=Math.max(1,heights[i])
-  if(x>=284&&x<318&&y>=336&&y<350){
+  if(x>=284&&x<318&&y>=346&&y<350){
    if(x<290||x>=313)heights[i]=1
    if(y>=348)levels[i]=x===284||x===317?Number(y===348):8
   }
@@ -1828,7 +1887,7 @@ export function hoennTerrain(areas,peak,pass,caldera){
   if(x>=170&&x<200&&y>=122&&y<140&&(x<=197||y>=137))return false
   if(at(x,y)<3||altitude(x,y)||fallarbor(x,y)||gate(x,y)||gate(x,y-1)||gate(x,y-2))return false
   if(x>=400&&x<=528&&y>=58&&y<=80&&Math.abs(wave(x,y))<1.6)return true
-  if(x>=290&&x<313&&y>=344&&y<=350)return true
+  if(x>=285&&x<=317&&y>=321&&y<=350)return true
   if(x>=96&&x<120&&y>=224&&y<238&&Math.hypot((x-108)*.7,y-231)<4.8+.8*wave(x,y))return false
   if(x>=2&&x<16&&y>=37&&y<=40||ash(x,y)||x>=120&&x<200&&y>=160&&y<163||x>=40&&x<120&&y>=226||x<146&&y>=216&&y<226||x<46&&y>=118&&y<=232)return true
   const density=wave(x,y)+.8*Math.sin(.53*x-.47*y)+Math.sin(.067*x+.041*y)
@@ -1867,7 +1926,7 @@ export function hoennTerrain(areas,peak,pass,caldera){
  const openSea=(x,y)=>!(x>=274&&x<=315&&y>=-18&&y<0)&&vacant(x,y)&&!at(x,y)&&!terrainTile(x,y)&&!caldera.shelf(x,y)
  // Collect cross-chunk features once. Apply them after the forest pass
  // so neither canopies nor surf patches can overwrite a bank.
- const donors=[...areas,caldera.city]
+ const donors=[...areas,caldera.city,faraway.forest]
  const stamps=[...caldera.extension]
  const stamp=(...args)=>stamps.push(args)
  const paintFallarbor=fallarborPlateau(at)
@@ -1883,8 +1942,7 @@ export function hoennTerrain(areas,peak,pass,caldera){
  // Bend the beach into Route 110.
  stamp('MossdeepCity',72.5,8,199,218.5,.5,.5)
  stamp('Route109',33,32.5,199.5,218.5,.5,.5)
- // Stagger the rock faces into the north rows of Ever Grande and
- // Faraway Island. The native maps start halfway down those walls.
+ // Stagger the rock faces into the north rows of Ever Grande.
  function terrace(x,y,bottom,east=false){
   stamp('Route110',east?37:34,21,x,y)
   for(let v=y+1;v<=bottom;v++)stamp('Route103',east?79:38,0,x,v)
@@ -1892,8 +1950,6 @@ export function hoennTerrain(areas,peak,pass,caldera){
  for(let i=0;i<5;i++){
   terrace(761+i,178-i,179)
   terrace(792+i,175+i,179,true)
-  terrace(285+i,348-i,349)
-  if(i<4)terrace(316-i,348-i,349,true)
  }
  stamp('Route103',38,0,760,179)
  // Two generated shelves meet the water in the first source row of
@@ -1908,8 +1964,7 @@ export function hoennTerrain(areas,peak,pass,caldera){
  stamp('Route109',32.5,32,799,179,1,.5)
  stamp('Route110',4.5,59.5,799.5,179.5,.5,.5)
  stamp('Route118',19,5,797,179)
- stamp('Route103',37,0,284,349)
- stamp('Route103',26,0,317,349)
+ faraway.paint(stamp)
  paintDayCare(stamp)
  // Round off the end of Route 131 where the cape turns toward the cave.
  for(let x=514;x<522;x++){
