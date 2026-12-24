@@ -1,0 +1,168 @@
+#pokenav{padding:0;margin:auto;border:none;max-width:none;max-height:none;overflow:hidden;color:var(--ink);image-rendering:pixelated;background:#f8fff8}
+#pokenav::backdrop{background:#102030bb}
+#pokenav>div{position:relative;background:white url('/interface/dots.png') repeat}
+#pokenav :focus-visible{outline:1px solid #ed5918;outline-offset:-1px}
+#pokenav.pn-device>div{box-shadow:inset 0 0 0 1px #fff}
+#pokenav .tc-face{position:relative;width:240px;height:160px;zoom:var(--card-scale,1);font:16px/1 var(--font);color:#515159}
+#pokenav .tc-face>span,#pokenav .tc-face>img,#pokenav .tc-face>i{position:absolute;white-space:nowrap}
+#pokenav .tc-face>img{left:153px;top:40px;width:64px}
+#pokenav .tc-face>i{left:120px;top:56px;height:8px}
+#pokenav .tc-face{touch-action:pan-y pinch-zoom}
+#pokenav .tc-slots{position:absolute;top:116px;left:28px;display:flex}
+#pokenav .tc-badge,#pokenav .tc-slots button{background:none;border:0;box-shadow:none;padding:0;width:24px;height:24px}
+#pokenav .tc-badge{position:absolute;top:116px}
+#pokenav .tc button i,#pokenav .tc-leader i i{display:block;width:16px;height:16px}
+#pokenav .tc-slots button{position:relative}
+#pokenav .tc-slots button[aria-pressed=true]{outline:none}
+#pokenav .tc-badge:hover::after,#pokenav .tc-slots button[aria-pressed=true]::after{content:"";position:absolute;inset:2px;background:#ca3821;mask:url('/interface/large-cursor.png') center -6px / 32px 96px no-repeat}
+#pokenav .tc-slots .missing i{opacity:.42;filter:grayscale(1)}
+#pokenav .tc-count{position:absolute;top:17px;right:24px}
+#pokenav .tc-leader{position:absolute;inset:33px 10px 49px;display:flex;align-items:center;gap:4px;border:4px solid transparent;border-image:url('/interface/dialog.png') 8 fill stretch}
+#pokenav .tc-leader img{width:64px;height:64px}
+#pokenav .tc-leader div{display:grid;line-height:18px}
+#pokenav .tc-leader strong{color:#305d99}
+#pokenav .tc-leader small{font:16px/1 var(--small)}
+#pokenav .tc-leader>i{position:absolute;right:16px;transform:scale(2)}
+
+/* The directories share the Dex frame. Only the Trainer Card uses GBA zoom. */
+#pokenav .pn-page{
+ zoom:1;width:calc(var(--directory-width) - 8px);height:calc(var(--directory-height) - 8px);
+ display:flex;flex-direction:column;gap:8px;padding:0 8px 8px;
+ font:26px/1 var(--small);background:var(--teal)
+}
+#pokenav .pn-bar{display:flex;align-items:center;gap:10px;height:60px;flex:none;color:white;font:32px/1 var(--small);font-palette:--dark}
+#pokenav .pn-bar>button{margin-left:auto}
+#pokenav .mc-title{width:176px;height:52px;background:var(--mc-header) no-repeat left center/auto 52px}
+/* Keep the contact screen on Emerald's continuous Match Call backdrop. */
+#pokenav .pn-page:has(.pn-calls){background:var(--mc-ui) repeat 0 0/16px 32px;padding:0;gap:0}
+#pokenav .mc-location{min-width:0;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:26px/1 var(--small)}
+#pokenav .mc-groups{display:flex;flex:none;gap:2px;background:#435464;padding:4px}
+#pokenav .mc-groups button{flex:1;padding:0;font:26px/1 var(--small);height:40px;border:0;color:white;font-palette:--dark}
+#pokenav .mc-groups button:hover{background:#637888}
+#pokenav .mc-groups button[aria-pressed=true]{background:#ffefa4;color:#39414a;font-palette:normal;box-shadow:inset 0 -4px #e8ad41}
+#pokenav .pn-calls{display:grid;grid-template-columns:32% 21% minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1;min-height:0;padding:12px 8px 12px 0}
+#pokenav .pn-leaders{border:10px solid transparent;border-left:0;border-image:var(--mc-panel) 6 fill stretch;min-height:0;container-type:size;scroll-snap-type:y mandatory;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9c7245 #f6c57b}
+#pokenav .pn-leaders button{border:0;box-shadow:none;background:none;display:flex;width:100%;height:44px;scroll-snap-align:start;justify-content:start;padding:0 0 0 16px;gap:6px;font:26px/1 var(--font)}
+#pokenav .pn-leaders button[aria-pressed=true]{background:#ffefb0 var(--mc-cursor) no-repeat left center/16px 32px;color:#b43118}
+#pokenav .pn-leaders button:hover{color:#b43118}
+#pokenav .pn-leaders span{display:inline-flex;min-width:32px;justify-content:center}
+#pokenav .pn-leaders img{height:32px;width:auto}
+#pokenav .pn-leaders img+img{margin-left:-8px}
+#pokenav .pn-ribbons,#pokenav .tc-stage{
+ border:8px solid transparent;border-image:url('/interface/panel.png') 14 stretch;background:white url('/interface/dots.png') repeat;background-clip:padding-box
+}
+#pokenav .pn-profile{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;min-height:0}
+#pokenav .pn-profile img{width:min(100%,160px);min-height:0;object-fit:contain}
+#pokenav .pn-actions{display:grid;gap:10px;width:90%}
+#pokenav .pn-actions button{font:26px/1 var(--small);padding:0 2px;background:#ffefa4;border:2px solid #6a737b;min-height:40px}
+#pokenav .pn-actions button:enabled:hover{background:#fff5cb}
+#pokenav .pn-party{display:grid;container-type:size;justify-items:center;align-content:start;gap:6px;overflow:auto;min-height:0}
+/* Six 60px party slots plus five gaps. Keep the dialog steady when changing contacts. */
+@media(min-width:681px){
+ #pokenav .pn-page:has(.pn-calls){height:min(524px,var(--directory-height) - 8px)}
+}
+#pokenav .pn-page:has(.pn-calls) output{border-image:var(--mc-frame) 8 stretch;background:white;background-clip:padding-box;margin:0 6px 6px}
+#pokenav .pn-party button{width:min(360px,100%,max(260px,100cqh - 30px));aspect-ratio:6;background-size:100% 100%;border:0;box-shadow:none;font:28px/1 var(--small);color:white;font-palette:--dark;padding:0 5% 0 0;gap:2px}
+#pokenav .pn-party button:hover,#pokenav .pn-party button:focus-visible{outline:3px solid #ffca42;outline-offset:-3px}
+#pokenav .pn-party button span{margin-left:auto}
+#pokenav .pn-party img{width:21%;max-height:100%;object-fit:contain}
+#pokenav .pn-empty{display:none}
+#pokenav .pn-page output{flex:none;display:grid;place-items:center;white-space:pre-line;text-align:center;min-height:90px;padding:8px;font:28px/1.1 var(--small);border:8px solid transparent;border-image:url('/interface/dialog.png') 8 fill stretch}
+#pokenav .pn-ribbons{flex:1;min-height:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(4,1fr);place-items:center;container-type:size}
+#pokenav .pn-ribbons button{position:relative;width:min(12cqw,24cqh,94px);aspect-ratio:1;border:0;background:none;box-shadow:none;padding:0}
+#pokenav .pn-ribbons img{width:84%}
+#pokenav .pn-ribbons [aria-pressed=true]::after{content:'';position:absolute;inset:0;background:#d74329;mask:url('/interface/large-cursor.png') center 7.7%/158% 474% no-repeat}
+@media(max-width:680px),(max-height:600px){
+ #pokenav .pn-page{gap:4px;padding:0 4px 4px;font-size:22px}
+ #pokenav .pn-bar{height:46px;gap:4px;font-size:26px}
+ #pokenav .mc-title{width:118px;height:36px;background-size:auto 36px}
+ #pokenav .mc-groups{gap:2px}
+ #pokenav .mc-groups button{height:34px;font-size:22px;flex:auto;border-width:5px}
+ #pokenav .pn-page output{min-height:60px;font-size:22px;padding:2px}
+ #pokenav .pn-profile{gap:4px;padding:0 4px}
+ #pokenav .pn-profile img{width:64px}
+ #pokenav .mc-location{font-size:22px}
+ #pokenav .pn-actions{gap:2px}
+ #pokenav .pn-actions button{min-height:34px;font-size:22px;padding:0}
+ #pokenav .pn-party button{width:min(252px,100%,max(182px,100cqh - 10px));font-size:22px}
+ #pokenav .pn-party{gap:2px}
+}
+@media(max-width:680px){
+ #pokenav .pn-calls{grid-template-columns:32% minmax(0,1fr);grid-template-rows:minmax(0,1fr) min(43dvh,282px);gap:10px 0;padding:6px 4px 6px 0}
+ #pokenav .pn-profile img{width:min(100%,112px)}
+ #pokenav .pn-actions{width:100%;gap:6px}
+ #pokenav .pn-bar:has(.mc-title)>button[aria-label=Back]{font-size:0;gap:0;padding:0 3px}
+ #pokenav .mc-title{width:106px;flex:none}
+ #pokenav .mc-location{white-space:normal;line-height:20px;max-height:40px}
+ #pokenav .pn-leaders button[aria-pressed=true]{background-size:12px 24px}
+ #pokenav .pn-leaders{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start}
+ #pokenav .pn-leaders button{font:22px/1 var(--small);height:38px;gap:3px;padding-left:13px}
+ #pokenav .pn-leaders img{height:22px}
+ #pokenav .pn-leaders span{min-width:22px}
+ #pokenav .pn-ribbons{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(8,1fr)}
+ #pokenav .pn-ribbons button{width:min(24cqw,12cqh,76px)}
+}
+@media(max-width:360px){
+ #pokenav .mc-title{width:84px;background-size:auto 30px}
+}
+@media(max-width:680px) and (max-height:500px) and (min-width:510px){
+ #pokenav .pn-calls{grid-template-columns:33% 21% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #pokenav .pn-leaders{grid-column:auto;display:block}
+ #pokenav .pn-profile img{width:72px}
+ #pokenav .pn-actions button{min-height:28px}
+}
+@media(max-width:509px),(max-width:680px) and (min-height:501px){
+ #pokenav .pn-page:has(output:not([hidden])) .pn-calls{grid-template-rows:minmax(58px,1fr) minmax(0,30dvh)}
+}
+
+/* Keep whole trainer rows visible, like the Berry Dex inventory. */
+@supports (height:round(down,100cqh,1px)){
+ #pokenav .pn-leaders button{height:calc(100cqh / max(1, round(down, 100cqh / 40px, 1)))}
+ @media(max-width:680px){
+  #pokenav .pn-leaders button{height:calc(100cqh / max(1, round(down, 100cqh / 32px, 1)))}
+ }
+}
+
+#pokenav .tc-stage{flex:1;min-height:0;display:grid;place-items:center;grid-template:100% / 100%;contain:size;overflow:hidden}
+#pokenav .tc-stage:not(:has(.tc-form)){background-size:8px calc(160px * var(--card-scale,1));background-position:center}
+#pokenav .tc-actions{display:flex;gap:8px;flex:none}
+#pokenav .tc-actions button{flex:1;font:26px/1 var(--small);min-height:44px;gap:6px;padding:0 3px}
+#pokenav .tc-actions img,#pokenav .tc .pn-bar>button img{height:16px;width:auto}
+#pokenav .tc-actions button:enabled:hover{border-image-source:url('/interface/gold.png')}
+#pokenav .tc-face:has(.tc-form){width:100%;height:100%;overflow:auto;overscroll-behavior:contain;display:grid;place-items:safe center;padding:12px}
+#pokenav .tc-form{display:grid;gap:8px;width:min(100%,580px);padding:16px;border:12px solid transparent;border-image:url('/berries/inventory.png') 10 fill stretch}
+#pokenav .tc-form label{display:flex;align-items:center;justify-content:space-between;font:26px/1 var(--small);gap:4px}
+#pokenav .tc-form :is(input,select){width:49%;min-width:0;font:26px/1 var(--small);padding:0 6px;border:6px solid transparent;border-image:url('/interface/dialog.png') 8 fill stretch;background:white}
+#pokenav .tc-badge:focus-visible,#pokenav .tc-slots button:focus-visible{outline:1px solid #ca3821}
+@media(max-width:680px),(max-height:600px){
+ #pokenav .tc-actions{gap:4px}
+ #pokenav .tc-actions button{font-size:22px;gap:3px;min-height:38px;border-width:6px}
+ #pokenav .tc-form{padding:4px;gap:6px}
+ #pokenav .tc-form label,#pokenav .tc-form :is(input,select){font-size:22px}
+ #pokenav .tc-face:has(.tc-form){padding:4px}
+}
+@media(max-width:680px){
+ #pokenav .tc:not(:has(.tc-form)){height:min(96dvh - 8px,66vw + 118px)}
+ #pokenav .tc:has(.tc-form){height:min(96dvh - 8px,540px)}
+}
+@media(max-width:460px){
+ #pokenav .tc-actions button:is([data-key=start],[data-key=select]) img{display:none}
+}
+@media(max-width:360px){
+ #pokenav .tc .pn-bar{font-size:22px;gap:1px}
+}
+/* Two lines in Emerald's Match Call message window. */
+#pokenav .pn-page .mc-dialogue{display:flex;flex-direction:column;justify-content:center;position:relative;cursor:pointer;text-align:left;align-items:stretch;font:30px/1 var(--font);padding:4px 28px 4px 68px;min-height:92px;white-space:pre-wrap;overflow:hidden}
+#pokenav .mc-dialogue .nav-device{position:absolute;left:8px;top:50%;transform:translateY(-50%)}
+#pokenav .mc-dialogue small{font:20px/1 var(--small);color:#516075}
+#pokenav .mc-announce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#pokenav .mc-wait::after{content:'';position:absolute;bottom:2px;right:2px;width:16px;height:32px;background:var(--call-arrow) top left/16px 96px no-repeat}
+@media(prefers-reduced-motion:no-preference){
+ #pokenav .mc-wait::after{animation:call-prompt .60274s steps(1) infinite}
+ @keyframes call-prompt{25%,75%{background-position-y:-2px}50%{background-position-y:-4px}}
+}
+@media(max-width:680px),(max-height:600px){
+ #pokenav .pn-page .mc-dialogue{font-size:clamp(17px,5.3vw,24px);min-height:72px;padding:3px 16px 3px 34px}
+ #pokenav .mc-dialogue .nav-device{zoom:.5}
+ #pokenav .pn-profile:has(.pn-actions button:nth-child(2):not([hidden])){gap:4px}
+}

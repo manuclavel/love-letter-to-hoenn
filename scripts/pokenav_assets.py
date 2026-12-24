@@ -1,0 +1,259 @@
+"""Compile PokéNav assets from a supplied Emerald checkout, after emerald_ui.py."""
+import base64, io, json, re, struct, sys
+from pathlib import Path
+from PIL import Image
+from cache import cache
+
+root = Path(sys.argv[1])
+nav = root/'graphics/pokenav'
+
+def png(im):
+    stream = io.BytesIO()
+    im.save(stream, 'PNG')
+    return 'data:image/png;base64,' + base64.b64encode(stream.getvalue()).decode()
+
+def sprite(name, pal=None, bank=0):
+    im = Image.open(nav/(name+'.png'))
+    if pal:
+        lines = (nav/(pal+'.pal')).read_text().splitlines()[3+16*bank:19+16*bank]
+        im.putpalette([int(c) for line in lines for c in line.split()])
+    im.info['transparency'] = 0
+    return im.convert('RGBA')
+
+def layer(name, table=None, offset=0):
+    sheet = sprite(name)
+    data = (nav/((table or name)+'.bin')).read_bytes()
+    out = Image.new('RGBA',(240,160))
+    for n,(v,) in enumerate(struct.iter_unpack('<H',data)):
+        y,x = divmod((v & 1023)-offset,sheet.width//8)
+        tile = sheet.crop((8*x,8*y,8*x+8,8*y+8))
+        if v & 1024: tile = tile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        if v & 2048: tile = tile.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        out.paste(tile,(n%32*8,n//32*8))
+    return out
+
+def strip(im,h):
+    out = Image.new('RGBA',(im.width*(im.height//h),h))
+    for i in range(im.height//h):
+        out.paste(im.crop((0,i*h,im.width,i*h+h)),(i*im.width,0))
+    return out
+
+bg = layer('bg_dots')
+bg.alpha_composite(layer('device_outline','device_outline_map'))
+bg.alpha_composite(layer('message'))
+header = layer('header')
+header.paste(header.crop((192,0,200,32)).resize((240,32)),(0,0))
+bg.alpha_composite(header)
+bg.alpha_composite(strip(sprite('left_headers/main_menu','left_headers/palette'),32),(0,0))
+buttons = [strip(sprite('options/'+name,'options/options',bank),16)
+           for name,bank in zip(['hoenn_map','condition','match_call','ribbons','switch_off'],[0,1,4,2,3])]
+music = buttons[0].copy()
+music.paste(music.crop((92,0,93,16)).resize((74,16)),(15,0))
+buttons.insert(4,music)
+layout = (root/'src/data/region_map/region_map_layout.h').read_text()
+grid = [re.findall(r'MAPSEC_(\w+)',line) for line in layout.splitlines() if 'MAPSEC_' in line]
+parties = (root/'src/data/trainer_parties.h').read_text()
+leaders = []
+for name,city in zip('Roxanne Brawly Wattson Flannery Norman Winona TateAndLiza Juan'.split(),
+                     'Rustboro Dewford Mauville Lavaridge Petalburg Fortree Mossdeep Sootopolis'.split()):
+    party = parties.split('sParty_'+name+'1[]')[1].split('};')[0]
+    team = [mon.title()+' Lv.'+lvl for lvl,mon in re.findall(r'\.lvl = (\d+),\s*\.species = SPECIES_(\w+)',party)]
+    pic = sprite('../trainers/front_pics/leader_'+name.replace('And','_and_').lower())
+    leaders.append(dict(name=name.replace('And',' & '),city=city,team=team,pic=png(pic)))
+
+source = (root/'src/pokenav_ribbons_summary.c').read_text()
+gfx = re.findall(r'^    RIBBONGFX_(\w+),',source,re.M)
+desc = (root/'src/data/text/ribbon_descriptions.h').read_text()
+labels = {k.replace('_',''):v for k,v in re.findall(r'gRibbonDescriptionPart(\w+)\[\] = _\("([^"]*)"',desc)}
+ribbons = []
+for key,icon,pal in re.findall(r'\[(\w+_RIBBON\w*)\]\s*=\s*\{ RIBBONGFX_(\w+),\s*TO_PAL_OFFSET\(PALTAG_RIBBON_ICONS_(\d)',source):
+    top = gfx.index(icon)*32
+    image = sprite('ribbons/icons_big','ribbons/icons'+pal).crop((0,top,32,top+32))
+    kind,rank = key.title().split('_Ribbon')
+    text = (labels.get('1'+kind+'Contest','')+' '+labels.get('2'+rank[1:]+'Rank','') if rank
+            else labels.get('1'+kind,'')+' '+labels.get('2'+kind,''))
+    ribbons.append(dict(name=kind+' Ribbon'+rank.replace('_',' '),text=text.strip(),pic=png(image)))
+assert all(r['text'] for r in ribbons[:25])
+assert len(ribbons)==32 and all(l['team'] for l in leaders)
+result = dict(bg=png(bg),buttons=list(map(png,buttons)),grid=grid,leaders=leaders,ribbons=ribbons)
+# Emerald's 30x20 trainer card tilemaps use 4-bit pixels and three palette banks.
+card = root/'graphics/trainer_card'
+tiles = Image.open(card/'tiles.png').point(lambda i:i & 15)
+def colors(name):
+    return [int(c) for line in (card/(name+'.pal')).read_text().splitlines()[3:] for c in line.split()]
+
+def card_face(name, palette):
+    face = Image.new('RGBA',(240,160))
+    sheet = tiles.copy()
+    for layer_name in ('bg',name):
+        entries = struct.unpack('<600H',(card/(layer_name+'.bin')).read_bytes())
+        for n,v in enumerate(entries):
+            bank = v >> 12
+            sheet.putpalette(palette[48*bank:48*(bank+1)])
+            y,x = divmod(v & 1023,16)
+            tile = sheet.crop((8*x,8*y,8*x+8,8*y+8))
+            if v & 1024: tile = tile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            if v & 2048: tile = tile.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+            tile.info['transparency'] = 0
+            face.alpha_composite(tile.convert('RGBA'),(n%30*8,n//30*8))
+    return png(face)
+
+cards = {}
+for color in ('green','bronze','copper','silver','gold'):
+    pal = colors(color)
+    female = pal[:48]+colors('female_bg')[:48]+pal[96:]
+    cards[color] = [card_face('front',pal),card_face('front',female),card_face('back',pal),card_face('back',female)]
+star = tiles.crop((120,64,128,72))
+star.putpalette(colors('star'))
+star.info['transparency'] = 0
+result['card'] = dict(faces=cards,star=png(star.convert('RGBA')),badges=png(sprite('../trainer_card/badges')),
+                      portraits=[png(sprite('../trainers/front_pics/'+name)) for name in ('brendan','may')])
+info = (root/'src/data/object_events/object_event_graphics_info.h').read_text()
+for leader in leaders:
+    leader['walkers'] = []
+    for person in leader['name'].split(' & '):
+        block = info.split('gObjectEventGraphicsInfo_'+person+' =')[1].split('};')[0]
+        palette = re.search(r'OBJ_EVENT_PAL_TAG_(NPC_\d+)',block)[1].lower()
+        walker = sprite('../object_events/pics/people/gym_leaders/'+person.lower(),
+                        '../object_events/palettes/'+palette).crop((0,0,16,32))
+        leader['walkers'].append(png(walker.crop(walker.getbbox())))
+# Match Call uses the rematch table plus the story-only headers.
+objects=json.loads((cache/'sprites/objects.json').read_text())
+def norm(s):
+    return re.sub('[^a-z0-9]','',s.lower().replace('&','and'))
+maps={norm(k):k for k in objects}
+trainers=(root/'src/data/trainers.h').read_text()
+rows=re.findall(r'\[REMATCH_(\w+)\] = REMATCH\((TRAINER_\w+),.*?, MAP_(\w+)\)',(root/'src/battle_setup.c').read_text())
+profiles=(root/'src/data/text/match_call_messages.h').read_text()
+flavors=dict(re.findall(r'\[REMATCH_(\w+)\] = MCFLAVOR\((\w+)\)',profiles))
+profiles=profiles.replace('{POKEBLOCK}','POKéBLOCK')
+lines=dict(re.findall(r'gText_MatchCall(\w+)\[\] = _\("([^"]*)"',profiles))
+def small(im):
+    im=im.convert('RGBA').crop((0,0,16,32))
+    return png(im.crop(im.getbbox()))
+def cached(asset):
+    return small(Image.open(cache/'sprites'/asset))
+def battle(t):
+    block=trainers.split('['+t+'] =')[1].split('},\n\n')[0]
+    name=re.search(r'trainerName = _\("(.+?)"',block)[1].title()
+    pic=re.search(r'trainerPic = TRAINER_PIC_(\w+)',block)[1].lower()
+    party=parties.split(re.search(r'\.party = \w+\((sParty_\w+)',block)[1]+'[]')[1].split('};')[0]
+    team=[mon.title()+' Lv.'+lvl for lvl,mon in re.findall(r'\.lvl = (\d+),\s*\.species = SPECIES_(\w+)',party)]
+    assert 1<=len(team)<=6,t
+    return dict(name=name,pic=png(sprite('../trainers/front_pics/'+pic)),team=team)
+contacts=[]
+for key,t,m in rows:
+    if key in ['ROXANNE','BRAWLY','WATTSON','FLANNERY','NORMAN','WINONA','TATE_AND_LIZA','JUAN']:continue
+    entry=battle(t)
+    name=entry['name']
+    loc=maps.get(norm(m),{'MT_CHIMNEY':'MtChimney-Peak','MT_PYRE_6F':'MtPyre-Peak(1)','MT_PYRE_3F':'MtPyre-Peak(1)'}.get(m))
+    assert loc,m
+    walkers=[]
+    if key in ('SIDNEY','PHOEBE','GLACIA','DRAKE','WALLACE'):
+        block=info.split('gObjectEventGraphicsInfo_'+name+' =')[1].split('};')[0]
+        pal=re.search(r'OBJ_EVENT_PAL_TAG_(NPC_\d+)',block)[1].lower()
+        walkers=[small(sprite('../object_events/pics/people/'+('' if key=='WALLACE' else 'elite_four/')+key.lower(),'../object_events/palettes/'+pal))]
+    else:
+        for person in name.split(' & '):
+            asset={'Wally':'people-wally.png','Valerie':'people-hex_maniac.png','Gabrielle':'people-woman_2.png','Shelby':'people-expert_f.png'}.get(person)
+            if not asset:
+                asset=next((a['asset'] for a in objects[loc] if norm(a['title'].split(' (')[0]).endswith(norm(person))),None)
+            assert asset,(name,loc)
+            walkers.append(cached(asset))
+        prefix=flavors[key]+'_'
+        entry['speech']=[lines[prefix+'Intro1']+' '+lines[prefix+'Intro2'],lines[prefix+'Strategy'],lines[prefix+'Pokemon']]
+        entry['profile']=True
+        if key=='WALLY_VR':
+            entry.pop('speech')
+            entry['profile']=False
+    contacts.append(dict(entry,walkers=walkers,location=loc))
+for name,asset,location in [
+ ('Mr. Stone','gentleman','RustboroCity'),('Prof. Birch','prof_birch','LittlerootTown'),
+ ('Mom','mom','LittlerootTown'),('Scott','scott','BattleFrontier'),('Steven','steven','MossdeepCity'),
+ ('Brendan','brendan','LilycoveCity'),('May','may','LilycoveCity')]:
+    if asset in ('brendan','may'):
+        walker=small(sprite('../object_events/pics/people/'+asset+'/walking','../object_events/palettes/'+asset))
+        entry=battle('TRAINER_'+asset.upper()+'_LILYCOVE_MUDKIP')
+    else:
+        walker=cached('people-'+asset+'.png')
+        entry=battle('TRAINER_STEVEN') if name=='Steven' else dict(pic=walker,team=[])
+    entry.update(name=name,walkers=[walker],location=location)
+    contacts.append(entry)
+result['contacts']=contacts
+frame=Image.new('RGBA',(24,24))
+window=sprite('match_call/window')
+for i,pos in enumerate((0,1,2,3,5,6,7,8)):
+    frame.paste(window.crop((i*8,0,i*8+8,8)),(pos%3*8,pos//3*8))
+ui=layer('match_call/ui',offset=128)
+result['match']=dict(ui=png(ui.crop((0,144,8,160))),panel=png(ui.crop((0,64,96,144))),frame=png(frame),cursor=png(sprite('match_call/options_cursor')),
+                    header=png(strip(sprite('left_headers/match_call','left_headers/palette'),32)))
+# Join by source map and actor label. Tile coordinates distinguish repeated NPCs.
+from npc_names import NpcNames
+names=NpcNames(root)
+guests={}
+portrait_cache={}
+for file,events in objects.items():
+    source={'MtChimney-Peak':'MtChimney'}.get(file,file)
+    path=root/'data/maps'/source/'map.json'
+    if not path.exists(): continue
+    scripts=names.battles(source)
+    for event in json.loads(path.read_text())['object_events']:
+        script=event['script']
+        if script=='Route111_EventScript_Victor':script='Route111_EventScript_BattleWinstrates'
+        key=scripts.get(script)
+        if not key or key not in names.trainers: continue
+        try: title=names.label(source,event)
+        except ValueError: continue
+        candidates=[o for o in events if o['kind']=='people' and o['title']==title]
+        if len(candidates)>1:
+            candidates=[o for o in candidates if (o['x'],o['y'])==(event['x'],event['y'])]
+        if len(candidates)!=1: continue
+        o=candidates[0]
+        if not o.get('intro'): continue
+        entry=battle(key)
+        portrait_cache.setdefault(entry['pic'],str(len(portrait_cache)))
+        entry['portrait']=portrait_cache[entry.pop('pic')]
+        entry.update(location=file,walkers=[cached(o['asset'])],speech=o['intro'],guest=True)
+        guests[f"{file}:{o['x']}:{o['y']}"]=entry
+for o in objects['PetalburgWoods']:
+    if o['title']=='Team Aqua Grunt' and o.get('intro'):
+        entry=battle('TRAINER_GRUNT_PETALBURG_WOODS')
+        portrait_cache.setdefault(entry['pic'],str(len(portrait_cache)))
+        entry.update(name=o['title'],portrait=portrait_cache[entry.pop('pic')],location='PetalburgWoods',
+                     walkers=[cached(o['asset'])],speech=o['intro'],guest=True)
+        guests[f"PetalburgWoods:{o['x']}:{o['y']}"]=entry
+result['guests']=guests
+result['portraits']=list(portrait_cache)
+# Party menu windows use byte tile indices and the ordinary slot palette.
+party_dir = root/'graphics/party_menu'
+sheet = Image.open(party_dir/'bg.png')
+party_palette = sheet.getpalette()
+def party_slot(empty):
+    indices = (party_dir/('slot_wide_empty.bin' if empty else 'slot_wide_no_hp.bin')).read_bytes()
+    out = Image.new('RGBA',(144,24))
+    palette = party_palette[144:192]
+    if empty:
+        for i in (1,11,12):
+            palette[i*3:i*3+3] = party_palette[48+i*3:51+i*3]
+    for n,index in enumerate(indices):
+        y,x = divmod(index,8)
+        tile = sheet.crop((8*x,8*y,8*x+8,8*y+8)).point(lambda c:c&15)
+        tile.putpalette(palette)
+        tile.info['transparency']=0
+        out.alpha_composite(tile.convert('RGBA'),(8*(n%18),8*(n//18)))
+    return png(out)
+
+banks = dict(re.findall(r'\[SPECIES_(\w+)\]\s*=\s*(\d+),',(root/'src/pokemon_icon.c').read_text()))
+icons = {}
+for trainer in leaders+contacts+list(guests.values()):
+    for member in trainer['team']:
+        species = member.split(' Lv.')[0]
+        bank = banks[species.upper()]
+        icons[species] = png(sprite('../pokemon/'+species.lower()+'/icon','../pokemon/icon_palettes/icon_palette_'+bank).crop((0,0,32,32)))
+result['party'] = dict(icons=icons,slot=party_slot(False),empty=party_slot(True))
+from match_calls import build as build_calls
+build_calls(root,result)
+(cache/'interface/pokenav.json').write_text(json.dumps(result,ensure_ascii=False))
+
+thumbnail = Image.open(io.BytesIO(base64.b64decode(cards['green'][0].split(',')[1])))
+thumbnail.resize((32,22),Image.Resampling.NEAREST).save(cache/'interface/card-icon.png')

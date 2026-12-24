@@ -1,0 +1,30 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+ const p=await b.newPage({viewport:{width:1100,height:800}})
+ p.setDefaultTimeout(5000)
+ await p.goto(process.argv[2]||'http://127.0.0.1:8767/',{waitUntil:'domcontentloaded'})
+ await p.click('#open-nav')
+ const d=p.locator('#pokenav')
+ const click=name=>d.getByRole('button',{name,exact:true}).click()
+
+ await p.click('#open-match')
+ await click('Rose')
+ await click('Visit')
+ await p.waitForTimeout(900)
+ const tip=p.locator('#tooltip')
+ assert.equal(await tip.innerText(),'Aroma Lady Rose')
+ const r=await tip.boundingBox()
+ await p.mouse.move(r.x+r.width/2,r.y+r.height+55)
+ assert.equal(await tip.innerText(),'Aroma Lady Rose')
+ await p.mouse.down();await p.mouse.up()
+
+ await d.locator('.pn-leaders').waitFor()
+ assert.equal(await d.locator('.pn-leaders [aria-pressed=true]').innerText(),'Rose')
+ await d.locator('.pn-party button').first().click()
+ await p.waitForURL(/pokedex\/315\/info/)
+ console.log('Rose round trip passed')
+ }finally{await b.close()}
+})()
