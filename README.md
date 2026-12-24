@@ -1,12 +1,12 @@
 # Love Letter to Hoenn
 
-An interactive map of Hoenn that plays the music from Pokémon Ruby, Sapphire and Emerald as you explore. I built it around a question I had about the games I grew up playing. How many different places in Hoenn share the same music?
+An interactive map of Hoenn with music from Pokémon Ruby, Sapphire and Emerald.
 
-[**Explore Hoenn**](https://lovelettertohoenn.pages.dev/) · [Open the Music Library](https://lovelettertohoenn.pages.dev/library/)
+**[Explore the map](https://lovelettertohoenn.pages.dev/) · [Music Library](https://lovelettertohoenn.pages.dev/library/)**
 
-## Screenshots
+I grew up playing Pokémon Emerald and wanted to build something that would let me explore the region again and listen to the music associated with each location.
 
-Click a screenshot to open that location or Pokédex entry. In Sootopolis, select **Story Event** to see the scene pictured below.
+The original idea was pretty simple. Click on a town and hear its soundtrack. It got a little out of hand.
 
 | Littleroot Town | Fortree City |
 | --- | --- |
@@ -14,26 +14,28 @@ Click a screenshot to open that location or Pokédex entry. In Sootopolis, selec
 | **Sootopolis City** | **National Pokédex** |
 | [![Sootopolis lake during the Story Event](docs/screenshots/sootopolis.png)](https://lovelettertohoenn.pages.dev/#SootopolisCity) | [![National Pokédex entry for Ralts](docs/screenshots/ralts.png)](https://lovelettertohoenn.pages.dev/#pokedex/280/info) |
 
-Choose a town or route to start the music. Drag to pan, scroll or pinch to zoom, and click a building to look inside. You can also click a trainer to see their team or a wild Pokémon to open its Pokédex entry.
-
 ## How I built it
 
-**Map.** I started in Littleroot and used Emerald’s map connections to stitch together 49 maps. The game tells you where each route meets the next, but it leaves gaps between the places you can visit. I used the PokéNav as a guide to fill those gaps with forests, cliffs and coastline. Choose **Hide custom map** to compare the two versions.
+I have no formal background in software engineering. I built this project with the help of OpenAI Codex, using the [Pokémon Emerald decompilation](https://github.com/pret/pokeemerald) as the main reference for how the original game works.
 
-**Music.** The first stretch from Littleroot to Petalburg covers five locations but only needs four tracks. Routes 101 and 102 share a theme. I matched each location to a recording, then used timing data from the games to find where the music should repeat. You can hear the transition yourself with **Test loop** in the Music Library.
+The map started with Littleroot Town, Route 101, Oldale Town, Route 102 and Petalburg City. I eventually stitched together 49 maps using the game's original connection data and filled the gaps between them using Emerald's tilesets and the PokéNav as a geographic reference.
 
-**Animation.** I used Emerald’s sprite sheets and timing data to animate the water, flowers and characters. In Sootopolis, I combined several parts of the original encounter into one continuous scene so you can pan around the lake while Groudon and Kyogre clash.
+One of the more interesting challenges was getting the music to loop the way it does in the game. I used the original music sequences to calculate approximate loop points and matched them against the soundtrack recordings.
 
-## Hosting
+Since then, I've added animated NPCs, wild Pokémon, building interiors, weather effects, trainer teams, a Pokédex, a Berry Dex and a playable Pokéblock Blender.
 
-GitHub holds the source code and research. I build the site locally using a separate collection of game assets and recordings, then upload it to Cloudflare Pages with Wrangler. Pushing a commit to GitHub leaves the live site unchanged.
+## Tech
 
-[Development guide](DEVELOPMENT.md) · [Deployment instructions](DEPLOYMENT.md)
+- HTML, CSS and JavaScript
+- Canvas 2D for rendering
+- Web Audio API for playback
+- Python for asset processing and data extraction
+- Cloudflare Pages for hosting
 
-## Credits and rights
+The site is built locally and deployed through Wrangler. More details in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-Built by [Manuel Clavel](https://github.com/manuclavel). Special thanks to the pret contributors and Jaromaru for making it possible to trace how Hoenn fits together.
+## Credits
 
-Love Letter to Hoenn is an independent fan project unaffiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company. The public site serves separately cached game assets and recordings. Redistribution permissions remain unverified.
+Special thanks to the contributors to pret/pokeemerald, Jaromaru, VGMaps and everyone who has documented these games over the years.
 
-[Full credits](CREDITS.md) · [Asset inventory](ASSETS.md) · [Copyright and reuse](COPYRIGHT.md) · [Software terms](LICENSE)
+[Full credits](CREDITS.md) · [Copyright](COPYRIGHT.md)
