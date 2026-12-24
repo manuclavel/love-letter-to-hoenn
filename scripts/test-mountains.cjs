@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
  const b=await chromium.launch({channel:'chrome'})
  try{
   const p=await b.newPage({viewport:{width:1366,height:850},reducedMotion:'reduce'})
-  const url='http://127.0.0.1:8767/',errors=[]
+  const url='http://127.0.0.1:8767/?debug',errors=[]
   p.setDefaultTimeout(7500)
   p.on('pageerror',err=>errors.push(err.message))
   await p.route(url,async route=>{

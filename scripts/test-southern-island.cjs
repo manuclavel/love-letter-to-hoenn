@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
  const b=await chromium.launch({channel:'chrome'})
  try{
   const p=await b.newPage({viewport:{width:1250,height:890},reducedMotion:'reduce'})
-  const url='http://127.0.0.1:8767/',errors=[]
+  const url='http://127.0.0.1:8767/?debug',errors=[]
   p.setDefaultTimeout(9000)
   p.on('pageerror',err=>errors.push(err.message))
   await p.route(url,async route=>{
@@ -110,6 +110,8 @@ const assert=require('node:assert/strict')
    await p.waitForFunction(file=>probe.state()[0]===file&&probe.state()[2],file)
    assert.equal(await label(),text)
   }
+  // Check phone framing with the public viewport, without the debug toolbar.
+  await p.evaluate(()=>document.querySelector('.tools').hidden=true)
   for(const [width,height] of [[390,844],[740,360]]){
    await p.setViewportSize({width,height})
    // The map's ResizeObserver fits the region on the next layout pass.

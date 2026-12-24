@@ -16,13 +16,12 @@ const expected=require('../data/wildlife.json')
      // Use the real sprite anchors at native scale, including crop offsets.
      const rows=[]
      filled=fill;detail=extra;moving=false;z=1;x=512;y=1024;W=16384;H=10240
-     el('objects').value='all'
      window.inspectAnchor=(a,o,l,t)=>rows.push({a,o,l,t})
      drawObjects()
      delete window.inspectAnchor
      return rows
     }}`
-   const body=(await res.text()).replace('visible.push({l,t,w,h,title:o.title,',
+   const body=(await res.text()).replace('visible.push({object:o,l,t,w,h,item:o.item,title:o.title,',
     'window.inspectAnchor?.(a,o,l+w/2-8-x,t+h-16-y+(detail===a?16*roomTop(a):0));$&').replace('</script>',hook+'</script>')
    await r.fulfill({response:res,body})
   })

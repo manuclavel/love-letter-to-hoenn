@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
  const b=await chromium.launch({channel:'chrome'})
  try{
   const p=await b.newPage({viewport:{width:1366,height:850},reducedMotion:'reduce'})
-  const url='http://127.0.0.1:8767/',errors=[]
+  const url='http://127.0.0.1:8767/?debug',errors=[]
   p.setDefaultTimeout(7500)
   p.on('pageerror',err=>errors.push(err.message))
   await p.route(url,async route=>{
@@ -109,7 +109,8 @@ const assert=require('node:assert/strict')
    await p.click('#play')
   }
   await clickAt(-7,55,['SootopolisCity','2-27',false])
-  await clickAt(53,42,['Route126','2-03',false])
+  // This deep-water tile opens the underwater map.
+  await clickAt(53,42,['Underwater_Route126','2-26',true])
   await p.selectOption('#place','city')
   await settle()
   assert.deepEqual(await state(),['SootopolisCity','2-27',false])

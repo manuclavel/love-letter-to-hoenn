@@ -10,7 +10,7 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   p.setDefaultTimeout(12000)
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   p.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
-  await p.route(origin+'/',async route=>{
+  await p.route(origin+'/?debug',async route=>{
    const res=await route.fetch()
    const hook=`window.compare={
     pilots,terrain,forest,world,frameMs,landscape,walker,visible,
@@ -20,7 +20,7 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
    }`
    await route.fulfill({response:res,body:(await res.text()).replace('</script>',hook+'</script>')})
   })
-  await p.goto(origin+'/#ForestPilot')
+  await p.goto(origin+'/?debug#ForestPilot')
   await p.waitForFunction(()=>window.compare)
   const audit=await p.evaluate(()=>{
    const {terrain,pilots,world,frameMs,landscape}=compare
@@ -100,7 +100,8 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
    return {changed,patches:patches.size,guests:pilots.actors.objects.length,reachable:occupied.size}
   })
   assert(audit.changed>0)
-  const pilot=p.locator('#pilots')
+  assert.equal(await p.locator('#pilots').count(),0)
+  const pilot=p.locator('#fill')
   const camera=()=>p.evaluate(()=>compare.camera())
   const capture=()=>p.evaluate(()=>compare.capture())
   const toggle=async expected=>{
@@ -139,16 +140,18 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
    assert.equal(await p.textContent('#dex-name'),title.toUpperCase())
    await p.keyboard.press('Escape')
    await p.waitForSelector('.pokedex',{state:'hidden'})
-   await p.waitForURL('**/#'+hash)
-   await p.click('#motion')
+   await p.waitForURL('**/*#'+hash)
+   await p.emulateMedia({reducedMotion:'no-preference'})
+   await p.waitForSelector('body:not(.still)')
    await p.keyboard.press('h')
    assert.equal(await pilot.getAttribute('aria-pressed'),'false')
    assert.equal(await guest(),undefined)
    await p.keyboard.press('h')
    assert.equal(await pilot.getAttribute('aria-pressed'),'true')
    assert(await guest())
-   assert.equal(await p.getAttribute('#motion','aria-pressed'),'true')
-   await p.click('#motion')
+   assert.equal(await p.locator('body.still').count(),0)
+   await p.emulateMedia({reducedMotion:'reduce'})
+   await p.waitForSelector('body.still')
    assert(await capture()===after,'Wrong paused image after live toggle '+key)
   }
   await p.evaluate(()=>location.hash='PetalburgWoods')
@@ -165,10 +168,12 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   await toggle(false)
   assert.equal(await trail(),0)
   await toggle(true)
+  // Returning from the standalone woods schedules the regional camera on the next frame.
+  await p.waitForFunction(()=>compare.camera()[1]<230&&compare.camera()[2]>.42)
   assert(await capture()===woodsFrame,'Woods comparison changed the restored image')
   await p.click('#fit')
   await p.click('#fill')
-  assert(await pilot.isDisabled())
+  assert(await pilot.isEnabled())
   assert.equal(await p.getAttribute('#fill','aria-pressed'),'false')
   await p.click('#fill')
   assert.equal(await pilot.getAttribute('aria-pressed'),'true')

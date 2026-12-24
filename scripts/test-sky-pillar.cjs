@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 ;(async()=>{
  const b=await chromium.launch({channel:'chrome'})
  try{
-  const url='http://127.0.0.1:8767/'
+  const url='http://127.0.0.1:8767/?debug'
   const p=await b.newPage({viewport:{width:1250,height:890},reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(7500)
@@ -71,10 +71,8 @@ const assert=require('node:assert/strict')
   await settle()
   await p.waitForFunction(()=>document.querySelector('#play').getAttribute('aria-label')==='Pause')
   await p.click('#play')
-  for(const value of ['off','ordinary','all','opening']){
-   await p.selectOption('#objects',value)
-   assert.equal((await check()).actors.length,value==='off'?0:1)
-  }
+  assert.equal((await check()).actors.length,1)
+  if(!await p.isVisible('#fill'))await p.click('#settings')
   await p.click('#fill')
   const raw=await check()
   assert.equal(raw.actors.length,0)
@@ -88,7 +86,7 @@ const assert=require('node:assert/strict')
   assert.equal(await p.textContent('#dex-name'),'RAYQUAZA')
   assert.equal(await p.getAttribute('#play','aria-label'),'Play')
   await p.click('#dex-close')
-  await p.waitForURL('**/#SkyPillar')
+  await p.waitForURL('**/*#SkyPillar')
   await p.mouse.click(box.x+wall[0],box.y+wall[1])
   await p.waitForFunction(()=>document.querySelector('#play').getAttribute('aria-label')==='Pause')
   await settle()
@@ -110,6 +108,6 @@ const assert=require('node:assert/strict')
   assert.equal(legacy.track,'1-46')
   assert.equal(await p.locator('#excursions button').count(),0)
   assert.deepEqual(errors,[])
-  console.log('Layer controls, Rayquaza entry, tower click, music and summit bookmark passed.')
+  console.log('Custom map toggle, Rayquaza entry, tower click, music and summit bookmark passed.')
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})

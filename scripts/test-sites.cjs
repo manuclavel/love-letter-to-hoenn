@@ -83,7 +83,9 @@ const assert=require('node:assert/strict')
    await enter(file)
    const title=legends[hash]
    if(['DesertRuins','IslandCave','AncientTomb'].includes(hash)){
-    await p.locator('#passages [data-target="Inner chamber"]').click()
+    const chamber=p.locator('#passages [data-target="Inner chamber"]')
+    await chamber.focus()
+    await chamber.click()
     assert.equal(await p.textContent('#excursions span'),'Inner chamber')
    }
    if(title){

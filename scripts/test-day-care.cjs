@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
  const b=await chromium.launch({channel:'chrome'})
  try{
   const p=await b.newPage({viewport:{width:1250,height:890},reducedMotion:'reduce'})
-  const url='http://127.0.0.1:8767/',errors=[]
+  const url='http://127.0.0.1:8767/?debug',errors=[]
   p.setDefaultTimeout(9000)
   p.on('pageerror',err=>errors.push(err.message))
   await p.route(url,async route=>{
@@ -71,9 +71,7 @@ const assert=require('node:assert/strict')
    return [[174,126],[192,145],[187,145],[187,146],[200.75,141],[200.25,137],[200.25,139]].map(([u,v])=>at(u,v+.5))
   })
   assert.deepEqual(targets,['DayCare','DayCare','DayCare','Route117','MauvilleCity','Route111','DayCare'])
-  await p.selectOption('#objects','off')
-  assert.deepEqual(await sprites(),[])
-  await p.selectOption('#objects','ordinary')
+  assert.equal(await p.locator('#objects').count(),0)
   await p.click('#fill')
   assert.deepEqual(await state(),['Route117','1-34',false])
   assert.equal(await p.evaluate(()=>dayTest.at(174,126)),undefined)

@@ -7,13 +7,14 @@ async function test(){
   const page=await browser.newPage({reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  await page.goto('http://127.0.0.1:8767/#Route125')
-  await page.waitForFunction(()=>document.querySelector('#motion').textContent==='Motion off' && document.querySelector('#track').textContent && document.querySelectorAll('.tag').length>0)
+  await page.goto('http://127.0.0.1:8767/?debug#Route125')
+  await page.waitForFunction(()=>document.body.classList.contains('still') && document.querySelector('#track').textContent && document.querySelectorAll('.tag').length>0)
   assert.equal(await page.getAttribute('#fill','aria-pressed'),'true')
   await page.click('#fill')
   assert.equal(await page.getAttribute('#fill','aria-pressed'),'false')
   await page.click('#fill')
-  await page.click('#motion')
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.waitForSelector('body:not(.still)')
   const result=await page.evaluate(async()=>{
    const {pose,walker,landscape,frameMs}=await import('/motion.js')
    const [routes,objects]=await Promise.all(['/motion.json','/objects'].map(url=>fetch(url).then(r=>r.json())))
@@ -124,8 +125,9 @@ async function test(){
   assert.equal(result.drawn,result.total)
   assert(result.changed.includes('Lavaridge_Steam'))
   for(const name of ['General_Flower','General_Water','General_SandWaterEdge'])assert(result.changed.includes(name)&&result.southwest.includes(name),name)
-  await page.click('#motion')
-  assert.equal(await page.getAttribute('#motion','aria-pressed'),'false')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.waitForSelector('body.still')
+  assert(await page.locator('body.still').count())
   console.log(result)
  }finally{await browser.close()}
 }
