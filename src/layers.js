@@ -1,4 +1,4 @@
-import {selectSound} from './emerald.js'
+import {bindKeys,selectSound} from './emerald.js'
 
 const choices=[
  ['regional','REGIONAL'],['rain','RAIN'],
@@ -62,7 +62,7 @@ export function createWeather({scene,areas,views,redraw}){
  const dismiss=e=>{if(!menu.hidden&&!panel.contains(e.target))toggle(false,false)}
  document.addEventListener('pointerdown',dismiss,true)
  document.addEventListener('focusin',dismiss)
- panel.onkeydown=e=>{
+ bindKeys(menu,e=>{
   if(menu.hidden||e.ctrlKey||e.altKey||e.metaKey)return
   const k=e.key.toLowerCase(),i=rows.indexOf(e.target)
   if(['b','escape','v'].includes(k)){if(!e.repeat)toggle(false)}
@@ -73,7 +73,7 @@ export function createWeather({scene,areas,views,redraw}){
   }else if(k==='a'){if(!e.repeat)rows[i]?.click()}
   else return
   e.preventDefault();e.stopPropagation()
- }
+ })
  sync()
  const audio=weatherAudio()
  const cache={}

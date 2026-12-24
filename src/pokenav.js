@@ -1,5 +1,5 @@
 // Shared menu pass
-import {pocketStrip,trail,menuSwipe,selectSound} from '/emerald.js'
+import {bindKeys,pocketStrip,trail,menuSwipe,selectSound} from '/emerald.js'
 const titles=['Match Call','Ribbons']
 const dialog=document.createElement('dialog')
 dialog.id='pokenav'
@@ -103,10 +103,11 @@ function showSection(i){
  else awards($('.pn-content'))
  rememberDevice()
 }
-dialog.onkeydown=e=>{
+bindKeys(dialog,e=>{
  e.stopPropagation()
- if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('.atlas-history'))return
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
  if(cardMode)return cardKeys(e)
+ if(e.target.closest('.atlas-history'))return
  const k=e.key.toLowerCase()
  if(advanceCall&&['a','b','escape'].includes(k)){
   e.preventDefault()
@@ -143,7 +144,7 @@ dialog.onkeydown=e=>{
   const actions=[$('.pn-leaders button[aria-pressed=true]'),...dialog.querySelectorAll('.pn-actions button:not(:disabled):not([hidden]),.pn-party button')]
   actions[(actions.indexOf(e.target)+step+actions.length)%actions.length].focus()
  }
-}
+})
 
 function directory(){
  const player=profile().portrait?'May':'Brendan'
@@ -322,7 +323,8 @@ function contacts(panel){
  for(const [key,value] of Object.entries(data.match))page.style.setProperty('--mc-'+key,'url('+value+')')
  $('.pn-bar').firstChild.remove()
  const title=document.createElement('span')
- title.className='mc-title'
+ title.className='app-title'
+ title.textContent='MATCH CALL'
  title.setAttribute('aria-label','Match Call')
  const count=document.createElement('span')
  count.className='mc-location'
@@ -561,10 +563,10 @@ function awards(panel){
  const page=panel.parentNode
  page.classList.add('awards-page')
  page.querySelector('output').remove()
- const title=document.createElement('img')
- title.src=art.header
- title.alt='Ribbons'
- $('.pn-bar').firstChild.replaceWith(title)
+ const plaque=document.createElement('strong')
+ plaque.className='app-title'
+ plaque.textContent=titles[section].toUpperCase()
+ $('.pn-bar').firstChild.replaceWith(plaque)
  page.style.setProperty('--aw-bg','url('+art.pattern+')')
  page.style.setProperty('--aw-summary','url('+art.summary+')')
  panel.className='award-layout'
@@ -578,7 +580,7 @@ function awards(panel){
  </div>
  <div class="award-card">
   <button class="aw-stage" aria-keyshortcuts="A" title="Press A or click the ribbon to celebrate" aria-label="Replay ribbon celebration">
-   <img class="aw-crowd" alt="" src="${art.crowd}"><img class="aw-big" alt=""><img class="aw-judge" alt="" src="${art.judge}"><img class="aw-star" alt="" src="${art.star}"><img class="aw-meter" alt="" src="${art.applause}"><span class="aw-hint"><i class="key key-a"></i> Celebrate</span><img class="aw-curtain" alt="" src="${art.curtain}">
+   <img class="aw-crowd" alt="" src="${art.crowd}"><img class="aw-big" alt=""><img class="aw-judge" alt="" src="${art.judge}"><img class="aw-star" alt="" src="${art.star}"><img class="aw-meter" alt="" src="${art.applause}"><span class="aw-hint game-action"><i class="key key-a" aria-hidden="true"></i><span>Celebrate</span></span><img class="aw-curtain" alt="" src="${art.curtain}">
   </button>
   <div class="aw-copy" aria-live="polite"></div><div class="aw-links"></div>
  </div>`
@@ -633,8 +635,8 @@ function awards(panel){
   stopAward()
   big.getAnimations().forEach(a=>a.cancel())
   const hint=$('.aw-hint')
-  const resting=hint.innerHTML
-  hint.textContent='★'
+  const label=hint.querySelector('span')
+  label.textContent='Replay'
   stage.classList.add('celebrating')
   const controller=new AbortController()
   const {signal}=controller
@@ -644,7 +646,7 @@ function awards(panel){
    signal.addEventListener('abort',()=>clearTimeout(id),{once:true})
   }
   function reset(){
-   hint.innerHTML=resting
+   label.textContent='Celebrate'
    stage.classList.remove('celebrating')
   }
   stopAward=()=>{
@@ -736,24 +738,30 @@ export async function openCard(bridge){
  await openDevice(bridge,true)
 }
 function cardBack(){
- if(cardPage==='back')drawCard(false,true)
- else if(cardPage==='wallet'||cardPage==='edit')drawCard()
+ if(cardPage==='wallet'||cardPage==='edit')drawCard()
  else dialog.close()
 }
 function cardKeys(e){
  const k=e.key.toLowerCase()
- if(k==='escape'){e.preventDefault();cardBack();return}
- if(e.target.matches('input,select'))return
+ if(k==='escape'){e.preventDefault();if(!e.repeat)cardBack();return}
+ if(e.target.matches('.tc-form input')&&k==='enter'){
+  e.preventDefault()
+  if(!e.repeat)e.target.form.requestSubmit()
+  return
+ }
+ // Leave letters available for names and arrows for native fields.
+ if(e.target.matches('.tc-form input[name=trainerName]'))return
+ if(e.target.matches('input,select')&&!['a','b','s','select'].includes(k))return
  if(k==='b'){e.preventDefault();if(!e.repeat)cardBack();return}
- if(k==='s'||k==='enter'&&e.target===dialog){
+ if(k==='m'||k==='enter'&&e.target===dialog){
   e.preventDefault()
   if(!e.repeat)$('.tc-actions [data-key=start]')?.click()
   return
  }
- if(k==='d'||k==='select'||k==='/'){e.preventDefault();if(!e.repeat)$('.tc-actions [data-key=select]')?.click();return}
+ if(k==='s'||k==='select'){e.preventDefault();if(!e.repeat)$('.tc-actions [data-key=select]')?.click();return}
  if(k==='a'){
   e.preventDefault()
-  if(!e.repeat)(e.target.matches('.tc-badge')?e.target:$('.tc-actions [data-key=a]'))?.click()
+  if(!e.repeat)$('.tc-actions [data-key=a]')?.click()
   return
  }
  if(k==='arrowleft'||k==='arrowright'){
@@ -775,7 +783,7 @@ function shell(page){
  cardFit.disconnect()
  const title=page==='wallet'?'Gym Badges':page==='edit'?'Edit Card':'Trainer Card'
  dialog.setAttribute('aria-label',title)
- dialog.innerHTML='<div class="pn-page tc"><div class="pn-bar">'+title.toUpperCase()+'</div><div class="tc-stage"><div class="tc-face"></div></div><div class="tc-actions"></div></div>'
+ dialog.innerHTML='<div class="pn-page tc"><div class="pn-bar"><strong class="app-title">'+title.toUpperCase()+'</strong></div><div class="tc-stage"><div class="tc-face"></div></div><div class="tc-actions"></div></div>'
  if(page!=='edit')cardFit.observe($('.tc-stage'))
  rememberDevice()
  return $('.tc-face')
@@ -796,7 +804,7 @@ function control(key,label,fn){
  icon.alt=''
  b.prepend(icon)
  b.dataset.key=key
- const shortcut={a:'A',b:'B',start:'S',select:'D'}[key]
+ const shortcut={a:'A',b:'B',start:'M',select:'S'}[key]
  b.setAttribute('aria-keyshortcuts',shortcut)
  b.title=label+' ('+shortcut+')'
  if(key==='a'||key==='b')b.setAttribute('aria-label',shortcut+' '+label)
@@ -863,10 +871,10 @@ function drawCard(reverse=false,flip=false){
  }
  if(flip&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
   face.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:140})
- control('a',reverse?'Exit':'Flip',reverse?()=>dialog.close():()=>drawCard(true,true)).focus()
+ control('a','Flip',()=>drawCard(!reverse,true)).focus()
  control('select','Badges',()=>wallet(slot))
  control('start','Edit',editCard)
- control('b',reverse?'Flip':'Exit',cardBack)
+ control('b','Exit',cardBack)
  if(card.temporary)line(22,144,196,'Session only','center')
 }
 function badge(i){
@@ -912,7 +920,7 @@ function editCard(){
   input.maxLength=max
   input.value=card.stats[i]
   input.autocomplete='off'
-  if(i===0)input.required=true
+  if(i===0){input.name='trainerName';input.required=true}
   else{
    input.pattern=i===4?'[0-9]{1,3}:[0-5][0-9]':i===5?'[0-9]{1,3}:[0-5][0-9]:[0-5][0-9]':i===6?'[0-9]{1,5}/[0-9]{1,5}':'[0-9]+'
    input.placeholder=({4:'0:00',5:'0:00:00',6:'0/0'})[i]||'--'
@@ -957,7 +965,10 @@ function editCard(){
  }
  for(const [i,input] of inputs.entries())input.oninvalid=()=>page(i>=5)
  control('a','Save',()=>form.requestSubmit())
- const toggle=control('select','Stats',()=>page(!statsPage))
+ const toggle=control('select','Stats',()=>{
+  page(!statsPage)
+  toggle.focus()
+ })
  control('b','Cancel',()=>drawCard())
  page(false)
  pic.focus()

@@ -8,7 +8,7 @@
 .bag-head{background:#237866;color:white;font-palette:--dark;gap:12px;padding:4px 8px;flex:none}
 .bag-head strong{font:30px/1 var(--font);margin-right:auto}
 #bag .bag-head button{border:0;background:none;color:white;font-palette:--dark;gap:6px;min-height:38px}
-#bag .bag-head button:hover,#bag .finder[aria-pressed=true]{color:#ffe66b}
+#bag .bag-head button:hover{color:#ffe66b}
 .bag-body{min-height:0;flex:1;display:grid;grid-template-columns:46% 54%;touch-action:pan-y}
 .bag-info,.bag-index{display:flex;flex-direction:column;min-height:0;min-width:0}
 .bag-info{overflow:auto;overscroll-behavior:contain;background:#fffdf0}
@@ -32,7 +32,6 @@
 #bag .bag-list button{display:flex;justify-content:flex-start;background:none;border:0;text-align:left;width:100%;height:calc(100cqh / max(1, round(down, 100cqh / 44px, 1)));min-height:40px;padding-left:22px;white-space:normal;scroll-snap-align:start}
 #bag .bag-list button:hover{background-color:#fff3a9}
 #bag .bag-list [aria-pressed=true]{background:#ffe68b url(/interface/arrow.png) 4px center/14px 16px no-repeat}
-#scene #finder-status{position:absolute;bottom:14px;left:14px;font:24px/1 var(--small);z-index:2;padding-inline:5px}
 @media(max-width:670px){
  #bag{font-size:22px;border-width:10px}
  .bag-head{gap:3px;padding:2px 3px}

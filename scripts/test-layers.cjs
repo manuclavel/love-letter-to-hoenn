@@ -51,7 +51,7 @@ async function check(){
   assert.equal(await q('#play').getAttribute('aria-label'),'Play')
   // The keyboard guide is optional on builds with the compact toolbar.
   if(await q('[data-action="weather-button"]').count()){
-   await key('/')
+   await key('s')
    await click('[data-action="weather-button"]')
    await q('#weather-menu').waitFor({state:'visible'})
    await key('Escape')

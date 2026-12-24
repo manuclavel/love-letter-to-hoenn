@@ -1,5 +1,5 @@
 // Shared menu pass
-import {placeLabel,trail,menuSwipe,selectSound} from '/emerald.js'
+import {bindKeys,placeLabel,trail,menuSwipe,selectSound} from '/emerald.js'
 
 // An overlay keeps the map camera and the active Web Audio graph alive.
 import {createMoves} from '/moves.js'
@@ -14,11 +14,11 @@ const element=(tag,cls,text)=>{
  return node
 }
 const markup=`
-<div class="dex-caption"><img src="/pokedex/title.png" alt="Pokédex"><span id="dex-count"></span></div>
+<div class="dex-caption"><strong class="dex-heading">POKéDEX</strong><span id="dex-count"></span></div>
 <div class="dex-body">
  <div class="dex-controls">
   <button id="dex-find-toggle" aria-expanded="false" aria-controls="dex-tools"><i class="key key-select"></i><span>Search</span></button>
-  <div class="guide-actions"><button id="dex-guide" aria-pressed="false">Summary</button><button id="dex-shiny" aria-pressed="false">Shiny</button></div>
+  <div class="guide-actions"><button id="dex-guide" aria-pressed="false">Summary</button></div>
   <div id="dex-tools" class="window" hidden><div class="dex-find"><input id="dex-search" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search Pokémon by name or number" placeholder="Name or number"><button id="dex-clear" aria-label="Clear search" hidden>×</button></div>
   <div class="dex-filters">
    <select id="dex-region" aria-label="Pokédex region"><option value="national">National</option><option value="hoenn">Hoenn</option></select>
@@ -47,6 +47,7 @@ const markup=`
   <section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-stats" aria-labelledby="dex-tab-stats"></section><section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-evolution" aria-labelledby="dex-tab-evolution"></section><section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-moves" aria-labelledby="dex-tab-moves"></section><section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-breeding" aria-labelledby="dex-tab-breeding"></section>
   <section id="dex-info" role="tabpanel" aria-labelledby="dex-tab-info">
    <div id="dex-front" class="dex-art" role="img"></div>
+   <div id="dex-types"></div>
    <div id="dex-number"></div><h2 id="dex-name"></h2>
    <div id="dex-category"></div>
    <div class="dex-measure dex-ht"><abbr title="Height">HT</abbr><span id="dex-height"></span></div>
@@ -70,7 +71,7 @@ const markup=`
    <div id="dex-cry-art" class="dex-art" aria-hidden="true"></div>
    <div id="dex-cry-title">CRY OF<br><span></span></div>
    <canvas width="240" height="144" aria-hidden="true"></canvas>
-   <button id="dex-listen" type="button" aria-pressed="false"></button>
+   <button id="dex-listen" class="game-action" type="button" aria-keyshortcuts="A" aria-pressed="false"><i class="key key-a" aria-hidden="true"></i>Play</button>
    <span id="dex-cry-error" role="status"></span>
   </section>
   <section id="dex-size" role="tabpanel" aria-labelledby="dex-tab-size" hidden>
@@ -79,7 +80,7 @@ const markup=`
   </section>
   <div class="dex-step">
    <button id="dex-prev" aria-label="Previous Pokémon">Prev</button>
-   <div aria-live="polite"><span id="dex-portrait" class="dex-art" aria-hidden="true"></span><strong id="dex-current"></strong><small id="dex-types"></small></div>
+   <div class="dex-entry-actions"><div aria-live="polite"><span id="dex-portrait" class="dex-art" aria-hidden="true"></span><strong id="dex-current"></strong></div><button id="dex-shiny" aria-pressed="false">Shiny</button></div>
    <button id="dex-next" aria-label="Next Pokémon">Next</button>
   </div>
  </div>
@@ -332,7 +333,7 @@ export function createPokedex(launcher,bagAccess){
    button.setAttribute('aria-selected','true')
    button.tabIndex=0
    const index=results.indexOf(mon)
-   $('list').firstElementChild.style.transform='translateY(calc(50% - '+(index+.5)+' * var(--row)))'
+   $('list').firstElementChild.style.setProperty('--slot',index+.5)
    $('prev').disabled=index<=0
    $('next').disabled=index>=results.length-1
   }
@@ -485,7 +486,7 @@ export function createPokedex(launcher,bagAccess){
    const power=move.power===0?'—':move.power===1?'Varies':move.power
    details.append(head,element('p','','Power '+power+' · Accuracy '+(move.accuracy?move.accuracy+'%':'—')+' · PP '+move.pp),element('p','',move.text))
    const inspect=element('button','mv-link','Open in Move Dex')
-   inspect.onclick=()=>moveBook(key,'',false,true)
+   inspect.onclick=()=>moveBook(key,'',true)
    details.append(inspect)
    row.append(method==='machines'?itemLink(label):element('span','',method==='level'?'Lv. '+label:label),details)
    panel.append(row)
@@ -608,7 +609,9 @@ export function createPokedex(launcher,bagAccess){
    button.children[1].textContent=pad(number(mon))
    return button
   })
-  list.firstElementChild.replaceChildren(...rows)
+  const reel=list.firstElementChild
+  reel.replaceChildren(...rows)
+  reel.style.setProperty('--count',rows.length)
   dialog.classList.toggle('no-hits',!results.length)
   dialog.querySelector('.dex-missing').hidden=!!results.length
   $('guide').disabled=$('shiny').disabled=!results.length
@@ -617,6 +620,8 @@ export function createPokedex(launcher,bagAccess){
   $('empty').hidden=!!results.length
   $('prev').disabled=$('next').disabled=results.length<2
   if(results.length)updateEntry(results.includes(preferred)?preferred:results[0])
+  // A new result set should appear immediately, even after jumping to the end.
+  for(const animation of reel.getAnimations())animation.finish()
  }
  function step(delta){
   if(!results.length)return
@@ -636,13 +641,21 @@ export function createPokedex(launcher,bagAccess){
  function bindList(){
   // Move the selection, never the dialog. Wheel and swipes act like D-pad input.
   const list=$('list')
-  let last=-Infinity,drag
+  let last=-Infinity,distance=0,drag
   list.onwheel=e=>{
-   if(e.ctrlKey||!e.deltaY)return
+   if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
    e.preventDefault()
-   if(e.timeStamp-last<85||Math.abs(e.deltaY)<(e.deltaMode?1:4))return
+   const unit=e.deltaMode===1?40:e.deltaMode===2?list.clientHeight:1
+   const delta=e.deltaY*unit
+   // Accumulate small trackpad events. Start a fresh gesture close to its first step.
+   if(e.timeStamp-last>160||distance*delta<0)distance=32*Math.sign(delta)
    last=e.timeStamp
-   step(Math.sign(e.deltaY))
+   distance+=delta
+   const rows=Math.trunc(distance/40)
+   if(rows){
+    distance-=rows*40
+    step(rows)
+   }
   }
   list.onpointerdown=e=>{
    if(!e.isPrimary)return
@@ -651,7 +664,7 @@ export function createPokedex(launcher,bagAccess){
   }
   list.onpointermove=e=>{
    if(e.pointerId!==drag?.id)return
-   const height=list.querySelector('[aria-selected=true]')?.offsetHeight
+   const height=list.querySelector('[aria-selected=true]')?.offsetHeight*0.65
    if(!height)return
    const rows=Math.trunc((drag.y-e.clientY)/height)
    if(rows){
@@ -731,28 +744,29 @@ export function createPokedex(launcher,bagAccess){
   $('prev').onclick=()=>step(-1)
   $('next').onclick=()=>step(1)
   for(const page of [...pages,...guideTabs])$('tab-'+page).onclick=()=>{selectSound('dex_page');tab=page;updatePage()}
-  dialog.onkeydown=e=>{
+  bindKeys(dialog,e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select'))return
    if(e.target.closest('#dex-places,.guide-panel')&&['ArrowUp','ArrowDown'].includes(e.key))return
    if(e.target===$('search')){
+    if(e.key==='Escape'){e.preventDefault();$('clear').click();searchPanel(false);pick(false);return}
     if(e.key==='Enter'&&results.length){searchPanel(false);pick(false);($('picker').offsetWidth?$('picker'):buttons.get(selected.id)).focus();e.preventDefault()}
     return
    }
    const key=e.key.toLowerCase()
-   if(key==='/'||key==='select')searchPanel(tools.hidden)
+   if(key==='s'||key==='select')searchPanel(tools.hidden)
    else if(key==='arrowleft'||key==='arrowright')cycle(key==='arrowright'?1:-1)
    else if(['pageup','pagedown','home','end'].includes(key)){
     step(({pageup:-7,pagedown:7,home:-results.length,end:results.length})[key])
    }else if(key==='a'&&tab==='cry'&&results.length)playCry()
    else if(key==='b')back()
    else if(key==='a'&&tab==='size'&&e.target.matches('[role=tab]'))$('trainer').click()
-   else if(key==='a'&&e.target.closest('button'))e.target.closest('button').click()
+   else if(key==='a'&&e.target.closest('button,a[href]'))e.target.closest('button,a[href]').click()
    else if(key==='a'&&tab==='size')$('trainer').click()
    else if(['arrowup','arrowdown'].includes(key)){
     step(key==='arrowup'?-1:1)
    }else return
    e.preventDefault();e.stopPropagation()
-  }
+  })
  }
  dialog.oncancel=e=>{e.preventDefault();close()}
  dialog.onclick=e=>{

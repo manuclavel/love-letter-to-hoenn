@@ -37,7 +37,7 @@ const assert=require('node:assert/strict')
    assert.ok(await names.evaluateAll(ns=>ns.every(n=>n.getBoundingClientRect().right<=document.querySelector('#dex-list').getBoundingClientRect().right+1)))
    if(width<=390)await p.click('#dex-picker')
   }
-  await key('/')
+  await key('s')
   await p.fill('#dex-search','xyzzy')
   assert.ok(await p.isVisible('#dex-empty'))
   await p.fill('#dex-search','ralts')

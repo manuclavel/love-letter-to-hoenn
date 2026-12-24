@@ -28,14 +28,13 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 .dex-caption,.dex-filters,.dex-step{display:flex;align-items:center;justify-content:space-between}
 .dex-caption{font:26px/1 var(--small);color:white;font-palette:--dark;gap:8px}
 /* The list tile is 120×8. Give its letters three whole pixels per row. */
-.dex-caption img{width:156px;min-width:0;height:30px;padding-block:3px;background:transparent;mix-blend-mode:multiply}
 #dex-count{white-space:nowrap}
 .dex-find{position:relative}
 #dex-search{width:100%;padding-right:36px}
 #dex-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;width:38px;height:36px;font:26px/1 sans-serif}
 .dex-filters{gap:6px}
 .dex-filters select{flex:1;padding-left:4px;font-size:26px}
-/* The active slot stays in the middle, as on the list underlay in Emerald.
+/* Center the selection only when there are enough rows on both sides.
    Size an odd number of full rows to fit the window, including on resize. */
 .dex-catalog{position:relative;grid-area:list;min-height:0;border:3px solid #626273;background:#eef639;container-type:size}
 #dex-list{--rows:1;--row:round(nearest,100cqh / var(--rows),1px);position:absolute;inset:0;overflow:clip;touch-action:pinch-zoom}
@@ -44,7 +43,10 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 @container (min-height:264px){#dex-list{--rows:7}}
 @container (min-height:365px){#dex-list{--rows:9}}
 @container (min-height:475px){#dex-list{--rows:11}}
-.dex-reel{display:grid;grid-auto-rows:var(--row);height:100%}
+.dex-reel{
+ display:grid;grid-auto-rows:var(--row);height:100%;
+ transform:translateY(min(0px,max(100% - var(--count,0)*var(--row),50% - var(--slot,.5)*var(--row))))
+}
 .pokedex .dex-row{
  display:grid;grid-template-columns:40px 32px auto;align-items:center;justify-content:normal;
  position:relative;width:100%;padding:0 4px 0 18px;gap:4px;border:none;text-align:left;
@@ -73,7 +75,9 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 .dex-entry [role=tabpanel]{position:relative;width:100%;aspect-ratio:240/144}
 #dex-info,#dex-size{font:6.666667cqw/1 var(--font);background:transparent url('/pokedex/info.png') center / 100% 100% no-repeat}
 #dex-info>*{position:absolute;white-space:nowrap;line-height:1}
-#dex-front{background-image:url('/pokedex/fronts.png');width:26.66667%;height:44.44444%;left:6.66667%;top:5.55556%}
+#dex-front{background-image:url('/pokedex/fronts.png');width:20%;height:33.33333%;left:10%;top:5.55556%}
+#dex-types{display:flex;align-items:center;justify-content:center;gap:.8cqw;top:39%;left:5%;width:30%;height:10%;font-size:4cqw}
+#dex-types img{width:min(12cqw,96px);height:auto;image-rendering:pixelated}
 #dex-print{background-image:url('/pokedex/footprints.png');width:6.66667%;height:11.11111%;left:83.33333%;top:33.33333%}
 #dex-number,#dex-name{top:6.25%;left:40%}
 #dex-name{left:55%}
@@ -88,9 +92,13 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 #dex-cry-art{background-image:url('/pokedex/fronts.png');width:26.66667%;height:44.44444%;left:6.66667%;top:5.55556%}
 #dex-cry-title{left:34.1667%;top:11.8056%;font:6.66667cqw/1 var(--font);white-space:nowrap}
 #dex-cry-title span{display:block;font:6.66667cqw/1 var(--narrow)}
-#dex-listen{top:38.8889%;left:36.6667%;width:20%;height:11.1111%;padding:0;border:0;background:url('/pokedex/play.png') top / 100% 200%}
-#dex-listen::after{content:'';position:absolute;inset:-8px -6px}
-#dex-listen:hover,#dex-listen[aria-pressed=true]{background-position:bottom}
+#dex-cry #dex-listen.game-action{
+ top:38.8889%;left:36.6667%;width:20%;height:11.1111%;padding:0;
+ border-width:clamp(3px,1cqw,8px);gap:.8cqw;font-size:clamp(17px,5cqw,32px)
+}
+#dex-cry #dex-listen .key{width:clamp(10px,4cqw,22px);height:auto;aspect-ratio:1}
+#dex-cry #dex-listen[aria-pressed=true]{border-image-source:url('/interface/gold.png')}
+@container (max-width:520px){#dex-cry #dex-listen.game-action::before{display:none}}
 #dex-cry-error{left:50%;top:70%;translate:-50% 0;color:white;background:#000;white-space:nowrap;font:5cqw/1 var(--small)}
 #dex-size{background-image:url('/pokedex/size.png')}
 #dex-size canvas,#dex-map canvas{display:block;width:100%;height:auto}
@@ -233,10 +241,23 @@ a.dex-place::after{content:'';position:absolute;right:0;top:6px;width:13px;heigh
 }
 
 /* Field guide. The base-stat panel uses the original 160×56 Skills tilemap. */
-body .pokedex .dex-controls .guide-actions{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+body .pokedex .dex-controls .guide-actions{display:grid}
 body .pokedex .guide-actions button{font:24px/1 var(--small);padding:0 2px;gap:3px;min-height:36px}
 body .pokedex .guide-actions #dex-guide{border-image-source:url('/interface/gold.png')}
-body .pokedex .guide-actions [aria-pressed=true]{border-image-source:url('/interface/green.png');color:white;font-palette:--dark}
+body .pokedex #dex-shiny[aria-pressed=true]{border-image-source:url('/interface/green.png');color:white;font-palette:--dark}
+.dex-entry-actions{display:flex;align-items:center;justify-content:center;gap:10px}
+.pokedex[data-tab=info] .dex-entry-actions [aria-live]{display:none}
+#dex-shiny{gap:4px;padding:0 6px;font:24px/1 var(--small);min-height:36px}
+@container(max-width:540px){
+ .dex-entry-actions #dex-current{display:none}
+ .dex-entry-actions{gap:0}
+ #dex-shiny{font-size:21px;padding-inline:3px}
+}
+@container(min-width:680px){
+ .pokedex[data-tab=area] .dex-entry-actions{display:grid;gap:4px 8px;justify-items:center;grid-template-columns:auto auto}
+ .pokedex[data-tab=area] .dex-entry-actions [aria-live]{display:contents}
+ .pokedex[data-tab=area] #dex-shiny{grid-row:2;grid-column:2;align-self:start}
+}
 #dex-shiny::before{content:'✦';font:16px/1 sans-serif;color:#d96a16}
 #dex-shiny[aria-pressed=true]::before{color:#fff182}
 .pokedex.is-shiny :is(#dex-front,#dex-portrait,#dex-cry-art,.guide-art){background:var(--dex-shiny) center/contain no-repeat!important}
@@ -280,7 +301,7 @@ body .pokedex .guide-panel .guide-mon:disabled{filter:none;color:#963922;opacity
  .guide-move summary{font-family:var(--narrow)}
 }
 @media(max-width:755px) and (min-height:550px),(max-width:479px){
- body .pokedex .dex-controls{grid-template-columns:34% 1fr}
+ body .pokedex .dex-controls{grid-template-columns:1fr 1fr}
  body .pokedex .dex-controls #dex-find-toggle .key{display:none}
  body .pokedex .guide-actions button{font-size:21px;border-width:5px}
  body .pokedex .dex-controls #dex-tools{grid-column:1/-1}

@@ -11,11 +11,10 @@ await p.route('http://127.0.0.1:8767/',async route=>{
 window.audit=async()=>{
  const bad=[]
  if(bagData.sites.length!==258)throw Error('Check pickup coverage')
- bag.toggle()
  for(const [file,x,y,id,secret] of bagData.sites){
   const area=areas.find(a=>a.file===file)
   if(!area){bad.push(['absent',file]);continue}
-  visitItem({area,x,y})
+  visitItem({area,x,y,secret,item:{id,i:bagData.items.findIndex(r=>r.id===id)}})
   if(detail?.indoor&&!detail.ready)await loadMap(detail)
   await new Promise(requestAnimationFrame)
   draw()
@@ -30,6 +29,8 @@ await p.goto('http://127.0.0.1:8767/')
 await p.waitForSelector('#startup',{state:'hidden',timeout:25000})
 const failures=await p.evaluate(()=>window.audit())
 require('node:assert/strict').deepEqual(failures,[])
+await p.keyboard.press('i')
+require('node:assert/strict').equal(await p.locator('#finder-status,.finder,[data-action=itemfinder]').count(),0)
 await p.keyboard.press('g')
 await p.waitForSelector('#bag[open]')
 for(const n of [139,12,58,57]){

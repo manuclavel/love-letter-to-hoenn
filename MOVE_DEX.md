@@ -2,9 +2,7 @@
 
 Open **Menu → Move Dex** or enter the Move Reminder’s house in Fallarbor Town. All 354 moves have native battle captures. Click a move in the list or open it from a learnset to play it automatically. Each move has a distinct opponent assigned once by a seeded shuffle. A separate shuffle distributes the 19 Emerald environments across moves without consecutive repeats in Battle list order. Replay keeps the same scene. Search and keyboard browsing stay silent until you start playback.
 
-Search by name or number with /. Up and down select moves, left and right change group, Page Up and Page Down scroll by a page, and Home and End select the first and last move. C switches between Battle and Contest. A plays or stops a battle preview. B returns to the previous view. While typing, Enter focuses the selected result.
-
-Contest uses the original category, appeal, jam and effect data. It does not simulate a Contest.
+Search by name or number with /. Up and down select moves, left and right change group, Page Up and Page Down scroll by a page, and Home and End select the first and last move. A plays or stops a battle preview. B returns to the previous view. While typing, Enter focuses the selected result.
 
 ## Source and build
 

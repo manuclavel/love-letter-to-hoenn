@@ -5,6 +5,8 @@
 @font-face{font-family:Narrow;src:url('/interface/latin_narrow.ttf') format('truetype');font-display:swap}
 @font-palette-values --dark{font-family:Emerald,Small,Narrow;base-palette:1}
 :root{
+ /* Emerald Bag pocket-bg.png, also used in the separately served music iframe. */
+ --menu-stripes:#4a83ff url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAJElEQVR4nGO8mvX/PwMewFIqiU+agYEJvzQDA0v3c0pNoL0bACsxB1U4b0CiAAAAAElFTkSuQmCC") repeat 0 0/16px 16px;
  --ink:#39414a;--shadow:#52524a;--paper:#fff6d5;--teal:#20de94;--accent:#f6c531;
  --font:Emerald,monospace;--small:Small,Emerald,monospace;--narrow:Narrow,Emerald,monospace;
  font:32px/1 var(--font);font-synthesis:none;color:var(--ink);
@@ -99,14 +101,12 @@ header.titlebar h1{margin-right:auto}
 @media(max-width:350px){
 }
 @media(max-height:520px){body header.titlebar nav.atlas-history button{height:30px}}
-#pokenav .pn-page .pn-bar,#pokenav .pn-page:has(.pn-calls) .pn-bar{padding-inline:2px}
 #berry-dex .berry-tabs{padding-inline:4px}
 #berry-dex .berry-close{margin-left:auto}
 #pokenav .pn-page{grid-template-columns:minmax(0,1fr)}
 #pokenav .pn-page .pn-bar{min-width:0}
 #pokenav .pn-bar>button,#pokenav nav.atlas-history button{flex:none}
 
-.pokedex .dex-caption img{width:120px;height:24px;padding:2px 0;flex:none}
 .pokedex .dex-caption{gap:3px}
 .pokedex #dex-count{font-size:19px}
 .pokedex .dex-caption nav.atlas-history button{width:26px;height:28px}
@@ -136,13 +136,25 @@ body :is(dialog.pokedex,dialog#berry-dex,dialog#pokenav,dialog#move-dex,dialog#m
  image-rendering:pixelated;overscroll-behavior:contain}
 body :is(#pokenav,.pokedex) .dex-caption nav.atlas-history button{width:48px;height:30px}
 body .pokedex .dex-caption nav.atlas-history button::before{width:45px;height:24px}
-body .pokedex .dex-caption:has(.atlas-history) img{flex:0 1 240px;min-width:0;max-width:100%;padding:0;height:24px;clip-path:inset(0 3%)}
 @media(max-width:600px){
  nav.atlas-history button::before{width:30px;height:16px}
 }
-body dialog.pokedex{background:var(--teal)}
+/* Paint the texture only on the outer frame. Children must not restart it. */
+body dialog:is(#berry-dex,#move-dex,#bag,#pokenav,#controls,#music-window),body.library{
+ background:var(--menu-stripes);background-clip:padding-box;image-rendering:pixelated
+}
+body #pokenav .pn-page:is(.tc,.awards-page,:has(.pn-calls)),
+body #pokenav .pn-page .pn-bar,body #pokenav .pn-page.awards-page .pn-bar{
+ background:transparent
+}
+body #pokenav .pn-page.awards-page .pn-bar{border-color:transparent}
+body #controls>p{margin-inline:8px;padding:4px 8px;background:var(--paper)}
+body #controls h2{background:var(--menu-stripes);padding-block:0}
+body #controls h2 button{border:8px solid transparent;border-image:url('/interface/panel.png') 14 fill stretch;color:var(--ink);font-palette:normal}
+body #controls h2 button:is(:hover,:focus-visible){color:#b43118;background:none}
+body #pokenav .app-bar .mc-location{background:var(--paper);color:var(--ink);font-palette:normal;padding:1px 5px}
+
 body .pokedex #dex-picker{display:none}
-body .pokedex .dex-caption img{min-height:24px}
 @media(max-width:680px) and (min-height:550px){
  body dialog.pokedex{width:min(540px,100vw - 12px);height:fit-content}
  body .pokedex .dex-body{grid-template-areas:"controls" "picker" "entry";grid-template-rows:auto auto auto;height:auto;gap:6px}
@@ -160,25 +172,25 @@ body .pokedex .dex-caption img{min-height:24px}
  body dialog.pokedex{width:min(100vw - 12px,100dvh - 66px)}
 }
 
-body .pokedex .dex-caption{justify-content:center;gap:6px;height:26px;margin-bottom:4px;padding:0}
+body dialog.pokedex{background:#237866}
+body .pokedex .dex-caption{justify-content:space-between;height:26px;margin-bottom:4px;padding:0 4px}
+body .pokedex .dex-heading{font:32px/1 var(--font);font-palette:--dark}
+body .pokedex #dex-count{display:inline;color:white;font:24px/1 var(--small);font-palette:--dark}
 body .pokedex .dex-caption button:first-child{margin-right:auto}
 body .pokedex .dex-caption button:last-child{margin-left:auto}
 body .pokedex .dex-controls{grid-template-columns:1fr}
 body dialog.pokedex{--trim:calc(2 * (var(--pad) + var(--margin) + 4px) + 30px)}
-body .pokedex .dex-caption img{width:min(240px,64%);height:24px;padding:0;object-fit:contain}
 body .pokedex .dex-controls{position:relative;z-index:3;align-self:start}
 body .pokedex #dex-tools{position:absolute;top:100%;left:0;right:0;display:grid;gap:5px;padding:8px;min-width:0}
 body .pokedex #dex-find-toggle{display:flex;align-items:center;justify-content:center;gap:8px;font:26px/1 var(--small);min-height:34px;padding:0}
 body .pokedex .dex-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 body .pokedex .dex-filters select{max-width:100%;font-size:22px;padding-right:16px}
-body .pokedex .dex-step{background:var(--teal) url('/interface/help-stripe.png') repeat-x bottom;background-size:auto 100%}
+body .pokedex .dex-step{background:transparent}
 body .pokedex .dex-step small{color:white}
-body .pokedex #dex-types img{width:var(--type-frame);height:16px;vertical-align:middle;margin-inline:2px}
 body .pokedex #dex-area{background:#a4ccff url('/interface/ocean.png') repeat}
 body .pokedex #dex-odds{background:transparent;color:var(--ink);font-palette:normal}
 body .pokedex .dex-row{font-family:var(--narrow)}
 @media(max-height:520px),(max-width:480px){
- body .pokedex #dex-types img{width:32px;height:16px}
 }
 @media(max-height:439px) and (max-width:559px){
  body .pokedex #dex-count{display:none}
@@ -194,12 +206,11 @@ body :is(.berry-map,#dex-map){outline:2px solid white;box-shadow:0 0 0 4px var(-
 body :is(.berry-map,#dex-map) a:focus-visible{outline:2px solid #fff;z-index:2}
 body #berry-dex .berry-close,body #move-dex .mv-back,body #pokenav .pn-bar>button,#music-back{display:flex;align-items:center;gap:5px;white-space:nowrap;font:25px/1 var(--small);min-height:36px}
 body #berry-dex .berry-close,body #move-dex .mv-back,body #pokenav .pn-bar>button{padding-inline:3px}
-body #pokenav .pn-bar{background-color:var(--teal)}
+
 body #music-window{padding:0;width:min(1140px,96vw);height:min(820px,96dvh);max-width:none;max-height:none;background:var(--paper);overflow:hidden}
 #music-window iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:755px) and (min-height:550px),(max-width:479px),(max-width:559px) and (min-height:440px){
  body .pokedex #dex-tools{top:auto;bottom:100%}
- body .pokedex .dex-caption img{width:min(192px,65%)}
  body .pokedex #dex-find-toggle{gap:4px;font-size:22px;padding-inline:0}
  body .pokedex #dex-find-toggle .key{flex-shrink:0}
 }
@@ -216,7 +227,15 @@ body #music-window{padding:0;width:min(1140px,96vw);height:min(820px,96dvh);max-
  @keyframes menu-in{from{opacity:0}to{opacity:1}}
 }
 
-.pocket{position:relative;width:216px;height:64px;flex:none;background:url('/berries/pocket.png') no-repeat 0 0/216px 64px;user-select:none;touch-action:pan-y;cursor:grab}
+.pocket{position:relative;width:216px;height:64px;flex:none;user-select:none;touch-action:pan-y;cursor:grab}
+/* Isolate the original label and ball from the stripe pixels on the sprite sheet. */
+.pocket::before{content:'';position:absolute;inset:16px 8px 16px 48px;background:url('/berries/pocket.png') -48px -16px/216px 64px no-repeat;clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px)}
+.pocket::after{
+ content:'';position:absolute;top:16px;left:16px;width:32px;height:32px;pointer-events:none;
+ background:url('/berries/pocket.png') -16px -16px/216px 64px no-repeat;
+ clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)
+}
+.pocket:has(i:not([hidden]))::after{display:none}
 .pocket:active{cursor:grabbing}
 body :is(#berry-dex,#bag,#move-dex,#pokenav) .pocket button{position:absolute;top:10px;width:40px;height:44px;border:0;padding:0;background:transparent;touch-action:pan-y}
 .pocket>button:first-child{left:36px}
@@ -231,8 +250,7 @@ body :is(#berry-dex,#bag,#move-dex,#pokenav) .pocket button{position:absolute;to
 body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar,body.library header.music-tabs{
  display:flex;align-items:center;justify-content:space-between;flex:none;gap:6px;
  height:64px;padding:0 10px;
- /* Exact two-colour rows of pocket-bg at 2x, also available on the separate music server. */
- background:repeating-linear-gradient(#d56aff 0 2px,#4a83ff 2px 6px,#d56aff 6px 8px);
+ background:transparent;
  font:30px/1 var(--small);font-palette:normal;color:var(--ink);image-rendering:pixelated
 }
 body .app-bar strong,body.library header.music-tabs strong{font:inherit;white-space:nowrap;margin:0}
@@ -242,10 +260,7 @@ body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar>button:last-of-type,body.l
  border:8px solid transparent;border-image:url('/interface/panel.png') 14 fill stretch;background:none;min-height:40px
 }
 body .app-bar>button:last-of-type:hover,body.library #music-back:hover{filter:brightness(1.08)}
-body #bag .app-bar .finder{font:24px/1 var(--small);font-palette:normal;color:var(--ink);margin:0}
-body #bag .app-bar .finder:is(:hover,[aria-pressed=true]){background:#ffde73}
 body #pokenav .app-bar .mc-location{min-width:0;font:22px/1 var(--small);flex:none;max-width:100%;text-align:left}
-body #pokenav .app-bar .mc-title{flex:none;height:32px;width:144px;background-size:auto 50px}
 body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar:has(.pocket){
  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)
 }
@@ -254,7 +269,6 @@ body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar:has(.pocket){
 .app-name{display:flex;align-items:center;gap:12px;min-width:0}
 #pokenav .app-name{flex-direction:column;align-items:start;gap:0}
 @media(max-width:680px){
- body #bag .app-bar .finder{font-size:0;gap:0;padding:0}
  .app-name{gap:4px}
 }
 body :is(#bag,#pokenav,#move-dex,#berry-dex) .pocket .pocket-dots{
@@ -262,28 +276,94 @@ body :is(#bag,#pokenav,#move-dex,#berry-dex) .pocket .pocket-dots{
 }
 body :is(#bag,#pokenav,#move-dex,#berry-dex) .pocket .pocket-dots button{
  position:static;min-width:24px;width:24px;height:18px;min-height:0;flex:none;font-size:0;
- background:url('/berries/pocket-empty.png') center/16px 16px no-repeat;box-shadow:none
+ background:none;box-shadow:none;display:grid;place-items:center
 }
-body :is(#bag,#pokenav,#move-dex,#berry-dex) .pocket .pocket-dots button[aria-pressed=true]{background-image:url('/berries/pocket-active.png')}
+.pocket-dots button::before{content:'';width:12px;height:8px;background:url('/berries/pocket-empty.png') center/16px 16px no-repeat;box-shadow:0 0 0 2px var(--menu-edge)}
+.pocket-dots button[aria-pressed=true]::before{background-image:url('/berries/pocket-active.png')}
 body .pocket button:hover{filter:brightness(1.2)}
 body .pocket button:focus-visible{outline:2px solid white;outline-offset:-2px}
 @media(max-width:620px),(max-height:520px){
  body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar,body.library header.music-tabs{height:48px;font-size:23px;padding:0 3px;gap:2px}
  body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar .pocket{zoom:.75}
- body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar:has(.pocket){background-size:12px 12px}
  body #pokenav .app-bar .mc-location{display:none}
- body #pokenav .app-bar .mc-title{width:100%;max-width:110px;background-size:auto 36px}
- body #bag .app-bar .finder{font-size:0;gap:0;padding:0}
  body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar>button:last-of-type,body.library header.music-tabs #music-back{font-size:21px;padding:0 2px;min-height:32px;border-width:6px}
 }
 @media(max-width:420px){
  body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar .pocket{zoom:.6875}
- body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar:has(.pocket){height:44px;background-size:11px 11px}
+ body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar:has(.pocket){height:44px}
  body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar:has(.pocket)>button:last-of-type{font-size:0;gap:0}
- body #pokenav .app-bar .mc-title{width:100%;max-width:86px;background-size:auto 28px}
 }
 @media(max-width:344px){
  body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar .pocket{zoom:.625}
- body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar:has(.pocket){height:40px;background-size:10px 10px}
+ body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar:has(.pocket){height:40px}
 }
 body #berry-dex.in-round .app-bar.berry-tabs{display:none}
+
+/* One continuous Emerald toolbar, including the title, selector and Back. */
+body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar,
+body #pokenav .pn-page .pn-bar,body.library header.music-tabs,
+body .pokedex .dex-caption,body #controls h2{
+ border-image:url('/interface/green.png') 8 fill / 6px stretch;
+ padding-inline:clamp(8px,2vw,16px)
+}
+body #pokenav .pn-page.tc .pn-bar{margin-inline:-8px}
+@media(max-width:680px),(max-height:600px){
+ body #pokenav .pn-page.tc .pn-bar{margin-inline:-4px}
+}
+body .pokedex .dex-caption{
+ margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 4px;
+ height:calc(26px + var(--pad))
+}
+body .app-title,body .app-bar strong.app-title,body.library header.music-tabs .app-title{
+ display:inline-flex;align-items:center;justify-content:center;justify-self:start;
+ width:fit-content;max-width:100%;min-width:0;padding:0;white-space:nowrap;line-height:1;font:26px/1 var(--small);
+ color:white;font-palette:--dark;image-rendering:pixelated
+}
+@media(max-width:620px),(max-height:520px){
+ body .app-title,body .app-bar strong.app-title,body.library header.music-tabs .app-title{
+  font-size:21px
+ }
+}
+@media(max-width:365px){
+ body .app-bar strong.app-title,body #pokenav .app-name .app-title{font-size:19px}
+}
+
+/* Playback and animation actions share the same frame and A prompt. */
+body :is(#move-dex,#berry-dex,#pokenav,.pokedex) .game-action,
+body .transport button#play.game-action{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ border:8px solid transparent;border-image:url('/interface/dialog.png') 8 fill stretch;
+ background:transparent;color:var(--ink);font:26px/1 var(--font);font-palette:normal;
+ white-space:nowrap;box-shadow:none;clip-path:none;image-rendering:pixelated
+}
+body :is(#move-dex,#berry-dex) button.game-action,
+body .transport button#play.game-action{position:relative;padding:0 12px}
+body .game-action .key-a{width:20px;height:20px}
+body .game-action:focus-visible{outline-offset:0}
+body button.game-action:enabled:is(:hover,:focus-visible)::before,
+.aw-stage:focus-visible .game-action::before,.aw-stage .game-action:hover::before{
+ content:'';position:absolute;left:1px;width:14px;height:16px;
+ background:url('/interface/arrow.png') center/contain no-repeat;pointer-events:none
+}
+body #berry-dex .game-action{font:24px/1 var(--small)}
+body #berry-dex .notes button.game-action{padding:0 5px;white-space:normal}
+body #pokenav .aw-stage .game-action{font:22px/1 var(--small);border-width:6px}
+body .transport button#play.game-action{border-width:6px;padding:0}
+body .transport #play.game-action .key-a{display:block;position:absolute;bottom:-6px;right:-6px;width:16px;height:16px;filter:drop-shadow(1px 1px #394858)}
+body .transport button#play.game-action:enabled::before{display:none}
+body .transport button#play.game-action:is(:hover,:focus-visible){color:#b43118}
+@media(min-width:1050px){
+ body .transport button#play.game-action{width:116px;height:44px}
+ body .transport #play.game-action svg{display:none}
+ body .transport #play.game-action #verb{display:inline}
+ body .transport #play.game-action .key-a{position:static;width:20px;height:20px;filter:none}
+ body .transport #play.game-action:enabled:is(:hover,:focus-visible)::before{display:block}
+}
+@media(max-width:700px),(max-height:520px){
+ body :is(#move-dex,#berry-dex) button.game-action{font:22px/1 var(--small);border-width:6px;gap:4px;padding-inline:8px}
+ body .game-action .key-a{width:16px;height:16px}
+}
+@media(max-width:470px),(max-height:520px){
+ body .transport button#play.game-action{border-width:4px}
+ body #berry-dex button.game-action::before{display:none}
+}

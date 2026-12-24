@@ -303,7 +303,7 @@ footer .volume{gap:6px}
 #controls-trigger,#menu-trigger{border:0;color:white;font:28px/1 var(--small);font-palette:--dark;padding:0;min-height:40px;gap:6px}
 header.titlebar .start-menu{margin-left:10px}
 header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[aria-expanded=true]){color:#fff391}
-#controls-trigger::after{content:"?";display:none}
+#controls-trigger::after{content:"S";display:none}
 #controls{margin:auto;width:min(820px,96vw);max-height:94dvh;padding:0;border:4px solid #394952;outline:2px solid #f8fff8;box-shadow:0 0 0 5px #273342;font:28px/1 var(--small);overflow:auto;overscroll-behavior:contain;color:var(--ink);image-rendering:pixelated;background:#f8fff8 url('/interface/dots.png');scroll-padding-top:68px}
 #controls::backdrop{background:#071822b8}
 #controls h2,#controls h3{margin:0;display:flex;align-items:center;gap:8px;color:white;font-palette:--dark}
@@ -396,7 +396,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
 <main>
 <header class="titlebar">
  <h1><button id="open-nav" style="font:inherit;color:inherit;display:flex;align-items:center;gap:inherit;background:none;border:none;padding:0;font-palette:--dark" title="Main menu (P)" aria-keyshortcuts="P" aria-label="Love Letter to Hoenn • Open main menu" aria-controls="atlas-menu" aria-expanded="false" disabled><span class="nav-device" aria-hidden="true"></span>Love Letter to Hoenn</button></h1>
- <button id="controls-trigger" aria-label="Keyboard controls" title="Keyboard controls (/ or ?)" aria-haspopup="dialog" aria-keyshortcuts="/ ?" disabled><i class="key key-select" aria-hidden="true"></i><span>Controls</span></button>
+ <button id="controls-trigger" aria-label="Keyboard controls" title="Keyboard controls (S)" aria-haspopup="dialog" aria-keyshortcuts="S" disabled><i class="key key-select" aria-hidden="true"></i><span>Controls</span></button>
  <div class="start-menu">
   <button id="menu-trigger" title="Start menu (M)" aria-expanded="false" aria-controls="atlas-menu" aria-keyshortcuts="M" disabled><i class="key key-start" aria-hidden="true"></i>Menu</button>
   <nav id="atlas-menu" class="panel" aria-label="Explore Hoenn" hidden>
@@ -462,7 +462,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
   <div class="music">
    <div class="transport">
     <button id="prev-theme" aria-label="Previous map theme" title="Previous map theme"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2h2v8H1zM9 2h2v8H9V9H7V8H5V7H3V5h2V4h2V3h2z"/></svg></button>
-    <button id="play" aria-keyshortcuts="A" aria-label="Play" title="Play or pause (A)"><i class="key key-a" aria-hidden="true"></i><span id="verb">Play</span><svg viewBox="0 0 12 12" aria-hidden="true"><path class="play-icon" d="M3 1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3z"/><path class="pause-icon" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
+    <button id="play" class="game-action" aria-keyshortcuts="A" aria-label="Play" title="Play or pause (A)"><i class="key key-a" aria-hidden="true"></i><span id="verb">Play</span><svg viewBox="0 0 12 12" aria-hidden="true"><path class="play-icon" d="M3 1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3z"/><path class="pause-icon" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
     <button id="next-theme" aria-label="Next map theme" title="Next map theme"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9 2h2v8H9zM1 2h2v1h2v1h2v1h2v2H7v1H5v1H3v1H1z"/></svg></button>
    </div>
    <div class="deck-screen">
@@ -500,8 +500,8 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
  </footer>
 </dialog>
 <dialog id="controls" aria-labelledby="controls-title">
- <h2><i class="nav-device" aria-hidden="true"></i><span id="controls-title">CONTROLS</span><button autofocus><i class="key key-b" aria-hidden="true"></i>Close</button></h2>
- <p>Click a map shortcut or press its key on the map.</p>
+ <h2><i class="nav-device" aria-hidden="true"></i><span class="app-title" id="controls-title">CONTROLS</span><button autofocus><i class="key key-b" aria-hidden="true"></i>Close</button></h2>
+ <p>Choose a shortcut with Tab or ↑ ↓, then press A or Enter. Press S to close.</p>
  <div class="guide-grid">
   <section><h3>HOENN MAP</h3>
    <button type="button" data-action="play"><span>Play / pause</span><span><kbd class="round key key-a">A</kbd></span></button>
@@ -513,30 +513,49 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
   </section>
   <section><h3>QUICK ACCESS</h3>
    <button type="button" data-action="menu-trigger"><span><i class="key key-start" aria-hidden="true"></i>Main menu</span><span><kbd>M</kbd><kbd>P</kbd></span></button>
-   <button type="button" data-action="close"><span><i class="key key-select" aria-hidden="true"></i>Controls</span><span><kbd>/</kbd><kbd>?</kbd></span></button>
+   <button type="button" data-action="close"><span><i class="key key-select" aria-hidden="true"></i>Controls</span><span><kbd>S</kbd></span></button>
    <button type="button" data-action="open-dex"><span>Pokédex</span><span><kbd>D</kbd></span></button>
    <button type="button" data-action="open-bag"><span>Bag</span><span><kbd>G</kbd></span></button>
-   <button type="button" data-action="itemfinder"><span>Itemfinder</span><span><kbd>I</kbd></span></button>
    <button type="button" data-action="open-card"><span>Trainer Card</span><span><kbd>T</kbd></span></button>
    <button type="button" data-action="library"><span>Music Library</span><span><kbd>Enter</kbd></span></button>
   </section>
   <section><h3>MENUS &amp; DIALOGUE</h3>
    <div><span>Move cursor</span><span><kbd class="direction">↑</kbd><kbd class="direction">↓</kbd></span></div>
-   <div><span>Choose / continue</span><span><kbd class="round key key-a">A</kbd></span></div>
+   <div><span>Choose / continue</span><span><kbd>Enter</kbd><kbd class="round key key-a">A</kbd></span></div>
    <div><span>Go back</span><span><kbd class="round key key-b">B</kbd><kbd>Esc</kbd></span></div>
+   <div><span>Focus next</span><span><kbd>Tab</kbd></span></div>
+   <div><span>History back / forward</span><span><kbd>L</kbd><kbd>R</kbd></span></div>
+   <div><span>Open passage</span><span><kbd>A</kbd><kbd>Enter</kbd></span></div>
    <div><span>Blender hit</span><span><kbd class="round key key-a">A</kbd></span></div>
   </section>
-  <section><h3>POKÉDEX &amp; BERRY DEX</h3>
+  <section><h3>DEXES &amp; BAG</h3>
    <div><span>Browse entries</span><span><kbd class="direction">↑</kbd><kbd class="direction">↓</kbd></span></div>
    <div><span>Previous tab</span><span><kbd class="direction">←</kbd></span></div>
    <div><span>Next tab</span><span><kbd class="direction">→</kbd></span></div>
-   <div><span>Search</span><span><kbd>/</kbd></span></div>
+   <div><span>Search</span><span><kbd>S</kbd></span></div>
+   <div><span>Leave search</span><span><kbd>Esc</kbd></span></div>
+   <div><span>Dex page</span><span><kbd>PgUp</kbd><kbd>PgDn</kbd></span></div>
+   <div><span>First / last in Dex</span><span><kbd>Home</kbd><kbd>End</kbd></span></div>
+  </section>
+  <section><h3>TRAINER CARD</h3>
+   <div><span>Flip / save</span><span><kbd>A</kbd></span></div>
+   <div><span>Badges / stats</span><span><kbd>S</kbd></span></div>
+   <div><span>Edit card</span><span><kbd>M</kbd></span></div>
+   <div><span>Save while typing</span><span><kbd>Enter</kbd></span></div>
+   <div><span>Cancel edit</span><span><kbd>Esc</kbd></span></div>
+  </section>
+  <section><h3>MUSIC LIBRARY</h3>
+   <div><span>Play selection</span><span><kbd>A</kbd></span></div>
+   <div><span>Previous / next track</span><span><kbd>L</kbd><kbd>R</kbd></span></div>
+   <div><span>Browse tracks</span><span><kbd>↑</kbd><kbd>↓</kbd></span></div>
+   <div><span>Search</span><span><kbd>S</kbd></span></div>
+   <div><span>Back to map</span><span><kbd>B</kbd><kbd>Esc</kbd></span></div>
   </section>
  </div>
 </dialog>
 <script type="module">
 import {trainerHill,fieldSites,caveEntrances,waterActions} from '/sites.js'
-import {placeLabel,trail,selectSound,slidePocket} from "/emerald.js"
+import {bindKeys,placeLabel,trail,selectSound,slidePocket} from "/emerald.js"
 import {createBag} from '/bag.js'
 import {createBerryDex} from "/berries.js"
 import {createPokedex,drawAreas} from "/pokedex.js"
@@ -677,18 +696,21 @@ const berryDex=createBerryDex(el('open-berries'),berryAreas,({a})=>{
  const previous=trackKey
  focusLocation(areas.indexOf(a),true)
  if(playing&&previous!==trackKey)music(true)
-},drawAreas,world.areas,trail,selectSound,slidePocket)
+},drawAreas,world.areas,trail,selectSound,slidePocket,bindKeys)
 const bagData=await (await fetch('/berries/bag.json')).json()
-const bag=createBag(bagData,areas,berryDex,visitItem,()=>draw())
+const bag=createBag(bagData,areas,berryDex,visitItem)
 el('open-bag').onclick=()=>bag.open()
 const itemSheet=new Image()
 itemSheet.src='/berries/bag-icons.png'
 await itemSheet.decode()
 
-function visitItem({area,x:col,y:row}){
+let pickupPin=null
+function visitItem({area,x:col,y:row,item,secret}){
  closeTalk()
  const previous=trackKey
  focusLocation(areas.indexOf(area),false,musicAt(area,area.x+16*col,area.y+16*row),[col,row])
+ pickupPin=secret?{area,x:col,y:row,item}:null
+ if(pickupPin)draw()
  if(!detail){
   const layer=sites.get(area)?.actor??area
   const scale=Math.max(min,Math.min(4,Math.max(1.5,Math.round(Math.min(W/320,H/240)))))
@@ -697,37 +719,33 @@ function visitItem({area,x:col,y:row}){
  if(playing&&previous!==trackKey)music(true)
 }
 
-function drawFinder(){
- if(!bag.searching)return
- let signal=''
+function drawPickupPin(){
+ if(!pickupPin)return
+ const {area,x:col,y:row,item}=pickupPin
  const cut=openSite()
- for(const {area,x:col,y:row,item} of bag.hidden){
-  let layer=area
-  if(detail){
-   if(area!==detail||cabin&&!within(cabin.boxes,col,row))continue
-   if(splitRoom()&&(row<roomTop(area)||row>=roomTop(area)+roomHeight(area)/16))continue
-  }else if(!world.areas.includes(area)){
-   if(!filled)continue
-   layer=cut?.area===area?cut.actor:withActors.find(a=>a.file===area.file)
-   if(!layer)continue
-  }
-  const u=layer.x+16*col+8,v=layer.y+16*(row-(detail?roomTop(area):0))+8
-  if(cut&&layer!==cut.actor&&cut.view.contains(u,v))continue
-  const px=x+z*u,py=y+z*v
-  if(px<0||py<0||px>W||py>H)continue
-  if(Math.abs(px-W/2)<=7.5*16*z&&Math.abs(py-H/2)<=5.5*16*z)signal||=area.file+':'+col+','+row
-  if(z<.42){
-   pen.fillStyle='#394858';pen.fillRect(Math.round(px)-4,Math.round(py)-4,8,8)
-   pen.fillStyle='#ffdb42';pen.fillRect(Math.round(px)-2,Math.round(py)-2,4,4)
-   continue
-  }
-  const size=Math.round(Math.max(20,16*z)),l=Math.round(px-size/2),t=Math.round(py-size/2)
-  pen.fillStyle='#ffdb42';pen.fillRect(l-1,t-1,size+2,size+2)
-  pen.fillStyle='#fffbd6';pen.fillRect(l,t,size,size)
-  pen.drawImage(itemSheet,item.i%20*24,Math.floor(item.i/20)*24,24,24,l,t,size,size)
-  visible.push({item:item.id,marker:true,title:'Hidden · '+item.name,l,t,w:size,h:size})
+ let layer=area
+ if(detail){
+  if(area!==detail||cabin&&!within(cabin.boxes,col,row))return
+  if(splitRoom()&&(row<roomTop(area)||row>=roomTop(area)+roomHeight(area)/16))return
+ }else if(!world.areas.includes(area)){
+  if(!filled)return
+  layer=cut?.area===area?cut.actor:withActors.find(a=>a.file===area.file)
+  if(!layer)return
  }
- bag.scan(signal)
+ const u=layer.x+16*col+8,v=layer.y+16*(row-(detail?roomTop(area):0))+8
+ if(cut&&layer!==cut.actor&&cut.view.contains(u,v))return
+ const px=x+z*u,py=y+z*v
+ if(px<0||py<0||px>W||py>H)return
+ if(z<.42){
+  pen.fillStyle='#394858';pen.fillRect(Math.round(px)-4,Math.round(py)-4,8,8)
+  pen.fillStyle='#ffdb42';pen.fillRect(Math.round(px)-2,Math.round(py)-2,4,4)
+  return
+ }
+ const size=Math.round(Math.max(20,16*z)),l=Math.round(px-size/2),t=Math.round(py-size/2)
+ pen.fillStyle='#ffdb42';pen.fillRect(l-1,t-1,size+2,size+2)
+ pen.fillStyle='#fffbd6';pen.fillRect(l,t,size,size)
+ pen.drawImage(itemSheet,item.i%20*24,Math.floor(item.i/20)*24,24,24,l,t,size,size)
+ visible.push({item:item.id,marker:true,title:'Hidden · '+item.name,l,t,w:size,h:size})
 }
 let sheetsReady=0
 await Promise.all([...sheets.values()].map(async s=>{
@@ -1330,7 +1348,7 @@ function draw(){
   pen.drawImage(hill.ride.door,x+col*16*z,y+(row-1)*16*z,16*z,32*z)
  }
  drawObjects()
- drawFinder()
+ drawPickupPin()
  drawWeather(true)
  if(seams&&!detail){
   pen.strokeStyle='#ff4933';pen.lineWidth=2
@@ -1546,6 +1564,7 @@ function approach(a,door){
  move(W/2-u*scale,H/2-v*scale,scale)
 }
 function focusLocation(i,mapped=false,key=areas[i].key,landing){
+ pickupPin=null
  trail.refreshMap()
  if(!caves.byRoom.has(areas[i]))arrival=null
  selected=i
@@ -2103,7 +2122,7 @@ guide.onclick=()=>{
  toggleMenu(false)
  for(const button of controls.querySelectorAll('[data-action]')){
   const target=el(button.dataset.action)
-  button.disabled=!!target?.disabled
+  button.disabled=!!target?.disabled||(button.dataset.action==='weather-button'&&(!target||scene.classList.contains('indoor')))
  }
  controls.showModal()
  controls.scrollTop=0
@@ -2121,16 +2140,22 @@ controls.querySelector('.guide-grid').onclick=e=>{
  const id=button.dataset.action
  controls.close()
  if(id.startsWith('Arrow'))panMap(id)
- else if(id==='itemfinder')bag.toggle()
  else if(id!=='close')el(id)?.click()
 }
-controls.onkeydown=e=>{
- if(e.ctrlKey||e.altKey||e.metaKey)return
- if(['b','a','/','?','select'].includes(e.key.toLowerCase())){
+bindKeys(controls,(e,key)=>{
+ if(['b','s','select','escape'].includes(key)){
   e.preventDefault()
-  if(!e.repeat)controls.close()
+  controls.close()
+ }else if(key==='a'){
+  e.preventDefault()
+  e.target.closest('button')?.click()
+ }else if(['arrowup','arrowdown','home','end'].includes(key)){
+  e.preventDefault()
+  const items=[...controls.querySelectorAll('button:enabled')]
+  const i=items.indexOf(e.target)
+  items[key==='home'?0:key==='end'?items.length-1:(i+(key==='arrowup'?-1:1)+items.length)%items.length].focus()
  }
-}
+})
 // Set this to Manuel's HTTPS payment page to enable Support on the public site.
 const coffeeURL='https://buymeacoffee.com/manuclavel'
 const coffee=el('coffee-note'),coffeeButton=el('open-coffee'),coffeeLink=el('coffee-link')
@@ -2143,7 +2168,7 @@ if(coffeeLink.hasAttribute('href')||(location.protocol==='http:'&&location.port=
  coffeeButton.onclick=()=>coffee.showModal()
  coffee.querySelector('button').onclick=()=>coffee.close()
  coffee.onclose=()=>toggleMenu(true)
- coffee.onkeydown=e=>{
+ bindKeys(coffee,e=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return
   const k=e.key.toLowerCase()
   if(k==='b'||k==='m'||k==='a'){
@@ -2153,7 +2178,7 @@ if(coffeeLink.hasAttribute('href')||(location.protocol==='http:'&&location.port=
     else coffee.close()
    }
   }
- }
+ })
 }else coffeeButton.remove()
 const menuItems=[...menu.children]
 let lastMenuItem=menuItems[0]
@@ -2197,9 +2222,15 @@ document.addEventListener('pointerdown',dismissMenu)
 document.addEventListener('focusin',dismissMenu)
 settings.onclick=()=>settings.setAttribute('aria-expanded',settings.getAttribute('aria-expanded')!=='true')
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tools,.picker'))closeOptions()})
-document.addEventListener('keydown',e=>{
- if(e.defaultPrevented||e.isComposing||document.querySelector('#move-dex[open]')||coffee.open||controls.open||bag.active||musicWindow.open||document.getElementById("pokenav")?.open||berryDex.active||dex.active||e.ctrlKey||e.altKey||e.metaKey)return
- if(!e.repeat&&['/','?','Select'].includes(e.key)&&!e.target.matches('input,select,textarea,[contenteditable]')){
+const quickAccess={d:'open-dex',g:'open-bag',t:'open-card'}
+bindKeys(document,(e,key)=>{
+ if(e.target.closest('input,select,textarea,[contenteditable]'))return
+ if(key==='a'&&talk.hidden&&menu.hidden&&e.target.matches('#passages button,#excursions button,#excursions a')){
+  e.preventDefault()
+  e.target.click()
+  return
+ }
+ if(['s','select'].includes(key)&&talk.hidden){
   e.preventDefault()
   return guide.click()
  }
@@ -2213,9 +2244,9 @@ document.addEventListener('keydown',e=>{
   }else if(['escape','b','m','p'].includes(key)){
    e.preventDefault()
    toggleMenu(false,true)
-  }else if(['a','d','t'].includes(key)&&!e.repeat){
+  }else if(key==='a'||Object.hasOwn(quickAccess,key)){
    e.preventDefault()
-   ;(key==='a'?document.activeElement:el(key==='d'?'open-dex':'open-card')).click()
+   ;(key==='a'?document.activeElement:el(quickAccess[key])).click()
   }
   return
  }
@@ -2239,11 +2270,11 @@ document.addEventListener('keydown',e=>{
    if(!e.repeat)(key==='escape'||key==='b'?closeTalk:nextScreen)()
    return
   }
-  if(['d','+','-','='].includes(key))closeTalk()
+  if(['d','g','t','+','-','='].includes(key))closeTalk()
+  else return
  }
  if(e.key==='Enter'&&(e.target===document.body||e.target===scene)&&!e.repeat){el('library').click();return}
- if(e.key!=='Escape'&&e.target.matches('select,input'))return
- if(e.key.toLowerCase()==='t'&&!e.repeat){el('open-card').click();return}
+ if(Object.hasOwn(quickAccess,key)){e.preventDefault();el(quickAccess[key]).click();return}
  if(e.key.toLowerCase()==='p'&&!e.repeat){el('open-nav').click();return}
  if(e.key==='Escape'&&settings.getAttribute('aria-expanded')==='true'){closeOptions();return}
  if(talk.hidden&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
@@ -2252,8 +2283,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.key.toLowerCase()==='h'&&!e.repeat&&talk.hidden&&!document.querySelector('.tools').hidden){e.preventDefault();el('fill').click();return}
  if(e.key.toLowerCase()==='v'&&!e.repeat&&talk.hidden&&mapWeather&&!scene.classList.contains('indoor')){e.preventDefault();mapWeather.open();return}
- if(e.key.toLowerCase()==='i'&&!e.repeat&&talk.hidden){e.preventDefault();bag.toggle();return}
- const id={g:'open-bag',d:'open-dex',a:'play',b:'fit',escape:'fit','+':'plus','=':'plus','-':'minus'}[e.key.toLowerCase()]
+ const id={a:'play',b:'fit',escape:'fit','+':'plus','=':'plus','-':'minus'}[e.key.toLowerCase()]
  if(id&&!e.repeat){e.preventDefault();el(id).click()}
 })
 function coast(){

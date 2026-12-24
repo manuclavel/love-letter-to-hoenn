@@ -16,11 +16,12 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
     visible:()=>visible.filter(o=>o.pokemon),play:()=>current?.key,playing:()=>playing}`
    await route.fulfill({response:res,body:(await res.text()).replace('</script>',hook+'</script>')})
   })
-  const checkLogo=async page=>{
-   const logo=await page.locator('.dex-caption img').boundingBox()
-   const title=page.locator('.dex-caption img')
-   assert(await title.evaluate(img=>img.naturalWidth===120&&img.naturalHeight===8&&getComputedStyle(img).objectFit==='contain'))
-   assert.ok(logo.width>=120&&logo.height>=24,'Pokédex lettering is too shallow')
+  const checkHeading=async page=>{
+   const title=page.locator('.dex-heading')
+   const logo=await title.boundingBox()
+   assert.equal(await title.textContent(),'POKéDEX')
+   assert(await title.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   assert.equal(await page.locator('#dex-count').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)')
    const neighbors=await page.locator('.dex-caption :is(button,#dex-count):visible').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()))
    for(const n of neighbors)assert(n.right<=logo.x+1||n.left>=logo.x+logo.width-1,'Overlapping Pokédex title')
   }
@@ -31,6 +32,9 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
     const mid=r=>r.y+r.height/2
     const list=box('#dex-list'),entry=box('.dex-entry'),tab=box('.dex-tabs'),panel=box('[role=tabpanel]:not([hidden])')
     const row=box('[aria-selected=true].dex-row')
+    const reel=dialog.querySelector('.dex-reel')
+    const first=reel.firstElementChild.getBoundingClientRect(),last=reel.lastElementChild.getBoundingClientRect()
+    const expected=Math.min(0,Math.max(list.height-(last.bottom-first.top),mid(list)-list.top-(mid(row)-first.top)))
     const stacked=dialog.querySelector('#dex-area:not([hidden])')&&dialog.querySelector('#dex-picker').offsetWidth>0
     const contentHeight=stacked?Math.min(entry.width*1.02,innerHeight-242):entry.width*.6
     return {
@@ -40,10 +44,10 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
      ratio:Math.abs(tab.height-Math.min(40,entry.width/15))<1&&
        Math.abs(entry.height-tab.height-contentHeight-parseFloat(getComputedStyle(dialog).getPropertyValue('--step')))<1&&
        Math.abs(panel.width-entry.width)<1,
-     centered:(!list.width&&dialog.querySelector("#dex-picker").offsetWidth>0)||Math.abs(mid(list)-mid(row))<1&&row.top>=list.top-1&&row.bottom<=list.bottom+1
+     positioned:(!list.width&&dialog.querySelector("#dex-picker").offsetWidth>0)||Math.abs(first.top-list.top-expected)<1&&row.top>=list.top-1&&row.bottom<=list.bottom+1
     }
    })
-   assert.deepEqual(layout,{fixed:true,singleBackground:true,ratio:true,centered:true},JSON.stringify([page.viewportSize(),layout]))
+   assert.deepEqual(layout,{fixed:true,singleBackground:true,ratio:true,positioned:true},JSON.stringify([page.viewportSize(),layout]))
   }
   const hit=async name=>{
    await p.waitForFunction(title=>testAtlas.visible().some(o=>o.title===title),name)
@@ -57,7 +61,7 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   await p.waitForFunction(()=>window.testAtlas)
   await p.mouse.click(...await hit('Latios'))
   await p.waitForSelector('#dex-name')
-  await checkLogo(p)
+  await checkHeading(p)
   assert.equal(await p.textContent('#dex-name'),'LATIOS')
   assert.equal(await p.locator('.dex-row').count(),386)
   await p.evaluate(()=>document.fonts.ready)
@@ -99,7 +103,11 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
    await checkFrame(p)
   }
   await p.locator('#dex-list').hover()
-  await p.mouse.wheel(0,120)
+  await p.mouse.wheel(0,12)
+  await p.waitForFunction(()=>document.querySelector('.dex-row[aria-selected=true] .dex-n').textContent==='002')
+  await p.mouse.wheel(0,480)
+  await p.waitForFunction(()=>document.querySelector('.dex-row[aria-selected=true] .dex-n').textContent==='014')
+  await p.mouse.wheel(0,-480)
   await p.waitForFunction(()=>document.querySelector('.dex-row[aria-selected=true] .dex-n').textContent==='002')
   await p.locator('#dex-info').hover()
   await p.mouse.wheel(0,480)
@@ -209,7 +217,7 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
    q.setDefaultTimeout(12000)
    await q.goto(origin+'/#pokedex/280/info')
    await q.waitForSelector('#dex-info')
-   await checkLogo(q)
+   await checkHeading(q)
    const frame=await q.locator('.pokedex').boundingBox()
    for(const tab of ['info','size','cry','area']){
     await q.tap('#dex-tab-'+tab)

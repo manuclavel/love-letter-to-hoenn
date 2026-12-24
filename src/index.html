@@ -193,7 +193,7 @@ body.library{height:100dvh;overflow:hidden}
 </style>
 <body>
 <header class="titlebar music-tabs">
- <strong>MUSIC LIBRARY</strong>
+ <strong class="app-title">MUSIC LIBRARY</strong>
  <button id="music-back"><i class="key key-b"></i>Back</button>
 </header>
 <main>
@@ -218,7 +218,7 @@ body.library{height:100dvh;overflow:hidden}
    <div class="controls">
     <div class="transport">
     <button id="back" aria-keyshortcuts="L" aria-label="Previous track" title="Previous track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2h2v8H1zM9 2h2v8H9V9H7V8H5V7H3V5h2V4h2V3h2z"/></svg></button>
-    <button id="play" aria-keyshortcuts="A" aria-label="Play" title="Play or pause (A)"><span id="verb">Play</span><svg viewBox="0 0 12 12" aria-hidden="true"><path class="play-icon" d="M3 1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3z"/><path class="pause-icon" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
+    <button id="play" class="game-action" aria-keyshortcuts="A" aria-label="Play" title="Play or pause (A)"><i class="key key-a" aria-hidden="true"></i><span id="verb">Play</span><svg viewBox="0 0 12 12" aria-hidden="true"><path class="play-icon" d="M3 1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3z"/><path class="pause-icon" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
     <button id="next" aria-keyshortcuts="R" aria-label="Next track" title="Next track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9 2h2v8H9zM1 2h2v1h2v1h2v1h2v2H7v1H5v1H3v1H1z"/></svg></button>
    </div><label class="volume"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 4h2V3h2V2h2v8H4V9H2V8H0zM7 4h1v4H7zM9 2h1v2h1v4h-1v2H9V8h1V4H9z"/></svg><input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value=".45"></label>
    </div>

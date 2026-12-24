@@ -325,12 +325,6 @@ export function play(panel,round,finish,leave){
  pause.onclick=toggle
  quit.onclick=()=>{stop();leave()}
  pause.disabled=true
- document.addEventListener('keydown',e=>{
-  if(e.key===' '||e.key.toLowerCase()==='a'){
-   e.preventDefault()
-   if(!e.repeat)press()
-  }
- },{signal})
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)toggle()},{signal})
  // Run the simulation independently of the display refresh rate.
  function tick(now){

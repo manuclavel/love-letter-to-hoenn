@@ -256,16 +256,16 @@
 /* Only the enlarged award is a replay target. */
 #pokenav .aw-stage{cursor:default}
 #pokenav .aw-stage :is(.aw-big,.aw-hint){cursor:pointer;pointer-events:auto}
-#pokenav .aw-stage.celebrating .aw-hint{background:#ffdf72;color:#743b21;font:20px/1 var(--small);padding:2px 8px}
 #pokenav .aw-stage.celebrating{box-shadow:inset 0 0 0 3px #fff3a2}
 .aw-stage img:not(.aw-big){pointer-events:none}
 .aw-stage:not(:is([data-kind=normal],[data-kind=super],[data-kind=hyper],[data-kind=master])) :is(.aw-judge,.aw-crowd){display:none}
 #pokenav .aw-stage:not(:is([data-kind=normal],[data-kind=super],[data-kind=hyper],[data-kind=master])){background-size:cover;background-position:center;background-repeat:no-repeat}
 .aw-stage:not(:is([data-kind=normal],[data-kind=super],[data-kind=hyper],[data-kind=master])) .aw-big{top:45%;filter:drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 3px #363649)}
-.aw-hint{position:absolute;bottom:3%;left:50%;translate:-50% 0;display:flex;align-items:center;gap:4px;padding:2px 7px;background:#fffbd5;color:#394858;border:2px solid #514759;font:20px/1 var(--small)}
+.aw-stage .aw-hint.game-action{position:absolute;bottom:3%;left:50%;translate:-50% 0;width:144px}
 .aw-stage .aw-curtain{inset:0 auto auto 0}
 @container (max-height:160px) or (max-width:180px){
- .aw-hint{font-size:0;gap:0;left:4px;translate:none;padding:1px}
+ .aw-stage .aw-hint.game-action{gap:0;left:4px;translate:none;width:32px;padding:0;border-width:5px}
+ .aw-stage .aw-hint span{display:none}
  .aw-stage:is([data-kind=hyper],[data-kind=master]) .aw-meter{display:block;width:40%;bottom:23%}
  .aw-stage:is([data-kind=hyper],[data-kind=master]) .aw-star{display:block;right:4%;bottom:52%;width:14%}
 }

@@ -112,13 +112,13 @@ async function menuLayers(host){
  }))
 }
 
-export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,trail,selectSound,slidePocket){
+export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,trail,selectSound,slidePocket,bindKeys){
  const d=document.createElement('dialog')
  d.id='berry-dex'
  d.setAttribute('aria-label','Berry Dex')
  document.body.append(d)
  d.innerHTML=`
- <div class="berry-tabs app-bar"><strong>BERRY DEX</strong>
+ <div class="berry-tabs app-bar"><strong class="app-title">BERRY DEX</strong>
   <div class="pocket" role="group" aria-label="Berry Dex pockets">
    <button aria-label="Previous pocket"></button><div class="pocket-label" aria-live="polite"></div><button aria-label="Next pocket"></button>
    <div class="pocket-dots"><button aria-label="Berry Tag"></button><button aria-label="Grow and Find"></button><button aria-label="Blender"></button><button aria-label="Pokéblock Case"></button></div><i hidden></i>
@@ -223,6 +223,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
   if(first&&!isCalc())chooseBerry(+first.dataset.index)
  }
  search.onkeydown=e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
   if(e.key==='ArrowDown'||e.key==='Enter'){
    e.preventDefault()
    const first=list.firstElementChild
@@ -264,7 +265,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
    ${b.flavors.map((v,i)=>v?'<i aria-hidden="true" class="flavor-circle" style="left:'+(32+40*i)/2.4+'%"></i>':'').join('')}
   </div></div><div class="profile">${graph(tastes,b.flavors)}
    <div class="notes"><b>Smoothness　${b.smoothness}</b><span>Lower smoothness adds less sheen.</span>
-   <button class="action">Blend this Berry</button></div></div>
+   <button class="action game-action" aria-keyshortcuts="A"><i class="key key-a" aria-hidden="true"></i>Blend this Berry</button></div></div>
    <div class="say">${b.effect}</div>`
   q('.notes button').onclick=()=>navigate(2)
  }
@@ -324,7 +325,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
    <div class="party">${['2 players','3 players','4 players','Blend Master'].map((name,i)=>'<button aria-pressed="'+(i===team)+'"><i style="background-position:'+i*100/3+'% 0"></i>'+name+'</button>').join('')}</div></div>
    <div class="blend-details"><div class="roster">${players.map(p=>'<div>'+icon(p.berry)+'<span>'+p.name+'</span>'+data[p.berry].name+'</div>').join('')}</div>
    <div class="say">Blend with ${players.slice(1).map(p=>p.name).join(', ')}? Press A or tap the dial when the needle reaches your ${team===2?'upper left':'upper right'} arrow.</div>
-   <div class="controls"><button class="action begin">Start blending</button><button class="calc-open">Calculator</button></div></div>`
+   <div class="controls"><button class="action begin game-action" aria-keyshortcuts="A"><i class="key key-a" aria-hidden="true"></i>Start blending</button><button class="calc-open">Calculator</button></div></div>`
   panel.querySelectorAll('.party button').forEach((btn,i)=>btn.onclick=()=>{team=i;draw();panel.querySelectorAll('.party button')[i].focus({preventScroll:true})})
   q('.calc-open').onclick=()=>navigate(3,true)
   q('.begin').onclick=()=>{
@@ -355,7 +356,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
     ${r.players.map(p=>'<div class="berry-name">'+p.name+icon(p.berry)+data[p.berry].name+' Berry</div>').join('')}
     <div>Peak ${(r.peak/100).toFixed(2)} RPM　Time ${(r.time/60).toFixed(1)} s</div></div>
     <div class="say">${blockIcon(block.id)} ${block.color} Pokéblock made! Lv. ${block.level}　Feel ${block.feel}. ${stored?'Saved in your Case.':'Storage unavailable. Kept for this session.'}</div>
-    <div class="controls"><button class="action">Open Case</button><button>Play again</button></div>`
+    <div class="controls"><button class="action">Open Case</button><button class="game-action" aria-keyshortcuts="A"><i class="key key-a" aria-hidden="true"></i>Play again</button></div>`
    const open=q('.controls button')
    open.onclick=()=>navigate(3)
    open.focus()
@@ -369,7 +370,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
    <div class="case-stats">${b?blockIcon(b.id)+' Lv. '+Math.max(...b.values) :'Empty'}</div><span class="case-feel">${b?b.feel:'-'}</span></div>
    ${b?'<div class="profile">'+graph(conditions,b.values)+'<div class="notes"><b>'+b.rpm.toFixed(2)+' RPM</b>'+b.ids.map(i=>data[i].name).join(' + ')+'</div></div>':''}
    <div class="say">${!stored?'Storage unavailable. Blocks last for this session.':b?'Saved on this browser. The graph shows gains before nature and limits.':'Finish a blend to keep your first Pokéblock here.'}</div>
-   <div class="controls"><button>Play</button><button class="action">Calculator</button></div>`
+   <div class="controls"><button class="game-action" aria-keyshortcuts="A"><i class="key key-a" aria-hidden="true"></i>Play</button><button class="action">Calculator</button></div>`
   const list=q('.case-list')
   collection.forEach((v,i)=>{
    const btn=document.createElement('button')
@@ -388,7 +389,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
  function calculatorScreen(){
   panel.innerHTML='<div class="berry-tip">Choose 2–4 Berries. Tap a filled slot to remove it.</div><div class="machine"><img alt="" src="/berries/disc.png"><output></output>'+
    Array.from({length:4},(_,j)=>recipe[j]===undefined?'<button disabled>—</button>':'<button aria-label="Remove '+data[recipe[j]].name+'">'+icon(recipe[j])+data[recipe[j]].name+'</button>').join('')+
-   '</div><div class="controls"><label>Peak RPM <input type="number" step=".01" min="0" max="655.35" required value="'+rpm+'"></label><button>Clear</button><button class="action">Blend</button></div><div class="result" aria-live="polite"></div>'
+   '</div><div class="controls"><label>Peak RPM <input type="number" step=".01" min="0" max="655.35" required value="'+rpm+'"></label><button>Clear</button><button class="action game-action" aria-keyshortcuts="A"><i class="key key-a" aria-hidden="true"></i>Blend</button></div><div class="result" aria-live="polite"></div>'
   panel.querySelectorAll('.machine button').forEach((btn,i)=>btn.onclick=()=>{recipe.splice(i,1);draw()})
   const input=q('.controls input'),result=q('.result'),start=q('.controls .action'),disc=q('.machine img')
   function ready(){
@@ -435,7 +436,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
  dots.forEach((btn,i)=>btn.onclick=()=>navigate(i))
  function back(){
   if(d.classList.contains('in-round'))return q('.controls button:last-child').click()
-  if(!search.hidden)return toggleSearch(false)
+  if(!search.hidden){toggleSearch(false);q('.find').focus();return}
   if(d.classList.contains('choosing'))return setList(false)
   if(d.classList.contains('in-results'))return draw()
   if(isCalc())return navigate(3)
@@ -446,7 +447,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
  d.addEventListener('click',e=>{
   if(!d.classList.contains('in-round')&&e.target.closest('button,a'))selectSound()
  },true)
- d.addEventListener('keydown',e=>{
+ bindKeys(d,e=>{
   if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||!data)return
   const key=e.key.toLowerCase()
   if(e.target.matches('input')&&key!=='escape')return
@@ -455,14 +456,20 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
    if(!e.repeat){selectSound();back()}
    return
   }
-  if(d.classList.contains('in-round'))return
+  if(d.classList.contains('in-round')){
+   if(key==='a'||key===' '){
+    e.preventDefault()
+    if(!e.repeat)q('.controls .action').click()
+   }
+   return
+  }
   if(key==='arrowleft'||key==='arrowright'){
    e.preventDefault()
    selectSound()
    switchPocket(key==='arrowleft'?-1:1)
-  }else if(['arrowup','arrowdown','l','r'].includes(key)){
+  }else if(['arrowup','arrowdown'].includes(key)){
    e.preventDefault()
-   const dir=key==='arrowup'||key==='l'?-1:1
+   const dir=key==='arrowup'?-1:1
    if(page===3&&!calculator){
     const target=q('.case-list')?.children[selected+dir]
     target?.click()
@@ -470,13 +477,17 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
     selectSound()
     stepBerry(dir)
    }
-  }else if((key==='/'||key==='select')&&(page!==3||calculator)){
+  }else if((key==='s'||key==='select')&&(page!==3||calculator)){
    e.preventDefault()
    toggleSearch(true)
   }else if(key==='a'||(key==='enter'&&!e.target.closest('a,button'))){
    e.preventDefault()
    if(e.repeat)return
+   const focused=e.target.closest('button,a[href]')
+   if(focused&&(!list.contains(focused)||isCalc()||d.classList.contains('choosing')))return focused.click()
    if(d.classList.contains('choosing'))return list.querySelector('[aria-pressed=true]')?.click()
+   const playButton=q('section .game-action')
+   if(playButton)return (e.target.closest('.controls button')||playButton).click()
    const action=d.classList.contains('in-results')?q('section .action'):isCalc()?q('.controls .action'):q('.notes button,.berry-routes a,.begin,.controls .action')
    action?.click()
   }

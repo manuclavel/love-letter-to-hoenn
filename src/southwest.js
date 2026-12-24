@@ -2232,6 +2232,9 @@ export function mountains(areas){
   const g=edge(file)
   for(let i=0;i<n;i++)g.drawImage(find('Route101').img,40,28,16,4,(x+2*i)*16+8,y*16+12,16,4)
  }
+ // Route 116's grass at x=22..25 includes two crowns baked into its
+ // southern edge. The clearing below has no matching trunks.
+ finishRow('Route116',22,19,4,23,18)
  // Only half a trunk shows on each side of the Safari gate.
  finishRow('SafariZone',80,79,1,2,1,'Route101')
  finishRow('SafariZone',86,79,1,3,1,'Route101')

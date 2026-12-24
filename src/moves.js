@@ -1,4 +1,4 @@
-import {pocketStrip,swipeStrip,trail,selectSound} from './emerald.js'
+import {bindKeys,swipeStrip,trail,selectSound} from './emerald.js'
 import {battlePlayer} from './move_player.js'
 
 const pad=n=>String(n).padStart(3,'0')
@@ -8,10 +8,8 @@ export function createMoves(parent){
  d.id='move-dex'
  d.setAttribute('aria-label','Move Dex')
  d.innerHTML=`
- <div class="mv-top app-bar"><strong>MOVE DEX</strong>
-  <div class="mv-mode" role="group" aria-label="Move summary">
-   <button data-mode="battle">Battle</button><button data-mode="contest">Contest</button>
-  </div><button class="mv-back" aria-label="Back"><i class="key key-b"></i>Back</button></div>
+ <div class="mv-top app-bar"><strong class="app-title">MOVE DEX</strong>
+  <button class="mv-back" aria-label="Back"><i class="key key-b"></i>Back</button></div>
  <div class="mv-layout">
   <aside>
    <div class="mv-switch">
@@ -32,47 +30,36 @@ export function createMoves(parent){
  let data,all,moves,pending,results=[],m,player
  const badge=type=>'<img alt="'+type+'" src="'+data.badges[type]+'">'
  const types=q('.mv-types'),filter=q('.mv-filter')
- let groups=[],contest=false
- const displayMode=pocketStrip(q('.mv-mode'),q('.mv-top'))
- const kind=row=>contest?row.contest:row.type
- function hearts(value,jam=false){
-  return '<span class="mv-hearts" role="img" aria-label="'+(value??0)+' hearts">'+
-   Array.from({length:8},(_,i)=>'<i style="--heart:'+((jam?2:0)+(i<value?1:0))+'"></i>').join('')+'</span>'
- }
+ let groups=[]
+ const kind=row=>row.type
  function configure(autoplay=false){
   const restoreFocus=list.contains(document.activeElement)||types.contains(document.activeElement)||panel.contains(document.activeElement)
-  d.classList.toggle('mv-contest',contest)
-  displayMode(Number(contest))
-  const order=contest?['Cool','Beauty','Cute','Smart','Tough']:Array.from(new Set(Object.values(moves).map(kind))).sort()
+  const order=Array.from(new Set(Object.values(moves).map(kind))).sort()
   groups=['',...order]
   all=Object.values(moves).sort((a,b)=>order.indexOf(kind(a))-order.indexOf(kind(b))||a.name.localeCompare(b.name,'en'))
   types.innerHTML=groups.map(t=>'<button data-group="'+t+'">'+(t?badge(t):'All moves')+'</button>').join('')
-  filter.textContent=contest?'Category':'Jump to type'
+  filter.textContent='Jump to type'
   expand(false)
   renderList(undefined,autoplay)
   if(restoreFocus)(list.querySelector('[aria-current]')||search).focus({preventScroll:true})
- }
- function toggle(next){
-  if(!data||next===contest)return
-  selectSound('dex_page')
-  contest=next
-  configure()
- }
- q('.mv-mode').onclick=e=>{
-  const button=e.target.closest('button')
-  if(button)toggle(button.dataset.mode==='contest')
  }
  const picker=q('.mv-switch'),rail=q('.mv-rail'),track=q('.mv-rail div')
  function expand(show){
   filter.setAttribute('aria-expanded',String(show))
   types.hidden=!show
-  if(show)types.querySelector('[aria-pressed=true]')?.focus()
+  if(show){
+   const active=types.querySelector('[aria-pressed=true]')||types.firstElementChild
+   active?.focus({preventScroll:true})
+   if(active)types.scrollTop=active.offsetTop-(types.clientHeight-active.offsetHeight)/2
+  }
  }
  function changeGroup(next){
   selectSound()
   expand(false)
-  search.value=''
-  renderList(next)
+  if(search.value){
+   search.value=''
+   renderList(next)
+  }else jumpToGroup(next)
   filter.focus({preventScroll:true})
  }
  function step(delta){
@@ -94,7 +81,7 @@ export function createMoves(parent){
  types.onfocusout=e=>{if(e.relatedTarget&&!types.contains(e.relatedTarget)&&!picker.contains(e.relatedTarget))expand(false)}
  function syncScroll(){
   const max=list.scrollHeight-list.clientHeight
-  rail.style.visibility=max>1?'visible':'hidden'
+  track.setAttribute('aria-disabled',String(max<=1))
   track.firstElementChild.style.top=(max>0?list.scrollTop/max:0)*100+'%'
   rail.firstElementChild.disabled=list.scrollTop<1
   rail.lastElementChild.disabled=list.scrollTop>=max-1
@@ -133,16 +120,24 @@ export function createMoves(parent){
     '<div class="mv-label">'+badge(type)+'</div>'+
     rows.map(r=>'<button data-move="'+r.key+'" tabindex="-1">'+r.name+'</button>').join('')+'</div>'
   }).join('')
-  requestAnimationFrame(syncScroll)
   if(!results.length){
    reset()
    list.innerHTML='<button class="mv-clear">No matches. Reset?</button>'
+   filter.textContent='Type'
+   filter.setAttribute('aria-label','Jump to type')
+   for(const option of types.children)option.setAttribute('aria-pressed','false')
+   delete panel.dataset.view
    panel.textContent='Try another type or search term.'
+   syncScroll()
    return
   }
-  const first=results.find(r=>kind(r)===jump)
+  jumpToGroup(jump,autoplay)
+ }
+ function jumpToGroup(jump,autoplay=false){
+  const first=jump===''?results[0]:results.find(r=>kind(r)===jump)
   choose(first||(results.includes(m)?m:results[0]),autoplay)
   if(first)list.scrollTop=list.querySelector('[aria-current]').parentElement.offsetTop
+  syncScroll()
  }
  new ResizeObserver(()=>{
   if(!d.open)return
@@ -152,28 +147,38 @@ export function createMoves(parent){
  }).observe(list)
  function choose(row,autoplay=false){
   if(!row)return
+  const same=panel.dataset.view===row.key
   m=row
   filter.textContent=kind(m).toUpperCase()
-  filter.setAttribute('aria-label',(contest?'Category':'Jump to type')+', '+kind(m))
+  filter.setAttribute('aria-label','Jump to type, '+kind(m))
   for(const item of types.children)item.setAttribute('aria-pressed',String(item.dataset.group===kind(m)))
   const old=list.querySelector('[aria-current]')
   if(old){old.removeAttribute('aria-current');old.tabIndex=-1}
   const b=list.querySelector('[data-move="'+m.key+'"]')
   b.tabIndex=0
   b.setAttribute('aria-current','true')
-  if(b.offsetTop<list.scrollTop+b.parentElement.firstElementChild.offsetHeight||b.offsetTop+b.offsetHeight>list.scrollTop+list.clientHeight)
-   list.scrollTop=b.offsetTop-Math.max(b.parentElement.firstElementChild.offsetHeight,(list.clientHeight-b.offsetHeight)/2)
+  const labelHeight=b.parentElement.firstElementChild.offsetHeight
+  if(b.offsetTop<list.scrollTop+labelHeight||b.offsetTop+b.offsetHeight>list.scrollTop+list.clientHeight){
+   // Anchor to a whole row so a partial label never covers the selection.
+   let anchor=b
+   const gap=(list.clientHeight-labelHeight-b.offsetHeight)/2
+   while(anchor.previousElementSibling?.matches("button")&&b.offsetTop-anchor.previousElementSibling.offsetTop<=gap)
+    anchor=anchor.previousElementSibling
+   list.scrollTop=anchor.offsetTop-labelHeight
+  }
   if(list.contains(document.activeElement)||panel.contains(document.activeElement))b.focus({preventScroll:true})
+  if(!same||autoplay&&q('article button')?.disabled)renderDetails(autoplay)
+  else if(autoplay)player?.play()
+  if(!trail.busy&&d.open){
+   const key=m.key,query=search.value
+   trail.record('moves',()=>open(key,query),{replace:trail.kind==='moves'})
+  }
+ }
+ function renderDetails(autoplay){
+  panel.dataset.view=m.key
   reset()
   panel.scrollTop=0
-  panel.innerHTML=contest?`<article>
-   <div class="mv-heading">${badge(m.contest)}<h2>${m.name}</h2></div>
-   <div class="mv-effect"><dl>
-    <div><dt>APPEAL</dt><dd>${hearts(m.appeal)}</dd></div>
-    <div><dt>JAM</dt><dd>${hearts(m.jam,true)}</dd></div>
-   </dl></div>
-   <p class="panel">${m.effect}</p>
-  </article>`:`<article>
+  panel.innerHTML=`<article>
    <div class="mv-heading">
     ${badge(m.type)}<h2>${m.name}</h2>
    </div>
@@ -183,16 +188,12 @@ export function createMoves(parent){
         <div><dt>PP</dt><dd>${m.pp}/${m.pp}</dd></div></dl>
 
    </div>
-   ${m.preview?'<div class="mv-stage"><canvas width="240" height="160" aria-label="'+m.name+' preview"></canvas><span role="status"></span></div><button class="action" disabled>Play</button>':''}
+   ${m.preview?'<div class="mv-stage"><canvas width="240" height="160" aria-label="'+m.name+' preview"></canvas><span role="status"></span></div><button class="mv-play game-action" aria-keyshortcuts="A" disabled><i class="key key-a" aria-hidden="true"></i><span>Play</span></button>':''}
    <p class="panel">${m.text.replace(/- /g,'-')}</p>
   </article>`
-  if(!contest&&m.preview){
+  if(m.preview){
    player=battlePlayer(q('canvas'),q('article button'),q('.mv-stage span'))
    player.load('/pokedex/move-'+m.id+'.bin',autoplay)
-  }
-  if(!trail.busy&&d.open){
-   const key=m.key,query=search.value,mode=contest
-   trail.record('moves',()=>open(key,query,mode),{replace:trail.kind==='moves'})
   }
  }
  search.oninput=()=>renderList()
@@ -201,18 +202,28 @@ export function createMoves(parent){
   if(button?.classList.contains('mv-clear')){search.value='';renderList();search.focus();return}
   if(button){selectSound();choose(moves[button.dataset.move],true)}
  }
- d.onkeydown=e=>{
+ bindKeys(d,e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||!data)return
   const k=e.key.toLowerCase()
-  if(!types.hidden&&(k==='escape'||k==='b')){expand(false);filter.focus()}
+  if(!types.hidden&&(k==='escape'||(k==='b'&&e.target!==search))){expand(false);filter.focus()}
   else if(types.contains(e.target)&&['arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
    const i=groups.indexOf(e.target.dataset.group)
-   const across=!contest&&getComputedStyle(types).display==='grid'?(i ? (groups.length-1)/2 : 0):1
+   const style=getComputedStyle(types)
+   const byColumn=style.gridAutoFlow==='column'
+   const across=byColumn&&i?(groups.length-1)/2:1
    const delta={arrowup:-1,arrowdown:1,arrowleft:-across,arrowright:across}[k]
+   const columns=style.display==='grid'&&!byColumn?style.gridTemplateColumns.split(' ').length:1
+   if(columns>1&&i&&['arrowup','arrowdown'].includes(k)){
+    const row=i+(k==='arrowup'?-columns:columns)
+    types.children[row<=0||row>=groups.length?0:row].focus()
+    e.preventDefault()
+    return
+   }
    const next=across>1&&k==='arrowright'&&i>across?i-across:
     across>1&&k==='arrowleft'&&i<=across?i+across:(i+delta+groups.length)%groups.length
    types.children[next].focus()
   }
+  else if(k==='a'&&!e.repeat&&e.target.closest('.mv-types,.mv-switch,.mv-rail,.mv-back'))e.target.click()
   else if(e.target!==search&&(k==='arrowleft'||k==='arrowright'))step(k==='arrowleft'?-1:1)
   else if(['arrowup','arrowdown','pageup','pagedown'].includes(k)||(e.target!==search&&['home','end'].includes(k))){
    const page=Math.max(1,Math.floor(list.clientHeight/(list.querySelector('button')?.offsetHeight||36))-1)
@@ -222,17 +233,17 @@ export function createMoves(parent){
    if(row&&row!==m){selectSound('dex_scroll');choose(row)}
   }
   else if(e.target===search){
-   if(k==='enter')list.querySelector('[aria-current]')?.focus()
-   else if(k==='escape'&&search.value){search.value='';renderList()}
+   if(k==='enter')list.querySelector('[aria-current]')?.focus({preventScroll:true})
+   else if(k==='escape'){search.value='';renderList();filter.focus()}
    else return
   }else if(k==='b'){if(!e.repeat)back()}
-  else if(k==='/')search.focus()
-  else if(k==='c'&&!e.repeat)toggle(!contest)
+  else if(k==='s'||k==='select')search.focus()
   else if((k==='a'||(k==='enter'&&list.contains(e.target)))&&!e.repeat)player?.play()
   else return
   e.preventDefault()
- }
- async function open(key='TACKLE',query='',mode=false,autoplay=false){
+ })
+ async function open(key='TACKLE',query='',autoplay=false){
+  delete panel.dataset.view
   parent.close()
   if(!d.open)d.showModal()
   if(!data){
@@ -244,7 +255,6 @@ export function createMoves(parent){
    moves=data.moves
   }
   if(!d.open)return
-  contest=mode
   m=moves[key];search.value=query
   configure(autoplay)
   list.querySelector('[aria-current]')?.focus({preventScroll:true})

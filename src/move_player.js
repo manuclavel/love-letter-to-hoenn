@@ -1,6 +1,7 @@
 // Native 240 × 160 RGB565 frames and stereo PCM captured by the local mGBA worker.
 // The audio clock drives frame selection, including after a loop or a slow paint.
 export function battlePlayer(canvas,button,note){
+ const label=button.querySelector('span')
  const g=canvas.getContext('2d',{alpha:false})
  const image=g.createImageData(240,160)
  const pixels=new Uint32Array(image.data.buffer)
@@ -19,7 +20,7 @@ export function battlePlayer(canvas,button,note){
  function stop(){
   cancelAnimationFrame(raf)
   if(source){source.onended=null;source.stop();source.disconnect();source=null}
-  button.textContent='A  Replay'
+  label.textContent='Replay'
  }
  function dispose(){
   request?.abort()
@@ -37,7 +38,7 @@ export function battlePlayer(canvas,button,note){
   source.onended=()=>{paint(frames-1);stop()}
   const start=ctx.currentTime
   source.start(start)
-  button.textContent='A  Stop'
+  label.textContent='Stop'
   function tick(){
    if(!source)return
    gain.gain.value=Number(document.querySelector('#volume')?.value??.45)
@@ -83,7 +84,7 @@ export function battlePlayer(canvas,button,note){
    canvas.hidden=false
    note.textContent=''
    button.disabled=false
-   button.textContent='A  Play'
+   label.textContent='Play'
    if(autoplay)play()
   }catch(err){
    if(!signal.aborted)note.textContent='Preview unavailable. Select the move to retry.'

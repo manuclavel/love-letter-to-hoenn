@@ -84,24 +84,55 @@ document.addEventListener('pointerdown',e=>{
   open(target)
  }else if(!dropdown?.menu.contains(target))close()
 },true)
-document.addEventListener('keydown',e=>{
+// Route one event to its nearest registered surface. Never fall through a
+// modal to the map, even during loading or when a handler closes the modal.
+const handlers=new WeakMap()
+export function bindKeys(surface,handle){
+ handlers.set(surface,handle)
+}
+function pickerKey(e,key){
  const target=e.target
  if(!dropdown){
-  if(target instanceof HTMLSelectElement&&!target.closest('dialog')&&target.options.length&&['Enter',' '].includes(e.key)){
-   e.preventDefault();e.stopPropagation();open(target)
-  }
+  if(!(target instanceof HTMLSelectElement)||target.closest('dialog')||!target.options.length||!['enter',' ','a'].includes(key))return false
+  open(target)
+ }else{
+  const {owner,move,choose}=dropdown
+  if(key==='escape'||key==='b')close()
+  else if(['enter',' ','a'].includes(key))choose()
+  else if(key==='arrowdown'||key==='arrowup')move(key==='arrowdown'?1:-1)
+  else if(key==='home'||key==='end')move(key==='home'?-owner.length:owner.length)
+  else{close();return key!=='tab'}
+ }
+ e.preventDefault()
+ return true
+}
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
+ const key=e.key.toLowerCase()
+ const field=e.target.closest('input,textarea,select,[contenteditable]')
+ if(e.repeat&&(!field||dropdown)&&['a','b','s','select','m','p','enter','escape',' '].includes(key)){
+  e.preventDefault()
   return
  }
- if(e.key==='Tab'){close();return}
- const {owner,move,choose}=dropdown
- e.stopPropagation()
- if(e.key==='Escape')close()
- else if(['Enter',' '].includes(e.key))choose()
- else if(e.key==='ArrowDown'||e.key==='ArrowUp')move(e.key==='ArrowDown'?1:-1)
- else if(e.key==='Home'||e.key==='End')move(e.key==='Home'?-owner.length:owner.length)
- else{close();return}
- e.preventDefault()
-},true)
+ if(pickerKey(e,key))return
+ const modal=e.target.closest('dialog[open]')
+ if(!modal&&document.querySelector('dialog[open]'))return
+ if(!field&&!e.shiftKey&&(key==='l'||key==='r')&&!modal?.classList.contains('in-round')){
+  const host=modal||document.querySelector('header.titlebar')
+  const historyButton=host?.querySelector('.atlas-history [aria-keyshortcuts="'+key.toUpperCase()+'"]')
+  if(historyButton){
+   e.preventDefault()
+   if(!e.repeat&&!historyButton.disabled)historyButton.click()
+   return
+  }
+ }
+ for(const surface of e.composedPath()){
+  const handle=handlers.get(surface)
+  if(handle){handle(e,key);return}
+  if(surface===modal)return
+ }
+})
+
 window.addEventListener('resize',close)
 window.addEventListener('scroll',close)
 window.addEventListener('blur',close)
@@ -152,18 +183,6 @@ export const trail=(()=>{
  }
  function refreshMap(){if(!restoring&&current()?.kind==='map')current().restore=mapView()}
  function start(snapshot){
-  mapView=snapshot
-  document.addEventListener('keydown',e=>{
-   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing||e.target.closest('input,textarea,select,[contenteditable],.in-round'))return
-   const key=e.key.toUpperCase()
-   if(key!=='L'&&key!=='R')return
-   const root=document.querySelector('dialog[open]')||document.querySelector('header.titlebar')
-   const button=root?.querySelector('.atlas-history [aria-keyshortcuts="'+key+'"]')
-   if(!button)return
-   e.preventDefault()
-   e.stopPropagation()
-   if(!e.repeat)button.click()
-  },true)
   mapView=snapshot
   record('map',mapView())
   addEventListener('popstate',async e=>{
@@ -270,7 +289,7 @@ export function pocketStrip(options,host){
   b.onclick=()=>step(delta)
  }
  strip.addEventListener('keydown',e=>{
-  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||!['ArrowLeft','ArrowRight'].includes(e.key))return
   e.preventDefault()
   e.stopPropagation()
   step(e.key==='ArrowLeft'?-1:1)

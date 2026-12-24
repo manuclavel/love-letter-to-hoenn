@@ -1,4 +1,4 @@
-import {placeLabel} from '/emerald.js'
+import {bindKeys,placeLabel} from '/emerald.js'
 
 const $ = s => document.querySelector(s)
 const [tracks,world,covers]=await Promise.all([
@@ -317,12 +317,6 @@ function jump(step){
 }
 $('#next').onclick=()=>jump(1)
 $('#back').onclick=()=>jump(-1)
-document.addEventListener('keydown',e=>{
-  if(e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return
-  if(e.target.closest('input,select,textarea,[contenteditable],[role=listbox],[role=option]'))return
-  const control=({l:$('#back'),a:e.target.closest('nav button')||play,r:$('#next')})[e.key.toLowerCase()]
-  if(control){e.preventDefault();control.click()}
-})
 filter.onchange=search.oninput=update
 $('#locate').onclick=()=>{
   search.value=''
@@ -382,17 +376,19 @@ if(embedded){
  })
  volume.addEventListener('input',()=>notifyMap('volume',{volume:+volume.value}))
 }
-document.addEventListener('keydown',e=>{
+bindKeys(document,e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
  const k=e.key.toLowerCase()
  if(k==='escape'||(k==='b'&&!e.target.matches('input[type=search],select'))){
   e.preventDefault()
-  if(e.target===search)$('#locate').focus()
+  if(e.target===search){search.value='';update();$('#locate').focus()}
   else exitMusic()
   return
  }
  if(e.target.matches('input,select'))return
- if(k==='/'){e.preventDefault();search.focus();return}
+ const control=({l:$('#back'),a:e.target.closest('nav button')||play,r:$('#next')})[k]
+ if(control){e.preventDefault();if(!e.repeat)control.click();return}
+ if(k==='s'||k==='select'){e.preventDefault();search.focus();return}
  if(k==='arrowup'||k==='arrowdown'){
   const items=[...document.querySelectorAll('nav button:not([hidden])')].filter(el=>el.offsetWidth)
   if(!items.length)return
