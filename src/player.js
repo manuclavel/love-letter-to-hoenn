@@ -101,7 +101,7 @@ function select(t){
   chosen=t
   offset=0
   $('h2').textContent=t.title
-  $('#id').textContent='Disc '+t.id.replace('-', ' · Track ')
+  $('#id').textContent='Disc '+t.id.replace('-', '   Track ')
   $('#artist').textContent=t.artist
   seek.max=t.period?(t.start+t.period)/rate:t.duration
   $('#meta').textContent=({

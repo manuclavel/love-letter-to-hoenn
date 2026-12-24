@@ -14,16 +14,15 @@ The atlas and playback lab use a shared browser interface. Build it once from th
 
 ```sh
 python3 scripts/emerald_ui.py /path/to/pokeemerald
+python3 scripts/pokenav_assets.py /path/to/pokeemerald
 python3 scripts/emerald_fonts.py /path/to/pokeemerald
 ```
 
 The generated PNGs, location themes and fonts stay in `~/Library/Caches/love-letter-to-hoenn/interface` outside Git. The compiler reads the PokéNav tilemaps, palette banks, key icons, map signs and menu frames. It uses the location assignments in `src/map_name_popup.c`. The font builder preserves each Latin glyph’s spacing and both pixel layers. Playback controls adapt the original menu buttons, battle meter and ball icon to the browser. The screen layout adapts to the viewport.
 
-On the map, A toggles playback, L and R zoom, and B or Escape returns to the region. Use Options on narrow displays to switch the sprite layer, motion, fill and joins. In the library, L and R move between tracks and A toggles playback. The controls also work with a mouse or touch. With both servers running, `node scripts/test-interface.cjs` checks the desktop and phone layouts in Chrome.
+On the map, A toggles playback, L and R navigate view history, + and - zoom, and B or Escape returns to the region. Press / to see Controls. In the library, L and R move between tracks and A toggles playback. The controls also work with a mouse or touch. With both servers running, `node scripts/test-interface.cjs` checks the desktop and phone layouts in Chrome.
 
 ## National Pokédex
-
-Summary shows base stats, abilities, evolution families, level-up moves, machines, tutors, Egg Groups and wild held items. Choose Shiny to switch palettes. Select a stone, machine or held item to open its Bag entry.
 
 Open **Pokédex** on the map, press D or tap a Pokémon while zoomed in. The map player keeps its current playback state. Search by name or number, choose National or Hoenn numbering, or sort by name, height or weight. Up and Down move one species at a time, as do L and R. With the list focused, Left and Right jump seven places. The frame stays still while the wheel or a swipe moves the list. Area links focus the atlas and Back returns to the entry. **Show special encounters** reveals event, gift and other conditional notes for the current Pokémon. In Size, press the trainer name to switch between May and Brendan.
 
@@ -62,7 +61,7 @@ With the recordings cached, run `python3 scripts/fetch_maps.py`, then build the 
 
 The 49 connected [VGMaps Emerald](https://www.vgmaps.com/Atlas/GBA/index.htm#PokemonEmeraldVersion) surface PNGs span 12,800 × 6,128 pixels. The browser draws only the visible viewport. The preview places the Battle Frontier island south of Route 130. The Safari Zone sits north of Route 121. The surface also includes Sky Pillar and four event islands. Sootopolis City sits inside the expanded Route 126 crater. The separate views include the original city capture and three encounter maps. All downloaded artwork remains in the local cache. No public usage permission has been verified.
 
-To rebuild data/world.json run `python3 scripts/world.py /path/to/pokeemerald` after caching the images. The [game connections](https://github.com/pret/pokeemerald/tree/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/data/maps) use 16-pixel metatiles. Placement starts at Littleroot. All 56 horizontal and vertical connections agree using image dimensions. The builder checks for conflicting placements and overlapping rectangles. Route 118 changes themes at column 24. Click the sandstorm area on Route 111 or choose [Route 111 · Desert](http://127.0.0.1:8767/#Route111Desert) for its desert theme. The rest of the route keeps the Route 110 theme. The map uses Emerald’s sandstorm boundaries without simulating changing weather.
+To rebuild data/world.json run `python3 scripts/world.py /path/to/pokeemerald` after caching the images. The [game connections](https://github.com/pret/pokeemerald/tree/6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516/data/maps) use 16-pixel metatiles. Placement starts at Littleroot. All 56 horizontal and vertical connections agree using image dimensions. The builder checks for conflicting placements and overlapping rectangles. Route 118 changes themes at column 24. Click the sandstorm area on Route 111 or choose [Route 111 · Desert](http://127.0.0.1:8767/#Route111Desert) for its desert theme. The rest of the route keeps the Route 110 theme. The map uses Emerald’s sandstorm boundaries for regional weather.
 
 ### Alignment notes
 
@@ -112,6 +111,7 @@ The 48 × 44 layout under Separate maps preserves Emerald’s original borders a
 
 Click deep water on Routes 124, 126–128, 134, the eight Marine Cave weather pools and in Sootopolis. Use the underwater openings to explore, click a valid surfacing tile to rise, or use Outside to return to the entry point. The moved Route 126 trenches use the nearest valid underwater tile. Run `node scripts/test-ship.cjs` to check the round trips.
 
+
 ### Pokémon Day Care
 
 [Open the Day Care](http://127.0.0.1:8767/#DayCare) or choose it under Landmarks. The outdoor yard uses Route 117’s music, listed as Route 110 in the soundtrack. The extra space north of the gate is an original layout made from Emerald tiles. The fence goes around a second hut and pond and meets the posts beside Mauville. Hide custom fill restores the original routes.
@@ -144,7 +144,7 @@ On Route 122 the summit altar, side graves and part of the exterior fit above th
 
 Before running the map server, run `python3 scripts/objects.py /path/to/pokeemerald` with the same revision as the map build. It reads map events, graphics tables, sprite sheets and new-game berry assignments from the checkout. The generated index and PNGs stay in the local cache outside Git.
 
-Sprites appear at zoom 0.42 and above. Opening illustrates the move to Littleroot and the Route 101 rescue. Everyday omits most story actors. Both are curated approximations. All events combines mutually exclusive scenes and draws one occupant per shared event tile. The exporter checks NPC and Pokémon feet against local collision blocks before applying atlas offsets. It uses scripted stops for the rescue, Mom, Scott, the Route 104 and Lavaridge rivals and the Rustboro scientist. The falling player from Mirage Tower’s collapse is omitted. Four Route 109 trainers and a Route 110 cyclist stand one tile clear of parasols or railings. It omits three alternate Winstrates sharing Victor’s position and two unresolved Southern Island story slots. Hover to inspect names. Variable rivals use May. Static frames use the sheet palettes. No simulation of save flags, berry growth, hidden pickups or random encounters is included.
+Sprites appear at zoom 0.42 and above. The atlas combines everyday residents and wildlife with selected story moments, including Birch’s rescue on Route 101, Wally outside Mauville Gym and Steven with Kecleon on Route 120. It shows a single occupant per event tile. The exporter checks NPC and Pokémon feet against local collision blocks before applying atlas offsets. It uses scripted stops for the rescue, Mom, Scott, the Route 104 and Lavaridge rivals and the Rustboro scientist. The falling player from Mirage Tower’s collapse is omitted. Four Route 109 trainers and a Route 110 cyclist stand one tile clear of parasols or railings. It omits three alternate Winstrates sharing Victor’s position and two unresolved Southern Island story slots. Hover to inspect names. Variable rivals use May. Static frames use the sheet palettes. The atlas does not simulate save flags, harvesting or random battles.
 
 ### Emerald animation preview
 
@@ -164,17 +164,17 @@ python3 scripts/map_server.py
 
 Open **Weather** with V. Use the arrow keys to choose a condition, A to apply it and B to cancel. Regional weather uses the local calendar day for Emerald’s four-day cycles on Routes 119 and 123. The atlas blends weather across map edges and reduces particle density when zoomed out. Weather Crisis alternates every 601 game ticks on the 13 maps with crisis scripts. Settings are per visit. Run `node scripts/test-layers.cjs` against the local server for the browser checks.
 
-Open /#Route104 and enable Motion if reduced motion is set. Sprite animation starts at zoom 0.42 and terrain at 0.14. Motion off uses a matching still frame on plain ocean tiles and open-water quadrants beside banks where the captured phases differ. Regenerate the local animation cache after updating the compiler. The regional fill reuses the animation assignments of each source tile, including the staggered shoreline updates. Motion off keeps the fill visible as a static layer.
+Map animations follow your device’s reduced-motion preference. Sprite animation starts at zoom 0.42 and terrain at 0.14. Reduced motion uses a matching still frame on plain ocean tiles and open-water quadrants beside banks where the captured phases differ. Regenerate the local animation cache after updating the compiler. The regional fill reuses the animation assignments of each source tile, including the staggered shoreline updates. Reduced motion keeps the fill visible as a static layer.
 
 The compiler reads the object picture tables, animation commands, directions and delays, then resolves the two layers of each animated tile from local layout blocks, tile indices, flips and palettes. Water and shoreline layers can change on separate ticks. The preview uses a shared terrain clock and independent random seeds for actors. The movement exporter checks solid blocks, elevation changes, one-way edges, warps and occupied positions. Walkers avoid foreground pixels across the width of their feet, including bicycles. Fixed actors behind foliage use the original foreground as a mask. These checks and the reserved routes can shorten walks. It does not simulate player interaction, game flags, encounters or cutscenes.
 
-Lavaridge’s four pool vents and two sand vents use Emerald’s original steam frames on the terrain clock. Open [Lavaridge Town](http://127.0.0.1:8767/#LavaridgeTown) with Motion on. Run `python3 scripts/audit_animations.py /path/to/pokeemerald` to check tile coverage across the region. The [animation audit](research/animation-audit.md) lists the remaining gaps, including weather and object effects.
+Lavaridge’s four pool vents and two sand vents use Emerald’s original steam frames on the terrain clock. Open [Lavaridge Town](http://127.0.0.1:8767/#LavaridgeTown) with reduced motion disabled. Run `python3 scripts/audit_animations.py /path/to/pokeemerald` to check tile coverage across the region. The [animation audit](research/animation-audit.md) lists the remaining gaps, including weather and object effects.
 
-Run `node scripts/test-motion.cjs` with Playwright and Chrome against the running preview to verify frame bounds, directions, land and water updates and the motion switch. Run `node scripts/test-collision-overlays.cjs` to check Boy 2, foreground masks and the ground under the regional routes against the original maps.
+Run `node scripts/test-motion.cjs` with Playwright and Chrome against the running preview to verify frame bounds, directions, land and water updates and changes to the reduced-motion preference. Run `node scripts/test-collision-overlays.cjs` to check Boy 2, foreground masks and the ground under the regional routes against the original maps.
 
 ### Hoenn habitats
 
-Choose one of 23 views under **Hoenn habitats** in the location picker. Try [the Fallarbor ash fields](http://127.0.0.1:8767/#Habitat-AshnearFallarbor), [Fortree palms](http://127.0.0.1:8767/#Habitat-PalmsbelowFortree), [Mossdeep shelf](http://127.0.0.1:8767/#Habitat-Mossdeepshelf) or [Pacifidlog currents](http://127.0.0.1:8767/#Habitat-Pacifidlogcurrents). The original [forest](http://127.0.0.1:8767/#ForestPilot) and [sea](http://127.0.0.1:8767/#SeaPilot) links still work. Press **H** or use **Habitats** in the toolbar or Options to compare with the original fill while keeping the camera and music in place. **Hide custom fill** hides both versions.
+Choose one of 23 views under **Hoenn habitats** in the location picker. Try [the Fallarbor ash fields](http://127.0.0.1:8767/#Habitat-AshnearFallarbor), [Fortree palms](http://127.0.0.1:8767/#Habitat-PalmsbelowFortree), [Mossdeep shelf](http://127.0.0.1:8767/#Habitat-Mossdeepshelf) or [Pacifidlog currents](http://127.0.0.1:8767/#Habitat-Pacifidlogcurrents). The original [forest](http://127.0.0.1:8767/#ForestPilot) and [sea](http://127.0.0.1:8767/#SeaPilot) links still work. Open the [local debug view](http://127.0.0.1:8767/?debug) and press **H** or use **Hide custom map** in the toolbar or Options to hide the custom terrain and habitats together. **Show custom map** restores both.
 
 The new scenery uses Emerald’s tiles, animation tables and sprites. There are 24 extra berry trees and 135 additional Pokémon sightings. Click a Pokémon to open its Pokédex entry. These placements leave the recorded encounter locations and probabilities unchanged. Run `node scripts/test-pilots.cjs` to check animation phases and wildlife paths, and `node scripts/test-habitats.cjs` to compare terrain pixels and camera views.
 
@@ -186,7 +186,7 @@ Each entry in `data/wildlife.json` records a species and its starting tile in lo
 
 Wild Pokémon use Emerald’s overworld sprites and directional frame tables when available. Wingull flaps and Poochyena has a full walking cycle. Pikachu, Zigzagoon, Skitty and Kecleon reuse one pose per direction. The remaining species use their two-frame party icons. All use Emerald’s Azurill wandering routine.
 
-Refresh the local cache with `python3 scripts/animation_cache.py /path/to/pokeemerald`. Run `python3 scripts/test-wildlife.py /path/to/pokeemerald` to verify every reachable tile against Emerald’s encounter flags, other walkers and scripted cave entrances. Run `node scripts/test-collision-overlays.cjs` with the preview open to check the walks and rendered terrain. Motion off freezes the Pokémon at their starting tiles. No sprites hides them.
+Refresh the local cache with `python3 scripts/animation_cache.py /path/to/pokeemerald`. Run `python3 scripts/test-wildlife.py /path/to/pokeemerald` to verify every reachable tile against Emerald’s encounter flags, other walkers and scripted cave entrances. Run `node scripts/test-collision-overlays.cjs` with the preview open to check the walks and rendered terrain. Reduced motion freezes the Pokémon at their starting tiles.
 
 ### Mirage Island
 
@@ -209,10 +209,16 @@ Open [Birth Island](http://127.0.0.1:8767/#BirthIsland), [Navel Rock](http://127
 
 The [Mew Forest](http://127.0.0.1:8767/#MewForest) clearing sits at the north end of Faraway Island. The atlas extends the coast around the original forest and adds a path through the trees where Emerald switches maps. Forest · Mew zooms into the clearing without interrupting the music. Hide custom fill or open the [original forest](http://127.0.0.1:8767/#FarawayIsland_Interior) to see it separately.
 
-Sky Pillar sits at (514,234) facing Route 131. The atlas builds a three-dimensional tower from octagonal sections, using the exterior wall, summit floor and trim from the local Emerald maps. It draws the tower once from a fixed angle. The roof shows the original sleeping Rayquaza sprite. The summit artwork is used only on the regional tower. Old links to `#SkyPillar_Top` open that same view. No sprites hides Rayquaza, and Hide custom fill shows the original exterior. Run `node scripts/test-sky-pillar.cjs` to check the tower, sprite layers, music and phone layouts.
+Sky Pillar sits at (514,234) facing Route 131. The atlas builds a three-dimensional tower from octagonal sections, using the exterior wall, summit floor and trim from the local Emerald maps. It draws the tower once from a fixed angle. The roof shows the original sleeping Rayquaza sprite. The summit artwork is used only on the regional tower. Old links to `#SkyPillar_Top` open that same view. Hide custom map shows the original exterior. Run `node scripts/test-sky-pillar.cjs` to check the tower, Rayquaza, music and phone layouts.
 
 The atlas places Faraway Island north of Route 124, Birth Island northeast of Mossdeep City and Navel Rock south of Ever Grande City. These three positions are atlas choices. To move them, edit `data/islands.json` and rebuild `data/world.json`. The forest, cliffs and small reef move with the Faraway Island landing. The caps, connecting terrain and shoreline extensions reuse existing tiles. Forty maps, including Petalburg Woods and the Abandoned Ship deck, are built from the supplied local Emerald layouts by `animation_cache.py`. If the source maps change, rerun the animation preview steps too. Emerald leaves Birth Island silent until the encounter. The atlas shows Deoxys and plays “Deoxys’ Appearance” when you select the island. Navel Rock plays “Sevii Islands” outside and “Mt. Moon” at both the summit and the depths. Run `python3 scripts/cache.py` and restart the map server to add these three [FireRed and LeafGreen recordings](https://archive.org/details/pkmn-frlg-soundtrack) to an older cache. They use the loop points in `data/joins.json` and stay separate from the 136-track playback lab. Run `node scripts/test-islands.cjs` to check navigation and audio loops.
 
 ### Rendering checks
 
 The renderer groups identical animated 16-pixel tiles into rectangles and prepares a repeating pattern from the original four frame indices. Each quadrant retains its own timing. Partial tiles keep the individual 8-pixel draws. Run `node scripts/test-rendering.cjs` to compare the grouped renderer with separate draws at three points on the animation clock.
+
+### Bag and Itemfinder
+
+The existing berries.py build also runs scripts/bag.py. It reads item descriptions, prices, sprite palettes, finditem scripts and hidden background events from the local Emerald source. The Bag is a reference catalogue, including compatibility items. Only mapped pickups appear as location links. Prices are base values, not verified shop stock.
+
+Press G for the Bag, left or right to switch pockets, up or down to browse and / to search across pockets. A follows the action or focuses the list of locations. B goes back. Press I to toggle Itemfinder on the map. The overlay marks hidden pickups and uses the camera center for Emerald's seven-tile horizontal and five-tile vertical detection range. There is no collection or save-state requirement.

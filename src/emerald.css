@@ -92,18 +92,19 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;background:u
  }
 }
 
-/* One pair of history controls for the atlas and its modal screens. */
-nav.atlas-history{display:contents;align-items:center;line-height:1}
-:is(body,#pokenav,#berry-dex,.pokedex) nav.atlas-history button{
- display:grid;place-items:center;min-height:0;width:54px;height:42px;padding:0;
- background:none;border:none;box-shadow:none;outline-offset:-2px
+/* History changes atlas views, not menu entries. Keep the keyboard targets. */
+nav.atlas-history{display:none}
+header.titlebar h1{margin-right:auto}
+@media(max-width:350px){
+ #berry-dex .pocket{zoom:.62}
 }
-nav.atlas-history button::before{content:'';display:block;width:45px;height:24px;background:url('/interface/l.png') center / contain no-repeat;image-rendering:pixelated}
-nav.atlas-history button:last-child::before{background-image:url('/interface/r.png')}
-nav.atlas-history button:disabled{opacity:.65}
-:is(body,#pokenav,#berry-dex,.pokedex) nav.atlas-history button:enabled:is(:hover,:focus-visible){background:#123c5055;outline:1px solid white}
-nav.atlas-history button:first-child{order:-1}
-nav.atlas-history button:last-child{order:1}
+@media(max-height:520px){body header.titlebar nav.atlas-history button{height:30px}}
+#pokenav .pn-page .pn-bar,#pokenav .pn-page:has(.pn-calls) .pn-bar{padding-inline:2px}
+#berry-dex .berry-tabs{padding-inline:4px}
+#berry-dex .berry-close{margin-left:auto}
+#pokenav .pn-page{grid-template-columns:minmax(0,1fr)}
+#pokenav .pn-page .pn-bar{min-width:0}
+#pokenav .pn-bar>button,#pokenav nav.atlas-history button{flex:none}
 
 .pokedex .dex-caption img{width:120px;height:24px;padding:2px 0;flex:none}
 .pokedex .dex-caption{gap:3px}
@@ -119,16 +120,25 @@ nav.atlas-history button:last-child{order:1}
  .pokedex .dex-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .pokedex .dex-find{min-width:0}
 }
+@media(max-width:600px){
+ :is(header.titlebar,#berry-dex,#pokenav) nav.atlas-history button{width:40px;height:36px}
+ #berry-dex .pocket{zoom:.8}
+}
+@media(max-width:380px){
+ #berry-dex .pocket{zoom:.68}
+ header.titlebar #menu-trigger .key-start{display:none}
+}
+
 
 /* Shared menu pass */
 :root{--directory-width:min(840px,98vw);--directory-height:min(740px,96dvh);--menu-edge:#394952;--menu-shade:#102131bb;--menu-glint:#edf6e9;--menu-scroll:100ms}
-body :is(dialog.pokedex)::backdrop{background:var(--menu-shade)}
-body :is(dialog.pokedex){
+body :is(dialog.pokedex,dialog#berry-dex,dialog#pokenav,dialog#music-window)::backdrop{background:var(--menu-shade)}
+body :is(dialog.pokedex,dialog#berry-dex,dialog#pokenav,dialog#music-window){
  border:4px solid var(--menu-edge);outline:2px solid var(--menu-glint);box-shadow:0 0 0 5px #273342;
  image-rendering:pixelated;overscroll-behavior:contain}
 body :is(#pokenav,.pokedex) .dex-caption nav.atlas-history button{width:48px;height:30px}
 body .pokedex .dex-caption nav.atlas-history button::before{width:41px;height:22px}
-body .pokedex .dex-caption:has(.atlas-history) img{flex:0 1 240px;min-width:0;max-width:calc(100% - 96px);padding:0;height:24px;clip-path:inset(0 3%)}
+body .pokedex .dex-caption:has(.atlas-history) img{flex:0 1 240px;min-width:0;max-width:100%;padding:0;height:24px;clip-path:inset(0 3%)}
 @media(max-width:600px){
  nav.atlas-history button::before{width:34px;height:18px}
 }
@@ -179,11 +189,16 @@ body .pokedex .dex-row{font-family:var(--narrow)}
 body .pokedex .dex-entry{touch-action:pan-y pinch-zoom}
 body .pokedex.no-hits .dex-entry :is([role=tabpanel],.dex-step){visibility:hidden}
 .dex-missing{position:absolute;inset:40% 6% auto;text-align:center;padding:12px;font:26px/1 var(--small)}
-body .pokedex .dex-catalog{border:12px solid transparent;border-image:url('/berries/inventory.png') 10 fill stretch;background:var(--paper)}
+body .pokedex .dex-catalog,body #berry-dex .berry-body aside{border:12px solid transparent;border-image:url('/berries/inventory.png') 10 fill stretch;background:var(--paper)}
 body .pokedex .dex-catalog{border-width:8px}
 body .pokedex #dex-empty{font:24px/1 var(--small)}
 body :is(.berry-map,#dex-map){outline:2px solid white;box-shadow:0 0 0 4px var(--menu-edge)}
 body :is(.berry-map,#dex-map) a:focus-visible{outline:2px solid #fff;z-index:2}
+body #berry-dex .berry-close,body #pokenav .pn-bar>button,#music-back{display:flex;align-items:center;gap:5px;white-space:nowrap;font:25px/1 var(--small);min-height:36px}
+body #berry-dex .berry-close,body #pokenav .pn-bar>button{padding-inline:3px}
+body #pokenav .pn-bar{background-color:var(--teal)}
+body #music-window{padding:0;width:min(1140px,96vw);height:min(820px,96dvh);max-width:none;max-height:none;background:var(--paper);overflow:hidden}
+#music-window iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:755px) and (min-height:550px),(max-width:479px),(max-width:559px) and (min-height:440px){
  body .pokedex #dex-tools{top:auto;bottom:100%}
  body .pokedex .dex-caption img{width:min(192px,65%)}
@@ -197,7 +212,7 @@ body :is(.berry-map,#dex-map) a:focus-visible{outline:2px solid #fff;z-index:2}
  body .pokedex .dex-filters select{font-size:18px}
 }
 @media(prefers-reduced-motion:no-preference){
- body dialog:is(.pokedex)[open]{animation:menu-in 150ms steps(8)}
+ body dialog:is(.pokedex,#berry-dex,#pokenav,#music-window)[open]{animation:menu-in 150ms steps(8)}
  body .pokedex [role=tabpanel]:not([hidden]){animation:menu-in 116ms steps(7)}
  body .pokedex .dex-reel{transition:transform var(--menu-scroll) steps(6)}
  @keyframes menu-in{from{opacity:0}to{opacity:1}}

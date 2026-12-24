@@ -4,17 +4,33 @@
 <link rel="icon" href="/interface/nav.png">
 <link rel="stylesheet" href="/emerald.css">
 <link rel="stylesheet" href="/pokedex.css">
+<link rel="stylesheet" href="/moves.css">
+<link rel="stylesheet" href="/berries.css">
 <link rel="stylesheet" href="/bag.css">
 <style>
 main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 header,footer,.row,.tools,.instructions,.music,.location,.volume,.options{display:flex;align-items:center}
 header{padding:0 24px 12px;min-height:68px;justify-content:space-between;gap:12px}
 h1{display:flex;align-items:center;gap:10px;white-space:nowrap}
-#view{position:absolute;left:50%;translate:-50% 0;width:224px;height:48px;background:url('/interface/full.png') center / 100%}
-#view.zoom{background-image:url('/interface/zoom.png')}
 header a{display:flex;align-items:center;gap:10px;font:32px/1 var(--small)}
 header a:hover{color:#ffee62}
 #scene{position:relative;touch-action:none;cursor:grab;overflow:hidden;background:#9cd5ff url('/interface/ocean.png') repeat;background-size:16px}
+#startup{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;container-type:size}
+#startup .atlas-card{display:grid;justify-items:center}
+#startup img{width:min(720px,94cqw,calc(150cqh - 145px));max-width:calc(100cqw - 48px);height:auto;image-rendering:pixelated}
+#startup .window{display:flex;align-items:center;justify-content:center;gap:14px;padding:3px 14px;text-align:center;font:32px/1 var(--small)}
+#startup meter{display:block;width:min(136px,32cqw);height:12px;appearance:none;background:#52524a;border:2px solid #52524a}
+@container (max-height:300px){
+ #startup .atlas-card{display:flex;align-items:center;gap:12px}
+ #startup img{width:min(42cqw,calc(150cqh - 72px))}
+ #startup .window{flex-direction:column;gap:6px;font-size:24px;padding:4px 8px}
+}
+@container (max-width:360px){#startup .window{font-size:24px;gap:8px;padding:4px 8px}}
+#startup:has(button:not([hidden])) img{display:none}
+#startup:has(button:not([hidden])) .window{flex-direction:column;gap:0}
+#startup meter::-webkit-meter-bar{background:#52524a;border:0;border-radius:0}
+#startup meter::-webkit-meter-optimum-value{background:var(--teal)}
+#startup button{pointer-events:auto;margin:8px auto 0;display:block}
 #scene.enterable{cursor:pointer}
 #scene:active{cursor:grabbing}
 #scene.indoor{background:#36364a;overflow:clip}
@@ -80,18 +96,15 @@ footer{flex-direction:column;border-top:4px solid #52524a}
 .tools{background:var(--teal) url('/interface/help-stripe.png') repeat-x top / 16px 32px;
  color:white;font:32px/1 var(--small);font-palette:--dark;min-height:46px}
 .instructions,.options{gap:18px}
-.tools button,.tools select{border:none;background-color:transparent;padding:4px 0;color:inherit;font:inherit;font-palette:--dark;min-height:40px}
-.tools select{width:218px;padding-right:24px}
-.tools :is(button,select):hover,.tools #lines[aria-pressed=true]{color:#ffee62}
-.tools #fill[aria-pressed=false],.tools #motion[aria-pressed=false]{color:#fff6d5}
+.tools button{border:none;background-color:transparent;padding:4px 0;color:inherit;font:inherit;font-palette:--dark;min-height:40px}
+.tools button:hover,.tools #lines[aria-pressed=true]{color:#ffee62}
+.tools #fill[aria-pressed=false]{color:#fff6d5}
 #settings{display:none}
-#pilots[aria-pressed=true]{color:#ffee62}
-#pilots:disabled{opacity:.55}
 @media(min-width:1560px){.tag{font-size:28px}.instructions,.options{gap:28px}}
 @media(max-width:1320px){
  .tools,.row{padding-inline:12px;gap:10px}.options,.instructions{gap:11px}
- .tools{font-size:28px}.tools select{width:188px}
- #view{left:54%}.location span{display:none}
+ .tools{font-size:28px}
+ .location span{display:none}
 }
 @media(max-width:1180px){
  .tools{position:relative;font-size:32px}
@@ -101,11 +114,9 @@ footer{flex-direction:column;border-top:4px solid #52524a}
   flex-direction:column;align-items:stretch;gap:4px;padding:8px;min-width:230px;
   border:14px solid transparent;border-image:url('/interface/panel.png') 14 fill;color:var(--ink)}
  #settings[aria-expanded=true]+.options{display:flex}
- .options button,.tools .options select{justify-content:start;padding-left:22px;font-palette:normal;width:100%;font-size:32px}
- .options #pilots[aria-pressed=true]{color:#166849}
- .options :is(button,select):hover,.tools .options #lines[aria-pressed=true],.tools .options #fill[aria-pressed=false],.tools .options #motion[aria-pressed=false]{color:#b43118}
- .options :is(button,select):hover{background-color:#fff6d5}
- #view{display:none}
+ .options button{justify-content:start;padding-left:22px;font-palette:normal;width:100%;font-size:32px}
+ .options button:hover,.tools .options #lines[aria-pressed=true],.tools .options #fill[aria-pressed=false]{color:#b43118}
+ .options button:hover{background-color:#fff6d5}
  #play{min-width:104px;font-family:var(--small)}.music{gap:8px}
  .volume span{display:none}
  #scene:has(#excursions:not(:empty),#inspect:not([hidden])) #sign{display:none}
@@ -154,7 +165,7 @@ footer{flex-direction:column;border-top:4px solid #52524a}
 }
 @media(max-height:520px){
  header{min-height:36px;padding:0 10px 6px}header h1,header a{font-size:24px}
- .nav-device{zoom:.55}#view{display:none}.row{display:flex;padding-block:1px}
+ .nav-device{zoom:.55}.row{display:flex;padding-block:1px}
  #artist,.volume span,.location span{display:none}
  #volume{width:min(17vw,126px)}
  #play{min-width:76px;padding:0 6px;font-size:26px}
@@ -222,19 +233,114 @@ footer .volume{gap:6px}
  footer .volume svg{display:none}
  #spectrum{width:32px}
 }
+.start-menu{position:relative;z-index:50}
+#menu-trigger .key-start{display:block}
+/* Frame 1 at 2x, with room for full-width Emerald labels and icons. */
+@font-palette-values --start-text{font-family:Emerald;base-palette:0;override-colors:0 #d5d5cd}
+#atlas-menu{position:absolute;right:0;top:calc(100% + 10px);width:min(252px,calc(100vw - 24px));padding:14px 0;max-height:calc(100dvh - 85px);overflow:auto;overscroll-behavior:contain}
+#atlas-menu>*{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;width:100%;height:44px;min-height:44px;padding:0 0 0 16px;border:0;background:none;color:#626262;font:32px/32px var(--font);font-palette:--start-text;white-space:nowrap;translate:none;outline:none}
+ .start-menu .menu-icon{flex:0 0 32px;height:32px;pointer-events:none;background:no-repeat center;text-align:center}
+#open-dex .menu-icon{background-image:url('/interface/ball.png');background-size:21px}
+#open-bag .menu-icon{background-image:url('/berries/bag.png');background-size:32px 192px;background-position:0 0}
+#open-berries .menu-icon{background-image:url('/berries/berries.png');background-size:4300% 100%;background-position:left center}
+#open-card .menu-icon{background-image:url('/interface/card-icon.png');background-size:32px auto}
+#open-ribbons .menu-icon{background-size:32px}
+#open-match .menu-icon{background-image:url('/interface/nav.png')}
+#library .menu-icon{color:#3868b0}
+#menu-exit .menu-icon{background-image:url('/interface/b.png');background-size:20px}
+#atlas-menu>:focus::before{content:"▶";position:absolute;left:0;top:50%;transform:translateY(-50%)}
+@media(forced-colors:active){#atlas-menu>:focus{outline:2px solid Highlight}}
+@media(max-width:540px){#menu-trigger{font-size:24px}#open-nav{font-size:24px}}
+@media(max-width:350px){#menu-trigger .key-start{display:none}}
+.tools[hidden]{display:none}
+#controls-trigger,#menu-trigger{border:0;color:white;font:28px/1 var(--small);font-palette:--dark;padding:0;min-height:40px;gap:6px}
+header.titlebar .start-menu{margin-left:10px}
+header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[aria-expanded=true]){color:#fff391}
+#controls-trigger::after{content:"?";display:none}
+#controls{margin:auto;width:min(820px,96vw);max-height:94dvh;padding:0;border:4px solid #394952;outline:2px solid #f8fff8;box-shadow:0 0 0 5px #273342;font:28px/1 var(--small);overflow:auto;overscroll-behavior:contain;color:var(--ink);image-rendering:pixelated;background:#f8fff8 url('/interface/dots.png');scroll-padding-top:68px}
+#controls::backdrop{background:#071822b8}
+#controls h2,#controls h3{margin:0;display:flex;align-items:center;gap:8px;color:white;font-palette:--dark}
+#controls h2{position:sticky;top:0;z-index:2;font:32px/1 var(--font);padding:0 14px 12px;min-height:64px;background:var(--teal) url('/interface/stripe.png') repeat-x bottom / 16px 64px}
+#controls .key-start{display:inline-block}
+#controls h2 .nav-device{flex-shrink:0}
+#controls h2 button{margin-left:auto;font:26px/1 var(--small);border:none;background:none;color:white;font-palette:--dark;padding:4px}
+#controls h2 button:is(:hover,:focus-visible){color:#ffe870;background:#168458}
+#controls h3{background:#397b73;font:26px/1 var(--small);padding:4px 8px;box-shadow:inset 0 3px #63ad94,inset 0 -3px #29525a}
+#controls h3::before{content:"";width:10px;height:10px;background:#ffe76b;box-shadow:2px 2px #ad6329}
+#controls .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}
+#controls section{border:8px solid transparent;border-image:url('/interface/dialog.png') 8 fill stretch}
+#controls .guide-grid section>:is(button,div){position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:40px;padding:2px 8px 2px 22px;border:none;background:none;font:inherit;color:inherit;text-align:left;white-space:normal}
+#controls .guide-grid section>button:enabled:is(:hover,:focus-visible){background:#ffe890;outline:none}
+#controls .guide-grid section>button:enabled:is(:hover,:focus-visible)::before{content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);width:16px;height:16px;background:url('/interface/arrow.png') no-repeat center/contain}
+#controls .guide-grid span{display:flex;align-items:center;gap:6px}
+#controls kbd{display:inline-grid;place-items:center;min-width:32px;height:30px;padding:0 4px;border:3px solid #426363;color:#314252;background-color:#f8fff8;box-shadow:inset 0 -3px #adc6bd,0 2px #84948c;font:26px/1 var(--small)}
+#controls kbd:is(.round,.shoulder){background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;box-shadow:none;border:0;color:transparent;font-size:0;width:32px;height:32px}
+#controls kbd.round{background-size:22px 22px}
+#controls kbd.shoulder{width:60px}
+#controls .guide-grid .pan-key{padding:0;border:none;background:none}
+#controls .pan-key kbd,#controls kbd.direction{font:bold 17px/1 monospace}
+#controls .pan-key:hover kbd{background:#ffe486}
+#controls p{margin:0;padding:4px 14px 0;font:24px/1 var(--small);color:#395963}
+@media(min-width:711px) and (max-height:800px){
+ #controls .guide-grid section>:is(button,div){min-height:36px;padding-block:1px}
+}
+@media(max-width:710px){#controls .guide-grid{grid-template-columns:1fr}}
+.transport #play{position:relative}
+#play .key-a{position:absolute;bottom:-5px;right:-5px;width:16px;height:16px;filter:drop-shadow(1px 1px #394858)}
+@media(max-width:740px){
+ header .key-select,#menu-trigger .key-start{display:none}
+ #controls-trigger,#menu-trigger{font-size:24px}
+ header.titlebar .start-menu{margin-left:6px}
+}
+@media(max-width:570px){
+ #controls-trigger span{display:none}
+ #controls-trigger{width:28px}
+ #controls-trigger::after{display:block;font:28px/1 var(--font)}
+ header.titlebar .start-menu{margin-left:0}
+ #controls{font-size:24px;max-width:96vw}
+ #controls h2{padding-inline:6px;gap:4px;font-size:28px}
+ #controls .guide-grid section>:is(button,div){padding-inline:16px 3px}
+ #controls .guide-grid span{gap:3px}
+ #controls kbd{min-width:24px;padding:0 2px}
+}
+@media(max-width:540px){
+ header.titlebar #open-nav .nav-device{display:inline-block;zoom:.52}
+ header.titlebar #open-nav{gap:4px}
+}
+@media(max-width:350px){header.titlebar #open-nav{font-size:18px}}
 </style>
 <main>
 <header class="titlebar">
- <h1><span class="nav-device" aria-hidden="true"></span>Love Letter to Hoenn</h1>
- <div id="view" role="img" aria-label="Hoenn map"></div>
- <nav class="atlas-links" aria-label="Explore Hoenn">
- <button type="button" id="open-dex" aria-haspopup="dialog" aria-keyshortcuts="D"><i class="key key-select" aria-hidden="true"></i>Pokédex</button>
- <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" id="library" aria-keyshortcuts="Enter"><i class="key key-start" aria-hidden="true"></i><span><span class="library-long">Music </span>Library</span></a>
- </nav>
+ <h1><button id="open-nav" style="font:inherit;color:inherit;display:flex;align-items:center;gap:inherit;background:none;border:none;padding:0;font-palette:--dark" title="Main menu (P)" aria-keyshortcuts="P" aria-label="Love Letter to Hoenn • Open main menu" aria-controls="atlas-menu" aria-expanded="false" disabled><span class="nav-device" aria-hidden="true"></span>Love Letter to Hoenn</button></h1>
+ <button id="controls-trigger" aria-label="Keyboard controls" title="Keyboard controls (/ or ?)" aria-haspopup="dialog" aria-keyshortcuts="/ ?" disabled><i class="key key-select" aria-hidden="true"></i><span>Controls</span></button>
+ <div class="start-menu">
+  <button id="menu-trigger" title="Start menu (M)" aria-expanded="false" aria-controls="atlas-menu" aria-keyshortcuts="M" disabled><i class="key key-start" aria-hidden="true"></i>Menu</button>
+  <nav id="atlas-menu" class="panel" aria-label="Explore Hoenn" hidden>
+   <button id="open-dex" aria-haspopup="dialog" aria-keyshortcuts="D"><span aria-hidden="true" class="menu-icon"></span>POKéDEX</button>
+   <button id="open-moves" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon">⚡</span>MOVE DEX</button>
+   <button disabled id="open-bag" aria-haspopup="dialog" aria-keyshortcuts="G"><span aria-hidden="true" class="menu-icon"></span>BAG</button>
+   <button disabled id="open-berries" aria-label="Berries · Berry Dex" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon"></span>BERRIES</button>
+   <button id="open-match" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon"></span>MATCH CALL</button>
+   <button id="open-ribbons" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon">★</span>RIBBONS</button>
+   <button id="open-card" aria-haspopup="dialog" aria-keyshortcuts="T"><span aria-hidden="true" class="menu-icon"></span>TRAINER CARD</button>
+   <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" id="library" aria-label="Music Library" aria-keyshortcuts="Enter"><span aria-hidden="true" class="menu-icon">♪</span>MUSIC</a>
+   <button id="menu-exit"><span aria-hidden="true" class="menu-icon"></span>EXIT</button>
+  </nav>
+ </div>
 </header>
 <div id="scene">
  <canvas id="world" aria-label="Interactive Hoenn map"></canvas>
- <div id="labels" aria-hidden="true"></div>
+ <div id="labels" aria-hidden="true" hidden></div>
+ <div id="startup">
+  <div class="atlas-card">
+   <img src="/interface/region.png" width="240" height="160" alt="Hoenn region" fetchpriority="high" onerror="this.hidden=true">
+  <div class="window">
+   <div role="status">Loading Hoenn…</div>
+   <meter aria-label="Map loading progress" min="0" max="100" value="0"></meter>
+   <button hidden type="button">Try again</button>
+  </div>
+  </div>
+ </div>
  <span id="entrance" class="tag active" hidden aria-hidden="true"></span>
  <div id="sign" hidden aria-hidden="true"></div>
  <div id="tooltip" class="window"></div>
@@ -257,7 +363,7 @@ footer .volume{gap:6px}
   <div class="music">
    <div class="transport">
     <button id="prev-theme" aria-label="Previous map theme" title="Previous map theme"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2h2v8H1zM9 2h2v8H9V9H7V8H5V7H3V5h2V4h2V3h2z"/></svg></button>
-    <button id="play" aria-keyshortcuts="A" aria-label="Play" title="Play or pause (A)"><span id="verb">Play</span><svg viewBox="0 0 12 12" aria-hidden="true"><path class="play-icon" d="M3 1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3z"/><path class="pause-icon" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
+    <button id="play" aria-keyshortcuts="A" aria-label="Play" title="Play or pause (A)"><i class="key key-a" aria-hidden="true"></i><span id="verb">Play</span><svg viewBox="0 0 12 12" aria-hidden="true"><path class="play-icon" d="M3 1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3z"/><path class="pause-icon" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
     <button id="next-theme" aria-label="Next map theme" title="Next map theme"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9 2h2v8H9zM1 2h2v1h2v1h2v1h2v2H7v1H5v1H3v1H1z"/></svg></button>
    </div>
    <div class="deck-screen">
@@ -268,37 +374,67 @@ footer .volume{gap:6px}
   <label class="volume"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 4h2V3h2V2h2v8H4V9H2V8H0zM7 4h1v4H7zM9 2h1v2h1v4h-1v2H9V8h1V4H9z"/></svg><input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value=".45"></label>
   <label class="location"><span>Location</span><select id="place" aria-label="Go to location"></select></label>
  </div>
- <div class="tools">
+ <div class="tools" hidden>
   <div class="instructions">
-   <button id="minus" aria-label="Zoom out" aria-keyshortcuts="L"><i class="key key-l" aria-hidden="true"></i><span class="zoom-label">Zoom out</span></button>
-   <button id="plus" aria-label="Zoom in" aria-keyshortcuts="R"><i class="key key-r" aria-hidden="true"></i><span class="zoom-label">Zoom in</span></button>
+   <button id="minus" aria-label="Zoom out" aria-keyshortcuts="-"><i class="key" aria-hidden="true" style="font-style:normal">−</i><span class="zoom-label">Zoom out</span></button>
+   <button id="plus" aria-label="Zoom in" aria-keyshortcuts="+"><i class="key" aria-hidden="true" style="font-style:normal">+</i><span class="zoom-label">Zoom in</span></button>
    <button id="fit" aria-keyshortcuts="B Escape"><i class="key key-b" aria-hidden="true"></i>Hoenn</button>
-   <button id="coast">Southwest</button>
   </div>
   <button id="settings" aria-expanded="false" aria-controls="options"><i class="key key-select" aria-hidden="true"></i>Options</button>
   <div class="options" id="options">
-   <select id="objects" aria-label="Sprite layer">
-    <option value="opening">Opening sprites</option>
-    <option value="ordinary">Everyday sprites</option>
-    <option value="all">All events</option>
-    <option value="off">No sprites</option>
-   </select>
-   <button id="pilots" aria-pressed="true" aria-keyshortcuts="H" title="Compare Hoenn habitats (H)">Habitats on</button>
-   <button id="fill" aria-pressed="true">Hide custom fill</button>
-   <button id="motion" aria-pressed="false">Motion off</button>
+   <button id="fill" aria-keyshortcuts="H" title="Toggle custom terrain and habitats (H)" aria-pressed="true">Hide custom map</button>
    <button id="lines" aria-pressed="false">Joins</button>
   </div>
  </div>
 </footer></main>
+<dialog id="controls" aria-labelledby="controls-title">
+ <h2><i class="nav-device" aria-hidden="true"></i><span id="controls-title">CONTROLS</span><button autofocus><i class="key key-b" aria-hidden="true"></i>Close</button></h2>
+ <p>Click a map shortcut or press its key on the map.</p>
+ <div class="guide-grid">
+  <section><h3>HOENN MAP</h3>
+   <button type="button" data-action="play"><span>Play / pause</span><span><kbd class="round key key-a">A</kbd></span></button>
+   <button type="button" data-action="fit"><span>Full map</span><span><kbd class="round key key-b">B</kbd><kbd>Esc</kbd></span></button>
+   <div><span>Pan map or room</span><span><button class="pan-key" data-action="ArrowLeft" aria-label="Pan left"><kbd class="direction">←</kbd></button><button class="pan-key" data-action="ArrowUp" aria-label="Pan up"><kbd class="direction">↑</kbd></button><button class="pan-key" data-action="ArrowDown" aria-label="Pan down"><kbd class="direction">↓</kbd></button><button class="pan-key" data-action="ArrowRight" aria-label="Pan right"><kbd class="direction">→</kbd></button></span></div>
+   <button type="button" data-action="plus"><span>Zoom in</span><span><kbd>+</kbd></span></button>
+   <button type="button" data-action="minus"><span>Zoom out</span><span><kbd>−</kbd></span></button>
+   <button type="button" data-action="history-back"><span>Previous view</span><span><kbd class="shoulder key key-l">L</kbd></span></button>
+   <button type="button" data-action="history-next"><span>Next view</span><span><kbd class="shoulder key key-r">R</kbd></span></button>
+   <button type="button" data-action="weather-button"><span>Weather</span><span><kbd>V</kbd></span></button>
+  </section>
+  <section><h3>QUICK ACCESS</h3>
+   <button type="button" data-action="menu-trigger"><span><i class="key key-start" aria-hidden="true"></i>Main menu</span><span><kbd>M</kbd><kbd>P</kbd></span></button>
+   <button type="button" data-action="close"><span><i class="key key-select" aria-hidden="true"></i>Controls</span><span><kbd>/</kbd><kbd>?</kbd></span></button>
+   <button type="button" data-action="open-dex"><span>Pokédex</span><span><kbd>D</kbd></span></button>
+   <button type="button" data-action="open-bag"><span>Bag</span><span><kbd>G</kbd></span></button>
+   <button type="button" data-action="itemfinder"><span>Itemfinder</span><span><kbd>I</kbd></span></button>
+   <button type="button" data-action="open-card"><span>Trainer Card</span><span><kbd>T</kbd></span></button>
+   <button type="button" data-action="library"><span>Music Library</span><span><kbd>Enter</kbd></span></button>
+  </section>
+  <section><h3>MENUS &amp; DIALOGUE</h3>
+   <div><span>Move cursor</span><span><kbd class="direction">↑</kbd><kbd class="direction">↓</kbd></span></div>
+   <div><span>Choose / continue</span><span><kbd class="round key key-a">A</kbd></span></div>
+   <div><span>Go back</span><span><kbd class="round key key-b">B</kbd><kbd>Esc</kbd></span></div>
+   <div><span>Blender hit</span><span><kbd class="round key key-a">A</kbd></span></div>
+  </section>
+  <section><h3>POKÉDEX &amp; BERRY DEX</h3>
+   <div><span>Browse entries</span><span><kbd class="direction">↑</kbd><kbd class="direction">↓</kbd></span></div>
+   <div><span>Previous tab</span><span><kbd class="direction">←</kbd></span></div>
+   <div><span>Next tab</span><span><kbd class="direction">→</kbd></span></div>
+   <div><span>Search</span><span><kbd>/</kbd></span></div>
+  </section>
+ </div>
+</dialog>
 <script type="module">
 import {fieldSites,caveEntrances,waterActions} from '/sites.js'
-import {placeLabel,trail} from "/emerald.js"
+import {placeLabel,trail,selectSound} from "/emerald.js"
 import {createBag} from '/bag.js'
-import {createPokedex} from "/pokedex.js"
+import {createBerryDex} from "/berries.js"
+import {createPokedex,drawAreas} from "/pokedex.js"
 import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon} from '/motion.js'
 import {southwestPilots,farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,southernIsland,petalburgWoods} from '/southwest.js'
 const el=id=>document.getElementById(id)
 const dex=createPokedex(el('open-dex'),()=>({items:bagData.items,open:bag.open}))
+let mapWeather,weatherActive=false
 const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
 const themes=await (await fetch('/interface/themes.json')).json()
 const world=await (await fetch('/world')).json()
@@ -307,19 +443,6 @@ placeLandmarks(world)
 const sourceMaps=[...world.areas,...world.extra]
 const extras=world.extra.filter(a=>!a.sourceOnly&&!a.regionalOnly)
 const areas=[...world.areas,...extras]
-const bagData=await (await fetch('/berries/bag.json')).json()
-const bag=createBag(bagData,areas,visitItem)
-function visitItem({area,x:col,y:row}){
- closeTalk()
- const previous=trackKey
- focusLocation(areas.indexOf(area),false,musicAt(area,area.x+16*col,area.y+16*row),[col,row])
- if(!detail){
-  const layer=sites.get(area)?.actor??area
-  const scale=Math.max(min,Math.min(4,Math.max(1.5,Math.round(Math.min(W/320,H/240)))))
-  move(W/2-(layer.x+16*col+8)*scale,H/2-(layer.y+16*row+8)*scale,scale)
- }
- if(playing&&previous!==trackKey)music(true)
-}
 const destinations=areas.filter(a=>a.position||a.parent||a.file==='SkyPillar(Exterior)')
 const city=areas.find(a=>a.file==='SootopolisCity')
 const route111=areas.find(a=>a.file==='Route111')
@@ -351,7 +474,13 @@ for(const a of areas){
  a.tag.textContent=placeLabel(a.name)
  el('labels').append(a.tag)
 }
-await Promise.all(sourceMaps.filter(a=>!a.indoor).map(loadMap))
+const progress=el('startup').querySelector('meter')
+const initialMaps=sourceMaps.filter(a=>!a.indoor)
+let mapsReady=0
+await Promise.all(initialMaps.map(async a=>{
+ await loadMap(a)
+ progress.value=60*++mapsReady/initialMaps.length
+}))
 const route130=areas.find(a=>a.file==='Route130')
 const island=alternateLayout(route130,'MirageIsland')
 // The island is the permanent Route 130 layout. Keep both names in the
@@ -363,10 +492,38 @@ if(island){
  group.insertBefore(new Option(name,'MirageIsland'),next??null)
  route130.tag.textContent=name
 }
+// One atlas scene per location. Keep everyday residents and the opening
+// rescue, then add selected story events without enabling alternate takes.
+const scenes={
+ Route104:['Mr. Briney','Mr Brineys Boat','May','Florist'],
+ PetalburgWoods:['Devon Employee','Team Aqua Grunt'],
+ MauvilleCity:['Wally',"Wally's Uncle"],
+ SlateportCity:['Captain Stern','Reporter Gabby','Cameraman Ty'],
+ Route112:['Team Magma Grunt'],
+ Route120:['Steven'],
+ FallarborTown:['Azurill'],
+ BattleFrontier:['Sudowoodo'],
+ 'MtChimney-Peak':['Hiker Sawyer','Expert Shelby','Magma Leader Maxie','Magma Admin Tabitha','Team Magma Grunt','Team Aqua Grunt','Poochyena','Lava Cookie Lady','Beauty Melissa'],
+ SootopolisCity:['Aqua Leader Archie','Wallace'],
+ NewMauville_Inside:['Voltorb'],
+ AquaHideout_B1F:['Electrode']
+}
+function cast(file,events){
+ const tiles=new Map()
+ for(const o of events){
+  const key=o.x+','+o.y
+  const bridge=file==='Route120'&&o.title==='Kecleon'&&key==='12,16'
+  if(!(o.ordinary||o.opening||bridge||scenes[file]?.includes(o.title)))continue
+  if(file==='MtChimney-Peak'&&o.y===39&&o.title!=='Lava Cookie Lady'&&!o.ordinary)continue
+  const previous=tiles.get(key)
+  if(!previous||o.ordinary||previous.cover&&!o.cover||(file==='SootopolisCity'&&o.title==='Wallace'))tiles.set(key,o)
+ }
+ return [...tiles.values()]
+}
 const objects=await (await fetch('/objects')).json()
 const sheets=new Map()
 for(const a of sourceMaps){
- a.objects=objects[a.file]??[]
+ a.objects=cast(a.file,objects[a.file]??[])
  for(const o of a.objects){
   if(!sheets.has(o.asset)){
    const image=new Image()
@@ -399,7 +556,72 @@ if(eon){
   clearing.objects.push({...o,sheet})
  }
 }
-await Promise.all([...sheets.values()].map(s=>s.decode()))
+const berryAreas=world.areas.flatMap(a=>{
+ const names=new Set((a.objects||[]).filter(o=>o.kind==='berry_trees').map(o=>o.title))
+ return [...names].map(title=>({a,title,label:a===route130?'Mirage Island':placeLabel(a.name)}))
+})
+const berryDex=createBerryDex(el('open-berries'),berryAreas,({a})=>{
+ closeTalk()
+ const previous=trackKey
+ focusLocation(areas.indexOf(a),true)
+ if(playing&&previous!==trackKey)music(true)
+},drawAreas,world.areas,trail,selectSound)
+const bagData=await (await fetch('/berries/bag.json')).json()
+const bag=createBag(bagData,areas,berryDex,visitItem,()=>draw())
+el('open-bag').onclick=()=>bag.open()
+const itemSheet=new Image()
+itemSheet.src='/berries/bag-icons.png'
+await itemSheet.decode()
+
+function visitItem({area,x:col,y:row}){
+ closeTalk()
+ const previous=trackKey
+ focusLocation(areas.indexOf(area),false,musicAt(area,area.x+16*col,area.y+16*row),[col,row])
+ if(!detail){
+  const layer=sites.get(area)?.actor??area
+  const scale=Math.max(min,Math.min(4,Math.max(1.5,Math.round(Math.min(W/320,H/240)))))
+  move(W/2-(layer.x+16*col+8)*scale,H/2-(layer.y+16*row+8)*scale,scale)
+ }
+ if(playing&&previous!==trackKey)music(true)
+}
+
+function drawFinder(){
+ if(!bag.searching)return
+ let signal=''
+ const cut=openSite()
+ for(const {area,x:col,y:row,item} of bag.hidden){
+  let layer=area
+  if(detail){
+   if(area!==detail||cabin&&!within(cabin.boxes,col,row))continue
+   if(splitRoom()&&(row<roomTop(area)||row>=roomTop(area)+roomHeight(area)/16))continue
+  }else if(!world.areas.includes(area)){
+   if(!filled)continue
+   layer=cut?.area===area?cut.actor:withActors.find(a=>a.file===area.file)
+   if(!layer)continue
+  }
+  const u=layer.x+16*col+8,v=layer.y+16*(row-(detail?roomTop(area):0))+8
+  if(cut&&layer!==cut.actor&&cut.view.contains(u,v))continue
+  const px=x+z*u,py=y+z*v
+  if(px<0||py<0||px>W||py>H)continue
+  if(Math.abs(px-W/2)<=7.5*16*z&&Math.abs(py-H/2)<=5.5*16*z)signal||=area.file+':'+col+','+row
+  if(z<.42){
+   pen.fillStyle='#394858';pen.fillRect(Math.round(px)-4,Math.round(py)-4,8,8)
+   pen.fillStyle='#ffdb42';pen.fillRect(Math.round(px)-2,Math.round(py)-2,4,4)
+   continue
+  }
+  const size=Math.round(Math.max(20,16*z)),l=Math.round(px-size/2),t=Math.round(py-size/2)
+  pen.fillStyle='#ffdb42';pen.fillRect(l-1,t-1,size+2,size+2)
+  pen.fillStyle='#fffbd6';pen.fillRect(l,t,size,size)
+  pen.drawImage(itemSheet,item.i%20*24,Math.floor(item.i/20)*24,24,24,l,t,size,size)
+  visible.push({item:item.id,marker:true,title:'Hidden · '+item.name,l,t,w:size,h:size})
+ }
+ bag.scan(signal)
+}
+let sheetsReady=0
+await Promise.all([...sheets.values()].map(async s=>{
+ await s.decode()
+ progress.value=60+30*++sheetsReady/sheets.size
+}))
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let moving=!reducedMotion.matches
 let clock=0,active=false
@@ -424,21 +646,6 @@ function spriteSheet(o,sprite){
  }
  sheets[side]=canvas
  return canvas
-}
-// Alternate story events can share a tile, including the two levels
-// of the Route 120 bridge. Prefer the visible everyday occupant.
-const combinedEvents=new WeakMap()
-function combined(objects){
- if(combinedEvents.has(objects))return combinedEvents.get(objects)
- const byTile=new Map()
- const rank=o=>o.ordinary?3:o.opening?2:o.cover?0:1
- for(const o of objects){
-  const key=o.x+','+o.y
-  if(!byTile.has(key)||rank(o)>rank(byTile.get(key)))byTile.set(key,o)
- }
- const events=[...byTile.values()]
- combinedEvents.set(objects,events)
- return events
 }
 // Keep even Route 123 visible at phone width while its 16px icons
 // still occupy at least two screen pixels.
@@ -531,6 +738,7 @@ function placePassages(){
  const a=caves.byRoom.has(detail)&&detail.ready?detail:null
  const section=splitRoom()
  if(a!==passageMap||section!==passageRoom){
+   if(a?.name.includes(' Gym'))import('/pokenav.js').then(m=>m.visitGym(a.name.split(' ')[0])).catch(console.error)
   passageMap=a;passageRoom=section
   passages.replaceChildren()
   tip.textContent='';hoverPoint=null
@@ -604,14 +812,14 @@ function placePassages(){
   b.style.cssText='left:'+(x+(u+.5)*size-hit/2)+'px;top:'+(y+(v+.5)*size-hit/2-(wall?size:0))+'px;width:'+hit+'px;height:'+(hit+(wall?size:0))+'px'
  }
 }
+let visiting=null
 const visible=[]
 function drawObjects(){
+ if(visiting&&performance.now()>=visiting.until){visiting=null;tip.textContent=''}
  visible.length=0
- const mode=el('objects').value
  // In short landscape views a focused landmark can fit below the
  // usual sprite cutoff. Keep its inhabitants visible at that scale.
- if(mode==='off')return
- const pilotVisible=filled&&habitats&&!detail&&z>=.25
+ const pilotVisible=filled&&!detail&&z>=.25
  const small=z>=.42?null:focusedActors()
  if(z<.42&&!small&&!pilotVisible)return
  pen.imageSmoothingEnabled=false
@@ -619,11 +827,10 @@ function drawObjects(){
  const actorsOnMap=detail?[detail]:filled?cut?[...withActors,cut.actor]:withActors:world.areas
  const base=small??(z<.42?[]:actorsOnMap)
  for(const a of pilotVisible?[...base,pilots.orchard,pilots.actors]:base){
-  for(const o of mode==='all'?combined(a.objects):a.objects){
+  for(const o of a.objects){
    if(a===detail&&cabin&&!within(cabin.boxes,o.x,o.y))continue
    if(a===detail&&splitRoom()&&(o.y<roomTop(a)||o.y>=roomTop(a)+roomHeight(a)/16))continue
    if(a===route130&&!island&&o.kind==='berry_trees')continue
-   if(mode!=='all'&&!o[mode])continue
    const motion=moving?walker(a.motionSource??a,o,clock):null
    if(cut&&a!==cut.actor&&cut.view.contains(a.x+16*o.x+8+(motion?.dx??0),a.y+16*o.y+8+(motion?.dy??0)))continue
    const sprite=motion??o
@@ -641,14 +848,16 @@ function drawObjects(){
    const sheet=spriteSheet(o,sprite)
    pen.drawImage(sheet,sprite.frame*o.w,0,o.w,o.h,0,0,w,h)
    pen.restore()
-   visible.push({l,t,w,h,title:o.title,berry:o.kind==='berry_trees',pokemon:o.kind==='pokemon',person:o.kind==='people',dialogue:o.intro??o.dialogue,
+   if(visiting?.o===o&&performance.now()<visiting.until){
+    active=true
+    if(tip.textContent!==o.title)tip.textContent=o.title
+    tip.style.left=clamp(l+w/2-tip.offsetWidth/2,4,W-tip.offsetWidth-4)+'px'
+    tip.style.top=Math.max(0,t-tip.offsetHeight-3)+'px'
+   }
+   visible.push({object:o,l,t,w,h,item:o.item,title:o.title,berry:o.kind==='berry_trees',pokemon:o.kind==='pokemon',person:o.kind==='people',dialogue:o.intro??o.dialogue,
     sheet,frame:sprite.frame,flip:sprite.flip,frameWidth:o.w,frameHeight:o.h})
   }
  }
-}
-el('objects').onchange=()=>{
- el('tooltip').textContent=''
- render()
 }
 // Map name signs follow sMapSectionToThemeId, including the sea routes.
 const sign=el('sign')
@@ -727,7 +936,6 @@ const terrain=hoennTerrain(world.areas,world.extra.find(a=>a.file==='MtChimney-P
  pilots,[tower.model,southern.layer,yard.area])
 pilots.woods=petalburgWoods(sourceMaps,pilots).layer
 const habitatLayers=new Map([...pilots.layers,[terrain[0],pilots.layer],[forest.layer,pilots.woods]])
-let habitats=true
 const {byArea:sites,aliases:siteFiles}=fieldSites(sourceMaps)
 const caves=caveEntrances(sourceMaps,world.fronts,caldera)
 // The department store roof stays stitched into Lilycove. Its stairwell
@@ -779,11 +987,11 @@ for(const a of views.keys())if(!a.site&&a!==city&&a!==forest.woods&&a!==southern
 const cityEntry=new Option(city.name,'city')
 const southernEntry=new Option(regionalName(southern.exterior),'SouthernIsland')
 function showRegionalOptions(show){
- if(!show){comparisons.remove();peaks.remove();landmarks.remove();cityEntry.remove();southernEntry.remove();return}
+ if(!show){peaks.remove();landmarks.remove();cityEntry.remove();southernEntry.remove();return}
  const islands=el('place').querySelector('optgroup[label="Islands and Sky Pillar"]')
  islands.insertBefore(southernEntry,[...islands.children].find(o=>southernEntry.text.localeCompare(o.text)<0)??null)
  el('place').insertBefore(landmarks,el('place').querySelector('optgroup[label="Routes"]'))
- landmarks.after(comparisons)
+ if(!comparisons.isConnected)landmarks.after(comparisons)
  const towns=el('place').querySelector('optgroup[label="Towns and cities"]')
  const next=[...towns.children].find(o=>city.name.localeCompare(o.text)<0)
  towns.insertBefore(cityEntry,next||null)
@@ -913,7 +1121,6 @@ function drawBorder(a){
  }
  pen.fillRect(0,0,W,H)
 }
-let mapWeather,weatherActive=false
 function drawWeather(worldChanged){
  weatherActive=!!mapWeather?.draw(pen,{W,H,x,y,z,detail,filled,worldChanged},clock)
 }
@@ -923,8 +1130,8 @@ function draw(){
  pen.setTransform(ratio,0,0,vertical,0,0)
  pen.clearRect(0,0,W,H)
  if(detail?.indoor&&!detail.ready){
-  weatherActive=false;mapWeather?.clear()
   if(!scene.hasAttribute('aria-busy'))scene.setAttribute('aria-busy','true')
+  weatherActive=false;mapWeather?.clear()
   visible.length=0;return
  }
  if(scene.hasAttribute('aria-busy'))scene.removeAttribute('aria-busy')
@@ -938,7 +1145,7 @@ function draw(){
   const r=Math.round((x+(a.x+a.w)*z)*ratio)/ratio,b=Math.round((y+(a.y+a.h)*z)*vertical)/vertical
   if(r>0&&b>0&&l<W&&t<H){
    const sourceMap=a===route130&&island?island:
-    (filled&&!detail&&((habitats&&habitatLayers.get(a))||surface.get(a)))||a
+    (filled&&!detail&&(habitatLayers.get(a)||surface.get(a)))||a
    const layer=moving&&z>=.14&&landscape(sourceMap,clock)
    if(layer)active=true
    const source=layer||sourceMap.img
@@ -998,6 +1205,7 @@ function draw(){
   pen.globalCompositeOperation='source-over'
  }
  drawObjects()
+ drawFinder()
  drawWeather(true)
  if(seams&&!detail){
   pen.strokeStyle='#ff4933';pen.lineWidth=2
@@ -1022,7 +1230,6 @@ function render(){
   entrance.style.top=Math.round(y+(arrival.door.y*16-7)*z)+'px'
  }
  draw()
- el('view').classList.toggle('zoom',!!detail||z>min*1.05)
  updateSign()
  labelHits.length=0
  const placed=[],cut=openSite()
@@ -1041,7 +1248,6 @@ function render(){
   if(view===faraway.view||a===faraway.entrance&&focusedFaraway())continue
   if(views.has(a))a.tag.textContent=view?regionalName(a):placeLabel(a.name)
   const i=areas.indexOf(a)
-
   // Keep the Route 104 label over its lake, clear of the forest approaches.
   const left=x+(b.x+b.w/2)*z,top=y+(b.y+(a===forest.route&&filled?16*16:b.h/2))*z
   a.tag.className='tag'+(i===selected?' active':'')
@@ -1067,11 +1273,12 @@ function move(X,Y,Z){
  hover=-1
  const from=[x,y,z],t0=performance.now()
  function tick(t){
-  const u=matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp((t-t0)/620,0,1)
+  const u=reducedMotion.matches?1:clamp((t-t0)/620,0,1)
   const f=u*u*(3-2*u)
   ;[x,y,z]=[X,Y,Z].map((v,i)=>from[i]+(v-from[i])*f)
   render()
   if(u<1)animation=requestAnimationFrame(tick)
+  else trail.refreshMap()
  }
  animation=requestAnimationFrame(tick)
 }
@@ -1164,6 +1371,7 @@ function reveal(a){
 // Outside links stop at the entrance. Carry the requested floor through
 // the click, and return to the same door even for a multi-exit cave.
 function approach(a,door){
+ trail.refreshMap()
  const group=caves.byRoom.get(a)
  door=door||group.doors[0]
  if(group.choices)group.doors[0]=door
@@ -1185,6 +1393,7 @@ function approach(a,door){
  move(W/2-u*scale,H/2-v*scale,scale)
 }
 function focusLocation(i,mapped=false,key=areas[i].key,landing){
+ trail.refreshMap()
  if(!caves.byRoom.has(areas[i]))arrival=null
  selected=i
  hover=-1
@@ -1289,6 +1498,7 @@ function info(){
  el('artist').textContent=t?.artist??(trackKey?'Recording unavailable':'No background music')
  el('play').disabled=!t
  if(!t)music(false)
+ if(trail.kind)rememberMap(handlingHash)
 }
 function hit(px,py){
  const u=(px-x)/z,v=(py-y)/z
@@ -1331,6 +1541,7 @@ let down,drag,pressedActor
 const hoverPixels=new WeakMap(),tip=el('tooltip')
 let hoverPoint
 function onPixel(o,px,py){
+ if(o.marker)return true
  let pixels=hoverPixels.get(o.sheet)
  if(!pixels){
   const c=document.createElement('canvas')
@@ -1356,7 +1567,7 @@ function updateTooltip([px,py],moved=false){
  const label=actor||pool?.label||gate?.label||gate?.group.label||gate?.group.rooms[0].name||''
  scene.classList.toggle('enterable',!!gate||!!pool)
  const target=actorAt(px,py)
- const pointer=target?.berry?'berry':target?.pokemon?'ball':target?.person||gate||pool?'point':'open'
+ const pointer=target?.berry?'berry':target?.pokemon||target?.item?'ball':target?.person||gate||pool?'point':'open'
  if(scene.dataset.pointer!==pointer)scene.dataset.pointer=pointer
  if(!moved&&tip.textContent===label)return
  tip.textContent=label
@@ -1418,11 +1629,11 @@ function actorAt(px,py,pad=0){
   const o=visible[k]
   const dx=Math.abs(px-o.l-o.w/2),dy=Math.abs(py-o.t-o.h/2)
   if(px>=o.l&&px<o.l+o.w&&py>=o.t&&py<o.t+o.h){
-   if(onPixel(o,px,py))return o.berry||o.pokemon||o.person?o:null
+   if(onPixel(o,px,py))return o.item||o.berry||o.pokemon||o.person?o:null
    // Preserve the full Pokémon tap area unless a visible person is behind it.
-   if(o.berry||o.pokemon)pokemon??=o
+   if(o.item||o.berry||o.pokemon)pokemon??=o
   }
-  if(pad&&(o.berry||o.pokemon||o.dialogue)&&dx<=Math.max(o.w/2,pad)&&dy<=Math.max(o.h/2,pad)&&dx*dx+dy*dy<dist){
+  if(pad&&(o.item||o.berry||o.pokemon||o.dialogue)&&dx<=Math.max(o.w/2,pad)&&dy<=Math.max(o.h/2,pad)&&dx*dx+dy*dy<dist){
    dist=dx*dx+dy*dy;nearest=o
   }
  }
@@ -1439,11 +1650,13 @@ scene.onpointerdown=e=>{
  cancelAnimationFrame(animation)
  scene.setPointerCapture(e.pointerId)
  pts.set(e.pointerId,pos(e));down=pos(e);drag=pts.size>1
+ visiting=null
  pressedActor=actorAt(...down,e.pointerType==='touch'?11:0)
 }
 scene.onpointermove=e=>{
  const p=pos(e)
  if(!pts.has(e.pointerId)){
+  if(e.movementX||e.movementY)visiting=null
   if(e.target.closest('#passages button')){
    hoverPoint=null
    scene.dataset.pointer='point'
@@ -1475,7 +1688,13 @@ scene.onpointerup=e=>{
   if(!pts.size&&e.pointerType==='mouse'){hoverPoint=pos(e);updateTooltip(hoverPoint,true)}
   return
  }
+ if(pressedActor?.person&&(pressedActor.object.intro||pressedActor.dialogue?.[0]?.startsWith('MR. STONE:')||/^(Leader |Professor Birch|May$|Brendan$|Mom$|Scott$|Wallace$|Wally$|Steven$|Pokémon Trainer Steven)/.test(pressedActor.title))){
+  closeTalk()
+  return showNavigator(pressedActor)
+ }
  if(pressedActor?.dialogue)return speak(pressedActor)
+ if(pressedActor?.item){closeTalk();return bag.open(pressedActor.item)}
+ if(pressedActor?.berry){closeTalk();return berryDex.open(pressedActor.title)}
  if(pressedActor?.pokemon){closeTalk();return dex.open(pressedActor.title)}
  // Silent cutscene actors still occupy their tile. Don't play the location.
  if(pressedActor?.person||!talk.hidden)return closeTalk()
@@ -1526,6 +1745,8 @@ el('place').onchange=e=>{
  if(value.startsWith('mountain:'))return choose(+value.slice(9),true)
  choose(value==='MirageIsland'?areas.indexOf(route130):Number(value))
 }
+// Keep seam inspection available for local terrain work only.
+if(location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).has('debug'))document.querySelector('.tools').hidden=false
 el('fit').onclick=fit
 el('plus').onclick=()=>adjust(W/2,H/2,1.5)
 el('minus').onclick=()=>adjust(W/2,H/2,1/1.5)
@@ -1535,10 +1756,116 @@ el('lines').onclick=e=>{
 }
 const settings=el('settings')
 const closeOptions=()=>settings.setAttribute('aria-expanded','false')
+const menu=el('atlas-menu'),trigger=el('menu-trigger')
+const controls=el('controls'),guide=el('controls-trigger')
+guide.disabled=false
+guide.onclick=()=>{
+ closeTalk()
+ toggleMenu(false)
+ for(const button of controls.querySelectorAll('[data-action]')){
+  const target=guideTarget(button.dataset.action)
+  button.disabled=!!target?.disabled
+ }
+ controls.showModal()
+ controls.scrollTop=0
+}
+function panMap(key){
+  const step=Math.max(24,16*z)
+  const [dx,dy]={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[1,0],ArrowRight:[-1,0]}[key]
+  hoverPoint=null;tip.textContent=''
+  return adjust(0,0,1,dx*step,dy*step)
+}
+function guideTarget(id){
+ if(id==='history-back'||id==='history-next'){
+  return document.querySelector('header .atlas-history [aria-keyshortcuts="'+(id==='history-back'?'L':'R')+'"]')
+ }
+ return el(id)
+}
+controls.querySelector('h2 button').onclick=()=>controls.close()
+controls.querySelector('.guide-grid').onclick=e=>{
+ const button=e.target.closest('button[data-action]')
+ if(!button)return
+ const id=button.dataset.action
+ controls.close()
+ if(id.startsWith('Arrow'))panMap(id)
+ else if(id==='itemfinder')bag.toggle()
+ else if(id!=='close')guideTarget(id)?.click()
+}
+controls.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(['b','a','/','?','select'].includes(e.key.toLowerCase())){
+  e.preventDefault()
+  if(!e.repeat)controls.close()
+ }
+}
+const menuItems=[...menu.children]
+let lastMenuItem=menuItems[0]
+menu.addEventListener('focusin',e=>{lastMenuItem=e.target})
+menu.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'&&menuItems.includes(e.target)&&document.activeElement!==e.target)e.target.focus()
+})
+function toggleMenu(show,restore=false){
+ menu.hidden=!show
+ trigger.setAttribute('aria-expanded',String(show))
+ el('open-nav').setAttribute('aria-expanded',String(show))
+ if(show){
+  closeOptions()
+  lastMenuItem.focus()
+  const icon=el('open-ribbons').querySelector('.menu-icon')
+  if(icon.textContent)import('/pokenav.js').then(m=>m.loadDirectory()).then(data=>{
+   icon.style.backgroundImage='url('+data.ribbons[0].pic+')'
+   icon.textContent=''
+  }).catch(()=>{})
+ }else if(restore)trigger.focus()
+}
+trigger.onclick=()=>toggleMenu(menu.hidden)
+el('open-card').onclick=async()=>{
+ try{
+  const {openCard}=await import('/pokenav.js')
+  await openCard({areas,enter:a=>choose(areas.indexOf(a),false)})
+ }catch(error){
+  console.error(error)
+  el('message').textContent='Trainer Card unavailable. Reload the map and try again.'
+ }
+}
+el('open-match').onclick=()=>showNavigator()
+el('open-ribbons').onclick=()=>showNavigator(null,true)
+menu.addEventListener('click',e=>{
+ if(e.target.closest('button,a'))toggleMenu(false,true)
+},true)
+function dismissMenu(e){
+ if(!menu.hidden&&!e.target.closest('.start-menu,#open-nav'))toggleMenu(false)
+}
+document.addEventListener('pointerdown',dismissMenu)
+document.addEventListener('focusin',dismissMenu)
 settings.onclick=()=>settings.setAttribute('aria-expanded',settings.getAttribute('aria-expanded')!=='true')
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tools,.picker'))closeOptions()})
 document.addEventListener('keydown',e=>{
- if(bag.active||dex.active||e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.defaultPrevented||e.isComposing||document.querySelector('#move-dex[open]')||controls.open||bag.active||musicWindow.open||document.getElementById("pokenav")?.open||berryDex.active||dex.active||e.ctrlKey||e.altKey||e.metaKey)return
+ if(!e.repeat&&['/','?','Select'].includes(e.key)&&!e.target.matches('input,select,textarea,[contenteditable]')){
+  e.preventDefault()
+  return guide.click()
+ }
+ if(!menu.hidden){
+  const key=e.key.toLowerCase()
+  if(['arrowdown','arrowup','home','end'].includes(key)){
+   e.preventDefault()
+   const n=menuItems.length
+   const i=menuItems.indexOf(document.activeElement)
+   menuItems[key==='home'?0:key==='end'?n-1:(i+n+(key==='arrowdown'?1:-1))%n].focus()
+  }else if(['escape','b','m','p'].includes(key)){
+   e.preventDefault()
+   toggleMenu(false,true)
+  }else if(['a','d','t'].includes(key)&&!e.repeat){
+   e.preventDefault()
+   ;(key==='a'?document.activeElement:el(key==='d'?'open-dex':'open-card')).click()
+  }
+  return
+ }
+ if(e.key.toLowerCase()==='m'&&!e.repeat&&!e.target.matches('input,select')&&talk.hidden){
+  e.preventDefault()
+  return trigger.click()
+ }
  if(!talk.hidden){
   const key=e.key.toLowerCase()
   if(key==='escape'||key==='b'||key==='a'||(['enter',' '].includes(key)&&(e.target===speech||e.target===talk))){
@@ -1546,20 +1873,21 @@ document.addEventListener('keydown',e=>{
    if(!e.repeat)(key==='escape'||key==='b'?closeTalk:nextScreen)()
    return
   }
-  if(['d','l','r','+','-','='].includes(key))closeTalk()
+  if(['d','+','-','='].includes(key))closeTalk()
  }
- if(e.key==='Enter'&&e.target===document.body&&!e.repeat){el('library').click();return}
+ if(e.key==='Enter'&&(e.target===document.body||e.target===scene)&&!e.repeat){el('library').click();return}
  if(e.key!=='Escape'&&e.target.matches('select,input'))return
- if(e.key.toLowerCase()==='v'&&!e.repeat&&talk.hidden&&mapWeather&&!scene.classList.contains('indoor')){e.preventDefault();mapWeather.open();return}
+ if(e.key.toLowerCase()==='t'&&!e.repeat){el('open-card').click();return}
+ if(e.key.toLowerCase()==='p'&&!e.repeat){el('open-nav').click();return}
  if(e.key==='Escape'&&settings.getAttribute('aria-expanded')==='true'){closeOptions();return}
- if(detail&&e.key.startsWith('Arrow')){
+ if(talk.hidden&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
   e.preventDefault()
-  const step=Math.max(24,16*z)
-  const [dx,dy]={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[1,0],ArrowRight:[-1,0]}[e.key]
-  hoverPoint=null;tip.textContent=''
-  return adjust(0,0,1,dx*step,dy*step)
+  return panMap(e.key)
  }
- const id={h:'pilots',d:'open-dex',a:'play',b:'fit',escape:'fit',r:'plus',l:'minus','+':'plus','-':'minus'}[e.key.toLowerCase()]
+ if(e.key.toLowerCase()==='h'&&!e.repeat&&talk.hidden&&!document.querySelector('.tools').hidden){e.preventDefault();el('fill').click();return}
+ if(e.key.toLowerCase()==='v'&&!e.repeat&&talk.hidden&&mapWeather&&!scene.classList.contains('indoor')){e.preventDefault();mapWeather.open();return}
+ if(e.key.toLowerCase()==='i'&&!e.repeat&&talk.hidden){e.preventDefault();bag.toggle();return}
+ const id={g:'open-bag',d:'open-dex',a:'play',b:'fit',escape:'fit','+':'plus','=':'plus','-':'minus'}[e.key.toLowerCase()]
  if(id&&!e.repeat){e.preventDefault();el(id).click()}
 })
 function coast(){
@@ -1567,7 +1895,6 @@ function coast(){
  const s=Math.min(W/(16*174),(H-24)/(16*126))
  move(W/2-120*16*s,H/2-292*16*s,s)
 }
-el('coast').onclick=coast
 function focusPilot(value){
  if(!filled)toggleFill(true)
  fit()
@@ -1581,24 +1908,15 @@ function focusPilot(value){
  const s=Math.min(W/(16*view.w),H/(16*view.h))
  move(W/2-view.x*16*s,H/2-view.y*16*s,s)
 }
-el('pilots').onclick=()=>{
- habitats=!habitats
- el('pilots').textContent=habitats?'Habitats on':'Habitats off'
- el('pilots').setAttribute('aria-pressed',habitats)
- hoverPoint=null
- tip.textContent=''
- closeOptions()
- render()
-}
 function toggleFill(value){
- el('pilots').disabled=!value
- if(!value&&destinationsByHabitat.has(el('place').value))el('place').value=selected
  filled=value
- el('fill').textContent=filled?'Hide custom fill':'Show custom fill'
+ el('fill').textContent=filled?'Hide custom map':'Show custom map'
  el('fill').setAttribute('aria-pressed',filled)
  showRegionalOptions(filled)
 }
 el('fill').onclick=()=>{
+ closeOptions()
+ hoverPoint=null
  toggleFill(!filled)
  if(caves.byRoom.has(areas[selected])){
   if(!detail&&!filled)fit()
@@ -1625,17 +1943,15 @@ el('fill').onclick=()=>{
 function setMotion(value){
  moving=value
  document.body.classList.toggle('still',!value)
- el('motion').textContent=value?'Motion on':'Motion off'
- el('motion').setAttribute('aria-pressed',value)
  render()
 }
-el('motion').onclick=()=>setMotion(!moving)
 let last=performance.now()
 function animate(){
  requestAnimationFrame(animate)
  const now=performance.now(),dt=now-last
  last=now
- if((!active&&!weatherActive)||document.hidden||!moving||dex.active)return
+ if(moving!==!reducedMotion.matches)setMotion(!reducedMotion.matches)
+ if((!active&&!weatherActive)||document.hidden||!moving||dex.active||berryDex.active||document.querySelector('#move-dex[open]'))return
  clock+=Math.min(dt,100)
  if(!active){drawWeather(false);return}
  draw()
@@ -1654,15 +1970,17 @@ new ResizeObserver(()=>{
  }else if(keep&&!caves.byRoom.has(areas[selected]))focusLocation(selected)
 }).observe(scene)
 fit();info();setMotion(moving)
+el('labels').hidden=false
+el('startup').remove()
 // Load independently so a missing optional pack cannot block the atlas.
 import('/layers.js').then(({createWeather})=>{
  const style=document.createElement('link')
  style.rel='stylesheet';style.href='/layers.css';document.head.append(style)
  mapWeather=createWeather({scene,areas,views,redraw:render})
 }).catch(error=>console.warn('Weather unavailable',error))
-trail.start(()=>()=>{if(!location.hash.startsWith('#pokedex'))showLocation()})
+el('open-bag').disabled=false
+el('open-berries').disabled=false
 function showLocation(){
- if(trail.skipHash)return
  closeTalk()
  if(dex.sync())return
  if(location.hash==='#southwest')return coast()
@@ -1706,12 +2024,62 @@ function showLocation(){
   return move(W/2-286*16*s,H/2+16*16*s,s)
  }
  const b=view||musicBounds(a),s=focusScale(b)
- if(detail){min=s;el('lines').disabled=true;inspect.hidden=true}
+ if(detail){
+  cancelAnimationFrame(animation)
+  roomCamera(a)
+  el('lines').disabled=true;inspect.hidden=true
+  return render()
+ }
  centerOn(b,s)
 }
-window.addEventListener('hashchange',showLocation)
-requestAnimationFrame(()=>requestAnimationFrame(showLocation))
+// Preserve room, camera and audio selection without recording each pan or animation frame.
+function mapSnapshot(){
+ const saved={x,y,z,min,W,H,selected,detail,cabin,filled,trackKey,revealed,arrival:arrival&&{...arrival}}
+ return ()=>{
+  cancelAnimationFrame(animation)
+  closeTalk()
+  visiting=null
+  hoverPoint=null
+  tip.textContent=''
+  if(filled!==saved.filled)toggleFill(saved.filled)
+  const previous=trackKey
+  ;({z,min,selected,detail,cabin,trackKey,revealed,arrival}=saved)
+  x=saved.x+(W-saved.W)/2
+  y=saved.y+(H-saved.H)/2
+  if(detail)constrainRoom()
+  el('lines').disabled=!!detail
+  inspect.hidden=!!detail||!seams
+  info()
+  render()
+  if(playing&&previous!==trackKey)music(true)
+ }
+}
+function rememberMap(external=false){
+ if(!trail.kind||trail.busy||document.querySelector('dialog[open]'))return
+ trail.record('map',mapSnapshot(),{external})
+}
+trail.start(mapSnapshot)
+trail.mount(document.querySelector('header.titlebar'),guide)
+window.addEventListener('hashchange',()=>{
+ if(trail.skipHash)return
+ handlingHash=true
+ try{showLocation()}finally{handlingHash=false}
+})
+let handlingHash=false
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ handlingHash=true
+ try{showLocation()}finally{handlingHash=false}
+}))
 let context,master,current,playing=false,request=0
+let pausedForBlender=false
+document.addEventListener('blender-start',()=>{
+ pausedForBlender=playing&&context?.state==='running'
+ if(pausedForBlender)context.suspend()
+})
+document.addEventListener('blender-end',()=>{
+ if(pausedForBlender&&playing)context.resume()
+ pausedForBlender=false
+})
 const buffers=new Map()
 async function decode(key){
  const {start,period}=tracks[key]
@@ -1836,5 +2204,163 @@ async function music(on){
  }
 }
 el('play').onclick=()=>music(!playing)
-el('volume').oninput=e=>master?.gain.setTargetAtTime(+e.target.value,context.currentTime,.015)
+const navButton=el('open-nav')
+trigger.disabled=false
+navButton.disabled=false
+// Match Call targets follow the same projected actor layers as drawObjects.
+function trainerTargets(){
+ const layers=[...withActors,...areas.filter(a=>world.extra.includes(a))]
+ return layers.flatMap(layer=>{
+  const area=areas.find(a=>a.file===layer.file)
+  return area?layer.objects.filter(o=>o.kind==='people').map(o=>({area,layer,o})):[]
+ })
+}
+
+function visitTrainer({area,layer,o}){
+ closeTalk()
+ if(!filled)toggleFill(true)
+ const group=caves.byRoom.get(area)
+ arrival=null
+ if(area.rooms&&group){
+  const room=area.rooms.findIndex((r,i)=>o.y>=(r.top??13*i)&&o.y<(r.top??13*i)+(r.height??8))
+  if(room>=0)arrival={group,door:group.doors[0],room}
+ }
+ const offset=moving?walker(layer.motionSource??layer,o,clock):null
+ const dx=offset?.dx??0,dy=offset?.dy??0
+ const landing=[o.x+dx/16,o.y+dy/16]
+ focusLocation(areas.indexOf(area),withActors.includes(layer),area.key,landing)
+ const scale=Math.min(5,Math.max(2,Math.round(Math.min(W/224,H/144))))
+ if(detail){
+  z=Math.max(scale,min)
+  x=W/2-(16*landing[0]+8)*z
+  y=H/2+24-(16*(landing[1]-roomTop(area))+16-o.h/2)*z
+  constrainRoom()
+ }else{
+  const crop=layer.file==='MtChimney-Peak'?(o.y<20?8:9):0
+  move(W/2-(layer.x+16*landing[0]+8)*scale,H/2-(layer.y+16*landing[1]+16-o.h/2-crop)*scale,scale)
+ }
+ visiting={o,until:performance.now()+5000}
+ const marker=visiting
+ setTimeout(()=>{if(visiting===marker){visiting=null;tip.textContent=''}},5000)
+ hoverPoint=null
+ render()
+ music(true)
+}
+async function showNavigator(actor=null,ribbons=false){
+ if(navButton.disabled)return
+ navButton.disabled=true
+ try{
+  const {openMatchCall,openRibbons}=await import('/pokenav.js')
+  const returnToMenu=actor?null:()=>toggleMenu(true)
+  if(ribbons)return await openRibbons({returnToMenu})
+  const opened=await openMatchCall({
+   areas,actor,targets:trainerTargets(),visit:visitTrainer,returnToMenu,
+   pokemon:name=>dex.open(name)
+  })
+  if(opened===false&&actor?.dialogue)speak(actor)
+ }catch(error){
+  console.error(error)
+  if(actor?.dialogue)speak(actor)
+  else el('message').textContent=(ribbons?'Ribbons':'Match Call')+' unavailable. Reload the map and try again.'
+ }finally{navButton.disabled=false}
+}
+navButton.onclick=()=>toggleMenu(menu.hidden)
+// Shared menu pass. Reuse the standalone player without leaving the map.
+const library=el('library'),libraryURL=new URL(library.href),musicWindow=document.createElement('dialog')
+musicWindow.id='music-window'
+musicWindow.setAttribute('aria-label','Music Library')
+document.body.append(musicWindow)
+let playerFrame,resumeMap=false
+// The embedded player has a separate local origin. Render geography here
+// with the same tile mask and edge artwork as both field guides.
+let atlasArt
+async function sendTrackMap(key){
+ if(!atlasArt){
+  const readImage=async name=>{
+   const image=new Image()
+   image.src='/pokedex/'+name+'.png'
+   await image.decode()
+   return image
+  }
+  atlasArt=Promise.all([fetch('/berries/areas.json').then(r=>r.json()),readImage('region'),readImage('area_glow')])
+ }
+ const [geo,region,area_glow]=await atlasArt
+ const canvas=document.createElement('canvas'),spots=document.createElement('div')
+ canvas.width=240;canvas.height=144
+ const rows=areas.filter(a=>a.key===key&&geo.routes[a.file]?.length).map(a=>({target:a.file,place:a.name,cells:geo.routes[a.file]}))
+ if(!drawAreas(canvas,spots,rows,{area_glow},geo.glow))return
+ const ctx=canvas.getContext('2d')
+ ctx.globalCompositeOperation='destination-over'
+ ctx.drawImage(region,0,0)
+ const cells=rows.flatMap(row=>row.cells.map(([x,y])=>[x,y,row.target]))
+ playerFrame.contentWindow.postMessage({action:'geography',key,src:canvas.toDataURL(),cells},libraryURL.origin)
+}
+
+function tellPlayer(action){
+ playerFrame?.contentWindow.postMessage({action,volume:+el('volume').value,key:trackKey},libraryURL.origin)
+}
+function showLibrary(){
+ if(musicWindow.open)return
+ musicWindow.showModal()
+ if(!playerFrame){
+  playerFrame=document.createElement('iframe')
+  playerFrame.title='Music Library'
+  playerFrame.allow='autoplay'
+  playerFrame.onload=()=>tellPlayer('open')
+  playerFrame.src=libraryURL.href+'#embedded'
+  musicWindow.append(playerFrame)
+ }else tellPlayer('open')
+ playerFrame.focus()
+ trail.record('music',showLibrary)
+}
+library.onclick=e=>{e.preventDefault();showLibrary()}
+function leaveLibrary(){
+ if(!trail.back())musicWindow.close()
+}
+musicWindow.oncancel=e=>{e.preventDefault();leaveLibrary()}
+musicWindow.onclose=()=>{
+ tellPlayer('stop')
+ if(resumeMap&&!playing)music(true)
+ resumeMap=false
+ trail.closed('music')
+}
+window.addEventListener('message',e=>{
+ if(!playerFrame||e.source!==playerFrame.contentWindow||e.origin!==libraryURL.origin||!musicWindow.open)return
+ const {action,file,volume}=e.data||{}
+ if(action==='geography')sendTrackMap(e.data.key).catch(()=>{atlasArt=null})
+ if(action==='cue')selectSound()
+ if(action==='back')leaveLibrary()
+ if(action==='playing'&&playing){resumeMap=true;music(false)}
+ if(action==='volume'&&Number.isFinite(volume)){
+  el('volume').value=volume
+  el('volume').dispatchEvent(new Event('input'))
+ }
+ if(action==='location'&&areas.some(a=>a.file===file)){
+  musicWindow.close()
+  el('pokenav')?.close()
+  choose(areas.findIndex(a=>a.file===file),true)
+ }
+})
+let duck=false
+const adjustMusic=()=>master?.gain.setTargetAtTime(+el('volume').value*(duck ? .22 : 1),context.currentTime,.03)
+window.addEventListener('cry-start',()=>{duck=true;adjustMusic()})
+window.addEventListener('cry-end',()=>{duck=false;adjustMusic()})
+el('volume').oninput=adjustMusic
+
+
+</script>
+<script>
+// This also runs when the map module itself fails to download.
+function startupFailed(){
+ const panel=document.getElementById('startup')
+ if(!panel)return
+ panel.querySelector('[role=status]').textContent='Couldn’t load Hoenn.'
+ panel.querySelector('meter').hidden=true
+ const retry=panel.querySelector('button')
+ retry.hidden=false
+ retry.onclick=()=>location.reload()
+}
+window.addEventListener('error',startupFailed,{once:true})
+window.addEventListener('unhandledrejection',startupFailed,{once:true})
+document.querySelector('script[type=module]').addEventListener('error',startupFailed,{once:true})
 </script></html>

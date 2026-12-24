@@ -193,17 +193,19 @@ export const trail=(()=>{
 // Shared menu pass. Keep audio lazy and independent of the map soundtrack.
 let sound,pack,lastCue=-Infinity
 const clips=new Map()
-export function selectSound(cue='select'){
- if(document.body.classList.contains('library'))return
-
- if(performance.now()-lastCue<40)return
+export function selectSound(cue='select',samples=null){
+ if(document.body.classList.contains('library')){
+  if(parent!==window)parent.postMessage({action:'cue'},new URL('http://127.0.0.1:8767/',location.href).origin)
+  return
+ }
+ if(!samples&&performance.now()-lastCue<40)return
  lastCue=performance.now()
  const level=Number(document.getElementById('volume')?.value??.45)
  if(!level||!window.AudioContext)return
  sound??=new AudioContext()
  if(sound.state==='suspended')sound.resume().catch(()=>{})
- pack??=fetch('/berries/sounds.json').then(r=>r.json()).catch(err=>{pack=null;throw err})
- if(!clips.has(cue))clips.set(cue,pack.then(cues=>{
+ const source=samples?Promise.resolve(samples):(pack??=fetch('/berries/sounds.json').then(r=>r.json()).catch(err=>{pack=null;throw err}))
+ if(!clips.has(cue))clips.set(cue,source.then(cues=>{
   const [rate,raw]=cues[cue]||cues.select
   const pcm=new Int16Array(Uint8Array.from(atob(raw),c=>c.charCodeAt(0)).buffer)
   const buffer=sound.createBuffer(1,pcm.length,rate)
@@ -235,5 +237,6 @@ export function menuSwipe(node,change){
  })
 }
 document.addEventListener('click',e=>{
- if(e.isTrusted&&e.target.closest('.pokedex button:not(.dex-row,[role=tab],#dex-next,#dex-prev)'))selectSound(e.target.closest('#menu-trigger')?'win_open':'select')
+ if(e.target.closest('[data-call]'))return
+ if(e.isTrusted&&e.target.closest('#atlas-menu button,#menu-trigger,.pokedex button:not(.dex-row,[role=tab],#dex-next,#dex-prev),#pokenav button,.music-tabs button,#music-back,body.library nav button'))selectSound(e.target.closest('#menu-trigger')?'win_open':'select')
 },true)
