@@ -64,7 +64,13 @@ const assert=require('node:assert/strict')
    for(const [x,y] of [[85,99],[99,106],[106,106],[110,106],[118,103]]){
     if(pixels(16*x,16*y,16,16,null).some(n=>(n>>8&255)>(n&255)))throw Error('Stray cave texture '+[x,y])
    }
-   for(const [x,u,w] of [[499,23,64],[512,29,48]])match(x,73.5,'LilycoveCity',u,3,w,16)
+   // The terrace must end exactly at the original store walls.
+   const roof=sites.get(maps.get('LilycoveCity_DepartmentStoreRooftop'))
+   for(let y=62*16;y<70*16;y++)for(let x=498*16;x<516*16;x++){
+    if(roof.view.contains(x,y)&&(x<503*16||x>=512*16))throw Error('Roof overhang '+[x,y])
+   }
+   for(const x of [499,503,507,512])match(x,73.5,'LilycoveCity',x-480,3.5,64,16)
+   match(506,62,'LilycoveCity_DepartmentStoreRooftop',9,0,32,32)
    match(507,76,'LilycoveCity',27,6)
    for(const x of [0,390])match(219+x/16,96+60/16,'TrainerHill_Roof',99/16,60/16,10,97)
    return checks

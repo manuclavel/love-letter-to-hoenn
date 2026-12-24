@@ -9,7 +9,7 @@ const sites={
   // decorative rocks on the unused floor outside the tunnel.
   boxes:[[2,0,10,12],[8,2,28,7],[27,1,32,8],[31,5,33,8],
    [27,6,35,11],[20,11,34,14],[20,14,33,18],[16,13,23,18],[16,18,22,22]]},
- LilycoveCity_DepartmentStoreRooftop:{x:498,y:62,doors:[[507,76]],fixed:true,alias:'LilycoveRooftop',roof:true},
+ LilycoveCity_DepartmentStoreRooftop:{x:503,y:62,w:144,h:128,doors:[[507,76]],fixed:true,alias:'LilycoveRooftop',roof:true},
  TrainerHill_Roof:{x:219,y:96,doors:[[231,113]],alias:'TrainerHill',roof:true},
 
 }
@@ -56,28 +56,28 @@ function cave(g,area,s,rock){
  }
  return inside
 }
-function building(g,area,s,maps){
- g.drawImage(area.img,0,0)
+function building(g,area,s,actor){
  if(s.alias==='LilycoveRooftop'){
-  // Trim the sky above the railing and taper the facade to meet the
-  // original nine-tile storefront. Keep the ground-floor doors intact.
-  g.clearRect(0,0,144,8);g.clearRect(176,0,112,8);g.clearRect(256,0,32,40)
-  g.clearRect(0,176,288,16)
-  const store=maps.get('LilycoveCity').img
-  // Use one complete sill between the upper story and the shop.
-  for(let x=0;x<288;x+=16){
-   const u=x===0?23:x===272?31:24
-   g.drawImage(store,u*16,104,16,8,x,176,16,8)
-  }
-  g.drawImage(store,23*16,16,144,8,80,184,144,8)
-  // Continue the brickwork down to both fenced gardens and stop
-  // before the blue roof of the neighbouring house.
-  for(const [x,u,w] of [[16,23,64],[224,29,48]]){
-   g.drawImage(store,u*16,48,w,24,x,184,w,24)
-   g.drawImage(store,u*16,104,w-16,8,x,200,w-16,8)
-   g.drawImage(store,(u===23?24:31)*16,104,16,8,x+w-16,200,16,8)
-  }
+  // The field map is twice the width of the store. Assemble a nine-tile
+  // terrace from whole pieces at native scale, ending at the city seam.
+  const part=(u,v,w,h,x,y)=>g.drawImage(area.img,u,v,w,h,x,y,w,h)
+  part(0,8,80,120,0,8)       // west railing and planters
+  part(48,64,32,32,16,64)    // open floor in place of the second planter
+  part(48,8,32,120,80,8)
+  part(48,8,16,120,112,8)
+  part(240,8,16,24,128,8)    // northeast corner
+  part(272,64,16,32,128,32)  // straight railing without the original jog
+  part(272,64,16,64,128,64)
+  part(144,0,32,32,48,0)     // vending machines
+  part(192,16,48,48,80,16)   // stairwell
+  part(80,80,32,16,32,80)    // bench
+  // Shift the actor origin two tiles west so the original walker keeps
+  // its 7,5 movement key and patrols columns 5 and 6 on the terrace.
+  actor.x-=32
+  const columns={6:2,4:3,7:5,15:7}
+  actor.objects=area.objects.map(o=>({...o,x:columns[o.x]+2}))
  }else{
+  g.drawImage(area.img,0,0)
   // Preserve the lookout, railings and Trainer Hill's central tower.
   for(const x of [0,288])g.clearRect(x,0,112,40)
   // The screen ends halfway up this roof. Follow the slopes already
@@ -110,11 +110,11 @@ export function fieldSites(areas){
  const byArea=new Map(),aliases={}
  for(const [file,s] of Object.entries(sites)){
   const area=maps.get(file),actor={...area,x:s.x*16,y:s.y*16}
-  const img=canvas(area.w+64,area.h+64)
+  const img=canvas((s.w??area.w)+64,(s.h??area.h)+64)
   const g=img.getContext('2d',{willReadFrequently:true})
   g.translate(32,32)
-  const inside=s.roof?building(g,area,s,maps):cave(g,area,s,rock)
-  const layer={img,x:actor.x-32,y:actor.y-32,w:img.width,h:img.height,patches:{}}
+  const inside=s.roof?building(g,area,s,actor):cave(g,area,s,rock)
+  const layer={img,x:s.x*16-32,y:s.y*16-32,w:img.width,h:img.height,patches:{}}
   const index=patchIndex(area.file)
   for(let y=0;y<area.h;y+=8)for(let x=0;x<area.w;x+=8){
    const id=index(x,y)
