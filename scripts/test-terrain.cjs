@@ -148,18 +148,21 @@ const assert=require('node:assert/strict')
     [39,12,'Route114',18,1],[39,15,'Route114',22,0],
     [27,11,'Route114',4,7],[36,9,'Route114',4,8],
     [59,-3,'Route114',17,0],[60,-1,'Route114',19,0],
-    [108,-6,'Route114',18,1],[114,-1,'Route114',19,0],
+    [111,-7,'Route114',16,0],[115,-7,'FallarborTown',14,0],
+    [111,-3,'Route114',16,1],[115,-3,'Route114',21,0],[114,-1,'Route114',19,0],
     [126,-10,'Route113',55,3],[127,-7,'Route113',48,4],
     [70,-12,'Route109',27,28,8],
     // Both branches leave the same lake. Check the inlet, cliff ends
     // and banks where they cross the northern Route 119 boundary.
     [293,-34,'Route109',27,28,8],[274,-16,'Route118',24,3],
     [294,-22,'Route114',1,17],[274,-5,'Route119',16,0],
-    // Check both corners of the crest and the banks at the landing.
+    // Check the bends and widening banks of the inlet.
     [290,-25,'Route119',16,31],[288,-24,'Route119',16,31],
     [282,-15,'Route119',17,30],[290,-15,'Route119',19,30],
-    [281,-7,'Route119',15,0],[291,-7,'Route119',18,0],
-    [281,-6,'Route119',15,1],[291,-6,'Route119',18,14],
+    [281,-12,'Route119',16,31],[291,-12,'Route119',20,31],
+    [280,-9,'Route119',16,31],[292,-9,'Route119',20,31],
+    [280,-7,'Route119',17,30],[292,-7,'Route119',19,30],
+    [280,-6,'Route119',15,1],
     // The inside and outside corners must sit directly below the lake wall.
     [297,-21,'Route119',19,30],[296,-20,'Route119',16,0],
     [297,-20,'Route119',19,31],[298,-20,'Route119',20,31],
@@ -169,9 +172,7 @@ const assert=require('node:assert/strict')
     [272.5,-6.5,'Route109',30,35,8,8],[276,-7,'Route109',24.5,32],
     [277,-7,'Route118',28,4],[277,-6,'Route118',28,5],[278,-6,'Route119',13,1],
     [276,-5,'Route109',26.5,35,8],[277.5,-5,'Route109',30,35,8,8],
-    // The other foot ends on grass. Trace the low rim around the pool.
-    [292,-6,'Route119',13,1],[293,-6,'Route119',15,22],
-    [292,-5,'Route119',34,59],[293,-5,'Route119',7,16],[292,-4,'Route119',19,30],
+    [292,-6,'Route119',19,30],[292,-5,'Route119',19,30],[292,-4,'Route119',19,30],
     [287,-3,'Route119',34,59],[288,-3,'Route119',7,16],
     [276,-3,'Route119',17,21],[276,-2,'Route119',7,16],
     [295,-14,'Route119',7,13],[298,-14,'Route109',2,13],
@@ -255,12 +256,10 @@ const assert=require('node:assert/strict')
     [548,65,'Route128',22,4],[549,66,'Route128',24,5],[547,69,'Route128',13,1],
     [553,69,'Route128',15,0],[554,69,'Route128',27,6],[559,69,'Route128',28,4]
    ]
-   // The north fall keeps Ever Grande's outside edges, lip and spray.
-   // Verify every tile from the crest through the landing in each phase.
-   for(let j=0;j<10;j++)for(let i=0;i<9;i++){
-    const u=15+i+(j<8&&i>=5?3:0)
-    const v=60+j+Number(j>=2)
-    samples.push([282+i,-14+j,'EverGrandeCity',u,v])
+   // The entire northern channel stays at sea level in each animation phase.
+   for(let y=-14;y<=-5;y++){
+    const left=y<=-12?283:y<=-9?282:281
+    for(let x=left;x<=572-left;x++)samples.push([x,y,'Route119',16,0])
    }
    // Check both halves of each tree beside the revised ledges and riverbank.
    for(const [x,y] of [[23,6],[22,9],[24,9],[23,13],[25,14],[27,-5],[34,-11],[36,-11],[38,-12],[40,-12],[42,-13],[45,-13],[29,-2],[31,2],[27,5],[30,5],[33,6]]){

@@ -978,27 +978,19 @@ function fallarborPlateau(at,altitude,north){
  const field=(x,y)=>at(x,y)>2&&plateau(x,y,altitude(x,y))
 
  // Continue the red cliffs where Route 114 and the town meet the atlas.
- // Each row follows the original crest, lit edges, wall and bottom trim.
- const pieces={
-  '+':[16,0],'-':[17,0],'*':[14,0,'FallarborTown'],'[':[16,1],']':[21,0],
-  '<':[17,1],'=':[18,1],'|':[19,0],'>':[19,1],'_':[8,5],'a':[13,1,'FallarborTown'],
-  'r':[13,2,'FallarborTown'],'^':[21,2],'t':[28,6]
+ // Cap each ridge at its native width and carry both trims to the map edge.
+ function ridge(x,y,width){
+  put(x,y,16,0)
+  put(x+width+1,y,14,0,'FallarborTown')
+  for(let i=1;i<=width;i++)put(x+i,y,17,0)
+  for(let row=y+1;row<0;row++){
+   put(x,row,16,1)
+   for(let i=1;i<=width;i++)put(x+i,row,19,0)
+   put(x+width+1,row,21,0)
+  }
  }
- function wall(x,y,rows){
-  rows.forEach((row,j)=>{
-   for(let i=0;i<row.length;i++)if(row[i]!==' ')put(x+i,y+j,...pieces[row[i]])
-  })
- }
- wall(58,-3,['+--*','[||]','[||]'])
- wall(104,-7,[
-  '+---------*',
-  '[<========a',
-  '[|<======a|',
-  '[>======a||',
-  ' ______[|||',
-  '       [|||',
-  '       [|||'
- ])
+ ridge(58,-3,2)
+ ridge(111,-7,3)
 
  // Route 113's narrow side ledge runs from the beach to its pale ridge.
  for(let y=-12;y<=-7;y++)put(126,y,55,y===-12?2:3,'Route113')
@@ -1023,7 +1015,7 @@ function fallarborPlateau(at,altitude,north){
   [31,12,4,2],[28,14,2,2],[39,3,4,4],[42,-2,6,4],[47,-7,4,5],[50,-2,6,4],
   [53,-5,6,3],[63,-6,4,3],[68,-7,6,4],[74,-8,4,2],
   [78,-5,5,4],[83,-4,5,3],[92,-2,5,2],[99,-3,4,4],
-  [108,-10,5,3],[114,-11,6,4],[118,-6,5,5],[122,-2,7,4],[120,-10,6,5],
+  [107,-9,4,5],[114,-11,6,4],[118,-6,5,5],[122,-2,7,4],[120,-10,6,5],
   // Stagger the groves around the high ridge. Leave open pockets of ash
   // grass like those on the way to the glass workshop.
   [131,-11,5,3],[138,-14,5,3],[144,-18,4,3],[150,-18,3,4],
@@ -1072,14 +1064,7 @@ function fallarborPlateau(at,altitude,north){
    }else put(x,y,22,0)
   }
  }
- return (tile,x,y)=>{
-  tile(...ground.get(key(x,y)),x,y)
-  // Reassemble the 0x304 inside corner from the foot and side trims.
-  if(x===111&&y===-3){
-   tile('Route114',8,5,x,y,.5,.5)
-   tile('Route114',19.5,3,x+.5,y,.5,.5)
-  }
- }
+ return (tile,x,y)=>tile(...ground.get(key(x,y)),x,y)
 }
 
 // Flat floodplain beyond the original waterfall. The last rows
@@ -1185,8 +1170,7 @@ function addWestWater(stamp){
  put(37,26,36,26)
 }
 
-// Route 119 drops eight tiles to the south. The same high pool feeds
-// a single eight-tile fall to the north coast.
+// Tidal inlet on the north coast.
 function northMouth(levels,index){
  // West and east shore of the tidal inlet, ending just above the bend.
  const inlet=[[262,277],[263,277],[266,277],[267,277],[268,277],
@@ -1199,15 +1183,12 @@ function northMouth(levels,index){
 
 function addHeadwaters(stamp){
  const put=(u,v,x,y,w=1,h=1)=>stamp('Route119',u,v,x,y,w,h)
- // Route 119 cliff faces, banks and shallow turns. Spaces preserve the
- // waterfall and the underlying coastline.
+ // Spaces preserve the underlying coastline.
  const tiles={
-  '=':[13,1],'(':[12,1],')':[19,14],
-  '#':[13,25],X:[14,26],_:[12,27],T:[18,81],C:[18,82],B:[19,4],
-  '<':[15,0],'>':[18,0],'~':[16,0],'[':[15,1],']':[18,14],
-  // J ends on grass. The low bank runs from h to m, with d straight
+  '<':[15,0],'>':[18,0],'~':[16,0],'=':[13,1],'[':[15,1],
+  // The low bank runs from h to m, with d straight
   // across and l at the bend into the eastern channel.
-  J:[15,22],h:[34,59],d:[7,16],l:[16,21],m:[17,21],
+  h:[34,59],d:[7,16],l:[16,21],m:[17,21],
   a:[16,31],s:[17,31],v:[21,38],u:[17,30],w:[19,30],g:[7,3],b:[20,31],t:[19,31]
  }
  function rows(y,lines){
@@ -1235,24 +1216,18 @@ function addHeadwaters(stamp){
  put(16,0,296,-14,2)
  stamp('Route109',2,13,298,-14)
  for(let y=-13;y<0;y++)rows(y,[[295,'<~~>']])
- // Keep both outer edges, the crest and spray of Ever Grande. Skip
- // three middle columns and one repeat row to match the eight-tile drop.
- const falls=(u,v,x,y,w,h)=>stamp('EverGrandeCity',u,v,x,y,w,h)
- for(const [v,y,h] of [[60,-14,2],[63,-12,6]]){
-  falls(15,v,282,y,5,h)
-  falls(23,v,287,y,4,h)
- }
+ // Flare the low banks into the inlet one tile at a time.
  rows(-14,[
-  [279,'###         ####'],
-  [279,'XXX         XXXX'],
-  [279,'XXX         XXXX'],
-  [279,'XXX         XXXX'],
-  [279,'TXX         XXX_'],
-  [279,'CTX         XTTg'],
-  [279,'CC(         )CCg'],
-  [279,'BB<         >BBg'],
-  [272,'m~~~  ===[         ]=Jg'],
-  [272,'dm~~~~~~~~         ~hdg'],
+  [279,'gggu~~~~~~~wgggg'],
+  [279,'gggu~~~~~~~wgggg'],
+  [279,'ggas~~~~~~~tbggg'],
+  [279,'ggu~~~~~~~~~wggg'],
+  [279,'ggu~~~~~~~~~wggg'],
+  [279,'gas~~~~~~~~~tbgg'],
+  [279,'gu~~~~~~~~~~~wgg'],
+  [279,'gu~~~~~~~~~~~wgg'],
+  [272,'m~~~  ==[~~~~~~~~~~~wgg'],
+  [272,'dm~~~~~~~~~~~~~~~~~~wgg'],
   [273,'dm~~~~~~~~~~~~~~~~~wgg'],
   [274,'ddm~~~~~~~~~~hdddddg'],
   [276,'dddddddddddgg']
@@ -1264,7 +1239,6 @@ function addHeadwaters(stamp){
  stamp('Route118',28,4,277,-7,1,2)
  stamp('Route109',26.5,35,276,-5,1.5,.5)
  stamp('Route109',30,35,277.5,-5,.5,.5)
- falls(15,69,282,-6,9,2)
  for(const [x,y,bottom] of [[291,-16,-15],[292,-16,-15],[293,-17,-15],[294,-17,-15],[278,-11,-7]]){
   stamp('Route103',51,5,x,y)
   for(let i=y+1;i<bottom;i++)stamp('Route103',51,6,x,i)
