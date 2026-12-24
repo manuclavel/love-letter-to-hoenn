@@ -183,6 +183,8 @@ const assert=require('node:assert/strict')
     [264.5,119,'Route119',12,1],[267,119,'Route119',13,103],[268,119,'Route119',14,102],
     [264,120,'Route118',20,2],[268,121.5,'Route118',22,3],[272,119,'Route109',26.5,28],
     [272,122,'Route109',24.5,32],[274,122,'Route118',29,0],[260,137,'Route109',29,28,8],
+    [260,137.5,'Route109',29,29,8,8],[260.5,137.5,'Route109',29,28,8],
+    [261,138.5,'Route109',29,29,8,8],[261.5,138.5,'Route109',29,28,8],
     [258,138,'Route103',51,5],[269.5,138,'MossdeepCity',72.5,8,8,8],
     [146,244,'Route103',26,4,8],[163,244,'Route103',37,2,8],[158,211.5,'MossdeepCity',52,4,8,8],
     [199,218.5,'MossdeepCity',72.5,8,8,8],[532.5,46,'Route109',27,28,8,8],
@@ -241,6 +243,13 @@ const assert=require('node:assert/strict')
     [794,177,'Route110',37,21],[795,178,'Route110',37,21],[796,179,'Route110',37,21],
     [797,179,'Route110',4,61],[798,179,'Route110',37,21],[799,178,'Route109',28.5,28],
     [759,219,'Route118',30,2.5,8],[466,300,'Route109',26.5,28,8],
+    // Match animated shoreline corners where the beach crosses a map edge.
+    [-2,40,'Route109',26.5,35,8],[-1,40,'Route109',27.5,35,8],
+    [199,162.5,'Route109',33,32],[199,163.5,'Route109',30,35,8],
+    [88,380,'Route109',33,31],[88,381.5,'Route109',30,35,8],
+    [415.5,139.5,'Route109',30,35,8,8],[158,211,'Route109',26.5,35,8],
+    [513,258,'Route119',17,30],[513,259,'Route119',16,21],[514,259,'Route119',0,35],
+    [516,69,'Route119',0,35],[517,69,'Route119',1,35],[518,69,'Route118',30,3],
     // Lilycove's outer reef, cap and inner columns.
     [548,65,'Route128',22,4],[549,66,'Route128',24,5],[547,69,'Route128',13,1],
     [553,69,'Route128',15,0],[554,69,'Route128',27,6],[559,69,'Route128',28,4]
@@ -252,9 +261,12 @@ const assert=require('node:assert/strict')
     const v=60+j+Number(j>=2)
     samples.push([282+i,-14+j,'EverGrandeCity',u,v])
    }
-   // All three rows of the western drop and the pool shadow must
-   // use the same animated tiles as the original falls upstream.
-   for(let j=0;j<4;j++)for(let i=0;i<4;i++)samples.push([30+i,20+j,'Route114',9+i,10+j])
+   // The wider landing has no side walls immediately under the spray.
+   for(let j=0;j<3;j++)for(let i=0;i<4;i++)samples.push([30+i,20+j,'Route114',9+i,10+j])
+   for(let x=28;x<36;x++)samples.push([x,23,'Route114',x<30||x>=34?0:10,x<30||x>=34?16:13])
+   for(let x=460;x<=463;x++){
+    samples.push([x,146,'Route123',139,6],[x,147,'Route103',51,6],[x,148,'Route103',51,6])
+   }
    const ctx=Object.assign(document.createElement('canvas'),{width:16,height:16}).getContext('2d',{willReadFrequently:true})
    function pixels(a,x,y,time,h=16,w=16){
     ctx.clearRect(0,0,16,16)
@@ -307,6 +319,12 @@ const assert=require('node:assert/strict')
        ['Route112',0,1,1,20,1,'Route113'],['Route112',1,2,1,20,1,'Route113'],
        ['Route112',2,2,1,19,1,'Route113'],['Route112',1,3,2,35,10],
        ['Route112',14,0,1,19,1,'Route113'],['Route112',15,0,25,35,10],
+       ['EverGrandeCity',0,49,1,0,42],['EverGrandeCity',1,49,1,1,42],
+       ['EverGrandeCity',0,50,1,0,52],['EverGrandeCity',1,50,1,1,52],
+       ['EverGrandeCity',0,51,1,0,52],
+       ['LilycoveCity',36,0,1,0,36,'Route119'],['LilycoveCity',37,0,1,1,36,'Route119'],
+       ['LilycoveCity',38,0,1,15,0,'Route119'],['LilycoveCity',36,1,1,24,27,'Route119'],
+       ['LilycoveCity',37,1,1,13,1,'Route119'],['LilycoveCity',38,1,1,15,1,'Route119'],
        ['EverGrandeCity',37,1,2,39,0],['VerdanturfTown',0,1,1,35,19,'Route110'],
        ['MauvilleCity',37,0,3,22,0],
        ['Route112',0,4,9,9,4],['Route112',16,5,5,9,4],

@@ -1123,8 +1123,11 @@ function addWestWater(stamp){
  put(12,17,35,16)
  put(9,15,32,16)
  put(12,9,33,19)
- put(9,10,30,20,4,4)
- put(9,5,28,23,2,1)
+ // Use the shadow from the center of Route 114 across the wider pool.
+ // Its outer pieces include side walls for a channel only four tiles wide.
+ put(9,10,30,20,4,3)
+ for(let x=30;x<=33;x++)put(10,13,x,23)
+ put(0,16,28,23,2,1)
  put(0,16,34,23,2,1)
  put(18,5,36,23)
  put(18,6,36,24)
@@ -1142,9 +1145,8 @@ function addWestWater(stamp){
  put(1,17,26,24,2,2)
 }
 
-// Route 119 has two four-row drops to the south. The same high pool
-// feeds the northern sea via two matching drops. The low channel bends
-// west and then north, so both new falls face south like the originals.
+// Route 119 drops eight tiles to the south. The same high pool feeds
+// a single eight-tile fall to the north coast.
 function northMouth(levels,index){
  // West and east shore of the tidal inlet, ending just above the bend.
  const inlet=[[262,277],[263,277],[266,277],[267,277],[268,277],
@@ -1293,6 +1295,11 @@ function addRiver(stamp){
   if(k<2)stamp('Route109',26,28,267-k,y,1,.5)
  }
  stamp('Route109',27,28,267,138,.5,.5)
+ // The inner and outer corners of the surf meet half a tile above the ledge.
+ for(const k of [0,1]){
+  stamp('Route109',29,29,260+k,137.5+k,.5,.5)
+  stamp('Route109',29,28,260.5+k,137.5+k,1,.5)
+ }
  stamp('MossdeepCity',46,7,258,137,.5,.5)
  stamp('MossdeepCity',52,4,258.5,137,1,.5)
  stamp('Route118',19,5,259.5,137,.5,.5)
@@ -1543,7 +1550,9 @@ function paintNorthwestRim({tile,beach,ledge}){
   beach(x,y,at)
   ledge(x,y,at)
  }
- tile('Route115',1,17,-2,40,2,1)
+ // Match the native corner at x=0 with one outer turn and a flat beach.
+ tile('Route109',26.5,35,-2,40,2,.5)
+ tile('Route109',2,0,-2,40.5,2,.5)
 }
 
 function paintWestRim({tile,water,grass,rock,g,atlas}){
@@ -1985,14 +1994,14 @@ function mountPyre(route,exterior,peak){
 // Both sides of a map join must use the same animation patches as
 // their donor, including the foam under a partly submerged rock.
 function waterJoins(surface,areas){
- function revise(file,edit){
+ function revise(file,edit,donors=[]){
   const route=areas.find(a=>a.file===file)
   const w=route.w/16,h=route.h/16
   function paint({tile}){
    tile(file,0,0,0,0,w,h)
-   edit((...args)=>tile(file,...args))
+   edit((...args)=>tile(file,...args),tile)
   }
-  const layer=renderTerrain([route],[[0,0,w,h]],0,0,w,h,{paint,contains:()=>true})
+  const layer=renderTerrain([route,...donors],[[0,0,w,h]],0,0,w,h,{paint,contains:()=>true})
   surface.set(route,{...route,img:layer.img,patches:layer.patches})
  }
  // Open one passage through each rock barrier. Some top halves
@@ -2006,6 +2015,19 @@ function waterJoins(surface,areas){
    }
   })
  }
+ // The League's outer wall meets Route 128. Carry the animated
+ // water edge past the grass notch on the regional copy.
+ revise('EverGrandeCity',put=>{
+  put(0,42,0,49,2,1)
+  put(0,52,0,50,2,2)
+ })
+ // Finish the headland above Lilycove with a continuous waterline.
+ revise('LilycoveCity',(_,tile)=>{
+  tile('Route119',0,36,36,0,2,1)
+  tile('Route119',15,0,38,0,1,2)
+  tile('Route119',24,27,36,1)
+  tile('Route119',13,1,37,1)
+ },[areas.find(a=>a.file==='Route119')])
  // Route 125 ends at the upper half of the rock above Mossdeep.
  revise('MossdeepCity',put=>put(2,4,2,0,2,1))
  clear('Route119',[[6,110]],16,0)
@@ -2873,11 +2895,33 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  stamp('Route110',37,21,798,179)
  faraway.paint(stamp)
  paintDayCare(stamp)
+ // Continue the water-backed tree crowns of Route 123 around the cape.
+ for(let x=460;x<=463;x++){
+  stamp('Route123',139,6,x,146)
+  stamp('Route103',51,6,x,147)
+  stamp('Route103',51,6,x,148)
+ }
+ // Routes 110 and 107 meet the surf half a tile out of phase. Use
+ // the same outside corner as Route 109, shifted onto that half-grid.
+ stamp('Route109',33,32,199,162.5)
+ stamp('Route109',33,31,88,380,1,1.5)
+ for(const [x,y] of [[199,163.5],[88,381.5]])stamp('Route109',30,35,x,y,1,.5)
+ // Cap Lilycove's northern inlet with grass on the left and sand on the right.
+ stamp('Route119',0,35,516,69,2,1)
+ stamp('Route118',30,3,518,69)
+ // Close the west tip of the beach above Route 123.
+ stamp('Route109',30,35,415.5,139.5,.5,.5)
+ // Finish the northern inlet before the deep banks above Route 103.
+ stamp('Route109',26.5,35,158,211,1.5,.5)
  // Round off the end of Route 131 where the cape turns toward the cave.
  for(let x=514;x<522;x++){
   stamp('Route131',0,10,x,258)
-  stamp('Route131',x===521?54:52,11,x,259)
+  if(x>514)stamp('Route131',x===521?54:52,11,x,259)
  }
+ // Join the low bank to the first cliff cap.
+ stamp('Route119',17,30,513,258)
+ stamp('Route119',16,21,513,259)
+ stamp('Route119',0,35,514,259)
  // Extend Fortree's canopy with the city's tall and partially hidden
  // palms. Both forms include the small trees in front of the trunk.
  for(const [x,y] of [[325,-7],[355,25]])stamp('FortreeCity',12,6,x,y,3,4)
