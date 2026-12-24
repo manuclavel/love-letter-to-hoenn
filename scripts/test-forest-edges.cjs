@@ -17,7 +17,7 @@ const assert=require('node:assert/strict')
   const checks=await p.evaluate(()=>{
    const {regionLayers,sites,sourceMaps,surface,landscape,frameMs}=audit
    const maps=new Map(sourceMaps.map(a=>[a.file,a]))
-   const hill=sites.get(maps.get('TrainerHill_Roof')).layer
+   const hill=[...sites.values()].find(s=>s.alias==='TrainerHill').layer
    if(hill)throw Error('Trainer Hill must keep its Route 111 exterior')
    const layers=regionLayers.map(a=>surface.get(a)||a)
    const c=Object.assign(document.createElement('canvas'),{width:64,height:112}).getContext('2d',{willReadFrequently:true})

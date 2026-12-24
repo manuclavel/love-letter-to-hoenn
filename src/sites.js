@@ -10,7 +10,7 @@ const sites={
   boxes:[[2,0,10,12],[8,2,28,7],[27,1,32,8],[31,5,33,8],
    [27,6,35,11],[20,11,34,14],[20,14,33,18],[16,13,23,18],[16,18,22,22]]},
  LilycoveCity_DepartmentStoreRooftop:{x:503,y:62,w:144,h:128,doors:[[507,76]],fixed:true,alias:'LilycoveRooftop',roof:true},
- TrainerHill_Roof:{doors:[[231,113]],alias:'TrainerHill',separate:true},
+ TrainerHill_Entrance:{doors:[[231,113]],alias:'TrainerHill',separate:true},
 
 }
 
@@ -313,4 +313,89 @@ export function waterActions(areas,caldera,caves){
   return {to,label,point:[u+.5,v+.5]}
  }
  return {dive,action}
+}
+
+// Keep generated courses out of the regional layers and reuse one room per floor.
+export async function trainerHill(data,world){
+ const roof=world.extra.find(a=>a.file==='TrainerHill_Roof')
+ const rooms={},pending=[]
+ const image=src=>{
+  const img=new Image()
+  img.src=src
+  pending.push(img.decode())
+  return img
+ }
+ const sheets=new Map(Object.entries(data.sheets).map(([name,url])=>[name,image(url)]))
+ const doors=Object.fromEntries(Object.entries(data.doors).map(([key,frames])=>[key,frames.map(image)]))
+ const stages=data.stages.map(image)
+ let course=0,ride=null
+ for(const [name,r] of Object.entries(data.rooms)){
+  const a=name==='Roof'?roof:{file:'TrainerHill_'+name,x:0,y:0,w:r.w,h:r.h,site:true,key:roof.key,
+   name:name==='Entrance'?'Trainer Hill':'Trainer Hill · '+name,objects:[],ready:true}
+  if(a!==roof)world.extra.push(a)
+  else a.name='Trainer Hill · Roof'
+  a.hill=name
+  rooms[name]=a
+  a.warps=r.warps
+  if(a===roof)continue
+  a.indoor='building'
+  a.shadeBorder=true
+  a.border=name==='Elevator'?[16,64,16]:[16,80,16]
+  a.variants=r.variants.map(v=>({
+   img:image(v.pic),objects:v.people.map(o=>({...o,sheet:sheets.get(o.asset)}))
+  }))
+ }
+ await Promise.all(pending)
+ function select(n){
+  course=n
+  for(const a of Object.values(rooms)){
+   if(!a.variants)continue
+   Object.assign(a,a.variants[n]??a.variants[0])
+   a.blanks=a.edgePattern=null
+  }
+ }
+ select(0)
+ // field_door.c and field_specials.c. The roof lift returns to reception.
+ // A generation token stops pending frames if a visitor leaves during a ride.
+ let generation=0
+ function cancel(){generation++;ride=null}
+ function travel(a,target,motion,paint,enter){
+  if(ride)return
+  const to=rooms[target]
+  const opening=to===rooms.Elevator
+  if(!motion||(!opening&&a!==rooms.Elevator))return enter(to)
+  const token=++generation
+  const start=performance.now(),descend=target==='Entrance'
+  ride={room:a}
+  function step(now){
+   if(token!==generation)return
+   const frame=Math.floor((now-start)*59.7275/1000)
+   if(opening&&frame<16){
+    ride.door=doors.Roof[Math.floor(frame/4)-1]
+   }else if(descend&&frame<46*3+25){
+    ride.pic=stages[Math.min(18,Math.max(0,Math.floor((frame-1)/6)))%3]
+    ride.dy=frame<138&&frame>=3?(Math.floor(frame/3)%2?-1:1):0
+   }else{
+    ride=null
+    enter(to)
+    if(token!==generation)return
+    if(to!==rooms.Entrance&&to!==rooms.Roof)return
+    ride={room:to}
+    const arrival=performance.now()
+    function close(t){
+     if(token!==generation)return
+     const i=Math.floor((t-arrival)*59.7275/4000)
+     if(i>=3)ride=null
+     else{ride.door=doors[target][2-i];requestAnimationFrame(close)}
+     paint()
+    }
+    close(arrival)
+    return
+   }
+   paint()
+   requestAnimationFrame(step)
+  }
+  step(start)
+ }
+ return {rooms,modes:data.modes,select,travel,cancel,get course(){return course},get ride(){return ride}}
 }

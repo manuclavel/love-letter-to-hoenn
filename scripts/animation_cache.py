@@ -437,5 +437,7 @@ def party_animation():
 party_animation()
 wildlife=compile_wildlife(routes,objects,sheet_url,compile_frames,doors)
 eon=southern_flight()
-(out/'actors.json').write_text(json.dumps(dict(actors=actors,initial=initial,rules=rules,wildlife=wildlife,eon=eon)))
+from trainer_hill import compile_hill
+trainerHill=compile_hill(root)
+(out/'actors.json').write_text(json.dumps(dict(actors=actors,initial=initial,rules=rules,wildlife=wildlife,eon=eon,trainerHill=trainerHill)))
 print(len(actors),'animation tables',len(rules),'random movement types')

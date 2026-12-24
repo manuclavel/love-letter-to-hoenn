@@ -1,6 +1,6 @@
 const paths=await (await fetch('/motion.json')).json()
-const {actors,initial,rules,wildlife,eon}=await (await fetch('/animations/actors.json')).json()
-export {wildlife,eon}
+const {actors,initial,rules,wildlife,eon,trainerHill}=await (await fetch('/animations/actors.json')).json()
+export {wildlife,eon,trainerHill}
 const {groups,locations,variants,doors,peakPatches,stillOcean={},stillOceanEdges={}}=await (await fetch('/animations/tiles.json')).json()
 if(peakPatches)locations['MtChimney-Peak']=peakPatches
 const atlas=new Image()

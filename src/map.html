@@ -308,6 +308,14 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
  header.titlebar #open-nav{gap:4px}
 }
 @media(max-width:350px){header.titlebar #open-nav{font-size:18px}}
+#excursions.hill{flex-wrap:nowrap;top:12px;max-width:calc(100% - 24px)}
+#excursions.hill :is(button,span,select){flex:none;font:26px/1 var(--small);padding-inline:6px;min-width:0;width:auto}
+#excursions.hill select{padding-right:30px}
+@media(max-width:500px){
+ #excursions.hill :is(button,span,select){font-size:21px;padding-inline:3px;border-width:5px}
+ #excursions.hill select{padding-right:20px}
+ #excursions.hill:has(button:nth-child(4)) span{display:none}
+}
 </style>
 <main>
 <header class="titlebar">
@@ -425,12 +433,12 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
  </div>
 </dialog>
 <script type="module">
-import {fieldSites,caveEntrances,waterActions} from '/sites.js'
+import {trainerHill,fieldSites,caveEntrances,waterActions} from '/sites.js'
 import {placeLabel,trail,selectSound} from "/emerald.js"
 import {createBag} from '/bag.js'
 import {createBerryDex} from "/berries.js"
 import {createPokedex,drawAreas} from "/pokedex.js"
-import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon} from '/motion.js'
+import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon,trainerHill as hillData} from '/motion.js'
 import {southwestPilots,farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,southernIsland,petalburgWoods} from '/southwest.js'
 const el=id=>document.getElementById(id)
 const dex=createPokedex(el('open-dex'),()=>({items:bagData.items,open:bag.open}))
@@ -441,6 +449,7 @@ const world=await (await fetch('/world')).json()
 placeLandmarks(world)
 // The summit supplies the tower's roof and sprite without a separate view.
 const sourceMaps=[...world.areas,...world.extra]
+const hill=await trainerHill(hillData,world)
 const extras=world.extra.filter(a=>!a.sourceOnly&&!a.regionalOnly)
 const areas=[...world.areas,...extras]
 const destinations=areas.filter(a=>a.position||a.parent||a.file==='SkyPillar(Exterior)')
@@ -735,7 +744,7 @@ function changeRoom(a,landing){
 const passages=el('passages')
 let passageMap,passageRoom
 function placePassages(){
- const a=caves.byRoom.has(detail)&&detail.ready?detail:null
+ const a=(detail?.hill||caves.byRoom.has(detail))&&detail.ready?detail:null
  const section=splitRoom()
  if(a!==passageMap||section!==passageRoom){
    if(a?.name.includes(' Gym'))import('/pokenav.js').then(m=>m.visitGym(a.name.split(' ')[0])).catch(console.error)
@@ -760,6 +769,14 @@ function placePassages(){
     go()
    }
    passages.append(b)
+  }
+  if(a.hill){
+   for(const [u,v,target] of a.warps){
+    const outside=target==='Outside'
+    const label=target==='Entrance'?'Reception':target
+    add(u,v,label,outside?target:hill.rooms[target].file,
+     ()=>outside?leaveHill():hillTravel(target),target==='Elevator')
+   }
   }
   // Expose an accessible target in each indoor pool as well as the
   // whole clickable water mask. Large route trenches stay on the canvas.
@@ -936,7 +953,7 @@ const terrain=hoennTerrain(world.areas,world.extra.find(a=>a.file==='MtChimney-P
  pilots,[tower.model,southern.layer,yard.area])
 pilots.woods=petalburgWoods(sourceMaps,pilots).layer
 const habitatLayers=new Map([...pilots.layers,[terrain[0],pilots.layer],[forest.layer,pilots.woods]])
-const {byArea:sites,aliases:siteFiles}=fieldSites(sourceMaps)
+const {byArea:sites,aliases:siteFiles}=fieldSites([...sourceMaps,hill.rooms.Entrance])
 const caves=caveEntrances(sourceMaps,world.fronts,caldera)
 // The department store roof stays stitched into Lilycove. Its stairwell
 // was moved seven tiles west when the nine-tile terrace was assembled.
@@ -1129,6 +1146,7 @@ function draw(){
  const ratio=canvas.width/W,vertical=canvas.height/H
  pen.setTransform(ratio,0,0,vertical,0,0)
  pen.clearRect(0,0,W,H)
+ if(detail?.hill&&hill.ride?.dy)pen.translate(0,hill.ride.dy*z)
  if(detail?.indoor&&!detail.ready){
   if(!scene.hasAttribute('aria-busy'))scene.setAttribute('aria-busy','true')
   weatherActive=false;mapWeather?.clear()
@@ -1148,7 +1166,7 @@ function draw(){
     (filled&&!detail&&(habitatLayers.get(a)||surface.get(a)))||a
    const layer=moving&&z>=.14&&landscape(sourceMap,clock)
    if(layer)active=true
-   const source=layer||sourceMap.img
+   const source=(a===detail&&hill.ride?.pic)||layer||sourceMap.img
    if(a===detail&&cabin){
     pen.save()
     pen.beginPath()
@@ -1204,6 +1222,10 @@ function draw(){
   pen.fillRect(0,0,W,H)
   pen.globalCompositeOperation='source-over'
  }
+ if(detail?.hill&&hill.ride?.door){
+  const [col,row]=detail===hill.rooms.Roof?[15,5]:[17,8]
+  pen.drawImage(hill.ride.door,x+col*16*z,y+(row-1)*16*z,16*z,32*z)
+ }
  drawObjects()
  drawFinder()
  drawWeather(true)
@@ -1222,7 +1244,8 @@ const tideOption=new Option('','switch-tide')
 const insideName=new Option('','current-room')
 insideName.disabled=true
 function render(){
- scene.classList.toggle('indoor',caves.byRoom.has(detail))
+ scene.classList.toggle('indoor',!!detail?.hill||caves.byRoom.has(detail))
+ if(hill.ride&&hill.ride.room!==detail)hill.cancel()
  placePassages()
  entrance.hidden=!!detail||!arrival||z<=min*1.3
  if(!entrance.hidden){
@@ -1304,7 +1327,14 @@ function fit(){
 function roomCamera(a,landing){
  const h=roomHeight(a)
  min=focusScale(a)
- if(sites.get(a)?.separate){
+ if(a.hill&&a!==hill.rooms.Roof){
+  min=Math.min(min,a===hill.rooms.Elevator?4:3)
+  z=min
+  x=(W-a.w*z)/2
+  y=(H-h*z)/2+26
+  return
+ }
+ if(a===hill.rooms.Roof){
   // Fill the view without repeating the terrace beyond the railings.
   min=Math.max(W/a.w,H/a.h)
   z=Math.max(min,1.5)
@@ -1328,7 +1358,7 @@ function roomCamera(a,landing){
 }
 function constrainRoom(){
  const w=detail.w*z,h=roomHeight(detail)*z
- if(sites.get(detail)?.separate){
+ if(detail===hill.rooms.Roof){
   x=clamp(x,W-w,0)
   y=clamp(y,H-h,0)
   return
@@ -1355,7 +1385,7 @@ function adjust(cx,cy,f,dx=0,dy=0){
  render()
 }
 function focusScale(a){
- if(caves.byRoom.has(a))return Math.min((W-32)/a.w,Math.max(60,H-98)/roomHeight(a))
+ if(a.hill||caves.byRoom.has(a))return Math.min((W-32)/a.w,Math.max(60,H-98)/roomHeight(a))
  if(a===nursery)return Math.min(W/a.w,H/a.h)*.82
  if(a===tower.view)return Math.min(W/a.w,H/a.h)*.92
  return Math.min(W/a.w,(H-55)/a.h)*.9
@@ -1445,12 +1475,47 @@ function choose(i,mapped,key){
  focusLocation(i,mapped,key)
  music(true)
 }
+function leaveHill(){
+ const [u,v]=sites.get(hill.rooms.Entrance).doors[0]
+ choose(areas.indexOf(route111),true,route111.key)
+ const scale=Math.min(3,W/240,H/176)
+ move(W/2-(u+.5)*16*scale,H/2-(v-2)*16*scale,scale)
+}
+function hillTravel(target){
+ hill.travel(detail,target,moving&&!reducedMotion.matches,draw,room=>changeRoom(room))
+}
 function excursions(a){
  const nav=el('excursions')
  nav.replaceChildren()
  function link(label,action){
   const b=document.createElement('button')
   b.textContent=label;b.onclick=action;nav.append(b)
+ }
+ nav.classList.toggle('hill',!!a.hill)
+ if(a.hill){
+  link('← Outside',leaveHill)
+  const title=document.createElement('span')
+  title.className='window'
+  title.textContent=a.hill==='Entrance'?'Reception':a.hill
+  nav.append(title)
+  if(a===hill.rooms.Elevator){
+   link('Reception',()=>hillTravel('Entrance'))
+   link('Roof',()=>hillTravel('Roof'))
+  }else{
+   const mode=document.createElement('select')
+   mode.setAttribute('aria-label','Trainer Hill challenge')
+   for(const label of hill.modes)mode.add(new Option(label,label))
+   mode.selectedIndex=hill.course
+   mode.onchange=()=>{
+    hill.select(mode.selectedIndex)
+    selectSound()
+    tip.textContent=''
+    render()
+    rememberMap(false)
+   }
+   nav.append(mode)
+  }
+  return
  }
  const group=caves.byRoom.get(a)
  if(group){
@@ -1470,14 +1535,6 @@ function excursions(a){
  }
  const site=sites.get(a)
  if(site){
-  if(site.separate){
-   link('← Outside',()=>{
-    choose(areas.indexOf(route111),true,route111.key)
-    const [u,v]=site.doors[0],scale=Math.min(3,W/240,H/176)
-    move(W/2-(u+.5)*16*scale,H/2-(v-2)*16*scale,scale)
-   })
-   return
-  }
   if(!site.fixed&&filled&&!detail){
    const [u,v]=site.doors[0]
    const route=world.areas.find(r=>u*16>=r.x&&v*16>=r.y&&u*16<r.x+r.w&&v*16<r.y+r.h)
@@ -1505,9 +1562,9 @@ function info(){
   a===route130&&island?'MirageIsland':onMap(a)?mappedValue(a):selected
  // The sign is hidden on phones while room controls are present.
  // Keep the current room name in the location picker at every width.
- if(group&&detail===a){
+ if((group||a.hill)&&detail===a){
   insideName.textContent=splitRoom()?placeLabel(a.name)+', '+splitRoom().label:placeLabel(a.name)
-  if(group.tides){
+  if(group?.tides){
    tideOption.textContent=group.tides[0].includes(a)?'Switch to high tide':'Switch to low tide'
    el('place').prepend(tideOption)
   }
@@ -1713,6 +1770,7 @@ scene.onpointerup=e=>{
   closeTalk()
   return showNavigator(pressedActor)
  }
+ if(pressedActor?.person&&detail===hill.rooms.Elevator)return hillTravel('Entrance')
  if(pressedActor?.dialogue)return speak(pressedActor)
  if(pressedActor?.item){closeTalk();return bag.open(pressedActor.item)}
  if(pressedActor?.berry){closeTalk();return berryDex.open(pressedActor.title)}
@@ -2011,7 +2069,7 @@ function showLocation(){
  const file=regional||({FallarborCoast:'FallarborTown',NorthRiver:'Route119',SouthRiver:'Route119',SkyPillar:tower.island.file,SkyPillar_Top:tower.island.file,BirthIsland:'BirthIsland_Exterior',FarawayIsland:'FarawayIsland_Entrance',NavelRock:'NavelRock_Exterior'})[hash]||hash
  const target=file==='Route111Desert'?route111:areas.find(a=>a.file===(file==='MirageIsland'?'Route130':file))
  if(!target)return
- if(sites.get(target)?.separate)return focusLocation(areas.indexOf(target))
+ if(target.hill)return focusLocation(areas.indexOf(target))
  const group=caves.byRoom.get(target)
  if(group){
   const door=group.choices?.find(d=>d.route===route)||group.doors.find(d=>group.rooms[d.floor||0]===target)
@@ -2056,13 +2114,14 @@ function showLocation(){
 }
 // Preserve room, camera and audio selection without recording each pan or animation frame.
 function mapSnapshot(){
- const saved={x,y,z,min,W,H,selected,detail,cabin,filled,trackKey,revealed,arrival:arrival&&{...arrival}}
+ const saved={x,y,z,min,W,H,selected,detail,cabin,filled,trackKey,revealed,course:hill.course,arrival:arrival&&{...arrival}}
  return ()=>{
   cancelAnimationFrame(animation)
   closeTalk()
   visiting=null
   hoverPoint=null
   tip.textContent=''
+  if(saved.detail?.hill)hill.select(saved.course)
   if(filled!==saved.filled)toggleFill(saved.filled)
   const previous=trackKey
   ;({z,min,selected,detail,cabin,trackKey,revealed,arrival}=saved)
