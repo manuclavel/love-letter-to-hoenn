@@ -37,7 +37,7 @@ for(const n of [139,12,58,57]){
  require('node:assert/strict').equal(await p.locator('.bag-list button').count(),n)
  await p.keyboard.press('ArrowRight')
 }
-await p.fill('#bag input','cheri')
+await p.fill('#bag input[type=search]','cheri')
 require('node:assert/strict').equal(await p.locator('.bag-list button').count(),0)
 await p.click('.bag-close')
 await p.evaluate(()=>window.openBerry())

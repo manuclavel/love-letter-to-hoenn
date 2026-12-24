@@ -24,7 +24,8 @@ aside,article{display:flex;flex-direction:column;gap:12px}
 #total,#id{white-space:nowrap}
 #total,.secondary,footer,#meta,#status,details,.volume,.controls button,.filters input,.filters select,.filters button{font-family:var(--small);font-size:32px;line-height:1}
 .tracklist{flex:auto;min-height:320px;position:relative;padding:0}
-nav{position:absolute;inset:6px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#407878 #c8d8c8;scrollbar-width:thin}
+nav{position:absolute;inset:6px 26px 6px 6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+body .tracklist:has(#empty) input[type=range].directory-slider{top:6px;right:5px;height:calc(100% - 12px);width:18px}
 nav button{display:flex;align-items:center;justify-content:flex-start;white-space:normal;position:relative;text-align:left;width:100%;gap:12px;background:none;border:0;border-image:none;box-shadow:none;padding:4px 8px 4px 26px;color:var(--ink);text-shadow:inherit;line-height:1;min-height:60px}
 nav button:hover,nav button:focus-visible{background:#d8f0e0;color:var(--ink)}
 nav button[aria-pressed=true]{background:#ffe890;color:#383848}

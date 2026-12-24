@@ -156,7 +156,7 @@ def acquisition(root: Path, species: list, wild: dict) -> dict:
         if child not in ('PICHU', 'IGGLYBUFF', 'AZURILL', 'WYNAUT'):
             note += ' This family requires a trade into Emerald first.'
         add(child, 'Pokémon Day Care', 'DayCare', 'Breeding', note,
-            folder='Route117', via='Route 117', related=adult)
+            special=False, folder='Route117', via='Route 117', related=adult)
 
     event('AquaHideout_B1F', 'Aqua Hideout · B1F', 'AquaHideout_B1F', 'Static encounter',
           'Check the Poké Balls in the room with the Master Ball.', 'Lilycove City')

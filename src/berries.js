@@ -1,4 +1,4 @@
-// Shared menu pass
+import {directorySlider} from '/emerald.js'
 import {Round,play,lineup} from './blender.js'
 const tastes=['Spicy','Dry','Sweet','Bitter','Sour']
 const conditions=['Cool','Beauty','Cute','Smart','Tough']
@@ -130,10 +130,11 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
   <aside><button class="find"><i class="key key-select"></i>Search</button>
    <input hidden type="search" aria-label="Search berries" placeholder="Find a Berry">
    <button class="roll up" aria-label="Previous berry"></button>
-   <div class="berry-list"></div><button class="roll down" aria-label="Next berry"></button>
+   <div class="slider-wrap"><div class="berry-list"></div></div><button class="roll down" aria-label="Next berry"></button>
   </aside><section></section>
  </div>`
  const q=s=>d.querySelector(s),list=q('.berry-list'),search=q('input'),panel=q('section')
+ directorySlider(list,'Berry list position')
  const pocket=q('.pocket'),label=q('.pocket-label'),picker=q('.open-list')
  const [prev,next]=pocket.querySelectorAll('button')
  const titles=['BERRY TAG','GROW & FIND','BLENDER','BLOCK CASE']
@@ -206,6 +207,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
   const pos=buttons.findIndex(btn=>+btn.dataset.index===index)
   const item=buttons[Math.max(0,Math.min(buttons.length-1,pos+delta))]
   if(!item||item.disabled)return
+  if(pos+delta>=0&&pos+delta<buttons.length)selectSound('dex_scroll')
   if(isCalc()){
    const focused=buttons.indexOf(document.activeElement)
    buttons[Math.max(0,Math.min(buttons.length-1,(focused<0?pos:focused)+delta))]?.focus()
@@ -445,7 +447,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
  d.addEventListener('cancel',e=>{e.preventDefault();back()})
  q('.berry-close').onclick=back
  d.addEventListener('click',e=>{
-  if(!d.classList.contains('in-round')&&e.target.closest('button,a'))selectSound()
+  if(!d.classList.contains('in-round')&&e.target.closest('button,a'))selectSound(e.target.closest('.berry-list,.roll')?'dex_scroll':'select')
  },true)
  bindKeys(d,(e,key)=>{
   if(!data)return
@@ -473,7 +475,6 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
     const target=q('.case-list')?.children[selected+dir]
     target?.click()
    }else if(!d.classList.contains('in-results')){
-    selectSound()
     stepBerry(dir)
    }
   }else if((key==='s'||key==='select')&&(page!==3||calculator)){

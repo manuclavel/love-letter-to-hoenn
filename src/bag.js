@@ -1,4 +1,4 @@
-import {bindKeys,pocketStrip,selectSound,trail,placeLabel} from './emerald.js'
+import {directorySlider,bindKeys,pocketStrip,selectSound,trail,placeLabel} from './emerald.js'
 
 const pockets=['Items','Poké Balls','TMs & HMs','Key Items']
 const frames=[1,3,4,2] // item_menu_icons.c, sBagSpriteAnimTable
@@ -29,6 +29,7 @@ export function createBag(data,areas,berryDex,jump){
  const dialog=document.createElement('dialog')
  dialog.id='bag'
  dialog.setAttribute('aria-label','Bag')
+ dialog.classList.add('directory')
  dialog.innerHTML=`
  <div class="bag-head app-bar"><strong class="app-title">BAG</strong>
  <button class="bag-close" aria-label="Back"><i class="key key-b"></i>Back</button></div>
@@ -37,16 +38,18 @@ export function createBag(data,areas,berryDex,jump){
   <div class="bag-info">
    <div class="bag-top"><div class="pack"></div></div>
    <div class="bag-tag" aria-live="polite"></div>
-   <div class="bag-directions" hidden><button aria-label="Previous pickup">◀</button><span></span><button aria-label="Next pickup">▶</button></div>
-   <div class="bag-places"></div>
+   <div class="bag-places" role="group" aria-label="Item locations"></div>
   </div>
-  <div class="bag-index"><input type="search" placeholder="Search (S)" aria-label="Search all pockets">
-   <div class="bag-list" aria-label="Item list"></div>
+  <div class="bag-index"><input type="search" placeholder="Search items" aria-label="Search all pockets">
+   <div class="bag-book"><div class="bag-list" aria-label="Item list"></div></div>
   </div>
  </div>`
  document.body.append(dialog)
  const q=s=>dialog.querySelector(s),list=q('.bag-list'),input=q('input'),tabs=[...dialog.querySelectorAll('.bag-tabs button')]
  let current=data.items.find(r=>!r.pocket).id,results=[]
+ const updateSlider=directorySlider(list,'Item list position',i=>{
+  if(results[i]&&results[i].id!==current)show(results[i].id,true)
+ })
  const memory=pockets.map((_,i)=>[...items.values()].find(r=>r.pocket===i).id)
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
  function pocket(n){
@@ -60,15 +63,15 @@ export function createBag(data,areas,berryDex,jump){
   const item=items.get(id),n=item.pocket,old=items.get(current).pocket
   results=[...items.values()].filter(r=>query?normalize(r.name+r.move).includes(query):r.pocket===n)
   if(!results.length){
+   updateSlider(results,-1)
    list.textContent='No matches.'
    q('.bag-tag').textContent='No matching items.'
    q('.bag-places').replaceChildren()
-   q('.bag-directions').hidden=true
    return
   }
   if(!results.includes(item))return show(results[0].id,true)
   memory[n]=current=id
-  if(!quiet)selectSound()
+  if(!quiet)selectSound('dex_scroll')
   displayPocket(n)
   const sprite=q('.pack')
   sprite.style.backgroundPosition='0 '+frames[n]*20+'%'
@@ -96,6 +99,7 @@ export function createBag(data,areas,berryDex,jump){
   }
   const row=list.querySelector('[aria-pressed=true]')
   if(row)list.scrollTop=row.offsetTop-(list.clientHeight-row.offsetHeight)/2
+  updateSlider(results,results.indexOf(item))
   // Emerald maps ¥ to CHAR_CURRENCY (0xB7), the Pokédollar glyph.
   q('.bag-tag').innerHTML='<div>'+icon(item)+'<strong>'+item.name+(item.move?' · '+item.move:'')+'</strong></div><p>'+item.description+'</p>'+
    (item.price&&n!==3?'<div class="bag-cost"><span>Base ¥'+item.price+'</span><span>Sell ¥'+Math.floor(item.price/2)+'</span></div>':'')
@@ -122,33 +126,7 @@ export function createBag(data,areas,berryDex,jump){
    })
   }
   if(!places.childElementCount)places.textContent='No mapped pickup.'
-  const bar=q('.bag-directions')
-  bar.hidden=item.places.length<2
   places.scrollTop=0
-  if(!bar.hidden){
-   const rows=[...places.children]
-   const label=bar.querySelector('span')
-   let pos=0
-   function update(){
-    label.textContent='Pickup '+(pos+1)+' / '+rows.length
-   }
-   update()
-   function next(dir){
-    pos=(pos+dir+rows.length)%rows.length
-    update()
-    places.scrollTop=rows[pos].offsetTop
-    rows[pos].focus({preventScroll:true})
-    selectSound()
-   }
-   bar.firstChild.onclick=()=>next(-1)
-   bar.lastChild.onclick=()=>next(1)
-   places.onfocusin=e=>{pos=rows.indexOf(e.target);update()}
-   places.onscroll=()=>{
-    pos=rows.findIndex(b=>b.offsetTop+b.offsetHeight/2>places.scrollTop)
-    if(pos<0)pos=rows.length-1
-    update()
-   }
-  }else places.onscroll=places.onfocusin=null
  }
  let returnToDex=false
  function open(id=current,fromDex=false){
@@ -179,12 +157,12 @@ export function createBag(data,areas,berryDex,jump){
   const n=items.get(current).pocket
   if(e.target.closest('.bag-places')&&['arrowdown','arrowup'].includes(key)){
    e.preventDefault()
-   if(!q('.bag-directions').hidden){
-    q('.bag-directions')[key==='arrowdown'?'lastChild':'firstChild'].click()
-    return
+   const rows=q('.bag-places').children
+   if(rows.length>1){
+    const i=Array.prototype.indexOf.call(rows,e.target)
+    rows[(i+(key==='arrowdown'?1:-1)+rows.length)%rows.length].focus()
+    selectSound()
    }
-   const to=key==='arrowdown'?e.target.nextElementSibling:e.target.previousElementSibling
-   to?.focus()
    return
   }
   if(key==='arrowleft'||key==='arrowright')pocket(n+(key==='arrowleft'?-1:1))
@@ -204,7 +182,7 @@ export function createBag(data,areas,berryDex,jump){
   e.preventDefault()
  })
  let start
- q('.bag-body').onpointerdown=e=>{start=[e.clientX,e.clientY]}
+ q('.bag-body').onpointerdown=e=>{start=e.target.matches("input")?null:[e.clientX,e.clientY]}
  q('.bag-body').onpointerup=e=>{
   if(!start)return
   const dx=e.clientX-start[0],dy=e.clientY-start[1]

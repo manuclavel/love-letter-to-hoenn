@@ -10,9 +10,9 @@
 /* Fit the original 240×144 panel and reserve at most 40px for its tabs. */
 html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-behavior:none}
 .pokedex{
- --side:246px;--pad:12px;--gap:14px;--margin:12px;--step:64px;
+ --side:246px;--pad:12px;--gap:14px;--margin:12px;
  --trim:calc(2 * (var(--pad) + var(--margin) + 4px));
- --available:calc(100dvh - var(--trim) - var(--step));
+ --available:calc(100dvh - var(--trim));
  --face:min(960px,max(var(--available) * 1.5,(var(--available) - 40px) * 5 / 3));
  width:min(100vw - 2 * var(--margin),var(--side) + var(--gap) + var(--face) + 2 * var(--pad) + 8px);
  padding:var(--pad);border:4px solid #293941;box-shadow:inset 0 0 0 3px #626273,0 4px 0 #182531;
@@ -25,10 +25,9 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 .dex-body{display:grid;grid-template-areas:"controls entry" "list entry";grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px var(--gap)}
 .dex-status{padding:18px}
 .dex-controls{grid-area:controls;display:grid;gap:6px}
-.dex-caption,.dex-filters,.dex-step{display:flex;align-items:center;justify-content:space-between}
+.dex-caption,.dex-filters{display:flex;align-items:center;justify-content:space-between}
 .dex-caption{font:26px/1 var(--small);color:white;font-palette:--dark;gap:8px}
 /* The list tile is 120×8. Give its letters three whole pixels per row. */
-#dex-count{white-space:nowrap}
 .dex-find{position:relative}
 #dex-search{width:100%;padding-right:36px}
 #dex-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;width:38px;height:36px;font:26px/1 sans-serif}
@@ -37,7 +36,7 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 /* Center the selection only when there are enough rows on both sides.
    Size an odd number of full rows to fit the window, including on resize. */
 .dex-catalog{position:relative;grid-area:list;min-height:0;border:3px solid #626273;background:#eef639;container-type:size}
-#dex-list{--rows:1;--row:round(nearest,100cqh / var(--rows),1px);position:absolute;inset:0;overflow:clip;touch-action:pinch-zoom}
+#dex-list{--rows:1;--row:round(nearest,100cqh / var(--rows),1px);position:absolute;inset:0 22px 0 0;overflow:clip;touch-action:pinch-zoom}
 @container (min-height:105px){#dex-list{--rows:3}}
 @container (min-height:180px){#dex-list{--rows:5}}
 @container (min-height:264px){#dex-list{--rows:7}}
@@ -53,8 +52,6 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
  background:transparent;font:30px/1 var(--small);touch-action:pinch-zoom;user-select:none
 }
 .pokedex .dex-row:hover{color:#b43118}
-.pokedex .dex-row[aria-selected=true]{background:url('/pokedex/selection.png') center / 100% 100% no-repeat;color:#293941}
-.dex-row[aria-selected=true]::before{content:'';position:absolute;left:1px;top:50%;transform:translateY(-50%);width:16px;height:16px;background:url('/interface/arrow.png') no-repeat center / contain}
 .dex-n{color:#526a6a;font-size:26px}
 #dex-empty{padding:8px;font-size:26px}
 .dex-art{display:block;background-repeat:no-repeat;background-size:1600% 2500%}
@@ -89,7 +86,9 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 #dex-cry{background:url('/pokedex/cry.png') center / 100% 100% no-repeat}
 #dex-cry>*{position:absolute}
 #dex-cry canvas{inset:0;width:100%;height:100%;pointer-events:none}
-#dex-cry-art{background-image:url('/pokedex/fronts.png');width:26.66667%;height:44.44444%;left:6.66667%;top:5.55556%}
+#dex-cry-art{background-image:url('/pokedex/fronts.png');width:21%;height:35%;left:13%;top:10%}
+body .pokedex #dex-cry button#dex-shiny{left:7%;top:7%;width:5.5%;min-width:0}
+
 #dex-cry-title{left:34.1667%;top:11.8056%;font:6.66667cqw/1 var(--font);white-space:nowrap}
 #dex-cry-title span{display:block;font:6.66667cqw/1 var(--narrow)}
 #dex-cry #dex-listen.game-action{
@@ -106,12 +105,7 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 #dex-trainer{position:absolute;left:4%;bottom:4%;width:92%;height:36%;background:none;border:none;padding:0;font:inherit}
 #dex-trainer::before,#dex-trainer::after{content:'';width:5.4cqw;height:5.4cqw;background:url('/interface/dpad-leftright.png') no-repeat center / contain}
 #dex-trainer::after{display:none}
-.dex-step{background:#293941;gap:6px;text-align:center;padding:7px;height:var(--step)}
-.dex-step button{font-size:28px}
-.dex-step div{white-space:nowrap}
-.dex-step strong,.dex-step small{display:block;color:white;font:30px/1 var(--font);font-palette:--dark}
-.dex-step small{font:25px/1 var(--small);color:#ffee73}
-#dex-area{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,36%,304px);grid-template-rows:minmax(0,1fr);gap:10px;padding:12px;background:#293941}
+#dex-area{display:grid;height:60cqw;aspect-ratio:auto;grid-template-columns:100%;grid-template-rows:minmax(0,7fr) minmax(0,3fr);gap:8px;padding:8px;background:#293941}
 .dex-region{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-width:0;min-height:0}
 .dex-map-slot{container-type:size;display:grid;place-items:center;flex:1;min-height:0;width:100%}
 #dex-map{position:relative;background:#9cd5ff url('/pokedex/region.png') center / 100% 100% no-repeat;width:min(100cqw,166.66667cqh);outline:3px solid white}
@@ -123,27 +117,80 @@ body.still #dex-map canvas{animation:none}
 #dex-unknown{position:absolute;right:0;bottom:2.77778%;width:40%}
 /* Individual hit targets must not interrupt the continuous glow. */
 .dex-spot{position:absolute;width:3.33333%;height:5.55556%;outline:none;-webkit-tap-highlight-color:transparent}
-#dex-special{width:100%;padding:3px;font-size:clamp(22px,4cqw,30px);white-space:normal;border-image-source:url('/interface/gold.png');color:white;font-palette:--dark}
-#dex-special[aria-pressed=true]{border-image-source:url('/interface/green.png')}
 #dex-odds{font:clamp(20px,3.8cqw,26px)/1 var(--small);color:white;font-palette:--dark;text-align:center}
-#dex-places{container-type:inline-size;overflow:auto;overscroll-behavior:none;min-height:0;scrollbar-width:thin;font-size:clamp(23px,4cqw,30px);overflow-wrap:anywhere}
-.dex-way{padding:8px}
-.dex-encounters{width:100%;border-spacing:0;table-layout:fixed;text-align:left;font-size:clamp(16px,10.5cqw,30px)}
-.dex-encounters th,.dex-encounters td{font:inherit;text-align:inherit;padding:1px 3px;vertical-align:top}
-.dex-encounters thead th{position:sticky;top:0;z-index:1;background:#deefd6;color:#294939}
-.dex-encounters tr>:nth-child(n+2){text-align:right}
-.dex-encounters th[scope=col]:first-child{width:37%}
-.dex-encounters th[scope=col]:last-child{width:26%}
-.dex-encounters th[scope=rowgroup]{padding-top:.35em}
-.dex-encounters th[scope=row],.dex-encounters td:not([colspan]){color:#40614a}
-.dex-encounters .dex-place{scroll-margin-top:1.2em}
-.dex-place{display:block;font:inherit;line-height:1.04}
-a.dex-place{color:#2149ac;padding-right:17px;position:relative;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
-a.dex-place:hover{color:#b43118}
-a.dex-place::after{content:'';position:absolute;right:0;top:6px;width:13px;height:14px;background:url('/interface/arrow.png') no-repeat center / contain}
-.dex-method{color:#40614a;margin-top:4px}
-.dex-note{font-size:.92em;line-height:1.07;margin-top:5px}
-.dex-related{font-size:.92em;margin-top:4px;max-width:100%;white-space:normal;padding-inline:3px}
+/* Each destination heads its own group of encounter methods. */
+#dex-places{
+ container-type:inline-size;overflow:auto;overscroll-behavior:contain;min-height:0;
+ scrollbar-width:thin;scrollbar-color:#4a9184 #e7f7de;overflow-wrap:anywhere;
+ border:6px solid transparent;border-image:url('/interface/panel.png') 14 fill stretch;
+ padding:0;font:clamp(22px,4.2cqw,28px)/1 var(--small)
+}
+#dex-places .dex-place{
+ display:flex;align-items:center;gap:8px;min-height:34px;padding:3px 12px;
+ background:#237866;color:white;font-palette:--dark;font:clamp(22px,5cqw,29px)/1 var(--font);
+ text-decoration:none;text-align:left;box-shadow:inset 0 -3px #195751
+}
+#dex-places .dex-place::before{
+ content:'';flex:none;width:16px;height:16px;background:url('/interface/ball.png') center/contain no-repeat
+}
+#dex-places a.dex-place::after{
+ content:'Visit';margin-left:auto;padding-right:20px;flex:none;
+ background:url('/interface/arrow.png') right center/14px auto no-repeat;
+ font:clamp(20px,4cqw,24px)/1 var(--small)
+}
+#dex-places a.dex-place:is(:hover,:focus-visible){background-color:#195751}
+.dex-encounters{width:100%;border-spacing:0;table-layout:fixed;text-align:center}
+.dex-encounters thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.dex-encounters th,.dex-encounters td{font:inherit;padding:0;vertical-align:middle}
+.dex-encounters th[scope=row],.dex-encounters td:not([colspan]){
+ padding:5px 3px;color:#293941;border-bottom:2px solid #d6e7de
+}
+.dex-encounters td:not([colspan]){border-left:2px solid #d6e7de}
+.dex-encounters tbody tr:nth-child(2)>*{padding-bottom:12px;position:relative;vertical-align:top}
+.dex-encounters tbody tr:has(.dex-levels) td:nth-child(2){font-size:clamp(17px,4cqw,24px);text-wrap:balance}
+.dex-encounters tbody tr:nth-child(odd){background:#eff7ef}
+.dex-encounters tbody tr:nth-child(2)>*::before{
+ display:block;color:#397363;font:clamp(19px,4cqw,23px)/1 var(--small);margin-bottom:2px
+}
+.dex-encounters tbody tr:nth-child(2) th::before{content:'METHOD'}
+.dex-encounters tbody tr:nth-child(2) td:nth-child(2)::before{content:'LEVEL'}
+.dex-encounters tbody tr:nth-child(2) td:last-child::before{content:'CHANCE'}
+.dex-encounters tbody tr:nth-child(2) td:nth-child(3){padding-bottom:3px}
+.dex-encounters tbody tr:nth-child(2) td:nth-child(3)::after{margin-top:4px}
+.dex-encounters td:nth-child(3)::after{
+ content:'';display:block;margin:2px auto 0;width:70%;height:5px;
+ background:linear-gradient(to right,#21bd84 var(--chance,0%),#d6e7de 0);outline:1px solid #637b73
+}
+#dex-places .dex-way{padding:0}
+.dex-way:not(:has(.dex-place)){display:grid;place-items:center;min-height:100%;text-align:center}
+#dex-places .dex-way:not(:has(.dex-place)),.dex-method,.dex-note{padding:5px 12px}
+.dex-method{color:#235e53;background:#eff7ef}
+.dex-note{font-size:.92em;line-height:1.07}
+@container(max-width:400px){
+ #dex-places .dex-place{gap:5px;padding-inline:6px;min-height:29px}
+ #dex-places a.dex-place::after{content:'';height:16px}
+}
+.dex-way:has(.dex-related){display:grid;grid-template-columns:1fr auto;background:#eff7ef;align-items:center}
+.dex-way:has(.dex-related) :is(.dex-place,.dex-note){grid-column:1/-1}
+.dex-way:has(.dex-related) .dex-note{background:white}
+#dex-places .dex-related{grid-area:2/2;white-space:normal;margin:2px 6px;padding:0 6px;font:22px/1 var(--small);min-height:30px;border-width:5px}
+@container(max-width:400px){
+ .dex-encounters tbody tr:has(.dex-levels)>*{padding-block:2px}
+ #dex-places .dex-related{font-size:19px;margin-inline:2px;padding:0 2px}
+ .dex-way .dex-method,.dex-way .dex-note{padding:3px 6px}
+}
+@media(min-height:501px){
+ @container(min-width:350px) and (max-width:560px){
+  .pokedex #dex-area{grid-template-rows:minmax(0,1fr) 126px}
+ }
+}
+@media(max-height:500px) and (min-width:480px){
+ body .pokedex #dex-area{grid-template-rows:minmax(0,1fr) 104px;padding:4px;gap:6px}
+ body #dex-places .dex-place{font-size:20px;min-height:24px;padding-block:2px}
+ body #dex-places .dex-encounters{font-size:19px}
+ .dex-encounters tbody tr:nth-child(2)>*{padding-top:2px;padding-bottom:10px}
+ .dex-encounters tbody tr:nth-child(2)>*::before{font-size:17px;margin:0}
+}
 /* Keep the 56×16 tab slices at 2× on wider screens. The whole button
    remains clickable, including the space around the original artwork. */
 @container (min-width:600px){
@@ -164,193 +211,75 @@ a.dex-place::after{content:'';position:absolute;right:0;top:6px;width:13px;heigh
  #dex-tab-size{--tab-x:-352px}
  #dex-close{--tab-x:-464px}
 }
-#dex-portrait{display:none}
-@container (min-width:680px){
- /* Keep the same frame as Info and Size. The table extends alongside the
-    navigation row, leaving the full map column for the region and its key. */
- .pokedex[data-tab=area] :is(#dex-area,.dex-step){--rail:clamp(236px,32cqw,286px);--nav:clamp(96px,14cqw,136px)}
- #dex-area{height:calc(60cqw + var(--step));aspect-ratio:auto;grid-template-columns:minmax(0,1fr) var(--rail);gap:16px}
- .dex-region{padding-bottom:var(--nav)}
- .dex-map-slot{flex:0 1 auto;aspect-ratio:5/3}
- .pokedex[data-tab=area] .dex-step{
-  position:absolute;left:12px;right:calc(var(--rail) + 28px);bottom:12px;height:var(--nav);padding:0 8px;background:transparent;
- }
- .pokedex[data-tab=area] .dex-step [aria-live]{display:grid;grid-template-columns:auto auto;align-items:center;text-align:left;column-gap:8px}
- .pokedex[data-tab=area] #dex-portrait{display:block;grid-row:1/3;width:64px;aspect-ratio:1;background-image:url('/pokedex/fronts.png')}
- .pokedex[data-tab=area] .dex-step strong{align-self:end;font-size:26px;color:var(--ink);font-palette:normal}
- .pokedex[data-tab=area] .dex-step small{align-self:start}
-}
-@container (min-width:680px) and (max-width:895px){
- .pokedex[data-tab=area] .dex-step button{padding-inline:6px;font-size:25px}
- .pokedex[data-tab=area] .dex-step .key{display:none}
-}
-@container (min-width:896px){
- .pokedex[data-tab=area] #dex-portrait{width:min(128px,var(--nav))}
- .pokedex[data-tab=area] .dex-step strong{font-size:32px}
-}
+#dex-area #dex-odds{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#dex-area .dex-region{gap:5px}
+#dex-places .dex-encounters{font-size:clamp(20px,5cqw,29px)}
 @container (max-width:530px){
  /* Extend touch targets into the frame without stretching the tab artwork. */
  .dex-tabs button{position:relative}
  .dex-tabs button::after{content:'';position:absolute;inset:-12px 0 0}
- .dex-step button{font-size:24px;padding:0 4px}.dex-step .key{display:none}
- .dex-step strong{font-size:clamp(20px,6.6cqw,28px)}.dex-step small{font-size:21px}
- #dex-area{grid-template-columns:minmax(0,1fr) clamp(166px,50%,220px);gap:7px;padding:7px}
+ #dex-area{gap:5px;padding:5px}
  .dex-region{gap:6px}
  #dex-map{outline:2px solid white}
- #dex-special{padding:0;font-size:21px}
  #dex-odds{font-size:18px}
  .dex-way{padding:4px}
 }
 @container (max-width:420px){
- .dex-step{padding:3px;gap:3px}
- .dex-step button{font-size:21px}
  #dex-places{font-size:21px}
  #dex-odds{display:none}
 }
 @media(max-width:930px),(max-height:620px){
- .pokedex{--step:56px;--pad:10px;--gap:12px;--margin:10px;font-size:26px}
+ .pokedex{--pad:10px;--gap:12px;--margin:10px;font-size:26px}
  .pokedex .dex-row{font-size:27px;grid-template-columns:34px 38px auto;padding-left:16px;gap:3px}
  .dex-n{font-size:24px}.dex-filters select{font-size:24px}.dex-caption{font-size:23px}
- .dex-step strong{font-size:24px}.dex-step small{font-size:20px}
 }
-@media(max-width:755px) and (min-height:550px),(max-width:479px), (max-width:559px) and (min-height:440px){
- .pokedex{--margin:6px;--pad:8px;--step:54px;width:min(540px,100vw - 12px,100dvh - 116px)}
+@media(max-width:680px) and (min-height:550px),(max-width:479px), (max-width:559px) and (min-height:440px){
+ .pokedex{--margin:6px;--pad:8px;width:min(540px,100vw - 12px,100dvh - 116px)}
  .dex-body{grid-template-columns:100%;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"entry" "controls" "list";height:min(920px,100dvh - var(--trim));gap:9px}
- .dex-controls{grid-template-columns:1fr 1fr;gap:5px;align-items:center}
+ .dex-controls{grid-template-columns:1fr;gap:5px;align-items:center}
  .dex-caption{grid-column:1;grid-row:1;min-width:0;padding-left:4px}
- #dex-count{display:none}
  .dex-filters{grid-column:1/-1}
  #dex-search,.dex-filters select{font-size:24px;padding-block:0}
  #dex-search{padding-left:4px;padding-right:23px}
  #dex-clear{width:25px;font-size:20px}
- .dex-step strong{font-size:clamp(19px,6.6cqw,26px)}
 }
 @media(max-height:549px) and (min-width:560px),(max-height:439px) and (min-width:480px){
- .pokedex{--side:215px;--pad:6px;--margin:6px;--gap:10px;--step:46px}
+ .pokedex{--side:215px;--pad:6px;--margin:6px;--gap:10px;}
  .dex-body{row-gap:5px}.dex-caption{font-size:20px}.dex-controls{gap:3px}
  #dex-search,.dex-filters select{font-size:20px}.dex-filters select{padding-right:20px}
- .dex-step{padding:2px}.dex-step strong{font-size:21px}.dex-step small{font-size:19px}
 }
 
 @media(max-width:559px) and (min-width:480px) and (max-height:439px){
  .pokedex{--side:169px;--gap:7px}
- #dex-count{display:none}
  .dex-filters select{font-size:18px;padding-right:10px;background-size:12px 6px}
  .pokedex .dex-row{font-size:23px;grid-template-columns:26px 26px auto;gap:2px}
  .dex-n{font-size:20px}
 }
 
-/* Field guide. The base-stat panel uses the original 160×56 Skills tilemap. */
-body .pokedex .dex-controls .guide-actions{display:grid}
-body .pokedex .guide-actions button{font:24px/1 var(--small);padding:0 2px;gap:3px;min-height:36px}
-body .pokedex .guide-actions #dex-guide{border-image-source:url('/interface/gold.png')}
-body .pokedex #dex-shiny[aria-pressed=true]{border-image-source:url('/interface/green.png');color:white;font-palette:--dark}
-.dex-entry-actions{display:flex;align-items:center;justify-content:center;gap:10px}
-.pokedex[data-tab=info] .dex-entry-actions [aria-live]{display:none}
-#dex-shiny{gap:4px;padding:0 6px;font:24px/1 var(--small);min-height:36px}
-@container(max-width:540px){
- .dex-entry-actions #dex-current{display:none}
- .dex-entry-actions{gap:0}
- #dex-shiny{font-size:21px;padding-inline:3px}
+#dex-current{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Place the sparkle beside the top corner, clear of the sprite pixels. */
+body .pokedex button#dex-shiny{
+ position:absolute;display:grid;place-items:center;box-sizing:border-box;
+ width:clamp(26px,5.5cqw,38px);aspect-ratio:1;min-width:0;min-height:0;
+ padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+ top:6%;left:6.5%;cursor:pointer;isolation:isolate;
+ --face-color:#fff6ce;--rim-color:#52636b;--glint:#fff;
+ --disc:url('/interface/key-a.png') center/145.455% no-repeat
 }
-@container(min-width:680px){
- .pokedex[data-tab=area] .dex-entry-actions{display:grid;gap:4px 8px;justify-items:center;grid-template-columns:auto auto}
- .pokedex[data-tab=area] .dex-entry-actions [aria-live]{display:contents}
- .pokedex[data-tab=area] #dex-shiny{grid-row:2;grid-column:2;align-self:start}
+/* Emerald A-key silhouette, with the third PokéNav condition sparkle frame
+   mapped to orange, gold and shadow on a 16px grid. */
+body .pokedex #dex-shiny::before,body .pokedex #dex-shiny::after{
+ content:'';position:absolute;inset:0;mask:var(--disc);background:var(--rim-color);image-rendering:pixelated
 }
-#dex-shiny::before{content:'✦';font:16px/1 sans-serif;color:#d96a16}
-#dex-shiny[aria-pressed=true]::before{color:#fff182}
-.pokedex.is-shiny :is(#dex-front,#dex-portrait,#dex-cry-art,.guide-art){background:var(--dex-shiny) center/contain no-repeat!important}
-.pokedex:not(.expanded) .guide-nav,.pokedex.expanded .dex-tabs{display:none}
-.guide-nav{display:grid;grid-template-columns:4fr 1fr;height:min(40px,6.66667cqw);background:#a4a4a4;padding-inline:1%;align-items:stretch}
-.pokedex .guide-nav button,.pokedex .guide-method button{font:clamp(20px,4.7cqw,26px)/1 var(--small);padding:0;border-width:4px;min-height:0}
-.pokedex :is(.guide-nav,.guide-method) [aria-selected=true],.pokedex .guide-method [aria-pressed=true]{border-image-source:url('/interface/gold.png')}
-.pokedex .dex-entry .guide-panel{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:clamp(5px,1.8cqw,14px);background:#fffcef;font:clamp(20px,4.6cqw,32px)/1.08 var(--small);color:var(--ink);scrollbar-gutter:auto}
-.guide-panel :is(button,summary){font:inherit;line-height:1.04}
-.guide-panel p{margin:0}
-.guide-pair{display:grid;grid-template-columns:26% 74%;align-items:center}
-.guide-art{width:100%;aspect-ratio:1;background-image:url('/pokedex/fronts.png')}
-.guide-stats{display:grid;grid-template-columns:29% 33% 24% 14%;grid-template-rows:repeat(3,1fr);align-items:center;aspect-ratio:160/56;background-size:100% 100%;padding:5% 3% 1% 4%;font:4.6cqw/1 var(--small);color:#39414a}
-.guide-stats b{text-align:center}
-.guide-line{padding:6px 3px;text-align:center}
-.guide-note,.guide-edge{display:grid;align-items:center;gap:5px;padding:5px 8px;margin-bottom:5px}
-.guide-note{grid-template-columns:minmax(30%,auto) minmax(0,1fr)}
-.guide-note strong{color:#226798;font-weight:normal}
-.guide-wide{grid-column:1/-1}
-.guide-edge{grid-template-columns:1.55fr 1fr;gap:3px}
-.guide-rule{display:grid;text-align:center;justify-items:center;gap:4px;font-size:.88em}
-.guide-rule::after{content:'';width:14px;height:14px;background:url('/interface/arrow.png') center/contain no-repeat}
-.guide-panel .guide-mon,.guide-panel .guide-item{border:0;background:none;color:#154fa0;gap:2px;white-space:normal;padding:2px;min-height:32px}
-.guide-panel .guide-mon{flex-direction:column;justify-self:center;display:flex;width:100%}
-.guide-mon .dex-icon{width:var(--party-frame)}
-body .pokedex .guide-panel .guide-mon:disabled{filter:none;color:#963922;opacity:1;background:transparent}
-.guide-panel .guide-item .bag-icon{width:var(--item-frame);height:auto;aspect-ratio:1}
-.guide-panel .guide-item:hover,.guide-panel .guide-mon:enabled:hover,.guide-panel summary:hover{background:#ffedac}
-.guide-method{position:sticky;top:calc(-1 * clamp(5px,1.8cqw,14px));display:grid;grid-template-columns:repeat(3,1fr);background:var(--menu-edge);gap:2px;z-index:1}
-.pokedex .guide-method button{min-height:34px}
-.guide-move{display:grid;grid-template-columns:24% 1fr;align-items:baseline;background:transparent;padding:4px 6px;border-bottom:2px solid #d6dac4}
-.guide-move summary{cursor:pointer;min-height:32px;padding:4px}
-.guide-move summary img{float:right;width:var(--type-frame);image-rendering:pixelated}
-.guide-move p{padding:4px;background:transparent}
-.guide-move p:first-of-type{color:#205877}
-@container(max-width:550px){
- .guide-edge,.guide-note{font-size:clamp(18px,4.6cqw,24px);padding:3px;border-width:5px}
- .guide-edge .guide-item{flex-direction:column}
- .guide-move{grid-template-columns:29% 1fr}
- .guide-panel .guide-mon{font-family:var(--narrow)}
- .guide-move summary{font-family:var(--narrow)}
+body .pokedex #dex-shiny::after{
+ inset:9%;background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23ad5218' d='M8 3h1v3H8zM3 8h11v1H3zM7 9h4v1H7zM8 10h2v1H8zM8 11h1v3H8z'/%3E%3Cpath fill='%23f87808' d='M7 2h1v11H7zM6 5h3v5H6zM5 6h5v3H5zM2 7h11v1H2z'/%3E%3Cpath fill='%23ffcb31' d='M7 5h1v5H7zM6 6h3v3H6z'/%3E%3C/svg%3E") center/94% no-repeat,
+ linear-gradient(var(--glint) 18%,var(--face-color) 18% 82%,#c6bd94 82%)
 }
-@media(max-width:755px) and (min-height:550px),(max-width:479px){
- body .pokedex .dex-controls{grid-template-columns:1fr 1fr}
- body .pokedex .dex-controls #dex-find-toggle .key{display:none}
- body .pokedex .guide-actions button{font-size:21px;border-width:5px}
- body .pokedex .dex-controls #dex-tools{grid-column:1/-1}
-}
-@media(max-width:680px) and (min-height:550px){
- .pokedex.expanded .dex-entry .guide-panel{aspect-ratio:auto;height:min(109cqw,100dvh - 248px)}
- .pokedex .guide-nav{height:34px}
- .pokedex .guide-stats{font-size:4.6cqw}
-}
-@media(max-height:500px){
- body .pokedex .guide-actions button{min-height:26px;font-size:20px;border-width:4px}
-}
-@media(max-width:680px) and (min-height:550px){
- .pokedex .guide-pair{grid-template-columns:100%}
- .pokedex .guide-art{width:clamp(72px,24cqw,110px);margin:auto}
- .pokedex .guide-stats{font-size:6cqw}
-}
-
-/* One reading surface, with shared columns for each evolution branch. */
-.guide-nav [role=tablist]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.pokedex .guide-nav{padding:0;background:#384852}
-body .pokedex .guide-nav button{background:#4993ad;color:#101820;border:2px solid #344858;font:clamp(18px,5.25cqw,30px)/1 var(--small)}
-body .pokedex .guide-nav [aria-selected=true]{background:#b4cef6;border-bottom-color:#fffcef}
-body .pokedex #dex-return{background:#f87562}
-body .pokedex .guide-nav button:hover{filter:brightness(1.12)}
-.pokedex.expanded :is(#dex-breeding,#dex-stats,#dex-evolution):not([hidden]){display:flex;flex-direction:column;justify-content:safe center;gap:clamp(5px,1.3cqw,14px)}
-.guide-panel>*{flex-shrink:0}
-.guide-heading{margin:0;padding:4px 2%;background:#c9e6d9;color:#244252;font:inherit}
-.guide-note{padding:6px 2%;gap:8px 4%;margin:0;grid-template-columns:36% minmax(0,1fr)}
-.guide-note+.guide-note,.guide-edge+.guide-edge,.guide-branch+.guide-branch{border-top:2px solid #d6dac4}
-.guide-branch{display:grid;grid-template-columns:26% minmax(0,1fr);align-items:center}
-.guide-edge{margin:0;padding:4px 0}
-.guide-rule{grid-template-columns:minmax(0,1fr) 14px;align-items:center;line-height:1}
-.guide-rule::after{grid-column:2;grid-row:1/3;align-self:center}
-.guide-panel .guide-item{max-width:100%;overflow-wrap:anywhere}
-.guide-panel>.guide-art{width:min(28%,160px);margin-inline:auto}
-.guide-move.tutor{grid-template-columns:1fr}
-.guide-move.tutor>span{display:none}
-.guide-move:has(details[open]){background:#fff0bd}
-.guide-move summary img{margin-block:2px}
-@media(max-width:680px) and (min-height:550px){
- body .pokedex #dex-current{display:none}
- body .pokedex .guide-nav{grid-template-columns:5.6fr 1fr}
- body .pokedex .guide-nav [role=tablist]{grid-template-columns:.8fr 1.2fr .9fr 1.1fr}
- .pokedex .guide-note{font-size:clamp(21px,6cqw,29px)}
- .pokedex .guide-branch{grid-template-columns:27% minmax(0,1fr)}
- .pokedex .guide-rule{font-size:1em}
-}
-
+body .pokedex #dex-shiny:hover{--rim-color:#ad5218}
+body .pokedex #dex-shiny[aria-pressed=true]{--face-color:#21bd84;--glint:#84ffad;--rim-color:#21524a}
+body .pokedex #dex-shiny:active{translate:0 2px}
+.pokedex.is-shiny :is(#dex-front,#dex-cry-art){background:var(--dex-shiny) center/contain no-repeat!important}
 /* Flatten only the recessed artwork fields, underneath sprites and text. */
 #dex-size::before,#dex-cry::before,#dex-info::before{
  content:'';position:absolute;pointer-events:none;background:white;
@@ -359,11 +288,16 @@ body .pokedex .guide-nav button:hover{filter:brightness(1.12)}
 #dex-size::before{inset:5% 18% 49%}
 #dex-info::before{right:9%;clip-path:polygon(0 0,100% 0,100% 51%,36% 51%,36% 100%,0 100%)}
 #dex-listen::after{inset:-8px 0}
-.pokedex[data-tab=info] #dex-current{display:none}
-.guide-branch>.guide-mon{position:sticky;top:0;bottom:0}
-@media(max-width:680px) and (min-height:550px){
- .pokedex .guide-panel .guide-edge{padding-block:2px}
- .pokedex .guide-edge .guide-item{padding:0;gap:0}
- .pokedex .guide-edge .guide-rule{gap:2px}
- .pokedex .guide-edge .guide-mon{padding:0;gap:0}
+/* Let short screens scale the art up to the available height. On wider
+   screens keep its proportions and give scrollable panels the full column. */
+@media(min-width:681px),(min-width:560px) and (max-height:549px){
+ body dialog.directory.pokedex .dex-entry{align-self:center}
+ body dialog.directory.pokedex #dex-area{height:calc(100cqh - min(40px, 100cqw / 15));aspect-ratio:auto}
+}
+@container (max-width:210px){
+ .pokedex .dex-row{font-size:22px;grid-template-columns:24px 24px minmax(0,1fr);gap:2px;padding:0 0 0 16px}
+ .pokedex .dex-row .dex-n{font-size:20px}
+ .pokedex .dex-row .dex-icon{width:24px}
+
+ #dex-list{right:16px}
 }

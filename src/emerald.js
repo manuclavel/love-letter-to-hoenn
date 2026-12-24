@@ -9,7 +9,7 @@ function updateMeter(input){
  if(input.style.getPropertyValue('--level')!==level)input.style.setProperty('--level',level)
 }
 window.updateMeter=updateMeter
-for(const input of document.querySelectorAll('input[type=range]')){
+for(const input of document.querySelectorAll('input[type=range]:not(.directory-slider)')){
  updateMeter(input)
  input.addEventListener('input',()=>updateMeter(input))
 }
@@ -222,8 +222,8 @@ export const trail=(()=>{
 let sound,pack,lastCue=-Infinity
 const clips=new Map()
 export function selectSound(cue='select',samples=null,options={}){
- if(document.body.classList.contains('library')){
-  if(parent!==window)parent.postMessage({action:'cue'},new URL('http://127.0.0.1:8767/',location.href).origin)
+ if(document.body.classList.contains('library')&&parent!==window){
+  parent.postMessage({action:'cue',cue},new URL('http://127.0.0.1:8767/',location.href).origin)
   return
  }
  if(!samples&&performance.now()-lastCue<40)return
@@ -271,7 +271,7 @@ export function menuSwipe(node,change){
 }
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-call],.aw-stage'))return
- if(e.isTrusted&&e.target.closest('#atlas-menu button,#menu-trigger,.pokedex button:not(.dex-row,[role=tab],#dex-next,#dex-prev),#pokenav button,.music-tabs button,#music-back,body.library nav button'))selectSound(e.target.closest('#menu-trigger')?'win_open':'select')
+ if(e.isTrusted&&e.target.closest('#atlas-menu button,#menu-trigger,.pokedex button:not(.dex-row,[role=tab]),#pokenav button,.music-tabs button,#music-back,body.library nav button'))selectSound(e.target.closest('#menu-trigger')?'win_open':'select')
 },true)
 
 // Keep the options as internal actions for shortcuts and history, out of the tab order.
@@ -536,8 +536,8 @@ function positionCursor(){
   keyCursor.remove()
   return
  }
- // Lists with an existing selection sprite already indicate the active row.
- if(target.matches('.tc-badge,.tc-slots button,.dex-row[aria-selected=true],:is(.bag-list,.berry-list,.case-list,.mv-types,.pn-leaders) [aria-pressed=true],.mv-list [aria-current],.bag-places button')){
+ // These controls already indicate selection through their own artwork.
+ if(target.matches('.tc-badge,.tc-slots button,.dex-tabs [role=tab],.dex-row[aria-selected=true],:is(.bag-list,.berry-list,.case-list,.mv-types,.pn-leaders) [aria-pressed=true],.mv-list [aria-current],.bag-places button')){
   keyCursor.remove()
   return
  }
@@ -575,3 +575,74 @@ window.addEventListener('keydown',e=>{
 for(const name of ['focusin','focusout','scroll','transitionend','close'])
  document.addEventListener(name,queueCursor,true)
 window.addEventListener('resize',queueCursor)
+
+// Native range input for the scrollable directories. A drag selects a row;
+// scrolling the list independently tracks the viewport without triggering previews.
+export function directorySlider(list,label,select){
+ const slider=document.createElement('input')
+ slider.type='range'
+ slider.className='directory-slider'
+ slider.setAttribute('aria-label',label)
+ slider.min=slider.max=slider.value=0
+ list.after(slider)
+ let expected=0
+
+ // Only sonify user scrolling. Opening a menu or filtering its rows can
+ // also move scrollTop. Keep those changes silent.
+ const tick=()=>selectSound('dex_scroll')
+ let until=0,anchor=0
+ function browsing(){
+  if(performance.now()>until)anchor=list.scrollTop
+  until=performance.now()+250
+ }
+ list.addEventListener('wheel',browsing,{passive:true})
+ list.addEventListener('touchmove',browsing,{passive:true})
+ list.addEventListener('scroll',()=>{
+  if(performance.now()>until)return
+  until=performance.now()+250
+  const height=list.querySelector('button:not([hidden])')?.offsetHeight||36
+  if(Math.abs(list.scrollTop-anchor)>=height-1){
+   anchor=list.scrollTop
+   tick()
+  }
+ })
+ slider.addEventListener('input',()=>{until=0;tick()})
+ slider.onwheel=e=>{
+  if(e.ctrlKey||!e.deltaY)return
+  e.preventDefault()
+  browsing()
+  list.scrollTop+=e.deltaY*(e.deltaMode===1?36:e.deltaMode===2?list.clientHeight:1)
+ }
+ // Browsing these lists must not trigger the action attached to a row.
+ if(!select){
+  const sync=()=>{
+   const max=Math.max(0,list.scrollHeight-list.clientHeight)
+   slider.max=max
+   slider.disabled=!max
+   slider.value=list.scrollTop
+  }
+  slider.oninput=()=>{list.scrollTop=slider.valueAsNumber}
+  list.addEventListener('scroll',sync)
+  new ResizeObserver(sync).observe(list)
+  new MutationObserver(sync).observe(list,{childList:true,subtree:true,attributeFilter:['hidden']})
+  sync()
+  return
+ }
+ slider.oninput=()=>select(slider.valueAsNumber)
+ list.addEventListener('scroll',()=>{
+  const max=list.scrollHeight-list.clientHeight
+  if(max<=0||Math.abs(list.scrollTop-expected)<.5)return
+  expected=list.scrollTop
+  slider.value=Math.round(list.scrollTop/max*Number(slider.max))
+  slider.removeAttribute('aria-valuetext')
+ })
+ return (rows,index)=>{
+  expected=list.scrollTop
+  slider.max=Math.max(0,rows.length-1)
+  slider.disabled=rows.length<2
+  slider.hidden=!rows.length
+  slider.value=Math.max(0,index)
+  if(rows[index])slider.setAttribute('aria-valuetext',rows[index].name+' ('+(index+1)+' of '+rows.length+')')
+  else slider.removeAttribute('aria-valuetext')
+ }
+}

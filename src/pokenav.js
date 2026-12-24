@@ -1,5 +1,5 @@
 // Shared menu pass
-import {bindKeys,pocketStrip,trail,menuSwipe,selectSound} from '/emerald.js'
+import {directorySlider,bindKeys,pocketStrip,trail,menuSwipe,selectSound} from '/emerald.js'
 const titles=['Match Call','Ribbons']
 const dialog=document.createElement('dialog')
 dialog.id='pokenav'
@@ -136,6 +136,7 @@ bindKeys(dialog,(e,k)=>{
  }else if(vertical){
   const rows=[...dialog.querySelectorAll('.pn-leaders button:not([hidden])')]
   const index=rows.findIndex(row=>row.getAttribute('aria-pressed')==='true')
+  if(rows.length>1)selectSound('dex_scroll')
   rows[(index+step+rows.length)%rows.length].focus()
  }else{
   const actions=[$('.pn-leaders button[aria-pressed=true]'),...dialog.querySelectorAll('.pn-actions button:not(:disabled):not([hidden]),.pn-party button')]
@@ -330,7 +331,7 @@ function contacts(panel){
  heading.append(title)
  $('.pn-bar').prepend(heading)
  panel.classList.add('pn-calls')
- panel.innerHTML='<div class="pn-leaders"></div><div class="pn-profile"><img alt=""><div class="pn-actions"><button>Call</button><button>Visit Gym</button></div></div><div class="pn-party" aria-label="Pokémon team"></div>'
+ panel.innerHTML='<div class="slider-wrap"><div class="pn-leaders"></div></div><div class="pn-profile"><img alt=""><div class="pn-actions"><button>Call</button><button>Visit Gym</button></div></div><div class="pn-party" aria-label="Pokémon team"></div>'
  $('.pn-profile img').after(locationLabel)
  const [call,visit]=dialog.querySelectorAll('.pn-actions button')
  const info=action('Profile',null,$('.pn-actions'))
@@ -438,6 +439,7 @@ function contacts(panel){
   rows[index].scrollIntoView({block:'nearest'})
  }
  const rowList=$('.pn-leaders')
+ directorySlider(rowList,'Contact list position')
  for(const name of groupNames){
   const button=action(name,()=>filter(name),groups)
   button.title=({League:'Elite Four and Champion',Friends:'Rivals, family and story contacts',Trainers:'Rematch trainers'})[name]||name

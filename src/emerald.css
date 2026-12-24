@@ -54,11 +54,11 @@ input[type=search]{appearance:none}
 input[type=search]::placeholder{color:#526a6a;opacity:1}
 input[type=search]::-webkit-search-cancel-button{appearance:none}
 input[type=range]{appearance:none;height:32px;padding:0;border:0;margin:0;background:transparent}
-input[type=range]::-webkit-slider-runnable-track{height:16px;background:url('/interface/meter-full.png') left center / var(--level,45%) 16px no-repeat,url('/interface/meter-empty.png') center / 16px 16px repeat-x}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-4px;background:url('/interface/ball.png') center / 100%}
-input[type=range]::-moz-range-track{height:16px;background:url('/interface/meter-empty.png') center / 16px 16px repeat-x}
-input[type=range]::-moz-range-progress{height:16px;background:url('/interface/meter-full.png') center / 16px 16px repeat-x}
-input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;background:url('/interface/ball.png') center / 100%}
+input[type=range]:not(.directory-slider)::-webkit-slider-runnable-track{height:16px;background:url('/interface/meter-full.png') left center / var(--level,45%) 16px no-repeat,url('/interface/meter-empty.png') center / 16px 16px repeat-x}
+input[type=range]:not(.directory-slider)::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-4px;background:url('/interface/ball.png') center / 100%}
+input[type=range]:not(.directory-slider)::-moz-range-track{height:16px;background:url('/interface/meter-empty.png') center / 16px 16px repeat-x}
+input[type=range]:not(.directory-slider)::-moz-range-progress{height:16px;background:url('/interface/meter-full.png') center / 16px 16px repeat-x}
+input[type=range]:not(.directory-slider)::-moz-range-thumb{width:24px;height:24px;border:0;background:url('/interface/ball.png') center / 100%}
 .picker{position:fixed;z-index:20;margin:0;padding:0;max-height:min(65dvh,520px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;max-width:calc(100vw - 16px);font:32px/1 var(--small)}
 .picker [role=option]{position:relative;padding:4px 14px 5px 26px;cursor:pointer}
 .picker [role=option][aria-selected=true]{color:#3152cd}
@@ -108,7 +108,6 @@ header.titlebar h1{margin-right:auto}
 #pokenav .pn-bar>button,#pokenav nav.atlas-history button{flex:none}
 
 .pokedex .dex-caption{gap:3px}
-.pokedex #dex-count{font-size:19px}
 .pokedex .dex-caption nav.atlas-history button{width:26px;height:28px}
 @media(max-height:549px) and (min-width:560px){
  dialog.pokedex{--side:236px}
@@ -174,7 +173,6 @@ body .pokedex #dex-picker{display:none}
 body dialog.pokedex{background:#237866}
 body .pokedex .dex-caption{justify-content:space-between;height:26px;margin-bottom:4px;padding:0 4px}
 body .pokedex .dex-heading{font:32px/1 var(--font);font-palette:--dark}
-body .pokedex #dex-count{display:inline;color:white;font:24px/1 var(--small);font-palette:--dark}
 body .pokedex .dex-caption button:first-child{margin-right:auto}
 body .pokedex .dex-caption button:last-child{margin-left:auto}
 body .pokedex .dex-controls{grid-template-columns:1fr}
@@ -184,21 +182,18 @@ body .pokedex #dex-tools{position:absolute;top:100%;left:0;right:0;display:grid;
 body .pokedex #dex-find-toggle{display:flex;align-items:center;justify-content:center;gap:8px;font:26px/1 var(--small);min-height:34px;padding:0}
 body .pokedex .dex-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 body .pokedex .dex-filters select{max-width:100%;font-size:22px;padding-right:16px}
-body .pokedex .dex-step{background:transparent}
-body .pokedex .dex-step small{color:white}
 body .pokedex #dex-area{background:#a4ccff url('/interface/ocean.png') repeat}
 body .pokedex #dex-odds{background:transparent;color:var(--ink);font-palette:normal}
 body .pokedex .dex-row{font-family:var(--narrow)}
 @media(max-height:520px),(max-width:480px){
 }
 @media(max-height:439px) and (max-width:559px){
- body .pokedex #dex-count{display:none}
 }
 
 body .pokedex .dex-entry{touch-action:pan-y pinch-zoom}
-body .pokedex.no-hits .dex-entry :is([role=tabpanel],.dex-step){visibility:hidden}
+body .pokedex.no-hits .dex-entry [role=tabpanel]{visibility:hidden}
 .dex-missing{position:absolute;inset:40% 6% auto;text-align:center;padding:12px;font:26px/1 var(--small)}
-body .pokedex .dex-catalog,body #berry-dex .berry-body aside,body #move-dex .mv-list{border:12px solid transparent;border-image:url('/berries/inventory.png') 10 fill stretch;background:var(--paper)}
+body .pokedex .dex-catalog,body #berry-dex .berry-body aside{border:12px solid transparent;border-image:url('/berries/inventory.png') 10 fill stretch;background:var(--paper)}
 body .pokedex .dex-catalog{border-width:8px}
 body .pokedex #dex-empty{font:24px/1 var(--small)}
 body :is(.berry-map,#dex-map){outline:2px solid white;box-shadow:0 0 0 4px var(--menu-edge)}
@@ -376,4 +371,119 @@ body #pokenav .tc-actions button.game-action{font:24px/1 var(--small);padding-in
 @media(forced-colors:active){
  .keyboard-pointer{display:none}
  html[data-input=keyboard] :focus:not(dialog){outline:2px solid Highlight!important}
+}
+
+/* Shared reference windows. Keep the 240 × 144 entry art at its native ratio. */
+body dialog.directory:is(.pokedex,#move-dex,#bag){
+ --bar:56px;--pad:8px;--gap:12px;--rim:10px;
+ --rail:clamp(240px,32%,304px);
+ box-sizing:border-box;margin:auto;width:min(960px,100vw - 16px);height:min(640px,100dvh - 16px);
+ max-width:none;max-height:none;padding:0;overflow:clip;
+ border:var(--rim) solid transparent;border-image:url('/interface/panel.png') 14 stretch;
+ box-shadow:none;background:#237866;background-clip:padding-box
+}
+body dialog.directory:is(.pokedex,#move-dex,#bag)>.app-bar{
+ margin:0;height:var(--bar);padding:0 12px;gap:8px;flex:none
+}
+body dialog.directory .app-bar strong.app-title{font:42px/1 var(--small);font-palette:--dark}
+body dialog.directory .app-bar #dex-back{
+ display:flex;align-items:center;gap:5px;margin:0;padding:0 5px;
+ border:8px solid transparent;border-image:url('/interface/panel.png') 14 fill stretch;
+ color:var(--ink);font:25px/1 var(--small);font-palette:normal;min-height:40px
+}
+body dialog.directory :is(.dex-body,.mv-layout,.bag-body){
+ box-sizing:border-box;padding:var(--pad);gap:var(--gap);min-height:0;
+ height:calc(100% - var(--bar));align-content:start
+}
+@media(min-width:701px), (min-width:560px) and (max-height:520px){
+ body dialog.directory :is(.dex-body,.mv-layout,.bag-body){grid-template-columns:var(--rail) minmax(0,1fr)}
+ body #bag.directory .bag-index{grid-area:1/1;border:0}
+ body #bag.directory .bag-info{grid-area:1/2}
+ body #bag.directory .bag-body{grid-template-rows:minmax(0,1fr)}
+ body dialog.directory .mv-layout{grid-template-rows:minmax(0,1fr)}
+ body dialog.directory .dex-body{container-type:size}
+ body dialog.directory .dex-entry{width:min(100%,max(100cqh * 1.5,(100cqh - 40px) * 5 / 3));justify-self:center}
+}
+@media(max-width:700px),(max-height:540px){
+ body dialog.directory:is(.pokedex,#move-dex,#bag){
+  --bar:44px;--rim:6px;--pad:4px;--gap:6px;--rail:clamp(180px,32%,244px);
+  width:calc(100vw - 12px);max-width:960px;height:calc(100dvh - 12px);max-height:790px
+ }
+ body dialog.directory:is(.pokedex,#move-dex,#bag)>.app-bar{padding-inline:6px;gap:3px}
+ body dialog.directory .app-bar strong.app-title{font-size:32px}
+ body dialog.directory .app-bar #dex-back{font-size:21px;padding:0 2px;min-height:32px;border-width:6px}
+}
+@media(max-width:680px) and (min-height:550px){
+ body dialog.directory.pokedex.choosing .dex-body{height:calc(100% - var(--bar))}
+ body dialog.directory.pokedex:not(.choosing) .dex-body{overflow-y:auto;overscroll-behavior:contain}
+}
+@media(max-width:420px){
+ body dialog.directory .app-bar #dex-back{font-size:0;gap:0}
+}
+
+/* Shared inventory frame and active row, kept separate from category controls. */
+body #bag.directory .bag-book,body #move-dex.directory .mv-book{
+ border:8px solid transparent;border-image:url('/berries/inventory.png') 10 fill stretch;background:var(--paper)
+}
+body dialog.directory:is(.pokedex,#move-dex,#bag) :is(.dex-row[aria-selected=true],.bag-list button[aria-pressed=true],.mv-list button[aria-current]){
+ background:#c6efd6 url('/interface/arrow.png') 2px center/16px auto no-repeat;
+ color:#293941;box-shadow:inset 0 2px #a5debd,inset 0 -2px #a5debd
+}
+body #bag.directory .bag-index input[type=search],body #move-dex.directory aside input[type=search]{
+ border:6px solid transparent;border-image:url('/interface/panel.png') 14 fill stretch;
+ background:none;height:42px;padding:0 8px;min-width:0;font:26px/1 var(--small)
+}
+@media(max-width:700px),(max-height:540px){
+ body #bag.directory .bag-index input[type=search],body #move-dex.directory aside input[type=search]{height:38px;font-size:21px;padding-inline:3px}
+}
+body #bag.directory .bag-info{outline:2px solid var(--ink);outline-offset:-2px}
+body #bag.directory .bag-tag p{white-space:normal}
+@media(min-width:701px) and (min-height:541px){
+ body dialog.directory:is(.pokedex,#move-dex,#bag){--rail:clamp(238px,28%,264px);height:min(610px,100dvh - 16px)}
+ body #bag.directory .bag-tag{font-size:30px}
+ body #bag.directory .bag-tag strong{font-size:34px}
+ body #bag.directory .bag-cost{font-size:26px}
+}
+@media(max-width:480px) and (min-height:690px){
+ body dialog.directory.pokedex:not(.choosing) .dex-body{
+  grid-template-areas:"controls" "picker" "list" "entry";grid-template-rows:auto auto minmax(0,1fr) auto
+ }
+ body dialog.directory.pokedex:not(.choosing) .dex-catalog{display:block}
+}
+@media(max-width:420px){
+ body #move-dex.directory .app-bar>button:last-of-type{font-size:0;gap:0}
+}
+@media(min-width:681px) and (max-width:700px), (min-width:560px) and (min-height:521px) and (max-height:549px){
+ body dialog.directory .dex-body{grid-template-columns:var(--rail) minmax(0,1fr);container-type:size}
+ body dialog.directory .dex-entry{width:min(100%,100cqh * 1.5);justify-self:center}
+}
+
+.slider-wrap{position:relative;display:flex;flex:1;min-width:0;min-height:0;container-type:inline-size}
+.slider-wrap>:first-child{flex:1;min-width:0;margin-right:18px}
+body :is(#berry-dex,#pokenav) .slider-wrap input[type=range].directory-slider{width:18px;padding:0}
+body input.directory-slider::-moz-range-track{background:transparent}
+body input.directory-slider::-moz-range-progress{background:transparent}
+/* Emerald list.bin columns 230–231 and interface.png tile 3. The 8×8
+   thumb has two transparent columns and a 6×8 outline in palette slot 14. */
+body :is(#berry-dex,#pokenav,.tracklist,dialog.directory) input[type=range].directory-slider{
+ --pixel:2px;--brass:#bd9c5a;
+ appearance:none;writing-mode:vertical-lr;direction:ltr;position:absolute;
+ inset:0 0 0 auto;width:22px;height:100%;margin:0;padding:0;border:none;
+ background:linear-gradient(var(--brass) 0 0) center/4px 100% no-repeat;
+ touch-action:none;cursor:pointer;opacity:1
+}
+body :is(#berry-dex,#pokenav,.tracklist,dialog.directory) input[type=range].directory-slider::-webkit-slider-thumb{
+ appearance:none;width:12px;height:16px;border:var(--pixel) solid var(--brass);
+ border-radius:0;background:#000
+}
+body :is(#berry-dex,#pokenav,.tracklist,dialog.directory) input[type=range].directory-slider::-moz-range-thumb{
+ box-sizing:border-box;width:12px;height:16px;border:var(--pixel) solid var(--brass);
+ border-radius:0;background:#000
+}
+
+.directory :is(.bag-book,.mv-book){position:relative;display:flex;flex:1;min-height:0;min-width:0;container-type:inline-size}
+.directory :is(.bag-list,.mv-list){margin-right:22px;scrollbar-width:none;min-width:0}
+@container(max-width:210px){
+ body :is(#berry-dex,#pokenav,.tracklist,dialog.directory) input[type=range].directory-slider{width:16px}
+ .directory :is(.bag-list,.mv-list){margin-right:16px}
 }

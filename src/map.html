@@ -677,7 +677,7 @@ import {createPokedex,drawAreas} from "/pokedex.js"
 import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon,trainerHill as hillData} from '/motion.js'
 import {southwestPilots,farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,southernIsland,petalburgWoods} from '/southwest.js'
 const el=id=>document.getElementById(id)
-const dex=createPokedex(el('open-dex'),()=>({items:bagData.items,open:bag.open}))
+const dex=createPokedex(el('open-dex'))
 let mapWeather,weatherActive=false
 const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
 // Keep literal fetch paths so the static exporter can rewrite local endpoints.
@@ -3121,7 +3121,7 @@ window.addEventListener('message',e=>{
  if(!playerFrame||e.source!==playerFrame.contentWindow||e.origin!==libraryURL.origin||!musicWindow.open)return
  const {action,file,volume}=e.data||{}
  if(action==='geography')sendTrackMap(e.data.key).catch(()=>{atlasArt=null})
- if(action==='cue')selectSound()
+ if(action==='cue')selectSound(e.data.cue==='dex_scroll'?'dex_scroll':'select')
  if(action==='back')leaveLibrary()
  if(action==='playing'&&playing){resumeMap=true;music(false)}
  if(action==='volume'&&Number.isFinite(volume)){

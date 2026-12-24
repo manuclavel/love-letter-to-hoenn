@@ -19,7 +19,7 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   }
   await press()
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/crytest.png'})
-  await p.click('#dex-next')
+  await p.keyboard.press('ArrowDown')
   assert.equal(await play.getAttribute('aria-pressed'),'false')
   await p.keyboard.press('a')
   await p.waitForSelector('#dex-listen[aria-pressed=true]')

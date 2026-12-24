@@ -1,4 +1,4 @@
-import {bindKeys,placeLabel} from '/emerald.js'
+import {directorySlider,selectSound,bindKeys,placeLabel} from '/emerald.js'
 
 const $ = s => document.querySelector(s)
 const [tracks,world,covers]=await Promise.all([
@@ -139,6 +139,7 @@ tracks.forEach(t=>{
   $('nav').append(button)
   t.button=button
 })
+directorySlider($('nav'),'Track list position')
 function pause(){
   token++
   if(!pending)offset=position()
@@ -398,6 +399,8 @@ bindKeys(document,(e,k)=>{
   if(!items.length)return
   e.preventDefault()
   const idx=items.indexOf(document.activeElement)
-  items[idx<0?0:Math.max(0,Math.min(items.length-1,idx+(k==='arrowdown'?1:-1)))].focus()
+  const next=items[idx<0?0:Math.max(0,Math.min(items.length-1,idx+(k==='arrowdown'?1:-1)))]
+  if(next!==document.activeElement)selectSound('dex_scroll')
+  next.focus()
  }
 })

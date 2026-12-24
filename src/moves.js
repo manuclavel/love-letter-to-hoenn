@@ -1,4 +1,4 @@
-import {bindKeys,swipeStrip,trail,selectSound} from './emerald.js'
+import {directorySlider,bindKeys,swipeStrip,trail,selectSound} from './emerald.js'
 import {battlePlayer} from './move_player.js'
 
 const pad=n=>String(n).padStart(3,'0')
@@ -6,6 +6,7 @@ const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
 export function createMoves(parent){
  const d=document.createElement('dialog')
  d.id='move-dex'
+ d.classList.add('directory')
  d.setAttribute('aria-label','Move Dex')
  d.innerHTML=`
  <div class="mv-top app-bar"><strong class="app-title">MOVE DEX</strong>
@@ -20,7 +21,6 @@ export function createMoves(parent){
    <div class="mv-types window" id="move-groups" role="group" aria-label="Move groups" hidden></div>
    <input type="search" aria-label="Search moves" placeholder="Search moves">
    <div class="mv-book"><div class="mv-list"></div>
-    <div class="mv-rail"><button aria-label="Scroll up"></button><div><i></i></div><button aria-label="Scroll down"></button></div>
    </div>
   </aside>
   <div class="mv-detail"><section></section></div>
@@ -43,7 +43,7 @@ export function createMoves(parent){
   renderList(undefined,autoplay)
   if(restoreFocus)(list.querySelector('[aria-current]')||search).focus({preventScroll:true})
  }
- const picker=q('.mv-switch'),rail=q('.mv-rail'),track=q('.mv-rail div')
+ const picker=q('.mv-switch')
  function expand(show){
   filter.setAttribute('aria-expanded',String(show))
   types.hidden=!show
@@ -79,24 +79,10 @@ export function createMoves(parent){
  }
  d.addEventListener('pointerdown',e=>{if(!picker.contains(e.target)&&!types.contains(e.target))expand(false)})
  types.onfocusout=e=>{if(e.relatedTarget&&!types.contains(e.relatedTarget)&&!picker.contains(e.relatedTarget))expand(false)}
- function syncScroll(){
-  const max=list.scrollHeight-list.clientHeight
-  track.setAttribute('aria-disabled',String(max<=1))
-  track.firstElementChild.style.top=(max>0?list.scrollTop/max:0)*100+'%'
-  rail.firstElementChild.disabled=list.scrollTop<1
-  rail.lastElementChild.disabled=list.scrollTop>=max-1
- }
- list.onscroll=syncScroll
- rail.onclick=e=>{
-  const b=e.target.closest('button')
-  if(b)list.scrollBy(0,(b===rail.firstElementChild?-1:1)*list.querySelector('button').offsetHeight)
- }
- function seek(e){
-  const rect=track.getBoundingClientRect()
-  list.scrollTop=(e.clientY-rect.top)/rect.height*(list.scrollHeight-list.clientHeight)
- }
- track.onpointerdown=e=>{track.setPointerCapture(e.pointerId);seek(e)}
- track.onpointermove=e=>{if(track.hasPointerCapture(e.pointerId))seek(e)}
+ const updateSlider=directorySlider(list,'Move list position',i=>{
+  if(results[i]&&results[i]!==m)choose(results[i])
+ })
+ function syncScroll(){updateSlider(results,results.indexOf(m))}
  function back(){
   d.close()
   if(!trail.back())trail.closed('moves')
@@ -166,6 +152,7 @@ export function createMoves(parent){
     anchor=anchor.previousElementSibling
    list.scrollTop=anchor.offsetTop-labelHeight
   }
+  syncScroll()
   if(list.contains(document.activeElement)||panel.contains(document.activeElement))b.focus({preventScroll:true})
   if(!same||autoplay&&q('article button')?.disabled)renderDetails(autoplay)
   else if(autoplay)player?.play()
@@ -200,7 +187,7 @@ export function createMoves(parent){
  list.onclick=e=>{
   const button=e.target.closest('button')
   if(button?.classList.contains('mv-clear')){search.value='';renderList();search.focus();return}
-  if(button){selectSound();choose(moves[button.dataset.move],true)}
+  if(button){selectSound('dex_scroll');choose(moves[button.dataset.move],true)}
  }
  bindKeys(d,(e,k)=>{
   if(!data)return
@@ -222,7 +209,7 @@ export function createMoves(parent){
     across>1&&k==='arrowleft'&&i<=across?i+across:(i+delta+groups.length)%groups.length
    types.children[next].focus()
   }
-  else if(k==='a'&&!e.repeat&&e.target.closest('.mv-types,.mv-switch,.mv-rail,.mv-back'))e.target.click()
+  else if(k==='a'&&!e.repeat&&e.target.closest('.mv-types,.mv-switch,.mv-back'))e.target.click()
   else if(e.target!==search&&(k==='arrowleft'||k==='arrowright'))step(k==='arrowleft'?-1:1)
   else if(['arrowup','arrowdown','pageup','pagedown'].includes(k)||(e.target!==search&&['home','end'].includes(k))){
    const page=Math.max(1,Math.floor(list.clientHeight/(list.querySelector('button')?.offsetHeight||36))-1)
@@ -246,12 +233,15 @@ export function createMoves(parent){
   parent.close()
   if(!d.open)d.showModal()
   if(!data){
+   search.disabled=true
+   updateSlider([],-1)
    panel.textContent='Loading moves…'
    try{
     pending??=fetch('/pokedex/moves.json').then(r=>r.json())
     data=await pending
    }catch{pending=null;panel.textContent='Moves could not load. Close and retry.';return}
    moves=data.moves
+   search.disabled=false
   }
   if(!d.open)return
   m=moves[key];search.value=query

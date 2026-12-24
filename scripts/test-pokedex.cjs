@@ -21,8 +21,8 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
    const logo=await title.boundingBox()
    assert.equal(await title.textContent(),'POKéDEX')
    assert(await title.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
-   assert.equal(await page.locator('#dex-count').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)')
-   const neighbors=await page.locator('.dex-caption :is(button,#dex-count):visible').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()))
+   assert.equal(await page.locator('#dex-count').count(),0)
+   const neighbors=await page.locator('.dex-caption button:visible').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()))
    for(const n of neighbors)assert(n.right<=logo.x+1||n.left>=logo.x+logo.width-1,'Overlapping Pokédex title')
   }
   const checkFrame=async page=>{
@@ -36,13 +36,14 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
     const first=reel.firstElementChild.getBoundingClientRect(),last=reel.lastElementChild.getBoundingClientRect()
     const expected=Math.min(0,Math.max(list.height-(last.bottom-first.top),mid(list)-list.top-(mid(row)-first.top)))
     const stacked=dialog.querySelector('#dex-area:not([hidden])')&&dialog.querySelector('#dex-picker').offsetWidth>0
-    const contentHeight=stacked?Math.min(entry.width*1.02,innerHeight-242):entry.width*.6
+    const contentHeight=stacked?Math.min(entry.width*1.02,innerHeight-242):
+     dialog.dataset.tab==='area'?box('.dex-catalog').bottom-box('.dex-controls').top-tab.height:entry.width*.6
     return {
      fixed:dialog.scrollHeight<=dialog.clientHeight+1&&!dialog.scrollTop&&!root.scrollTop&&
        root.scrollHeight<=innerHeight+1&&dialog.getBoundingClientRect().bottom<=innerHeight,
      singleBackground:getComputedStyle(dialog).backgroundImage==='none',
      ratio:Math.abs(tab.height-Math.min(40,entry.width/15))<1&&
-       Math.abs(entry.height-tab.height-contentHeight-parseFloat(getComputedStyle(dialog).getPropertyValue('--step')))<1&&
+       Math.abs(entry.height-tab.height-contentHeight)<1&&
        Math.abs(panel.width-entry.width)<1,
      positioned:(!list.width&&dialog.querySelector("#dex-picker").offsetWidth>0)||Math.abs(first.top-list.top-expected)<1&&row.top>=list.top-1&&row.bottom<=list.bottom+1
     }
@@ -124,13 +125,10 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   assert.match(await p.textContent('#dex-places'),/4%/)
   const map=await p.locator('#dex-map').boundingBox()
   const table=await p.locator('#dex-places').boundingBox()
-  assert.ok(map.width>1.8*table.width&&map.x+map.width<table.x,'The desktop map should dominate the Area screen')
+  assert.ok(map.width>0.72*table.width&&map.y+map.height<table.y,'The desktop map should dominate the Area screen')
   assert.ok(Math.abs(map.height-map.width*.6)<1,'The region map must keep its native proportions')
-  const controls=await p.locator('.dex-step').boundingBox()
-  assert.ok(controls.y>=map.y+map.height&&controls.x+controls.width<table.x)
-  assert.ok(Math.abs(controls.y+controls.height-table.y-table.height)<1)
-  assert.equal(await p.locator('#dex-portrait').evaluate(e=>e.style.backgroundPosition),
-   await p.locator('#dex-front').evaluate(e=>e.style.backgroundPosition))
+  assert.equal(await p.locator('#dex-next,#dex-prev,.dex-step').count(),0)
+  assert.equal(await p.isVisible('#dex-shiny'),false)
   await p.click('.dex-place[href="#Route102"]')
   await close()
   await go('Route102')
@@ -139,16 +137,14 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   await p.waitForSelector('#dex-area')
   assert.equal(await p.inputValue('#dex-search'),'ralts')
   await search('360')
-  assert.equal(await p.locator('a[href="#MirageIsland"]').count(),0)
-  await p.click('#dex-special')
+  assert.equal(await p.locator('#dex-special').count(),0)
   assert.equal(await p.locator('.dex-place[href="#MirageIsland"]').count(),1)
   await p.click('.dex-place[href="#MirageIsland"]')
   await go('Route130')
   await p.goBack()
   await p.waitForSelector('.dex-place[href="#MirageIsland"]')
   await search('386')
-  await p.click('#dex-special')
-  await p.click('.dex-place[href="#BirthIsland"]')
+  await p.click('.dex-spot[href="#BirthIsland"]')
   await go('BirthIsland_Exterior')
   await close()
   console.log('Ralts, trainer switching, paused links, Wynaut and Deoxys passed')
@@ -239,7 +235,6 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
     [['Old Rod','Lv. 5–10','70%'],['Good Rod','Lv. 10–30','60%']])
    assert.ok(await encounters.evaluate(t=>t.parentElement.scrollWidth<=t.parentElement.clientWidth+1))
    await search('360',q)
-   await q.tap('#dex-special')
    assert.doesNotMatch(await q.textContent('#dex-places'),/\u00b7/)
    assert.equal(await q.locator('.dex-place[href="#MirageIsland"]').textContent(),'Mirage Island, Route 130')
    await checkFrame(q)

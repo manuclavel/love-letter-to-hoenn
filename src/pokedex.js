@@ -14,11 +14,10 @@ const element=(tag,cls,text)=>{
  return node
 }
 const markup=`
-<div class="dex-caption"><strong class="dex-heading">POKéDEX</strong><span id="dex-count"></span></div>
+<div class="dex-caption app-bar"><strong class="dex-heading app-title">POKéDEX</strong><button id="dex-back" aria-label="Back"><i class="key key-b"></i>Back</button></div>
 <div class="dex-body">
  <div class="dex-controls">
   <button id="dex-find-toggle" aria-expanded="false" aria-controls="dex-tools"><i class="key key-select"></i><span>Search</span></button>
-  <div class="guide-actions"><button id="dex-guide" aria-pressed="false">Summary</button></div>
   <div id="dex-tools" class="window" hidden><div class="dex-find"><input id="dex-search" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search Pokémon by name or number" placeholder="Name or number"><button id="dex-clear" aria-label="Clear search" hidden>×</button></div>
   <div class="dex-filters">
    <select id="dex-region" aria-label="Pokédex region"><option value="national">National</option><option value="hoenn">Hoenn</option></select>
@@ -29,6 +28,7 @@ const markup=`
  <button id="dex-picker" aria-expanded="false" aria-controls="dex-list"></button>
  <div class="dex-catalog">
   <div id="dex-list" aria-label="Pokémon" role="listbox"><div class="dex-reel" role="presentation"></div></div>
+  <input id="dex-scroll" class="directory-slider" type="range" min="0" max="0" value="0" aria-label="Pokémon list position">
   <div id="dex-empty" hidden>No matching Pokémon.</div>
  </div>
  <div class="dex-entry"><div class="window dex-missing" role="status" hidden>No matches. Try a different name or number.</div>
@@ -41,12 +41,9 @@ const markup=`
    </div>
    <button id="dex-close" aria-label="Close Pokédex" title="Back to the map (Esc)"></button>
   </div>
-  <div class="guide-nav"><div role="tablist" aria-label="Summary screens">
-   <button id="dex-tab-stats" role="tab" aria-controls="dex-stats">Stats</button><button id="dex-tab-evolution" role="tab" aria-controls="dex-evolution">Evolution</button><button id="dex-tab-moves" role="tab" aria-controls="dex-moves">Moves</button><button id="dex-tab-breeding" role="tab" aria-controls="dex-breeding">Breeding</button></div><button id="dex-return" aria-label="Close Pokédex">Close</button>
-  </div>
-  <section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-stats" aria-labelledby="dex-tab-stats"></section><section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-evolution" aria-labelledby="dex-tab-evolution"></section><section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-moves" aria-labelledby="dex-tab-moves"></section><section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-breeding" aria-labelledby="dex-tab-breeding"></section>
   <section id="dex-info" role="tabpanel" aria-labelledby="dex-tab-info">
    <div id="dex-front" class="dex-art" role="img"></div>
+   <button id="dex-shiny" aria-label="Shiny" title="Toggle Shiny" aria-pressed="false"></button>
    <div id="dex-types"></div>
    <div id="dex-number"></div><h2 id="dex-name"></h2>
    <div id="dex-category"></div>
@@ -62,10 +59,9 @@ const markup=`
      <div id="dex-spots"></div>
      <img id="dex-unknown" src="/pokedex/area_unknown.png" alt="Area unknown" hidden>
     </div></div>
-    <button id="dex-special" aria-pressed="false" hidden>Show special encounters</button>
     <div id="dex-odds" hidden>Chance per encounter with the listed method.</div>
    </div>
-   <div id="dex-places" class="window" tabindex="0" aria-label="Locations and how to obtain"></div>
+   <div id="dex-places" class="window" tabindex="0" aria-label="Where to catch this Pokémon"></div>
   </section>
   <section id="dex-cry" role="tabpanel" aria-labelledby="dex-tab-cry" hidden>
    <div id="dex-cry-art" class="dex-art" aria-hidden="true"></div>
@@ -78,11 +74,7 @@ const markup=`
    <canvas width="240" height="144" role="img"></canvas>
    <button id="dex-trainer" aria-label="Switch trainer"></button>
   </section>
-  <div class="dex-step">
-   <button id="dex-prev" aria-label="Previous Pokémon">Prev</button>
-   <div class="dex-entry-actions"><div aria-live="polite"><span id="dex-portrait" class="dex-art" aria-hidden="true"></span><strong id="dex-current"></strong></div><button id="dex-shiny" aria-pressed="false">Shiny</button></div>
-   <button id="dex-next" aria-label="Next Pokémon">Next</button>
-  </div>
+  <span id="dex-current" aria-live="polite"></span>
  </div>
 </div>`
 
@@ -111,6 +103,13 @@ function mapLink(row){
  if(row.method==='Moving cave')return '#'+row.place.replace(' ','')+'@'+row.target
  return '#'+row.target
 }
+// Event islands have no Emerald region cells. Project the custom placements
+// in data/islands.json onto the schematic map, using the same pin for both floors.
+const atlasIslandCells={MewForest:[19,0],BirthIsland:[23,3],NavelRock_Top:[24,12],NavelRock_Bottom:[24,12]}
+
+// Only wild encounter tables and scripted battles can lead to a catch.
+const catchMethods=new Set(['Static encounter','Event','TV outbreak','Moving cave','Devon Scope','Roaming'])
+
 export function drawAreas(canvas,spots,rows,images,glow){
  const ctx=canvas.getContext('2d')
  ctx.clearRect(0,0,240,144)
@@ -124,7 +123,10 @@ export function drawAreas(canvas,spots,rows,images,glow){
   }
   for(const [x,y] of cells){
    const index=(y+1)*30+x+1
-   if(row.target&&(!links.has(index)||row.marker&&!links.get(index).marker))links.set(index,row)
+   // The entrance and interior can share a cell. Prefer the special
+   // encounter's destination while retaining both links in the list.
+   const prior=links.get(index)
+   if(row.target&&(!prior||(row.special&&!prior.special)||(row.marker&&!prior.marker&&!prior.special)))links.set(index,row)
    if(row.marker)continue
    flags[index]=256
    for(const [diff,bit] of [[1,1],[-1,2],[30,4],[-30,8],[-31,16],[29,32],[-29,64],[31,128]])
@@ -187,8 +189,13 @@ function wildTable(rows){
    const method=element('th','',row.method)
    method.scope='row'
    line.append(method)
-   line.insertCell().textContent='Lv. '+row.level
-   line.insertCell().textContent=row.chance
+   const level=line.insertCell()
+   level.textContent='Lv. '+row.level
+   if(String(row.level).length>12)level.className='dex-levels'
+   const chance=line.insertCell()
+   chance.textContent=row.chance
+   const percent=parseFloat(row.chance)
+   if(Number.isFinite(percent))chance.style.setProperty('--chance',Math.min(100,Math.max(0,percent))+'%')
    if(row.note&&(!sharedNote||row===group.at(-1))){
     const note=body.insertRow().insertCell()
     note.colSpan=3
@@ -216,12 +223,12 @@ async function load(){
  return {...data,images}
 }
 
-export function createPokedex(launcher,bagAccess){
+export function createPokedex(launcher){
  const dialog=element('dialog','pokedex')
  dialog.setAttribute('aria-label','National Pokédex')
  document.body.append(dialog)
  const $=id=>dialog.querySelector('#dex-'+id)
- let ready,model,selected,results=[],tab='info',special=false,trainer='may'
+ let ready,model,selected,results=[],tab='info',trainer='may'
  let opening=false
  const active=()=>dialog.open
  const moveBook=createMoves(dialog)
@@ -324,7 +331,7 @@ export function createPokedex(launcher,bagAccess){
   }
  }
  function updateEntry(mon){
-  if(mon!==selected){if(selected&&active())selectSound('dex_scroll');stopCry();special=false}
+  if(mon!==selected){if(selected&&active())selectSound('dex_scroll');stopCry()}
   const old=buttons.get(selected?.id)
   const button=buttons.get(mon.id)
   if(old){old.setAttribute('aria-selected','false');old.tabIndex=-1}
@@ -333,9 +340,9 @@ export function createPokedex(launcher,bagAccess){
    button.setAttribute('aria-selected','true')
    button.tabIndex=0
    const index=results.indexOf(mon)
+   $('scroll').value=index
+   $('scroll').setAttribute('aria-valuetext',mon.name+' ('+(index+1)+' of '+results.length+')')
    $('list').firstElementChild.style.setProperty('--slot',index+.5)
-   $('prev').disabled=index<=0
-   $('next').disabled=index>=results.length-1
   }
   $('picker').textContent=dialog.classList.contains('choosing')?'Back to entry':'No.'+pad(number(mon))+' '+mon.name
   $('number').textContent='No.'+pad(number(mon))
@@ -349,7 +356,6 @@ export function createPokedex(launcher,bagAccess){
   $('listen').setAttribute('aria-label','Play '+mon.name+' cry')
   $('listen').title='Play '+mon.name+' cry (A)'
   cell($('front'),mon.id)
-  cell($('portrait'),mon.id)
   $('front').setAttribute('aria-label',mon.name)
   cell($('print'),mon.id)
   $('print').hidden=!mon.hasFootprint
@@ -367,163 +373,13 @@ export function createPokedex(launcher,bagAccess){
   updatePage()
  }
  // The four additional screens share selection, history and the native entry footer.
- let shiny=false,method='level'
- const guideTabs=['stats','evolution','moves','breeding']
- const inGuide=()=>guideTabs.includes(tab)
- const guideItems=new Map()
- function itemLink(id){
-  if(!guideItems.size)bagAccess().items.forEach((v,i)=>guideItems.set(v.id,{...v,i}))
-  const item=guideItems.get(id)
-  if(!item)return element('span','',id.replaceAll('_',' '))
-  const b=element('button','guide-item')
-  const icon=element('i','bag-icon')
-  icon.style.backgroundPosition=item.i%20*100/19+'% '+Math.floor(item.i/20)*100/19+'%'
-  b.append(icon,item.name)
-  b.setAttribute('aria-label','Open '+item.name+' in Bag')
-  b.onclick=()=>{
-   const owner=bagAccess()
-   dialog.close()
-   owner.open(id,true)
-  }
-  return b
- }
+ let shiny=false
  function paintPalette(){
   dialog.classList.toggle('is-shiny',shiny)
   dialog.style.setProperty('--dex-shiny','url('+selected.guide.shiny+')')
   $('shiny').setAttribute('aria-pressed',String(shiny))
   $('front').setAttribute('aria-label',(shiny?'Shiny ':'')+selected.name)
  }
- function portrait(){
-  const art=element('div','dex-art guide-art')
-  cell(art,selected.id)
-  return art
- }
- function stats(panel,g){
-  const pair=element('div','guide-pair')
-  const art=portrait()
-  const sheet=element('div','guide-stats')
-  sheet.style.backgroundImage='url('+model.statPanel+')'
-  const labels=['HP','ATTACK','DEFENSE','SP. ATK','SP. DEF','SPEED']
-  for(const i of [0,3,1,4,2,5])sheet.append(element('span','',labels[i]),element('b','',String(g.stats[i])))
-  pair.append(art,sheet)
-  const note=element('div','guide-line','Base stats · Total '+g.stats.reduce((a,b)=>a+b,0)+(selected.key==='DEOXYS'?' · Speed Forme':''))
-  panel.append(pair,note,element('h3','guide-heading',g.abilities.length===1?'Ability':'Abilities'))
-  for(const [name,text] of g.abilities){
-   const ability=element('div','guide-note')
-   ability.append(element('strong','',name),element('span','',text))
-   panel.append(ability)
-  }
- }
- function family(panel){
-  let root=selected
-  for(;;){
-   const parent=model.entries.find(m=>m.guide.evolution.some(edge=>edge[2]===root.id))
-   if(!parent)break
-   root=parent
-  }
-  function relative(mon){
-   const b=element('button','guide-mon')
-   const icon=element('i','dex-icon dex-art')
-   cell(icon,mon.id)
-   b.append(icon,mon.name)
-   b.disabled=mon===selected
-   b.onclick=()=>{showRelated(mon,'evolution');$('tab-evolution').focus({preventScroll:true})}
-   return b
-  }
-  function branch(mon){
-   if(!mon.guide.evolution.length)return
-   const group=element('div','guide-branch')
-   const paths=element('div','guide-paths')
-   group.append(relative(mon),paths)
-   panel.append(group)
-   for(const [kind,value,id] of mon.guide.evolution){
-    const row=element('div','guide-edge')
-    const result=model.entries[id-1]
-    const rule=element('div','guide-rule')
-    const level='Lv. '+value
-    const text={
-     LEVEL:level,LEVEL_NINJASK:level,LEVEL_SHEDINJA:'Free party slot when Nincada evolves at Lv. 20+',
-     LEVEL_ATK_GT_DEF:level+' · Attack > Defense',LEVEL_ATK_LT_DEF:level+' · Attack < Defense',
-     LEVEL_ATK_EQ_DEF:level+' · Attack = Defense',LEVEL_SILCOON:level+' · Personality 0–4',
-     LEVEL_CASCOON:level+' · Personality 5–9',TRADE:'Trade',TRADE_ITEM:'Trade holding',
-     ITEM:'',BEAUTY:'Level up with '+value+' Beauty or more',
-     FRIENDSHIP:'Level up · Friendship 220+',FRIENDSHIP_DAY:'Friendship 220+ · Level up 12:00–23:59',
-     FRIENDSHIP_NIGHT:'Friendship 220+ · Level up 00:00–11:59'
-    }[kind]
-    rule.append(text)
-    if(value.startsWith('ITEM_'))rule.append(itemLink(value.slice(5)))
-    row.append(rule,relative(result))
-    paths.append(row)
-   }
-   for(const [,,id] of mon.guide.evolution)branch(model.entries[id-1])
-  }
-  branch(root)
-  if(!panel.childElementCount)panel.append(portrait(),element('p','guide-line','No evolution in Emerald.'))
-  if(root.key==='WURMPLE')panel.append(element('p','guide-line','The last decimal digit of the upper 16 bits of its personality value determines the branch.'))
- }
- function moveList(panel,g){
-  const bar=element('div','guide-method')
-  for(const [id,title] of [['level','Level up'],['machines','TM / HM'],['tutors','Tutors']]){
-   const b=element('button','',title)
-   b.setAttribute('aria-pressed',String(id===method))
-   b.onclick=()=>{method=id;updatePage();$('moves').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
-   bar.append(b)
-  }
-  panel.append(bar)
-  if(!g[method].length)panel.append(element('p','guide-line','No compatible moves here.'))
-  for(const entry of g[method]){
-   const [label,key]=method==='tutors'?['Tutor',entry]:entry
-   const move=model.moves[key]
-   const row=element('div',method==='tutors'?'guide-move tutor':'guide-move')
-   const details=element('details','')
-   const head=element('summary','')
-   head.append(move.name)
-   const badge=new Image()
-   if(model.badges[move.type]){
-    badge.src=model.badges[move.type];badge.alt=move.type
-    head.append(badge)
-   }else head.append(element('span','',move.type==='Mystery'?'???':move.type))
-   const power=move.power===0?'—':move.power===1?'Varies':move.power
-   details.append(head,element('p','','Power '+power+' · Accuracy '+(move.accuracy?move.accuracy+'%':'—')+' · PP '+move.pp),element('p','',move.text))
-   const inspect=element('button','mv-link','Open in Move Dex')
-   inspect.onclick=()=>moveBook(key,'',true)
-   details.append(inspect)
-   row.append(method==='machines'?itemLink(label):element('span','',method==='level'?'Lv. '+label:label),details)
-   panel.append(row)
-  }
- }
- function breeding(panel,g){
-  const label=s=>s==='NO_EGGS_DISCOVERED'?'Undiscovered':s.toLowerCase().replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())
-  const info=element('div','guide-note')
-  info.append(element('strong','','EGG GROUPS'),element('span','',g.groups.map(label).join(' / ')),
-    element('strong','','HATCH CYCLES'),element('span','',String(g.cycles)))
-  if(g.groups.includes('NO_EGGS_DISCOVERED'))info.append(element('span','guide-wide','This Pokémon cannot breed.'))
-  const profile=element('div','guide-pair')
-  profile.append(portrait(),info)
-  panel.append(profile,element('h3','guide-heading','Wild held items'))
-  const [common,rare]=g.held
-  const items=element('div','guide-note')
-  for(const [id,chance] of common===rare?[[common,'100%']]:[[common,'50%'],[rare,'5%']]){
-   if(id!=='NONE')items.append(itemLink(id),element('span','',chance))
-  }
-  if(!items.childElementCount)items.append(element('span','guide-wide','None in standard encounters.'))
-  if(g.cave)items.append(itemLink(g.cave),element('span','','Altering Cave event · 5%'))
-  panel.append(items)
-  if(common!==rare||g.cave)panel.append(element('p','guide-line','With a Compoundeyes lead, common slots rise to 60% and rare slots to 20%.'))
- }
- function renderGuide(){
-  dialog.classList.toggle('expanded',inGuide())
-  $('guide').textContent=inGuide()?'Pokédex':'Summary'
-  $('guide').setAttribute('aria-pressed',String(inGuide()))
-  paintPalette()
-  if(!inGuide())return
-  const panel=$(tab)
-  panel.replaceChildren()
-  ;({stats,evolution:family,moves:moveList,breeding})[tab](panel,selected.guide)
-  panel.scrollTop=0
- }
-
-
  function updatePage(){
   if(tab!=='cry'&&dialog.dataset.tab==='cry')stopCry()
   dialog.dataset.tab=tab
@@ -531,12 +387,16 @@ export function createPokedex(launcher,bagAccess){
    $('picker').textContent=tab==='info'?'Browse Pokémon':'No.'+pad(number(selected))+' '+selected.name
   }
   if(tab==='cry'&&!source)drawCry()
-  for(const page of [...pages,...guideTabs]){
+  for(const page of pages){
    $(page).hidden=page!==tab
    $('tab-'+page).setAttribute('aria-selected',page===tab)
    $('tab-'+page).tabIndex=page===tab?0:-1
   }
-  renderGuide()
+  const sparkle=$('shiny'),restoreFocus=document.activeElement===sparkle
+  paintPalette()
+  const host=tab==='cry'?$('cry'):$('info')
+  if(sparkle.parentNode!==host)host.append(sparkle)
+  if(restoreFocus)sparkle.focus({preventScroll:true})
   if(tab==='area')updateAreas()
   if(tab==='size'){
    drawSize($('size').querySelector('canvas'),selected,trainer,model.images)
@@ -544,21 +404,20 @@ export function createPokedex(launcher,bagAccess){
   }
   if(active()&&trail.kind==='dex'){
    const id=selected.id,view=tab
-   const state={query:$('search').value,region:$('region').value,order:$('sort').value,special,trainer,shiny,method}
+   const state={query:$('search').value,region:$('region').value,order:$('sort').value,trainer,shiny}
    trail.record('dex',()=>open(id,view,true,state),{replace:true,url:url(id,view)})
   }
  }
  function updateAreas(){
-  const rows=selected.areas.filter(r=>special||!r.special)
-  const toggle=$('special')
-  toggle.hidden=!selected.areas.some(r=>r.special)
-  toggle.textContent=special?'Hide special encounters':'Show special encounters'
-  toggle.setAttribute('aria-pressed',special)
+  const rows=selected.areas.filter(r=>r.chance||catchMethods.has(r.method)).map(row=>{
+   const cell=atlasIslandCells[row.target]
+   return cell&&!row.cells?.length?{...row,cells:[cell],marker:true}:row
+  })
   const wild=rows.filter(row=>row.chance)
   $('odds').hidden=!wild.length
   const places=$('places')
   places.replaceChildren()
-  if(!rows.length)places.append(element('div','dex-way','No regular wild encounter. Reveal special encounters to see how to find '+selected.name+'.'))
+  if(!rows.length)places.append(element('div','dex-way','Area Unknown'))
   if(wild.length)places.append(wildTable(wild))
   for(const row of rows){
    if(row.chance)continue
@@ -574,7 +433,8 @@ export function createPokedex(launcher,bagAccess){
    places.append(item)
   }
   places.scrollTop=0
-  $('unknown').hidden=!!drawAreas($('map').querySelector('canvas'),$('spots'),rows,model.images,model.glow)
+  const mapped=drawAreas($('map').querySelector('canvas'),$('spots'),rows,model.images,model.glow)
+  $('unknown').hidden=!rows.length||!!mapped
  }
  function showRelated(mon,view='info'){
   $('search').value=''
@@ -591,7 +451,6 @@ export function createPokedex(launcher,bagAccess){
   const sort=$('sort').value
   results.sort((a,b)=>sort==='number'?number(a)-number(b):
    sort==='name'?a.name.localeCompare(b.name,'en'):b[sort]-a[sort]||number(a)-number(b))
-  $('count').textContent=results.length+' / '+($('region').value==='national'?386:202)
   const list=$('list')
   const rows=results.map(mon=>{
    let button=buttons.get(mon.id)
@@ -610,15 +469,17 @@ export function createPokedex(launcher,bagAccess){
    return button
   })
   const reel=list.firstElementChild
+  $('scroll').max=Math.max(0,rows.length-1)
+  $('scroll').disabled=rows.length<2
+  $('scroll').hidden=!rows.length
   reel.replaceChildren(...rows)
   reel.style.setProperty('--count',rows.length)
   dialog.classList.toggle('no-hits',!results.length)
   dialog.querySelector('.dex-missing').hidden=!!results.length
-  $('guide').disabled=$('shiny').disabled=!results.length
+  $('shiny').disabled=!results.length
   if(!results.length){stopCry();$('picker').textContent=dialog.classList.contains('choosing')?'Back to entry':'No matches'}
   $('find-toggle').querySelector('span').textContent=$('search').value?'Filtered':$('region').value==='hoenn'?'Hoenn':'Search'
   $('empty').hidden=!!results.length
-  $('prev').disabled=$('next').disabled=results.length<2
   if(results.length)updateEntry(results.includes(preferred)?preferred:results[0])
   // A new result set should appear immediately, even after jumping to the end.
   for(const animation of reel.getAnimations())animation.finish()
@@ -641,6 +502,12 @@ export function createPokedex(launcher,bagAccess){
  function bindList(){
   // Move the selection, never the dialog. Wheel and swipes act like D-pad input.
   const list=$('list')
+  const slider=$('scroll')
+  slider.oninput=()=>{
+   const mon=results[slider.valueAsNumber]
+   if(mon&&mon!==selected)updateEntry(mon)
+  }
+  slider.onwheel=e=>list.onwheel(e)
   let last=-Infinity,distance=0,drag
   list.onwheel=e=>{
    if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
@@ -687,6 +554,7 @@ export function createPokedex(launcher,bagAccess){
  }
  function init(){
   dialog.innerHTML=markup
+  dialog.classList.add('directory')
   trail.mount(dialog.querySelector(".dex-caption"))
   bindList()
   $('listen').onclick=playCry
@@ -707,29 +575,20 @@ export function createPokedex(launcher,bagAccess){
   function back(){
    if(!tools.hidden)searchPanel(false)
    else if(dialog.classList.contains('choosing'))pick(false)
-   else if(inGuide())$('guide').click()
    else close()
-  }
-  $('guide').onclick=()=>{
-   if(!results.length)return
-   tab=inGuide()?'info':'stats'
-   updatePage()
-   $('tab-'+tab).focus({preventScroll:true})
   }
   $('shiny').onclick=()=>{
    if(!results.length)return
    shiny=!shiny
-   if(!['stats','info','cry','breeding'].includes(tab))tab=inGuide()?'stats':'info'
    updatePage()
   }
-  $('return').onclick=close
-  $('close').onclick=back
+  $('back').onclick=$('close').onclick=back
   dialog.oncancel=e=>{e.preventDefault();back()}
   dialog.addEventListener('pointerdown',e=>{
-   if(!tools.hidden&&!tools.contains(e.target)&&!toggle.contains(e.target)&&!$('close').contains(e.target)&&!$('picker').contains(e.target))searchPanel(false)
+   if(!tools.hidden&&!tools.contains(e.target)&&!toggle.contains(e.target)&&!$('back').contains(e.target)&&!$('close').contains(e.target)&&!$('picker').contains(e.target))searchPanel(false)
   })
   function cycle(dir){
-   const group=inGuide()?guideTabs:pages
+   const group=pages
    tab=group[(group.indexOf(tab)+dir+group.length)%group.length]
    updatePage()
    $('tab-'+tab).focus({preventScroll:true})
@@ -739,14 +598,11 @@ export function createPokedex(launcher,bagAccess){
   $('search').oninput=()=>filter()
   $('clear').onclick=()=>{$('search').value='';filter();$('search').focus()}
   $('region').onchange=$('sort').onchange=()=>filter()
-  $('special').onclick=()=>{special=!special;updatePage()}
   $('trainer').onclick=()=>{trainer=trainer==='may'?'brendan':'may';updatePage()}
-  $('prev').onclick=()=>step(-1)
-  $('next').onclick=()=>step(1)
-  for(const page of [...pages,...guideTabs])$('tab-'+page).onclick=()=>{selectSound('dex_page');tab=page;updatePage()}
+  for(const page of pages)$('tab-'+page).onclick=()=>{selectSound('dex_page');tab=page;updatePage()}
   bindKeys(dialog,(e,key)=>{
    if(e.target.matches('select'))return
-   if(e.target.closest('#dex-places,.guide-panel')&&['ArrowUp','ArrowDown'].includes(e.key))return
+   if(e.target.closest('#dex-places')&&['ArrowUp','ArrowDown'].includes(e.key))return
    if(e.target===$('search')){
     if(e.key==='Escape'){e.preventDefault();$('clear').click();searchPanel(false);pick(false);return}
     if(e.key==='Enter'&&results.length){searchPanel(false);pick(false);($('picker').offsetWidth?$('picker'):buttons.get(selected.id)).focus();e.preventDefault()}
@@ -805,7 +661,6 @@ export function createPokedex(launcher,bagAccess){
   const mon=typeof species==='number'?model.entries[species-1]:
    species&&model.entries.find(m=>normalize(m.name)===normalize(species)||normalize(m.key)===normalize(species))
   if((species&&!fromHash)||(mon&&mon!==selected)){
-   special=false
    $('search').value=''
    if(!mon?.hoenn||fromHash)$('region').value='national'
    tab='info'
@@ -814,12 +669,10 @@ export function createPokedex(launcher,bagAccess){
    $('search').value=snapshot.query
    $('region').value=snapshot.region
    $('sort').value=snapshot.order
-   special=snapshot.special
    trainer=snapshot.trainer
    shiny=snapshot.shiny
-   method=snapshot.method
   }
-  if(page)tab=page
+  if(page)tab=pages.includes(page)?page:'info'
   const where=$('places').scrollTop
   const restore=mon&&mon===selected&&fromHash
   filter(mon||selected)

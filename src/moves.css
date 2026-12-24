@@ -1,50 +1,44 @@
 /* Move directory. Direction indicators from the supplied graphics/interface/scroll_indicator.png */
 #move-dex{--indicator:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAgBAMAAADpp+X/AAAAMFBMVEVzpMX/UgCDIAD/AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP//AP8No+UmAAAAAXRSTlMAQObYZgAAAGxJREFUeJyNjtENgCAMRB83gMgEEPefycQF1DCAGks1fBnvh+vR3Cv0mvxVKiAg31MAxbBaYgFCO4OZFtiym+Uxx0htXy0SHOPpzb7VQT+k4ojshdq9J3Mz7B7O8txTCYokNqIgzXN6QT9ovS4t7hSAuFZRzgAAAABJRU5ErkJggg==);width:var(--directory-width);height:min(574px,96dvh);max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);margin:auto;--gutter:8px;padding:0 var(--gutter) var(--gutter);background:var(--menu-stripes);color:var(--ink);font:26px/1 var(--small);overflow:hidden}
-#move-dex[open],#move-dex aside,.mv-detail,.mv-rail{display:flex;flex-direction:column;min-height:0;min-width:0}
+#move-dex[open],#move-dex aside,.mv-detail{display:flex;flex-direction:column;min-height:0;min-width:0}
 #move-dex .mv-top{display:flex;align-items:center;justify-content:space-between;height:56px;flex:none;color:white;font:32px/1 var(--small);font-palette:--dark;padding-left:8px}
 #move-dex .mv-top.app-bar{margin-inline:calc(-1 * var(--gutter))}
 .mv-layout{display:grid;grid-template-columns:34% minmax(0,1fr);flex:1;min-height:0;gap:8px}
 #move-dex aside{position:relative;gap:6px}
 #move-dex input{font:26px/1 var(--small);padding:0 6px;width:100%}
 .mv-switch{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px;background:var(--menu-edge);touch-action:pan-y}
-#move-dex :is(.mv-switch,.mv-types,.mv-list,.mv-rail) button{border:0;background:none;padding:0;font:28px/1 var(--small)}
+#move-dex :is(.mv-switch,.mv-types,.mv-list) button{border:0;background:none;padding:0;font:28px/1 var(--small)}
 #move-dex .mv-switch button{height:44px;color:white;font-palette:--dark}
 .mv-filter[aria-expanded=true]:after{transform:rotate(180deg)}
 .mv-filter:after{content:'';background:url('/interface/down.png') center/contain no-repeat;width:16px;height:12px}
-.mv-switch [data-step]:before,.mv-rail button:before{content:'';width:24px;height:24px;background:var(--indicator) center top/24px 48px}
+.mv-switch [data-step]:before{content:'';width:24px;height:24px;background:var(--indicator) center top/24px 48px}
 .mv-switch [data-step="1"]:before{transform:scaleX(-1)}
-.mv-rail button:before{background-position:center bottom}
-.mv-rail button:last-child:before{transform:scaleY(-1)}
-.mv-rail button:disabled,.mv-rail [aria-disabled=true]{opacity:.35}
-.mv-rail [aria-disabled=true]{pointer-events:none}
 .mv-types{position:absolute;inset:44px 0 0;z-index:3;overflow:auto;overscroll-behavior:contain}
 #move-dex :is(.mv-types,.mv-list) button{display:flex;width:100%;height:40px;padding-left:24px;justify-content:flex-start}
 #move-dex :is(.mv-types,.mv-list) button:hover{background-color:#fff1b0}
-#move-dex :is(.mv-types,.mv-list) button:is([aria-current],[aria-pressed=true]){
- background:url('/interface/arrow.png') 3px center/18px auto no-repeat,url('/pokedex/selection.png') center/100% 100% no-repeat;color:#a42d16}
+#move-dex .mv-types button[aria-pressed=true]{
+ background:url('/interface/arrow.png') 3px center/18px auto no-repeat;color:#a42d16}
 .mv-book{display:flex;flex:1;min-height:0;background:var(--menu-edge)}
 .mv-list,#move-dex section{overflow:auto;overscroll-behavior:contain;position:relative;min-height:0;flex:1;touch-action:pan-y}
 .mv-list{scrollbar-width:none;container-type:size}
-.mv-rail{width:30px;padding:3px 0;align-items:center}
-.mv-rail div{position:relative;width:100%;margin:12px 0;flex:1;background:linear-gradient(#879ca0,#879ca0) center/4px 100% no-repeat;touch-action:none;cursor:pointer}
-.mv-rail i{position:absolute;left:50%;transform:translate(-50%,-50%);width:22px;height:22px;background:url('/interface/pointer-ball.png') center/contain no-repeat;cursor:grab}
 #move-dex section{container-type:inline-size;background:var(--paper);border:4px solid var(--menu-edge)}
 #move-dex article{display:flex;flex-direction:column;height:100%;gap:6px;padding:8px}
 .mv-heading{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;padding:4px 10px}
 #move-dex h2{margin:0;font:clamp(28px,8cqw,40px)/1 var(--font);white-space:nowrap}
 .mv-heading img{width:calc(2 * var(--type-frame));height:auto}
-.mv-effect dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:6px 0;border-block:2px solid #c5c6a5}
+.mv-effect dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:6px 0;border-block:2px solid #d6e7de;background:white}
 .mv-effect dl div{display:flex;align-items:center;justify-content:center;gap:6px}
-.mv-effect dl div+div{border-left:2px solid #c5c6a5}
-.mv-effect dt{font:24px/1 var(--small);color:#516075}
+.mv-effect dl div+div{border-left:2px solid #d6e7de}
+.mv-effect dt{font:24px/1 var(--small);color:#397363}
 .mv-effect dd{margin:0;font:28px/1 var(--font)}
 #move-dex article p{margin:auto 0 0;display:flex;align-items:center;padding:4px 10px;min-height:88px;flex:none;font:clamp(24px,6cqw,30px)/1.06 var(--font)}
 .mv-stage{display:grid;grid-template-rows:minmax(0,1fr);place-items:center;align-self:center;width:100%;flex:1 0 80px;min-height:0;container-type:size}
 .mv-stage canvas,.mv-stage span{grid-area:1/1}
-.mv-stage canvas{width:min(100cqw,150cqh,312px);height:auto;outline:2px solid var(--menu-edge)}
+.mv-stage canvas{width:min(100cqw,150cqh,480px);height:auto;outline:2px solid var(--menu-edge)}
 #move-dex .mv-play{align-self:center;width:142px}
-body .pokedex .guide-move .mv-link{font:22px/1 var(--small);padding:0 6px}
+
 @media(min-width:701px) and (min-height:521px){
+ #move-dex article:has(canvas) .mv-effect dl div{flex-direction:column;gap:2px}
  #move-dex article:not(:has(canvas)) .mv-effect{margin:auto 7% 0}
  article:not(:has(canvas)) .mv-effect dl{grid-template-columns:1fr;border:0}
  #move-dex article:not(:has(canvas)) dl div{justify-content:space-between;border:0;border-bottom:2px solid #c5c6a5;padding:10px 0}
