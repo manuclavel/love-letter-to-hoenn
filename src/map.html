@@ -212,7 +212,7 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
 import {placeLabel} from "/emerald.js"
 import {createPokedex} from "/pokedex.js"
 import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon} from '/motion.js'
-import {farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,abandonedShip,southernIsland} from '/southwest.js'
+import {farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,abandonedShip,southernIsland,petalburgWoods} from '/southwest.js'
 const el=id=>document.getElementById(id)
 const dex=createPokedex(el('open-dex'))
 const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
@@ -232,7 +232,7 @@ for(const [title,group] of [['Towns and cities',world.areas.filter(a=>!a.name.st
  const opt=document.createElement('optgroup')
  opt.label=title
  for(const a of [...group].sort((a,b)=>a.name.localeCompare(b.name))){
-  const label=placeLabel(a.name)+(a===city?' (Original)':'')
+  const label=placeLabel(a.name)+(a===city||a.file==='PetalburgWoods'?' (Original)':'')
   opt.append(new Option(label+(a.encounter?' ('+a.encounter+')':''),areas.indexOf(a)))
   if(a===route111)opt.append(new Option('Route 111 (Desert)','Route111Desert'))
  }
@@ -416,6 +416,9 @@ const tower=skyPillar(sourceMaps)
 const bounds=a=>filled&&a===faraway.entrance?faraway.whole:filled&&a===tower.island?tower.view:filled&&a===ship.area?ship.view:a
 const focusedTower=()=>filled&&!detail&&areas[selected]===tower.island&&z>=.16
 const {views,surface,actors,pass,caldera,swimmers}=mountains(areas)
+const forest=petalburgWoods(sourceMaps)
+views.set(forest.woods,forest.view)
+actors.push(forest.actor)
 const southern=southernIsland(sourceMaps)
 views.set(southern.exterior,southern.view)
 const faraway=farawayIsland(areas,surface)
@@ -436,13 +439,14 @@ for(const a of landmarkRoutes.keys()){
  el('labels').append(a.tag)
  landmarks.append(new Option(a.name,areas.push(a)-1))
 }
+landmarks.append(new Option(forest.woods.name,forest.woods.file))
 const terrain=hoennTerrain(world.areas,world.extra.find(a=>a.file==='MtChimney-Peak').img,pass,caldera,faraway)
-const regionLayers=[...terrain,...world.areas,southern.layer,ship.layer,tower.model]
-const regionalFiles={MewForest:faraway.forest.file,SouthernIsland:southern.exterior.file,Sootopolis:city.file,SootopolisCity:city.file,MtChimney:'MtChimney-Peak',ChimneyCrater:'MtChimney-Peak',MtPyre:'MtPyre-Peak(2)',JaggedPass:'JaggedPass'}
+const regionLayers=[...terrain,...world.areas,forest.layer,southern.layer,ship.layer,tower.model]
+const regionalFiles={PetalburgWoods:forest.woods.file,MewForest:faraway.forest.file,SouthernIsland:southern.exterior.file,Sootopolis:city.file,SootopolisCity:city.file,MtChimney:'MtChimney-Peak',ChimneyCrater:'MtChimney-Peak',MtPyre:'MtPyre-Peak(2)',JaggedPass:'JaggedPass'}
 const peaks=document.createElement('optgroup')
 peaks.label='Mountains on the map'
 const regionalName=a=>a===faraway.forest?'Mew Forest':a===southern.exterior?'Southern Island':a.file==='MtPyre-Peak(2)'?'Mt. Pyre':placeLabel(a.name)
-for(const a of views.keys())if(a!==city&&a!==southern.exterior&&a!==faraway.forest)peaks.append(new Option(regionalName(a),'mountain:'+areas.indexOf(a)))
+for(const a of views.keys())if(a!==city&&a!==forest.woods&&a!==southern.exterior&&a!==faraway.forest)peaks.append(new Option(regionalName(a),'mountain:'+areas.indexOf(a)))
 const cityEntry=new Option(city.name,'city')
 const southernEntry=new Option(regionalName(southern.exterior),'SouthernIsland')
 function showRegionalOptions(show){
@@ -458,7 +462,7 @@ function showRegionalOptions(show){
 showRegionalOptions(true)
 let filled=true
 const onMap=a=>filled&&!detail&&views.get(a)
-const mappedValue=a=>a===faraway.forest?areas.indexOf(a):a===southern.exterior?'SouthernIsland':a===city?'city':'mountain:'+areas.indexOf(a)
+const mappedValue=a=>a===forest.woods?a.file:a===faraway.forest?areas.indexOf(a):a===southern.exterior?'SouthernIsland':a===city?'city':'mountain:'+areas.indexOf(a)
 const withActors=[...world.areas.filter(a=>a.file!=='Route126'),...swimmers,...actors,southern.actors,southern.flight,tower.actor,...yard.actors]
 const inspect=el('inspect')
 world.joins.forEach(([, , , ,a,b],i)=>inspect.add(new Option(a+' / '+b,i)))
@@ -553,7 +557,8 @@ function render(){
   if(views.has(a))a.tag.textContent=view?regionalName(a):placeLabel(a.name)
   const i=areas.indexOf(a)
 
-  const left=x+(b.x+b.w/2)*z,top=y+(b.y+b.h/2)*z
+  // Keep the Route 104 label over its lake, clear of the forest approaches.
+  const left=x+(b.x+b.w/2)*z,top=y+(b.y+(a===forest.route&&filled?16*16:b.h/2))*z
   a.tag.className='tag'+(i===selected?' active':'')
   const half=a.tag.textContent.length*(W>=1560?4.8:W>700?4.15:3.6)+6
   if((a.encounter||i===selected)&&z>=.42)continue
@@ -833,6 +838,7 @@ scene.addEventListener('wheel',e=>{
 el('place').onchange=e=>{
  const value=e.target.value
  if(value==='Route111Desert')return choose(areas.indexOf(route111),false,world.desert)
+ if(value===forest.woods.file)return choose(areas.indexOf(forest.woods),true)
  if(value==='SouthernIsland')return choose(areas.indexOf(southern.exterior),true)
  if(value==='city')return choose(areas.indexOf(city),true)
  if(value.startsWith('mountain:'))return choose(+value.slice(9),true)
@@ -879,8 +885,8 @@ el('fill').onclick=e=>{
  showRegionalOptions(filled)
  hover=-1
  el('tooltip').textContent=''
- // Switch between stitched islands and original maps without restarting the music.
- if(areas[selected]===southern.exterior||areas[selected]===faraway.forest){
+ // Switch between regional and original views without restarting the music.
+ if(areas[selected]===forest.woods||areas[selected]===southern.exterior||areas[selected]===faraway.forest){
   if(!filled&&!detail)return focusLocation(selected)
   if(filled&&detail)return focusLocation(selected,true)
  }

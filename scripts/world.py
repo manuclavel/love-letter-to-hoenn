@@ -59,7 +59,11 @@ for file,loc,name in [
  ('SkyPillar(Exterior)','SkyPillar_Outside','Sky Pillar exterior'),
  ('SouthernIsland-1','SouthernIsland_Exterior','Southern Island exterior'),
  ('SouthernIsland-2','SouthernIsland_Interior','Southern Island interior')]:
-    w,h=dimensions(file)
+    if file=='PetalburgWoods':
+        layout=layouts[a['MAP_PETALBURG_WOODS']['layout']]
+        w,h=layout['width']*16,layout['height']*16
+    else:
+        w,h=dimensions(file)
     extra.append(dict(file=file,name=name,x=0,y=0,w=w,h=h,key=music[loc,'default']))
 extra.extend(dict(x=0,y=0,**a) for a in json.loads(Path('data/islands.json').read_text()))
 print(len(areas),len(joins),len(extra))

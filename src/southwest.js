@@ -290,6 +290,126 @@ export function placeLandmarks(world){
  }
 }
 
+// Route 104 leaves 8–12 tiles between the gates. Keep the full
+// playable interior east of the route, with a separate approach to each gate.
+// Coordinates here are global metatiles, on the same grid as the canopy.
+// The outline advances two metatiles per crown. From row 222 on,
+// turn the corner and step the southern edge back from Petalburg City.
+const woodsNorth=[180,176,174,174,172,170,170,172,172,170,170,172,174,176,176,174,174,176,176,176,174,174,176,176,174,174,176,178,180,184,190]
+const woodsEast=[96,96,98,98,98,100,100,98,100,102,102,100,100,100,98,98,100,100,100,98,96,96]
+const woodsSouth=[224,224,226,226,224,228,228,228,228,228,228,228,228,228,228,228,226,226,228,228,226,226,224,224,226,226,224,224]
+function shaded(x,y){
+ if(x<40||x>=102||y<170||y>=228)return false
+ const column=(x-40)>>1
+ if(y<woodsNorth[column])return false
+ if(y>=222)return x<96&&y<woodsSouth[column]
+ return y<178||x<woodsEast[(y-178)>>1]
+}
+export function petalburgWoods(areas){
+ const woods=areas.find(a=>a.file==='PetalburgWoods')
+ const route=areas.find(a=>a.file==='Route104')
+ const X=48,Y=178
+ const left=8,top=168,width=96,height=62
+ const img=Object.assign(document.createElement('canvas'),{width:width*16,height:height*16})
+ const g=img.getContext('2d')
+ g.translate(-left*16,-top*16)
+ function stamp(src,u,v,x,y,w=1,h=1){
+  g.drawImage(src.img,u*16,v*16,w*16,h*16,x*16,y*16,w*16,h*16)
+ }
+ // Keep the three paths apart so the east gate still leads to its own clearing.
+ const path=new Set(),grass=new Set(),key=(x,y)=>y*128+x
+ function patch(set,x,y,w,h){
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)set.add(key(x+i,y+j))
+ }
+ function open(...args){patch(path,...args)}
+ function tall(...args){patch(grass,...args)}
+ // Leave the two pines just east of the northern fence two tiles high.
+ open(10,210,2,3);open(12,211,6,2);open(14,210,4,1)
+ open(16,211,12,2);open(24,210,8,3);open(30,210,12,2)
+ open(38,209,2,1);open(40,208,6,4);open(44,196,2,14);open(42,200,6,6)
+ open(42,190,4,8);open(42,186,6,6);open(46,176,2,14)
+ open(46,174,12,4);open(52,172,4,4);open(56,174,10,2);open(62,174,2,10)
+ tall(18,211,3,1);tall(27,210,4,1);tall(39,210,3,2);tall(43,201,2,3)
+ tall(42,190,2,3);tall(46,186,2,2);tall(50,174,3,2);tall(54,172,2,2)
+ open(10,216,2,3);open(10,216,10,2);open(16,215,8,3);open(22,216,8,2)
+ open(28,215,6,3);open(32,214,12,3);open(42,214,6,4);open(44,216,6,4)
+ open(48,218,10,2);open(54,218,6,4);open(58,218,8,2);open(64,216,2,4)
+ tall(15,217,3,1);tall(20,215,2,1);tall(29,216,2,2);tall(37,214,4,1)
+ tall(44,214,2,2);tall(56,220,3,2)
+ open(32,220,2,3);open(32,220,10,2);open(40,220,4,4)
+ open(42,222,10,2);open(50,222,4,4);open(52,224,16,2)
+ open(64,222,8,4);open(70,222,8,2);open(76,220,6,4)
+ open(80,218,6,4);open(84,216,2,4)
+ tall(37,220,2,1);tall(40,221,2,3);tall(62,225,2,1);tall(67,222,3,2);tall(78,220,2,2)
+ const trail=(x,y)=>path.has(key(x,y))
+ function floor(x,y){
+  const high=grass.has(key(x,y))
+  if(x<40)stamp(route,high?12:14,high?41:26,x,y)
+  else stamp(woods,high?38:14,high?4:8,x,y)
+ }
+ // Reuse the route's small tree tips, middle foliage and exposed trunks.
+ stamp(route,2,5,38,208,2,1)
+ stamp(route,10,0,38,222,2,1)
+ for(let x=10;x<40;x++){
+  const first=x<12?210:209,last=x<32?218:x<38?222:221
+  for(let y=first;y<=last;y++){
+   if(trail(x,y))floor(x,y)
+   else if(trail(x,y+1))stamp(route,0,37,x,y)
+   else if(trail(x,y-1))stamp(route,14,28,x,y)
+   else if(x>=38)stamp(route,32,27,x,y)
+  }
+ }
+ // Route 104's two southern doorways end one row beyond the trails.
+ // Replace the half-shaded grass (0x317) left by the former canopy.
+ for(const [x,y] of [[10,219],[32,223]])stamp(route,14,26,x,y,2,1)
+ // The broadleaf fringe uses the forest palette. Each 2×2 crown has
+ // four pixels of leaves in the previous row, including at the shadow edge.
+ const inside=(x,y)=>x>=X&&x<X+48&&y>=Y&&y<Y+40
+ const tree=(x,y)=>shaded(x,y)&&!trail(x,y)
+ for(let y=170;y<228;y+=2)for(let x=40;x<102;x+=2){
+  if(!shaded(x,y))continue
+  if(trail(x,y)){
+   for(let j=0;j<2;j++)for(let i=0;i<2;i++)floor(x+i,y+j)
+  }else if(!inside(x,y)){
+   const trunk=trail(x,y+2)
+   stamp(woods,trunk?4:0,trunk?6:0,x,y,2,2)
+  }
+ }
+ // The last four rows behind the two southern gates are padding.
+ // Continue the forest floor through them to meet the separate paths.
+ stamp(woods,0,0,X,Y,48,40)
+ // The gray warp markers (0x203 and 0x204) belong to the separate
+ // map. Continue the shaded floor between the fence posts in the atlas.
+ for(const [u,v] of [[14,5],[16,38],[36,38]])stamp(woods,14,8,X+u,Y+v,2,1)
+ // The trees on each side of the northern gate are staggered by a
+ // row in the original. Continue their crowns up into the new border.
+ for(const x of [60,64]){
+  stamp(woods,0,0,x,Y-1,2,1)
+  stamp(woods,14,39,x,Y-2,2,1)
+ }
+ // End the trees along the southern paths with exposed trunks and
+ // clear the stray leaf tips beneath the fences where a tree was removed.
+ for(let x=X;x<X+48;x+=2)if(trail(x,Y+40)){
+  if(x===62||x===82)stamp(woods,14,8,x,Y+39,2,1)
+  else if(x!==64&&x!==84)stamp(woods,4,7,x,Y+39,2,1)
+ }
+ for(let y=170;y<228;y+=2)for(let x=40;x<102;x+=2){
+  if(!tree(x,y)||y===176&&(x===60||x===64))continue
+  if(inside(x,y)&&y!==Y)continue
+  if(trail(x,y-2)||!shaded(x,y-2)){
+   for(const [u,v,w] of [[12,0,3],[17,0,3],[11,1,10],[9,2,14],[8,3,16]])
+    g.drawImage(woods.img,160+u,188+v,w,1,x*16+u,y*16-4+v,w,1)
+  }
+ }
+ const layer={img,x:left*16,y:top*16,w:img.width,h:img.height}
+ const actor={...woods,x:X*16,y:Y*16}
+ const view={x:(X-6)*16,y:(Y-6)*16,w:58*16,h:54*16,contains(u,v){
+  const x=Math.floor(u/16),y=Math.floor(v/16)
+  return shaded(x,y)||x>=10&&x<40&&y>=209&&y<223&&trail(x,y)
+ }}
+ return {woods,route,layer,actor,view}
+}
+
 // The PokéNav places Southern Island at (12,14), directly south of Route
 // 133. Keep both captures available separately. Local (0,0) is the
 // northwest corner of the original pier map, not the completed island.
@@ -2442,6 +2562,10 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
   if(x>=fx+1&&x<=fx+33&&y>=fy-29&&y<=fy)return true
   if(x>=96&&x<120&&y>=224&&y<238&&Math.hypot((x-108)*.7,y-231)<4.8+.8*wave(x,y))return false
   if(x>=2&&x<16&&y>=37&&y<=40||ash(x,y)||x>=40&&x<120&&y>=226||x<146&&y>=216&&y<226||x<46&&y>=118&&y<=232)return true
+  // Bright outer trees meet the shaded forest on the same crown grid.
+  if(x>=40&&x<106&&y>=168&&y<230){
+   for(const i of [-2,0,2])for(const j of [-2,0,2])if(shaded(x+i,y+j))return true
+  }
   const density=wave(x,y)+.8*Math.sin(.53*x-.47*y)+Math.sin(.067*x+.041*y)
   return density>(x>277&&x<425&&y<158?-1.35:-.65)
  }

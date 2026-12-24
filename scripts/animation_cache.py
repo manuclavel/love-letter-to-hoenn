@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from atlas_maps import atlas_layout, maps,world,islands
+from atlas_maps import atlas_layout, maps, world, compiled_maps
 from cache import cache
 from wildlife import compile_wildlife
 
@@ -95,7 +95,7 @@ def patch(primary,secondary,lo,hi):
     groups.append([period,offset,lag,len(seq),len(alt),start,key,[*second[1:4],extra,second[0]] if second else None])
     return len(groups)-1
 
-# Render event maps from the supplied blocks, palette banks and tile flips.
+# Render local maps from the supplied blocks, palette banks and tile flips.
 def render_map(layout,defs,cells,file):
     width,height=layout['width'],layout['height']
     img=np.empty((height*16,width*16,3),dtype='uint8')
@@ -108,6 +108,13 @@ def render_map(layout,defs,cells,file):
             y=ys[:,None,None]*16+q//2*8+np.arange(8)[None,:,None]
             x=xs[:,None,None]*16+q%2*8+np.arange(8)[None,None,:]
             img[y,x]=np.where(mask[:,:,None],hi,lo)
+    if file=='PetalburgWoods':
+        # WEATHER_SHADE blends 5-bit channels toward black by 3/16.
+        # Use the native 48-column layout. The old capture had two extra
+        # columns and several seams a pixel out of register.
+        shade=((img.astype('uint16') * 13 // 16) & 248).astype('uint8')
+        Image.fromarray(shade).save(cache/'maps'/(file+'.png'))
+        return
     # Use the same still ocean frame as the atlas fill for motion off.
     # Animated water continues to use the original layout and VRAM table.
     ocean=Image.open(cache/'maps/Route109.png').convert('RGB').crop((32,0,48,16))
@@ -148,7 +155,8 @@ for file,parts in {**maps,'MirageIsland':maps['Route130']}.items():
         primary,secondary=l['primary_tileset'],l['secondary_tileset']
         defs=[np.fromfile(folder(k)/'metatiles.bin',dtype='<u2').reshape(-1,8) for k in (primary,secondary)]
         cells=np.fromfile(root/l['blockdata_filepath'],dtype='<u2')&1023
-        if any(a['file']==file for a in islands):render_map(l,defs,cells,file)
+        if file in compiled_maps:
+            render_map(l,defs,cells,file)
         indices={}
         for mid in np.unique(cells):
             row=defs[mid//512][mid%512]

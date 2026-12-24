@@ -4,8 +4,9 @@ import json
 from pathlib import Path
 import re
 import shutil
+import struct
 
-from atlas_maps import world
+from atlas_maps import compiled_maps, world
 from dex_assets import dex_assets
 from cache import cache, FRLG_TRACKS, recordings
 
@@ -75,6 +76,7 @@ def export_site(site):
     for folder in ('library', 'animations', 'interface', 'sprites', 'maps'):
         (site/folder).mkdir(parents=True)
     areas = world['areas'] + world['extra']
+    sizes = {a['file']+'.png': (a['w'], a['h']) for a in areas if a['file'] in compiled_maps}
     objects = json.loads((cache/'sprites/objects.json').read_text())
     assets = {
         'interface': export_pages(site),
@@ -88,6 +90,12 @@ def export_site(site):
             path = cache/folder/name
             if not re.fullmatch(r'[\w()-]+\.(?:png|ttf|json)', name) or path.is_symlink():
                 raise ValueError(f'Unexpected site asset {path}')
+            # Older caches contain a wider capture of Petalburg Woods.
+            if folder == 'maps' and name in sizes:
+                with path.open('rb') as f:
+                    header = f.read(24)
+                if header[16:24] != struct.pack('>II', *sizes[name]):
+                    raise ValueError(f'Unexpected dimensions for {name}. Rebuild with scripts/animation_cache.py.')
             shutil.copyfile(path, site/folder/name)
     shutil.copyfile('data/motion.json', site/'motion.json')
     save_json(site/'world.json', world)
