@@ -143,6 +143,8 @@ Open /#Route104 and enable Motion if reduced motion is set. Sprite animation sta
 
 The compiler reads the object picture tables, animation commands, directions and delays, then resolves the two layers of each animated tile from local layout blocks, tile indices, flips and palettes. Water and shoreline layers can change on separate ticks. The preview uses a shared terrain clock and independent random seeds for actors. The movement exporter checks solid blocks, elevation changes, one-way edges, warps and occupied positions. Walkers avoid foreground pixels across the width of their feet, including bicycles. Fixed actors behind foliage use the original foreground as a mask. These checks and the reserved routes can shorten walks. It does not simulate player interaction, game flags, encounters or cutscenes.
 
+Lavaridge’s four pool vents and two sand vents use Emerald’s original steam frames on the terrain clock. Open [Lavaridge Town](http://127.0.0.1:8767/#LavaridgeTown) with Motion on. Run `python3 scripts/audit_animations.py /path/to/pokeemerald` to check tile coverage across the region. The [animation audit](research/animation-audit.md) lists the remaining gaps, including weather and object effects.
+
 Run `node scripts/test-motion.cjs` with Playwright and Chrome against the running preview to verify frame bounds, directions, land and water updates and the motion switch. Run `node scripts/test-collision-overlays.cjs` to check Boy 2, foreground masks and the ground under the regional routes against the original maps.
 
 ### Wild Pokémon

@@ -51,6 +51,11 @@ def channels(primary,secondary):
         for offset,(name,start) in enumerate([('Flower',508),('Water',432),('SandWaterEdge',464),('Waterfall',496),('LandWaterEdge',480)]):
             add('General_'+name,start,16,offset)
     callback=re.search(r'\.callback = (\w+)',sets[secondary])[1]
+    if callback=='InitTilesetAnim_Lavaridge':
+        # QueueAnimTiles_Lavaridge_Steam writes both sets on the same tick.
+        # The second set reads (timer + 2) % 4. The player subtracts lag.
+        add('Lavaridge_Steam',512+288,16,0)
+        add('Lavaridge_Steam',512+292,16,0,lag=-2)
     if callback=='InitTilesetAnim_Pacifidlog':add('Pacifidlog_WaterCurrents',1008,16,1)
     if callback=='InitTilesetAnim_Sootopolis':add('Sootopolis_StormyWater',752,16,0)
     if callback=='InitTilesetAnim_Rustboro':add('Rustboro_Fountain',960,8,0)

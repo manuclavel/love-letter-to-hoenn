@@ -45,29 +45,63 @@ async function test(){
    const world=await (await fetch('/world')).json()
    let maps=0
    const {locations,groups}=await (await fetch('/animations/tiles.json')).json()
+   function checkSteam(a,canvas){
+    // Lavaridge's four pool and two sand vents share the same frames.
+    // Count the two steam shades, independent of the ground underneath.
+    const vents=[[3,4,0],[6,4,0],[6,7,0],[4,3,2],[5,5,2],[2,7,2]]
+    const sizes=[12,26,40,20] // opaque pixels in Emerald's steam/0..3.png
+    const ctx=canvas.getContext('2d',{willReadFrequently:true})
+    const still=Object.assign(document.createElement('canvas'),{width:a.w,height:a.h}).getContext('2d')
+    still.drawImage(a.img,0,0)
+    const read=(c,x,y)=>c.getImageData(x*16,y*16,16,16).data
+    for(const tick of [0,15,16,31,32,47,48,63,64,255,256]){
+     landscape(a,(tick+.01)*frameMs/16)
+     for(const [x,y,shift] of vents){
+      const pixels=read(ctx,x,y)
+      let steam=0
+      for(let i=0;i<pixels.length;i+=4){
+       const v=pixels[i]
+       if((v===248||v===208)&&v===pixels[i+1]&&v===pixels[i+2])steam++
+      }
+      if(steam!==sizes[(Math.floor(tick/16)+shift)%4])throw Error('Steam phase '+[x,y,tick])
+      // The unanimated capture uses frame 2 for the first group.
+      if(tick===32&&!read(still,x,y).every((v,i)=>pixels[i]===v))throw Error('Steam background '+[x,y])
+     }
+    }
+   }
    const changed=new Set()
    for(const a of [...world.areas,...world.extra]){
     a.img=new Image()
     a.img.src='/'+a.file+'.png'
     await a.img.decode()
     const canvas=landscape(a,0)
+    if(a.file==='LavaridgeTown')checkSteam(a,canvas)
     if(!canvas)continue
     const ctx=canvas.getContext('2d',{willReadFrequently:true})
+    // Compare adjacent ticks so a whole fountain cycle cannot fall between
+    // samples. Only credit a layer when its own timer is the one advancing.
     const samples=[]
-    for(const [id,xy] of Object.entries(locations[a.file])){
-     const g=groups[id]
-     if(changed.has(g[6])||g[7])continue
-     const [x,y]=xy
-     if(y+8<=canvas.height)samples.push([g[6],x,y,ctx.getImageData(x,y,8,8).data])
+    for(const [id,[x,y]] of Object.entries(locations[a.file])){
+     const g=groups[id],layers=[[g[0],g[1],g[6]]]
+     if(g[7])layers.push([g[7][0],g[7][1],g[7][4]])
+     if(layers.every(([, ,name])=>changed.has(name)))continue
+     samples.push({x,y,layers,last:ctx.getImageData(x,y,8,8).data})
     }
-    for(let i=1;i<=8;i++){
-     landscape(a,i*frameMs)
-     for(const [name,x,y,base] of samples){
-      if(changed.has(name))continue
-      if(ctx.getImageData(x,y,8,8).data.some((v,j)=>v!==base[j]))changed.add(name)
+    for(let tick=1;tick<=128;tick++){
+     if(samples.every(s=>s.layers.every(([, ,name])=>changed.has(name))))break
+     landscape(a,(tick+.01)*frameMs/16)
+     for(const s of samples){
+      const due=s.layers.filter(([period,offset])=>tick%period===offset)
+      if(!due.length)continue
+      const now=ctx.getImageData(s.x,s.y,8,8).data
+      if(due.length===1&&now.some((v,i)=>v!==s.last[i]))changed.add(due[0][2])
+      s.last=now
      }
     }
     maps++
+   }
+   for(const g of groups){
+    for(const name of [g[6],g[7]?.[4]])if(name&&!changed.has(name))throw Error('No visible motion for '+name)
    }
    const {southwest}=await import('/southwest.js')
    const fill=southwest(world.areas)
@@ -88,6 +122,7 @@ async function test(){
   })
   assert.deepEqual(errors,[])
   assert.equal(result.drawn,result.total)
+  assert(result.changed.includes('Lavaridge_Steam'))
   for(const name of ['General_Flower','General_Water','General_SandWaterEdge'])assert(result.changed.includes(name)&&result.southwest.includes(name),name)
   await page.click('#motion')
   assert.equal(await page.getAttribute('#motion','aria-pressed'),'false')
