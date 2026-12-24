@@ -14,9 +14,19 @@ FILES += CRIES
 
 
 def dex_assets():
-    for name in ('bag.json','bag.png','bag-icons.png','inventory.png','pocket-ball.png','sounds.json'):
+    for name in ('moves.js','move_player.js','moves.css'):
+        yield '/'+name, ('text/css' if name.endswith('.css') else 'text/javascript',Path('src')/name)
+    for name in ('move-battle.png','move-contest.png','move-hearts.png','moves.json'):
+        yield '/pokedex/'+name, ('image/png' if name.endswith('.png') else 'application/json',cache/'pokedex'/name)
+    for move in (19,33,52,55,57,63,85,89,94,144):
+        name=f'move-{move}.bin'
+        if (cache/'pokedex'/name).is_file():
+            yield '/pokedex/'+name, ('application/octet-stream',cache/'pokedex'/name)
+    for name in ('bag.json','bag.png','bag-icons.png','entries.json','berries.png','growth.png','blocks.png','tag.png','circle.png','outer.png','disc.png','game.png','sounds.json',
+                 'areas.json','inventory.png','case.png','graph.png','device.png','scroll.png','garden.png','tables.png','items.png',
+                 'pocket.png','pocket-bg.png','pocket-arrow.png','pocket-ball.png','pocket-empty.png','pocket-active.png'):
         yield '/berries/'+name, ('application/json' if name.endswith('.json') else 'image/png', cache/'berries'/name)
     for name in FILES:
         yield '/pokedex/' + name, ('application/json' if name.endswith('.json') else 'application/octet-stream' if name.endswith('.bin') else 'image/png', cache / 'pokedex' / name)
-    for name, mime in [('bag.js','text/javascript'),('bag.css','text/css; charset=utf-8'),('pokedex.js', 'text/javascript'), ('pokedex.css', 'text/css; charset=utf-8')]:
+    for name, mime in [('bag.js','text/javascript'),('bag.css','text/css; charset=utf-8'),('blender.js','text/javascript'),('berries.js','text/javascript'),('berries.css','text/css; charset=utf-8'),('pokedex.js', 'text/javascript'), ('pokedex.css', 'text/css; charset=utf-8')]:
         yield '/' + name, (mime, Path('src') / name)

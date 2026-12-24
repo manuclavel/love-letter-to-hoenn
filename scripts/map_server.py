@@ -11,6 +11,8 @@ paths.update(dex_assets())
 paths['/southwest.js']=('text/javascript',Path('src/southwest.js'))
 for module in ('pilot-inland.js','pilot-sea.js','habitats-west.js','habitats-east.js','habitats-ocean.js'):
     paths['/'+module]=('text/javascript',Path('src')/module)
+paths['/pokenav.js']=('text/javascript',Path('src/pokenav.js'))
+paths['/pokenav.css']=('text/css',Path('src/pokenav.css'))
 paths['/sites.js']=('text/javascript',Path('src/sites.js'))
 paths['/motion.js']=('text/javascript',Path('src/motion.js'))
 paths['/motion.json']=('application/json',Path('data/motion.json'))
@@ -23,7 +25,7 @@ keys={m['key'] for m in all_maps}|{world['east'],world['desert']}
 tracks={}
 for t in recordings():
     key=t['archive_id']
-    if key not in keys:
+    if key not in keys and key!='1-35':
         continue
     audio=cache/(key+'.flac')
     # Older caches have only the Ruby/Sapphire album. Leave the existing
@@ -32,7 +34,7 @@ for t in recordings():
         continue
     if hashlib.sha1(audio.read_bytes()).hexdigest()!=t['sha1']:
         raise ValueError(f'Unexpected recording at {audio}')
-    tracks[key]=dict(**points[key],title=t['title'],artist=t['artist'])
+    if key in keys:tracks[key]=dict(**points[key],title=t['title'],artist=t['artist'])
     paths['/'+key+'.flac']=('audio/flac',audio)
 paths['/world']=('application/json',Path('data/world.json'))
 for name in [m['file'] for m in all_maps]:
@@ -44,6 +46,11 @@ for entries in json.loads(objects.read_text()).values():
         paths['/sprites/'+obj['asset']]=('image/png',objects.parent/obj['asset'])
 class Map(BaseHTTPRequestHandler):
     def do_GET(self):
+        # Local debug flags are query parameters, not part of the asset path.
+        self.path = self.path.partition('?')[0]
+        if self.path.startswith('/move-preview/'):
+            from move_service import preview
+            return preview(self)
         if self.path=='/join':
             self.send_response(200)
             self.send_header('Content-Type','application/json')

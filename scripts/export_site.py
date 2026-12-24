@@ -51,17 +51,21 @@ def export_pages(site):
              'player.js': 'player.js', 'motion.js': 'motion.js', 'southwest.js': 'southwest.js',
              'habitats-west.js':'habitats-west.js', 'habitats-east.js':'habitats-east.js',
              'habitats-ocean.js':'habitats-ocean.js',
+             'pokenav.js': 'pokenav.js', 'pokenav.css': 'pokenav.css',
              'sites.js': 'sites.js', 'pilot-inland.js': 'pilot-inland.js', 'pilot-sea.js': 'pilot-sea.js',
              'emerald.css': 'emerald.css', 'emerald.js': 'emerald.js'}
     (site / 'berries').mkdir()
     (site / 'pokedex').mkdir()
     for url, (_, source) in dex_assets():
         if source.is_symlink() or not source.is_file():
-            raise ValueError(f'Missing Pokédex asset {source}. Build scripts/pokedex.py first.')
+            raise ValueError(f'Missing Dex asset {source}. Run the Pokédex and Berry Dex builders first.')
         shutil.copyfile(source, site / url.lstrip('/'))
-    interface = set(re.findall(r'/interface/([\w-]+\.png)', Path('src/pokedex.css').read_text()+Path('src/bag.css').read_text()))
+    interface = set(re.findall(r'/interface/([\w-]+\.png)', Path('src/pokedex.css').read_text()))
     for source, target in pages.items():
         text = (Path('src')/source).read_text()
+        # The local terrain inspector is not part of the static atlas.
+        if source == 'map.html':
+            text = re.sub(r"^if\(location\.hostname==='127\.0\.0\.1'&&new URLSearchParams\(location\.search\).has\('debug'\)\).*?$", '', text, flags=re.M)
         text = text.replace('http://127.0.0.1:8765/', '/library/').replace('http://127.0.0.1:8767/', '/')
         for name in ('world', 'objects', 'join', 'tracks'):
             text = text.replace(f"fetch('/{name}')", f"fetch('/{name}.json')")
