@@ -41,16 +41,17 @@ const expected=require('../data/wildlife.json')
    }
    const same=(lhs,rhs,start=0)=>lhs.subarray(start).every((v,i)=>v===rhs[i+start])
    const counts={regional:0,original:0,separate:0,mirage:0,positions:0}
-   // Reproduce Boy 2's old route, including the frame at tick 2080.
+   // Reproduce the King's Rock boy's old route, including the frame at tick 2080.
    const city=byFile.get('MossdeepCity')
-   const boy=city.objects.find(o=>o.x===23&&o.y===13&&o.title==='Boy 2')
+   const boy=city.objects.find(o=>o.x===23&&o.y===13&&o.asset==='people-boy_2.png')
+   if(boy?.title!=="King's Rock Boy")throw Error('Missing King’s Rock boy')
    const visited=new Set()
    for(let tick=0;tick<20000;tick++){
     const {dx,dy}=walker(city,boy,(tick+.5)*frameMs/16)
     if(!(dx>=-16&&dy>=-16&&dx<=0&&dy<=0))throw Error('Mossdeep tree at tick '+tick)
     if(!(dx%16||dy%16))visited.add(dx+','+dy)
    }
-   if(visited.size!==4)throw Error('Boy 2 lost his walk')
+   if(visited.size!==4)throw Error('King’s Rock boy lost his walk')
    // Compare all rendered sprite frames, including horizontal flips.
    // Only the pixels behind the foreground may become transparent.
    let masks=0

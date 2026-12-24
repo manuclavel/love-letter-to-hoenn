@@ -28,6 +28,25 @@ header a:hover{color:#ffee62}
 #tooltip,#message{position:absolute;z-index:2;pointer-events:none;max-width:min(360px,92%);padding:2px 8px;font:32px/1 var(--small)}
 #tooltip:empty,#message:empty,#excursions:empty{display:none}
 #message{top:50%;left:50%;translate:-50% -50%}
+#trainer-box{position:absolute;z-index:3;left:50%;translate:-50% 0;bottom:14px;
+ width:min(720px,100% - 32px);container-type:inline-size;cursor:default}
+#trainer-box.above{top:14px;bottom:auto}
+#trainer-box:focus{outline:none}
+.speaker-row{display:flex;align-items:end;justify-content:space-between;margin:0 2% -0.8cqw;gap:4px}
+#speaker,#end-talk{padding:0 7px;font:clamp(22px,6.4cqw,32px)/1 var(--small)}
+#end-talk{gap:6px;white-space:nowrap}
+#speech{position:relative;display:block;width:100%;aspect-ratio:5;border:none;padding:0;
+ background:transparent url('/interface/message.png') center / 100% 100% no-repeat;
+ color:#606060;font:6.66667cqw/1 var(--font);white-space:pre;text-align:left}
+#speech-text{position:absolute;top:16.667%;left:6.667%;transform-origin:left top}
+#speech.more::after{content:"▼";position:absolute;right:3.75%;bottom:16.667%;
+ color:#e00808;font-size:5cqw;animation:prompt .67s steps(2) infinite alternate}
+@keyframes prompt{to{translate:0 .14em}}
+body.still #speech.more::after{animation:none}
+@media(max-height:500px){
+ #trainer-box{width:min(480px,100% - 32px)}
+ #speaker,#end-talk{font-size:22px;border-width:5px}
+}
 #excursions,#inspect{position:absolute;top:18px;left:50%;translate:-50% 0;max-width:90%;z-index:1}
 #excursions{display:flex;flex-wrap:wrap;width:max-content;justify-content:center;gap:4px}
 #inspect{left:auto;right:18px;translate:none;width:min(400px,60%)}
@@ -146,6 +165,15 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
  <div id="labels" aria-hidden="true"></div>
  <div id="sign" hidden aria-hidden="true"></div>
  <div id="tooltip" class="window"></div>
+ <div id="trainer-box" role="dialog" tabindex="-1" aria-labelledby="speaker" aria-describedby="speech-text" hidden>
+  <div class="speaker-row">
+   <span id="speaker" class="window"></span>
+   <button id="end-talk" aria-keyshortcuts="B Escape"><i class="key key-b" aria-hidden="true"></i>Close</button>
+  </div>
+  <button id="speech" aria-describedby="speech-text" aria-keyshortcuts="A Enter Space">
+   <span id="speech-text" aria-live="polite" aria-atomic="true"></span>
+  </button>
+ </div>
  <nav id="excursions" aria-label="Island destinations"></nav>
  <select hidden id="inspect" aria-label="Inspect connection"><option value="">Inspect a join</option></select>
  <div id="message" class="window" role="status"></div>
@@ -353,9 +381,11 @@ function drawObjects(){
    pen.save()
    pen.translate(sprite.flip?l+w:l,t)
    if(sprite.flip)pen.scale(-1,1)
-   pen.drawImage(spriteSheet(o,sprite),sprite.frame*o.w,0,o.w,o.h,0,0,w,h)
+   const sheet=spriteSheet(o,sprite)
+   pen.drawImage(sheet,sprite.frame*o.w,0,o.w,o.h,0,0,w,h)
    pen.restore()
-   visible.push({l,t,w,h,title:o.title,pokemon:o.kind==='pokemon'})
+   visible.push({l,t,w,h,title:o.title,pokemon:o.kind==='pokemon',person:o.kind==='people',dialogue:o.intro??o.dialogue,
+    sheet,frame:sprite.frame,flip:sprite.flip,frameWidth:o.w,frameHeight:o.h})
   }
  }
 }
@@ -657,21 +687,102 @@ function pointerHit(px,py){
  return label?.i??hit(px,py)
 }
 const pts=new Map()
-let down,drag,pressedMon
-// Hit-test the actual rendered frame, including soaring, moving and
-// landmark sprites. Pick the topmost Pokémon at pointer-down so walking
-// out from under a held finger does not turn a tap into a map selection.
-function pokemonAt(px,py,pad=0){
- let nearest,dist=Infinity
+let down,drag,pressedActor
+// The transparent part of Gabby's frame overlaps Captain Stern in Slateport.
+// Check the drawn pixels in front-to-back order, using the same frame and
+// foreground mask as drawObjects. Read each small sheet only on first hover.
+const hoverPixels=new WeakMap(),tip=el('tooltip')
+let hoverPoint
+function onPixel(o,px,py){
+ let pixels=hoverPixels.get(o.sheet)
+ if(!pixels){
+  const c=document.createElement('canvas')
+  c.width=o.sheet.width;c.height=o.sheet.height
+  const ctx=c.getContext('2d')
+  ctx.drawImage(o.sheet,0,0)
+  pixels=ctx.getImageData(0,0,c.width,c.height).data
+  hoverPixels.set(o.sheet,pixels)
+ }
+ const col=Math.floor((px-o.l)*o.frameWidth/o.w)
+ const row=Math.floor((py-o.t)*o.frameHeight/o.h)
+ const u=o.frame*o.frameWidth+(o.flip?o.frameWidth-1-col:col)
+ return pixels[4*(row*o.sheet.width+u)+3]!==0
+}
+function updateTooltip([px,py],moved=false){
+ if(!talk.hidden)return
+ const items=visible.filter(o=>px>=o.l&&px<o.l+o.w&&py>=o.t&&py<o.t+o.h)
+ const label=items.some(o=>o.person)
+  ?items.findLast(o=>onPixel(o,px,py))?.title??''
+  :items.map(o=>o.title).join(' / ')
+ if(!moved&&tip.textContent===label)return
+ tip.textContent=label
+ if(!label)return
+ tip.style.left=Math.max(4,Math.min(px+14,W-tip.offsetWidth-6))+'px'
+ tip.style.top=Math.max(0,py-tip.offsetHeight-8)+'px'
+}
+const talk=el('trainer-box'),speech=el('speech'),words=el('speech-text')
+let screens=[],screenIndex=0
+function closeTalk(){
+ if(talk.hidden)return
+ talk.hidden=true
+ screens=[]
+}
+function fitWords(){
+ if(talk.hidden)return
+ // Preserve Emerald's line breaks even when a player name or font rounding
+ // makes a line wider than the original 27 tiles.
+ const width=speech.clientWidth*(speech.classList.contains('more') ? .86 : .9)
+ words.style.transform='scaleX('+Math.min(1,width/words.offsetWidth)+')'
+}
+new ResizeObserver(fitWords).observe(speech)
+document.fonts.ready.then(fitWords)
+function nextScreen(){
+ if(screenIndex>=screens.length)return closeTalk()
+ words.textContent=screens[screenIndex++]
+ const more=screenIndex<screens.length
+ speech.classList.toggle('more',more)
+ speech.setAttribute('aria-label',more?'Continue dialogue':'Finish dialogue')
+ fitWords()
+}
+function speak(actor){
+ hoverPoint=null;tip.textContent=''
+ screens=actor.dialogue;screenIndex=0
+ el('speaker').textContent=actor.title
+ talk.hidden=false
+ talk.classList.toggle('above',actor.t+actor.h>H-talk.offsetHeight-16&&actor.t>H/2)
+ nextScreen()
+ talk.focus({preventScroll:true})
+}
+speech.onclick=nextScreen
+el('end-talk').onclick=closeTalk
+// A touch can open the box under the finger on pointerup. The browser then
+// sends a click to the newly exposed button. Only accept pointer clicks that
+// began on that button. Keyboard and assistive clicks have detail zero.
+let pressedTalkButton
+talk.addEventListener('click',e=>{
+ if(e.detail&&pressedTalkButton!==e.target.closest('button'))e.stopPropagation()
+},true)
+document.addEventListener('pointerdown',e=>{
+ pressedTalkButton=e.target.closest('button')
+ if(!talk.hidden&&(!scene.contains(e.target)||e.target.closest('#excursions,#inspect')))closeTalk()
+})
+// Capture the actor on press so a walking character can't turn a tap into
+// a location change. Keep the existing generous hit area for Pokémon.
+function actorAt(px,py,pad=0){
+ let nearest,pokemon,dist=Infinity
  for(let k=visible.length-1;k>=0;k--){
   const o=visible[k]
   const dx=Math.abs(px-o.l-o.w/2),dy=Math.abs(py-o.t-o.h/2)
-  if(dx<=o.w/2&&dy<=o.h/2)return o.pokemon?o.title:null
-  if(pad&&o.pokemon&&dx<=Math.max(o.w/2,pad)&&dy<=Math.max(o.h/2,pad)&&dx*dx+dy*dy<dist){
-   dist=dx*dx+dy*dy;nearest=o.title
+  if(px>=o.l&&px<o.l+o.w&&py>=o.t&&py<o.t+o.h){
+   if(onPixel(o,px,py))return o.pokemon||o.person?o:null
+   // Preserve the full Pokémon tap area unless a visible person is behind it.
+   if(o.pokemon)pokemon??=o
+  }
+  if(pad&&(o.pokemon||o.dialogue)&&dx<=Math.max(o.w/2,pad)&&dy<=Math.max(o.h/2,pad)&&dx*dx+dy*dy<dist){
+   dist=dx*dx+dy*dy;nearest=o
   }
  }
- return nearest
+ return pokemon??nearest
 }
 function pos(e){const r=scene.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 function gesture(){
@@ -679,43 +790,44 @@ function gesture(){
  return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]
 }
 scene.onpointerdown=e=>{
- if(e.target.closest('button,select,#excursions')||e.button!==0)return
+ if(e.target.closest('button,select,#excursions,#trainer-box')||e.button!==0)return
+ hoverPoint=null;tip.textContent=''
  cancelAnimationFrame(animation)
  scene.setPointerCapture(e.pointerId)
  pts.set(e.pointerId,pos(e));down=pos(e);drag=pts.size>1
- pressedMon=pokemonAt(...down,e.pointerType==='touch'?11:0)
+ pressedActor=actorAt(...down,e.pointerType==='touch'?11:0)
 }
 scene.onpointermove=e=>{
  const p=pos(e)
  if(!pts.has(e.pointerId)){
-  const i=e.target.closest('button,select,#excursions')?-1:pointerHit(...p),tip=el('tooltip')
+  hoverPoint=e.target.closest('button,select,#excursions,#trainer-box')?null:p
+  const i=hoverPoint?pointerHit(...p):-1
   if(i!==hover){hover=i;updateSign()}
-  scene.style.cursor=i>=0||pokemonAt(...p)?'pointer':'grab'
-  const items=visible.filter(o=>p[0]>=o.l&&p[0]<o.l+o.w&&p[1]>=o.t&&p[1]<o.t+o.h)
-  tip.textContent=items.map(o=>o.title).join(' / ')
-  tip.style.left=Math.max(4,Math.min(p[0]+14,W-tip.offsetWidth-6))+'px'
-  tip.style.top=Math.max(0,p[1]-tip.offsetHeight-8)+'px'
+  scene.style.cursor=i>=0||actorAt(...p)?'pointer':'grab'
+  if(hoverPoint)updateTooltip(p,true)
+  else tip.textContent=''
   return
  }
  const [a,b,d]=gesture()
  pts.set(e.pointerId,p)
  const [c,h,k]=gesture()
  drag ||= Math.hypot(p[0]-down[0],p[1]-down[1])>4
- if(drag)adjust(a,b,d?k/d:1,c-a,h-b)
+ if(drag){closeTalk();adjust(a,b,d?k/d:1,c-a,h-b)}
 }
-scene.onpointerleave=()=>{el("tooltip").textContent="";hover=-1;updateSign()}
+scene.onpointerleave=()=>{hoverPoint=null;tip.textContent='';hover=-1;updateSign()}
 scene.onpointercancel=e=>{pts.delete(e.pointerId);drag=true}
 scene.onpointerup=e=>{
  if(!pts.delete(e.pointerId)||drag)return
- if(pressedMon){
-  el('tooltip').textContent=''
-  return dex.open(pressedMon)
- }
+ if(pressedActor?.dialogue)return speak(pressedActor)
+ if(pressedActor?.pokemon){closeTalk();return dex.open(pressedActor.title)}
+ // Silent cutscene actors still occupy their tile. Don't play the location.
+ if(pressedActor?.person||!talk.hidden)return closeTalk()
  const [px,py]=pos(e),i=pointerHit(px,py)
  if(i>=0)choose(i,!detail,musicAt(areas[i],(px-x)/z,(py-y)/z))
 }
 scene.addEventListener('wheel',e=>{
  e.preventDefault()
+ closeTalk()
  adjust(...pos(e),Math.exp(-e.deltaY*(e.ctrlKey?.012:.002)))
 },{passive:false})
 el('place').onchange=e=>{
@@ -739,6 +851,15 @@ settings.onclick=()=>settings.setAttribute('aria-expanded',settings.getAttribute
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tools,.picker'))closeOptions()})
 document.addEventListener('keydown',e=>{
  if(dex.active||e.ctrlKey||e.altKey||e.metaKey)return
+ if(!talk.hidden){
+  const key=e.key.toLowerCase()
+  if(key==='escape'||key==='b'||key==='a'||(['enter',' '].includes(key)&&(e.target===speech||e.target===talk))){
+   e.preventDefault()
+   if(!e.repeat)(key==='escape'||key==='b'?closeTalk:nextScreen)()
+   return
+  }
+  if(['d','l','r','+','-','='].includes(key))closeTalk()
+ }
  if(e.key==='Enter'&&e.target===document.body&&!e.repeat){el('library').click();return}
  if(e.key!=='Escape'&&e.target.matches('select,input'))return
  if(e.key==='Escape'&&settings.getAttribute('aria-expanded')==='true'){closeOptions();return}
@@ -789,11 +910,13 @@ function animate(){
  if(!active||document.hidden||!moving||dex.active)return
  clock+=Math.min(dt,100)
  draw()
+ if(hoverPoint)updateTooltip(hoverPoint)
 }
 requestAnimationFrame(animate)
 new ResizeObserver(fit).observe(scene)
 fit();info();setMotion(moving)
 function showLocation(){
+ closeTalk()
  if(dex.sync())return
  if(location.hash==='#southwest')return coast()
  const hash=decodeURIComponent(location.hash.slice(1))

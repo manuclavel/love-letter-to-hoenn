@@ -5,10 +5,12 @@ from cache import cache
 from placements import position
 from collision import Ground
 from field_graphics import FieldGraphics
+from npc_names import NpcNames
 root=Path(sys.argv[1]) if len(sys.argv)>1 else cache/'maps'
 out=cache/'sprites'
 out.mkdir(exist_ok=True)
 graphics=FieldGraphics(root)
+names=NpcNames(root)
 init=(root/'data/scripts/new_game.inc').read_text()
 berries=dict(re.findall(r'setberrytree (\w+),\s+ITEM_TO_BERRY\(ITEM_(\w+)_BERRY\)',init))
 hidden=set(re.findall(r'setflag (FLAG_\w+)',init))
@@ -66,8 +68,6 @@ for file,parts in maps.items():
             category=path.split('/')[0]
             title=path.split('/')[-1][:-4].replace('_',' ').title()
             if category=='berry_trees':title=berries[o['trainer_sight_or_berry_tree_id']].title()+' Berry'
-            if k.startswith('VAR_'):title='May'
-            if k=='PROF_BIRCH':title='Professor Birch'
             if k=='ZIGZAGOON_1':title='Zigzagoon';frame=1
             ordinary=flag not in hidden and not flag.startswith('FLAG_HIDE_') and k not in ('TRUCK','KECLEON_BRIDGE_SHADOW')
             if k=='FAT_MAN' and name=='LittlerootTown':ordinary=True
@@ -83,13 +83,12 @@ for file,parts in maps.items():
                 title=o['script'].split('_')[-1].removeprefix('Item')
                 title=re.sub(r'([a-z])([A-Z])',r'\1 \2',title)
                 title=re.sub(r'^(TM|X|HP|PP)(?=[A-Z])',r'\1 ',title.rstrip('0123456789')).replace('Poke Ball','Poké Ball')
-            if o.get('trainer_type')=='TRAINER_TYPE_NORMAL' and o['script'].startswith('Route'):
-                title+=' · '+o['script'].split('_')[-1]
             stop=position(name,o)
             if stop is None:
                 omitted+=1
                 continue
             x,y=stop
+            if category=='people':title=names.label(name,o)
             cover=[]
             if category in ('people','pokemon'):
                 block=ground.cell(x,y)
@@ -100,6 +99,12 @@ for file,parts in maps.items():
                 cover=ground.foreground(x,y,ground.elevation(x,y,o),w,16)
                 checked+=1
             data[file].append(dict(asset=asset,x=x+dx,y=y+dy,w=w,h=h,frame=frame,flip=flip,title=title,ordinary=ordinary,opening=opening,kind=category,anim=anim))
+            if category=='people':
+                intro=names.intro(name,o)
+                if intro:data[file][-1]['intro']=intro
+                else:
+                    lines=names.conversation(name,o)
+                    if lines:data[file][-1]['dialogue']=lines
             if cover:data[file][-1]['cover']=cover
             stats[category]+=1
 for m in world['areas']+world['extra']:

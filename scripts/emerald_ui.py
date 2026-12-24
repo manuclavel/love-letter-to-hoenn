@@ -126,6 +126,17 @@ def border(name,image):
     save(name,image.resize((image.width*2,image.height*2),Image.Resampling.NEAREST))
 
 border('dialog',layout(nav+'message').crop((20,133,220,155)))
+# menu.c WindowFunc_DrawDialogueFrame surrounds a 27 x 4 tile text area.
+box = asset('text_window/message_box')
+message = Image.new('RGBA',(240,48))
+for x,index in enumerate([1,3]+[4]*26+[5,6]):
+    top = tile(box,index)
+    message.paste(top,(x*8,0))
+    message.paste(top.transpose(Image.Transpose.FLIP_TOP_BOTTOM),(x*8,40))
+    side = tile(box,7 if x==0 else 10 if x==29 else 9)
+    for y in range(8,40,8):
+        message.paste(side,(x*8,y))
+save('message',message)
 border('panel',asset('text_window/1').crop((1,1,23,23)))
 button=option('hoenn_map')
 for name in ['gold','green']:
