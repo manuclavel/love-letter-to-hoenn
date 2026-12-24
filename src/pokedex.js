@@ -1,3 +1,5 @@
+import {placeLabel} from '/emerald.js'
+
 // An overlay keeps the map camera and the active Web Audio graph alive.
 const pages=['info','area','size']
 const pad=n=>String(n).padStart(3,'0')
@@ -49,7 +51,7 @@ const markup=`
      <img id="dex-unknown" src="/pokedex/area_unknown.png" alt="Area unknown" hidden>
     </div></div>
     <button id="dex-special" aria-pressed="false" hidden>Show special encounters</button>
-    <div id="dex-odds" hidden>Percentages are per encounter using the listed method.</div>
+    <div id="dex-odds" hidden>Chance per encounter with the listed method.</div>
    </div>
    <div id="dex-places" class="window" tabindex="0" aria-label="Locations and how to obtain"></div>
   </section>
@@ -59,7 +61,7 @@ const markup=`
   </section>
   <div class="dex-step">
    <button id="dex-prev" aria-label="Previous Pokémon"><i class="key key-l"></i>Prev</button>
-   <div aria-live="polite"><strong id="dex-current"></strong><small id="dex-types"></small></div>
+   <div aria-live="polite"><span id="dex-portrait" class="dex-art" aria-hidden="true"></span><strong id="dex-current"></strong><small id="dex-types"></small></div>
    <button id="dex-next" aria-label="Next Pokémon">Next<i class="key key-r"></i></button>
   </div>
  </div>
@@ -119,7 +121,7 @@ function drawAreas(canvas,spots,rows,images,glow){
   link.style.left=index%30/30*100+'%'
   link.style.top=Math.floor(index/30)/18*100+'%'
   link.href='#'+row.target
-  link.title=row.place
+  link.title=placeLabel(row.place)
   link.tabIndex=-1
   link.setAttribute('aria-hidden','true')
   spots.append(link)
@@ -127,15 +129,51 @@ function drawAreas(canvas,spots,rows,images,glow){
  return links.size||pins.size||flags.some(Boolean)
 }
 
-function encounter(row){
- const item=element('div','dex-way')
- const title=row.via?row.place+' · via '+row.via:row.place
+function destination(row){
+ const title=placeLabel(row.place)+(row.via?' via '+row.via:'')
  const link=element(row.target?'a':'strong','dex-place',title)
  if(row.target)link.href='#'+row.target
- item.append(link)
- item.append(element('div','dex-method',[row.method,row.level&&'Lv. '+row.level,row.chance].filter(Boolean).join(' · ')))
- if(row.note)item.append(element('div','dex-note',row.note))
- return item
+ return link
+}
+
+function wildTable(rows){
+ const table=element('table','dex-encounters')
+ table.setAttribute('aria-label','Wild encounters')
+ const header=table.createTHead().insertRow()
+ for(const label of ['Method','Level','Chance']){
+  const cell=element('th','',label)
+  cell.scope='col'
+  header.append(cell)
+ }
+ const groups=new Map()
+ for(const row of rows){
+  const key=JSON.stringify([row.place,row.target,row.via])
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(row)
+ }
+ for(const group of groups.values()){
+  const body=table.createTBody()
+  const heading=element('th','')
+  heading.scope='rowgroup'
+  heading.colSpan=3
+  heading.append(destination(group[0]))
+  body.insertRow().append(heading)
+  const sharedNote=group.every(row=>row.note===group[0].note)
+  for(const row of group){
+   const line=body.insertRow()
+   const method=element('th','',row.method)
+   method.scope='row'
+   line.append(method)
+   line.insertCell().textContent='Lv. '+row.level
+   line.insertCell().textContent=row.chance
+   if(row.note&&(!sharedNote||row===group.at(-1))){
+    const note=body.insertRow().insertCell()
+    note.colSpan=3
+    note.append(element('div','dex-note',row.note))
+   }
+  }
+ }
+ return table
 }
 
 async function load(){
@@ -187,6 +225,7 @@ export function createPokedex(launcher){
   $('weight').textContent=mon.weight.toFixed(1)+' kg'
   $('description').textContent=mon.description
   cell($('front'),mon.id)
+  cell($('portrait'),mon.id)
   $('front').setAttribute('aria-label',mon.name)
   cell($('print'),mon.id)
   $('print').hidden=!mon.hasFootprint
@@ -215,12 +254,17 @@ export function createPokedex(launcher){
   toggle.hidden=!selected.areas.some(r=>r.special)
   toggle.textContent=special?'Hide special encounters':'Show special encounters'
   toggle.setAttribute('aria-pressed',special)
-  $('odds').hidden=!rows.some(r=>r.chance)
+  const wild=rows.filter(row=>row.chance)
+  $('odds').hidden=!wild.length
   const places=$('places')
   places.replaceChildren()
   if(!rows.length)places.append(element('div','dex-way','No regular wild encounter. Reveal special encounters to see how to find '+selected.name+'.'))
+  if(wild.length)places.append(wildTable(wild))
   for(const row of rows){
-   const item=encounter(row)
+   if(row.chance)continue
+   const item=element('div','dex-way')
+   item.append(destination(row),element('div','dex-method',row.method+(row.level?' (Lv. '+row.level+')':'')))
+   if(row.note)item.append(element('div','dex-note',row.note))
    if(row.related){
     const related=model.entries[row.related-1]
     const link=element('button','dex-related','View '+related.name)

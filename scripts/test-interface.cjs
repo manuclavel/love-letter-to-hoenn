@@ -18,6 +18,9 @@ const assert=require('node:assert/strict')
     assert.equal(await page.locator('#emerald-picker').count(),0)
    }
    const layout=async()=>{
+    assert.doesNotMatch(await page.title(),/\u00b7/)
+    assert.doesNotMatch(await page.locator('body').innerText(),/\u00b7/)
+    assert.doesNotMatch((await page.locator('option').allTextContents()).join(''),/\u00b7/)
     assert.deepEqual(await page.evaluate(async()=>{
      await document.fonts.ready
      const failed=[...document.fonts].filter(f=>f.status==='error').map(f=>f.family)

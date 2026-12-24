@@ -1,3 +1,6 @@
+// Existing map and Pokédex data join a location and its subarea with a middle dot.
+export const placeLabel=name=>name.replaceAll(' \u00b7 ', ', ')
+
 // Keep native selects for forms, keyboard search and assistive technology.
 // Pointer users get the same scrollable menu and arrow as the track list.
 function updateMeter(input){

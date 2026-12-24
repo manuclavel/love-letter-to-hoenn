@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Love Letter to Hoenn · Hoenn atlas</title>
+<title>Hoenn Atlas | Love Letter to Hoenn</title>
 <link rel="icon" href="/interface/nav.png">
 <link rel="stylesheet" href="/emerald.css">
 <link rel="stylesheet" href="/pokedex.css">
@@ -169,8 +169,8 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
   <button id="settings" aria-expanded="false" aria-controls="options"><i class="key key-select" aria-hidden="true"></i>Options</button>
   <div class="options" id="options">
    <select id="objects" aria-label="Sprite layer">
-    <option value="opening">Sprites · Opening</option>
-    <option value="ordinary">Sprites · Everyday</option>
+    <option value="opening">Opening sprites</option>
+    <option value="ordinary">Everyday sprites</option>
     <option value="all">All events</option>
     <option value="off">No sprites</option>
    </select>
@@ -181,7 +181,7 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
  </div>
 </footer></main>
 <script type="module">
-import "/emerald.js"
+import {placeLabel} from "/emerald.js"
 import {createPokedex} from "/pokedex.js"
 import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon} from '/motion.js'
 import {farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,abandonedShip,southernIsland} from '/southwest.js'
@@ -204,9 +204,9 @@ for(const [title,group] of [['Towns and cities',world.areas.filter(a=>!a.name.st
  const opt=document.createElement('optgroup')
  opt.label=title
  for(const a of [...group].sort((a,b)=>a.name.localeCompare(b.name))){
-  const label=a===city?'Sootopolis City · Original':a.name
-  opt.append(new Option(label+(a.encounter?' · '+a.encounter:''),areas.indexOf(a)))
-  if(a===route111)opt.append(new Option('Route 111 · Desert','Route111Desert'))
+  const label=placeLabel(a.name)+(a===city?' (Original)':'')
+  opt.append(new Option(label+(a.encounter?' ('+a.encounter+')':''),areas.indexOf(a)))
+  if(a===route111)opt.append(new Option('Route 111 (Desert)','Route111Desert'))
  }
  el('place').append(opt)
 }
@@ -216,7 +216,7 @@ for(const a of sourceMaps){
 }
 for(const a of areas){
  a.tag=document.createElement('span')
- a.tag.textContent=a.name
+ a.tag.textContent=placeLabel(a.name)
  el('labels').append(a.tag)
 }
 await Promise.all(sourceMaps.map(a=>a.img.decode()))
@@ -373,7 +373,7 @@ function updateSign(){
  const inView=detail?detail===a:(view||world.areas.includes(a)||filled&&landmarkRoutes.has(a))&&x+b.x*z<W&&x+(b.x+b.w)*z>0&&y+b.y*z<H&&y+(b.y+b.h)*z>0
  sign.hidden=hover<0&&(!inView||!detail&&z<=min*1.3)
  if(sign.hidden)return
- const name=view?regionalName(a):views.has(a)||landmarkRoutes.has(a)?a.name:a.tag.textContent.split(' · ')[0]
+ const name=view?regionalName(a):views.has(a)||landmarkRoutes.has(a)?placeLabel(a.name):a.tag.textContent.split(', ')[0]
  if(sign.textContent===name)return
  const section=name.toLowerCase().replace(/[^a-z0-9]/g,'')
  const theme=themes[section]||themes[a.file.toLowerCase().replace(/[^a-z0-9]/g,'')]||'wood'
@@ -411,7 +411,7 @@ const regionLayers=[...terrain,...world.areas,southern.layer,ship.layer,tower.mo
 const regionalFiles={MewForest:faraway.forest.file,SouthernIsland:southern.exterior.file,Sootopolis:city.file,SootopolisCity:city.file,MtChimney:'MtChimney-Peak',ChimneyCrater:'MtChimney-Peak',MtPyre:'MtPyre-Peak(2)',JaggedPass:'JaggedPass'}
 const peaks=document.createElement('optgroup')
 peaks.label='Mountains on the map'
-const regionalName=a=>a===faraway.forest?'Mew Forest':a===southern.exterior?'Southern Island':a.file==='MtPyre-Peak(2)'?'Mt. Pyre':a.name
+const regionalName=a=>a===faraway.forest?'Mew Forest':a===southern.exterior?'Southern Island':a.file==='MtPyre-Peak(2)'?'Mt. Pyre':placeLabel(a.name)
 for(const a of views.keys())if(a!==city&&a!==southern.exterior&&a!==faraway.forest)peaks.append(new Option(regionalName(a),'mountain:'+areas.indexOf(a)))
 const cityEntry=new Option(city.name,'city')
 const southernEntry=new Option(regionalName(southern.exterior),'SouthernIsland')
@@ -520,7 +520,7 @@ function render(){
   if(landmarkRoutes.has(a)&&(!filled||z>.68||z<.22&&areas[selected]!==a))continue
   if(a===nursery&&focusedYard())continue
   if(view===faraway.view||a===faraway.entrance&&focusedFaraway())continue
-  if(views.has(a))a.tag.textContent=view?regionalName(a):a.name
+  if(views.has(a))a.tag.textContent=view?regionalName(a):placeLabel(a.name)
   const i=areas.indexOf(a)
 
   const left=x+(b.x+b.w/2)*z,top=y+(b.y+b.h/2)*z
@@ -628,7 +628,7 @@ function excursions(a){
  for(const target of destinations){
   if(target===a||(target.parent||target.file)!==root)continue
   const button=document.createElement('button')
-  button.textContent=target.file===root?'← '+target.name:target.name.split(' · ').at(-1)+' · '+target.encounter
+  button.textContent=target.file===root?'← '+placeLabel(target.name):target.name.split(' \u00b7 ').at(-1)+' ('+target.encounter+')'
   button.onclick=()=>choose(areas.indexOf(target))
   nav.append(button)
  }
@@ -638,7 +638,7 @@ function info(){
  el('place').value=a===route111&&trackKey===world.desert?'Route111Desert':
   a===route130&&island?'MirageIsland':onMap(a)?mappedValue(a):selected
  excursions(a)
- el('track').textContent=t?.title??({'FRLG-1-61':'Sevii Islands','FRLG-1-30':'Mt. Moon','FRLG-2-01':"Deoxys' Appearance"}[trackKey]||a.name)
+ el('track').textContent=t?.title??({'FRLG-1-61':'Sevii Islands','FRLG-1-30':'Mt. Moon','FRLG-2-01':"Deoxys' Appearance"}[trackKey]||placeLabel(a.name))
  el('artist').textContent=t?.artist??(trackKey?'Recording unavailable':'No background music')
  el('play').disabled=!t
  if(!t)music(false)

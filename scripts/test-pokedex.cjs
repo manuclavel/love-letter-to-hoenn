@@ -33,7 +33,9 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
      fixed:dialog.scrollHeight<=dialog.clientHeight+1&&!dialog.scrollTop&&!root.scrollTop&&
        root.scrollHeight<=innerHeight+1&&dialog.getBoundingClientRect().bottom<=innerHeight,
      singleBackground:getComputedStyle(dialog).backgroundImage==='none',
-     ratio:Math.abs(tab.height+panel.height-entry.width*160/240)<1,
+     ratio:Math.abs(tab.height-Math.min(40,entry.width/15))<1&&
+       Math.abs(entry.height-tab.height-entry.width*.6-parseFloat(getComputedStyle(dialog).getPropertyValue('--step')))<1&&
+       Math.abs(panel.width-entry.width)<1,
      centered:Math.abs(mid(list)-mid(row))<1&&row.top>=list.top-1&&row.bottom<=list.bottom+1
     }
    })
@@ -54,6 +56,12 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   await checkLogo(p)
   assert.equal(await p.textContent('#dex-name'),'LATIOS')
   assert.equal(await p.locator('.dex-row').count(),386)
+  await p.evaluate(()=>document.fonts.ready)
+  const clipped=await p.locator('.dex-row span:last-child').evaluateAll(names=>{
+   const right=document.querySelector('#dex-list').getBoundingClientRect().right
+   return names.filter(n=>n.getBoundingClientRect().right>right+1||n.scrollWidth>n.clientWidth+1).map(n=>n.textContent)
+  })
+  assert.deepEqual(clipped,[],'All names must fit the narrower list')
   await p.keyboard.press('Escape')
   await close()
   await p.waitForURL('**/#SouthernIsland')
@@ -97,6 +105,15 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   assert.match(await p.textContent('#dex-trainer'),/BRENDAN/)
   await p.click('#dex-tab-area')
   assert.match(await p.textContent('#dex-places'),/4%/)
+  const map=await p.locator('#dex-map').boundingBox()
+  const table=await p.locator('#dex-places').boundingBox()
+  assert.ok(map.width>1.8*table.width&&map.x+map.width<table.x,'The desktop map should dominate the Area screen')
+  assert.ok(Math.abs(map.height-map.width*.6)<1,'The region map must keep its native proportions')
+  const controls=await p.locator('.dex-step').boundingBox()
+  assert.ok(controls.y>=map.y+map.height&&controls.x+controls.width<table.x)
+  assert.ok(Math.abs(controls.y+controls.height-table.y-table.height)<1)
+  assert.equal(await p.locator('#dex-portrait').evaluate(e=>e.style.backgroundPosition),
+   await p.locator('#dex-front').evaluate(e=>e.style.backgroundPosition))
   await p.click('.dex-place[href="#Route102"]')
   await close()
   await go('Route102')
@@ -192,8 +209,18 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
     const result=await q.evaluate(()=>[...document.querySelectorAll('dialog,.dex-body,.dex-entry,#dex-places,.dex-tabs,.atlas-links,header,body')].filter(el=>el.scrollWidth>el.clientWidth+1).map(e=>[e.className,e.id,e.scrollWidth,e.clientWidth]))
     assert.deepEqual(result,[],width+'px '+tab+' overflow: '+JSON.stringify(result))
    }
+   await q.fill('#dex-search','129')
+   const encounters=q.locator('.dex-encounters')
+   assert.deepEqual(await encounters.locator('thead th').allTextContents(),['Method','Level','Chance'])
+   const route=encounters.locator('tbody').filter({has:q.locator('a[href="#Route102"]')})
+   assert.equal(await route.locator('.dex-place').count(),1)
+   assert.deepEqual(await route.locator('tr').evaluateAll(rows=>rows.slice(1).map(r=>[...r.cells].map(c=>c.textContent))),
+    [['Old Rod','Lv. 5–10','70%'],['Good Rod','Lv. 10–30','60%']])
+   assert.ok(await encounters.evaluate(t=>t.parentElement.scrollWidth<=t.parentElement.clientWidth+1))
    await q.fill('#dex-search','360')
    await q.tap('#dex-special')
+   assert.doesNotMatch(await q.textContent('#dex-places'),/\u00b7/)
+   assert.equal(await q.locator('.dex-place[href="#MirageIsland"]').textContent(),'Mirage Island, Route 130')
    await checkFrame(q)
    assert.ok(await q.locator('#dex-places').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
    await q.fill('#dex-search','280')

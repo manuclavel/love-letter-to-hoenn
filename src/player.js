@@ -1,3 +1,5 @@
+import {placeLabel} from '/emerald.js'
+
 const $ = s => document.querySelector(s)
 const [tracks,world]=await Promise.all([
   fetch('/tracks').then(r=>r.json()),
@@ -99,17 +101,17 @@ function select(t){
   seek.max=t.period?(t.start+t.period)/rate:t.duration
   $('#test').hidden=!t.period
   $('#meta').textContent=({
-    Pilot:'Pilot loop · Checked by ear.',
-    Calibrated:'Measured loop · Test the join three seconds before it repeats.',
-    Review:t.period?'Needs a listen · This estimated join may have a timing or tone change.':'No reliable repeat found. Plays once.',
-    Bonus:'Bonus arrangement · Plays once in full.',
-    'One-shot':'No loop marker · Plays once in full.'
+    Pilot:'Pilot loop checked by ear.',
+    Calibrated:'Measured loop. Test the join three seconds before it repeats.',
+    Review:t.period?'Needs a listen. This estimated join may have a timing or tone change.':'No reliable repeat found. Plays once.',
+    Bonus:'Bonus arrangement plays once in full.',
+    'One-shot':'No loop marker. Plays once in full.'
   })[t.status]
   const places=t.locations.split(' | ').filter(Boolean)
   $('#places').hidden=!places.length
   $('#places').open=false
   $('#places summary').textContent='Emerald locations ('+places.length+')'
-  $('#places p').textContent=places.map(human).join(' · ')
+  $('#places p').textContent=places.map(human).join(', ')
   $('#bounds').textContent=t.period?'Loop '+(t.start/rate).toFixed(3)+' → '+Number(seek.max).toFixed(3)+' s':t.duration.toFixed(2)+' s'
   tracks.forEach(x=>{
     x.button.setAttribute('aria-pressed',x===t)
@@ -119,7 +121,7 @@ function select(t){
 }
 tracks.forEach(t=>{
   const button=document.createElement('button')
-  button.innerHTML='<span>'+t.id+'</span><div><b>'+t.title+'</b><em>'+t.artist+' · '+t.status+'</em></div>'
+  button.innerHTML='<span>'+t.id+'</span><div><b>'+t.title+'</b><em>'+t.artist+' ('+t.status+')</em></div>'
   button.onclick=()=>{
     if(t===chosen && current?.t===t)return
     select(t)
@@ -166,7 +168,7 @@ function showMap(t){
   if(!map)return showOverview()
   scene.classList.remove('overview')
   scene.href=atlas+'#'+encodeURIComponent(map.file)
-  cover.alt='Open '+map.name+' on the map'
+  cover.alt='Open '+placeLabel(map.name)+' on the map'
   cover.style.objectPosition=map.file==='LittlerootTown'?'50% 24%':'center'
   cover.onerror=showOverview
   cover.src='/maps/'+encodeURIComponent(map.file)+'.png'
