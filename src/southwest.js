@@ -88,8 +88,8 @@ function renderTerrain(areas,regions,left,top,width,height,part){
  const trees=new Set()
  function tree(x,y){
   const above=trees.has(id(x,y-2))
-  const src=above?atlas.Route101:atlas.LittlerootTown
-  g.drawImage(src,0,above?28:284,32,4,x*16,y*16-4,32,4)
+  if(above)g.drawImage(atlas.Route101,0,28,32,4,x*16,y*16-4,32,4)
+  else treeTips(g,atlas.LittlerootTown,x,y,1)
   g.drawImage(atlas.Route101,32,176,32,32,x*16,y*16,32,32)
  }
  // Route 109's offshore beach is shifted 8 pixels horizontally. Assemble
@@ -366,20 +366,19 @@ export function southernIsland(areas){
   put(2,7,-3,3);put(3,7,-2,3);put(0,6,-1,3)
   // Close the north end with the same small trees as the landing.
   const forest=[
-   [11,18],[8,21],[7,22],[7,23],[5,23],[5,25],[5,25],[4,25],
-   [3,26],[3,26],[3,26],[2,26],[2,26],[2,26],[3,26],[3,26],[3,26]
+   [11,18],[8,21],[7,22],[7,23],[5,24],[5,25],[5,25],[4,26],
+   [3,27],[3,27],[2,27],[2,27],[2,27],[2,27],[2,27],[2,27],[2,27]
   ]
   for(let i=0;i<forest.length;i++){
    const [l,r]=forest[i],y=i-17
    for(let x=l;x<=r;x++){
     const above=i>0&&x>=forest[i-1][0]&&x<=forest[i-1][1]
     if(above)put(3,0,x,y)
-    else crown(x,y)
+    else tile('Route119',18,81,x,y) // Rock behind each exposed crown.
    }
   }
-  trunk(2,-3)
-  // Finish the lone patch of grass at the east edge of the old map.
-  crown(27,-1)
+  // Close the grove against the original landing on both sides.
+  trunk(2,-1)
   trunk(27,0)
   // Interior exits (13–14,18) meet the exterior entrances (14–15,5).
   // Replace both warp fades with grass to keep the path continuous.
@@ -2026,11 +2025,28 @@ export function mountains(areas){
   const g=edge(file),img=find(donor).img
   for(let i=0;i<count;i++)g.drawImage(img,u*16,v*16,16,16,(x+i)*16,y*16,16,16)
  }
- finishRow('Route112',0,0,40,35,10) // Below Route 113's ash trees
+ // Route 113 ends halfway through a staggered row of ash trees. Complete
+ // each pair on Route 112's border before starting the conifer crowns.
+ const roots=[1,2,2,1,0,0,1,1,1,2,2,1,0,0,0]
+ for(const [x,foot] of roots.entries()){
+  for(let y=0;y<foot;y++)finishRow('Route112',x,y,1,18-(x&1),y,'Route113')
+  finishRow('Route112',x,foot,1,19+((x+foot)&1),1,'Route113')
+  finishRow('Route112',x,foot+1,1,35,10)
+ }
+ finishRow('Route112',roots.length,0,40-roots.length,35,10)
  finishRow('Route112',0,4,9,9,4) // Trunks above the volcanic rim
  finishRow('Route112',16,5,5,9,4)
  finishRow('MauvilleCity',37,0,3,22,0) // Below Route 111's clearing
  finishRow('Route119',0,139,1,12,0) // Above Route 118's cliff
+ // The west edge of Verdanturf meets the Route 116 trees.
+ finishRow('VerdanturfTown',0,1,1,35,19,'Route110')
+ finishRow('VerdanturfTown',0,2,1,33,24,'Route110')
+ // The League's outermost steps continue across the cropped map edge.
+ // Complete the diagonal on the regional copy, above the flower ledges.
+ finishRow('EverGrandeCity',38,0,1,39,0)
+ finishRow('EverGrandeCity',37,1,2,39,0)
+ finishRow('EverGrandeCity',36,2,1,39,0)
+ finishRow('EverGrandeCity',37,2,1,37,21,'Route110')
  // The east Safari wall leaves just one tile for a two-tile tree.
  // End the grove one tile earlier, then let it widen below the wall.
  finishRow('SafariZone',119,21,1,6,0)
@@ -2236,6 +2252,25 @@ function alignLedges(heights,index){
   const end=y<32?321:y<35?322:y<38?324:325
   if(x<=end)heights[index(x,y)]=y>=31&&y<=33&&x<=321?3:2
  }
+ // The right halves of Route 115's trees sit in front of this wall.
+ for(let y=91;y<=97;y++)heights[index(40,y)]=0
+ // Route 119's forest is at the foot of the ridge. Sample the native
+ // trees at ground level, then let the wall step inland around them.
+ for(let y=34;y<70;y++){
+  if(y!==40)heights[index(319,y)]=Number(y<40)
+  const inset=y<44?0:y<48?2:y<51?3:y<55?1:y<60?0:y<64?2:y<67?1:0
+  for(let x=320;x<320+inset;x++)heights[index(x,y)]=0
+ }
+ for(let y=87;y<=93;y++)heights[index(280,y)]=0
+ // Match Route 120's lake and tree line. The one horizontal face on
+ // row 95 continues across the route boundary.
+ for(let y=78;y<=100;y++)heights[index(360,y)]=Number(y===95)
+ for(let x=360;x<=368;x++)heights[index(x,100)]=0
+ // The tops of Route 111's northern cliffs need a rim above their first row.
+ for(let x=200;x<240;x++){
+  const depth=x<204?2:x<210?1:x<214?2:x<219?1:x<227?2:x<234?1:3
+  for(let y=-depth;y<=0;y++)heights[index(x,y)]=1
+ }
  // Carry the tiers above the Route 103 riverbank back from the cut.
  for(let y=214;y<=220;y++)for(let x=160;x<=195;x++){
   const d=Math.max(0,218-y)
@@ -2391,14 +2426,45 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
   }
   if(x>=170&&x<200&&y>=122&&y<140&&(x<=197||y>=137))return false
   if(at(x,y)<3||altitude(x,y)||fallarbor(x,y)||ashCoast(x,y)||gate(x,y)||gate(x,y-1)||gate(x,y-2))return false
+  // The eastern end of Route 123 opens into tall grass by the sea.
+  if(x>=460&&x<467&&y>=147&&y<=164){
+   const reach=y<150?3:y<153?5:y<156?2:y<159?4:y<161?2:1
+   if(x<460+reach)return true
+  }
+  if(y>=134&&y<140&&x>=348&&x<376&&y>=137+Math.round(2*Math.cos((x-354)*.5)))return true
+  // Taper Routes 117 and 123 below the last native crowns. Keep the
+  // small clearing at 362–367 open below Route 123's short trees.
+  if(y>=160&&y<168&&(x>=120&&x<200||x>=320&&x<460&&(x<362||x>=368))){
+   const run=4+Math.round(1.7*Math.sin(x*.33)+1.2*Math.sin(x*.88))
+   if(y<160+Math.max(2,run))return true
+  }
   if(x>=400&&x<=528&&y>=58&&y<=80&&Math.abs(wave(x,y))<1.6)return true
   if(x>=fx+1&&x<=fx+33&&y>=fy-29&&y<=fy)return true
   if(x>=96&&x<120&&y>=224&&y<238&&Math.hypot((x-108)*.7,y-231)<4.8+.8*wave(x,y))return false
-  if(x>=2&&x<16&&y>=37&&y<=40||ash(x,y)||x>=120&&x<200&&y>=160&&y<163||x>=40&&x<120&&y>=226||x<146&&y>=216&&y<226||x<46&&y>=118&&y<=232)return true
+  if(x>=2&&x<16&&y>=37&&y<=40||ash(x,y)||x>=40&&x<120&&y>=226||x<146&&y>=216&&y<226||x<46&&y>=118&&y<=232)return true
   const density=wave(x,y)+.8*Math.sin(.53*x-.47*y)+Math.sin(.067*x+.041*y)
   return density>(x>277&&x<425&&y<158?-1.35:-.65)
  }
- const big=(x,y)=>(x<146&&y>=102&&(x<120||y>177)||x>404&&y<80)&&!faraway.onCoast(x,y)
+ // Step the forest boundaries in whole 2×2 broadleaf crowns. Each entry
+ // gives the first conifer column for two rows south of Verdanturf.
+ const verdanturfEdge=[118,116,116,114,116,118,116,116,118,120,122,124,126,130,132,132,136,140,146]
+ // Route 120 leaves only four columns before the Safari Zone. Bring
+ // its wider trees west in groups, leaving the Route 121 join intact.
+ const safariEdge=[398,396,396,398,400,398,398,396,398,400,400,402,402,400,400,402,404,402,400,400,
+  400,402,402,400,402,404,404,402,400,402,402,400,400,402,404,402,400,400,402,402,
+  400,400,402,402,400,400,402,404,404,404]
+ const big=(x,y)=>{
+  if(y<80&&x>=396){
+   const edge=y<-20?398:safariEdge[(y+20)>>1]
+   return x>=edge&&!faraway.onCoast(x,y)
+  }
+  // The islet south of Route 108 has one continuous broadleaf grove.
+  if(y>=384&&x>=106&&x<164)return true
+  if(y<102||x>=146)return false
+  if(y<142)return x<120
+  if(y<180)return x<verdanturfEdge[(y-142)>>1]
+  return true
+ }
  const canopy=(x,y)=>!(x>=502&&x<512&&y>=66&&y<=70)&&big(x,y)&&grove(x,y)&&grove(x+1,y)&&grove(x,y+1)&&grove(x+1,y+1)
  const cliffInside=[['Route110',34,21],['Route110',35,21],['Route110',37,21],
   ['Route103',38,0],['Route103',39,0],['Route103',79,0],
@@ -2524,6 +2590,9 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  contour(240,0,'q')
  contour(240,1,'AB')
  contour(240,2,'!!')
+ stamp('Route110',38,18,240,134)
+ stamp('Route103',49,6,240,135)
+ stamp('Route103',51,5,240,136)
  contour(199,80,'.')
  contour(65,80,'.',true)
  contour(65,81,'-',true)
@@ -2540,6 +2609,15 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  contour(357,95,'L==')
  contour(396,103,'Ls')
  contour(397,104,'!')
+ // Turn the rim under Route 120's last tree into the western lake bank.
+ for(let x=366;x<=368;x++)stamp('Route110',36,18,x,101)
+ stamp('Route110',35,18,369,100)
+ contour(369,101,'p')
+ stamp('Route110',36,18,400,100)
+ for(let x=402;x<=403;x++){
+  stamp('Route103',x===402?40:47,0,x,100)
+  stamp('Route103',51,5,x,101)
+ }
  // Join the Safari Zone’s stacked corners to the northern rim.
  contour(413,-21,'A') // Keep the next step's left corner above its face.
  contour(499,-21,'-------')
@@ -2557,6 +2635,10 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  contour(759,199,'A|L',false,true)
  contour(759,204,'A|||||||||||s',false,true)
  contour(759,217,'J')
+ // Close the trees before the narrow rear rim above Route 131.
+ for(let x=508;x<=509;x++)stamp('Route101',11,0,x,258)
+ stamp('Route103',63,5,510,258)
+ for(let x=508;x<=510;x++)stamp('Route110',x===510?38:36,18,x,259)
  // Turn the right edge of Route 131 towards the lower beach.
  contour(503,255,'A-----B')
  contour(503,256,'|.....!')
@@ -2647,7 +2729,8 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  stamp('Route109',28.5,28,799,178)
  stamp('Route109',32.5,32,799,179,1,.5)
  stamp('Route110',4.5,59.5,799.5,179.5,.5,.5)
- stamp('LittlerootTown',10,0,797,179)
+ stamp('Route110',4,61,797,179)
+ stamp('Route110',37,21,798,179)
  faraway.paint(stamp)
  paintDayCare(stamp)
  // Round off the end of Route 131 where the cape turns toward the cave.
@@ -2787,7 +2870,8 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
       (u===1||altitude(x+u-1,y)>0)&&(v===1||altitude(x,y+v-1)>0)
      // Follow the lower shelf around Mt. Chimney's west face.
      const westShelf=z===1&&x>=80&&x<94&&y>=26&&y<=47
-     const isOlive=meteor(x,y)||westShelf
+     // The low outcrop over Route 115 belongs to the Meteor Falls ridge.
+     const isOlive=meteor(x,y)||westShelf||(x>=41&&x<52&&y>=102&&y<=105)
      // A corner can have all four sides at the same elevation.
      // The missing diagonal joins the two faces on either side.
      if(j===4){
@@ -2831,10 +2915,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
    }
    for(let y=top;y<=bottom;y+=2)for(let x=left;x<right;x+=2){
     if(y===bottom){
-     if(vacant(x,y)&&canopy(x,y)){
-      const above=canopy(x,y-2)
-      g.drawImage(above?atlas.Route101:atlas.LittlerootTown,0,above?28:284,32,4,x*16,y*16-4,32,4)
-     }
+     if(vacant(x,y)&&canopy(x,y))treeTips(g,atlas.LittlerootTown,x,y,1)
      continue
     }
     if(!contains(x,y))continue
@@ -2843,8 +2924,8 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
      continue
     }
     if(!canopy(x,y)||terrainTile(x,y))continue
-    const above=canopy(x,y-2)
-    g.drawImage(above?atlas.Route101:atlas.LittlerootTown,0,above?28:284,32,4,x*16,y*16-4,32,4)
+    // Paint only the leaves over the preceding trunk, rock or grass.
+    treeTips(g,atlas.LittlerootTown,x,y,1)
     g.drawImage(atlas.Route101,32,176,32,32,x*16,y*16,32,32)
    }
    for(const [file,u,v,x,y,w=1,h=1,animate] of stamps){

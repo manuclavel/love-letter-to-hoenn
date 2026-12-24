@@ -100,6 +100,17 @@ const assert=require('node:assert/strict')
     // The last source row south of Verdanturf and Route 117 contains
     // both plain and grass-backed crowns. All 80 continue on row 160.
     ...Array.from({length:80},(_,i)=>[120+i,160,'Route103',51,6]),
+    // Step between complete crowns at Verdanturf, the Safari boundary
+    // and the broadleaf island south of Route 108.
+    [120,162,'Route101',2,11],[121,162,'Route101',3,11],
+    [400,60,'Route101',2,11],[401,60,'Route101',3,11],
+    [148,394,'Route101',2,11],[149,394,'Route101',3,11],
+    [462,152,'Route103',63,5],[463,152,'Route103',63,5],
+    // Exposed walls and rear rims facing the native forest.
+    [48,104,'Route114',0,23],[204,-1,'Route110',36,18],
+    [320,42,'Route110',35,19],[322,45,'Route110',35,19],
+    [279,89,'Route103',49,5],[359,90,'Route103',49,5],
+    [367,101,'Route110',36,18],[510,258,'Route103',63,5],
     // Check where the forest starts, continues or ends beside a route.
     [140,139,'Route103',51,5],[155,139,'Route103',51,6],[240,139,'Route103',51,6],
     [297,160,'Route103',51,5],[305,160,'Route103',63,5],[354,139,'Route103',51,5],
@@ -207,7 +218,7 @@ const assert=require('node:assert/strict')
     [271,109,'Route103',51,5],[524,27,'SafariZone',118,47,8],[526,27,'MossdeepCity',72.5,8,8,8],
     [533,42.5,'Route109',29.5,35,8],[409,139,'Route103',51,5],[82,380,'Route106',78,14],
     [794,177,'Route110',37,21],[795,178,'Route110',37,21],[796,179,'Route110',37,21],
-    [797,179,'LittlerootTown',10,0],[799,178,'Route109',28.5,28],
+    [797,179,'Route110',4,61],[798,179,'Route110',37,21],[799,178,'Route109',28.5,28],
     [759,219,'Route118',30,2.5,8],[466,300,'Route109',26.5,28,8],
     // Lilycove's outer reef, cap and inner columns.
     [548,65,'Route128',22,4],[549,66,'Route128',24,5],[547,69,'Route128',13,1],
@@ -260,14 +271,19 @@ const assert=require('node:assert/strict')
     for(const [x,y] of [[93.5,307.5],[172.5,265.5],[269,138]]){
      if(!same(terrainPixels(x,y,time,8,8),dry))throw Error('Surf on dry rock '+[x,y,time])
     }
-    for(const [x,y,n] of [[70,240,25],[120,220,13],[40,120,20],[406,80,10],
+    for(const [x,y,n] of [[120,162,1],[400,60,1],[146,394,3],[70,240,25],[120,220,13],[40,120,20],[406,80,10],
        [427,80,4],[440,80,1],[446,80,17],[404,-20,2],[482,70,1],[514,70,1],
        [-4,210,2],[40,260,15],[38,120,1],[102,140,9],[490,60,2],[523,10,1],
        [39,91,1],[40,110,1],[499,71,2],[512,71,1]]){
      for(let i=0;i<n;i++)checkTip(x+2*i,y,time)
     }
     // Where two source maps touch, check the regional copies as well.
-    for(const [file,x,y,n,u,v,from=file] of [['Route112',0,0,40,35,10],['MauvilleCity',37,0,3,22,0],
+    for(const [file,x,y,n,u,v,from=file] of [
+       ['Route112',0,1,1,20,1,'Route113'],['Route112',1,2,1,20,1,'Route113'],
+       ['Route112',2,2,1,19,1,'Route113'],['Route112',1,3,2,35,10],
+       ['Route112',14,0,1,19,1,'Route113'],['Route112',15,0,25,35,10],
+       ['EverGrandeCity',37,1,2,39,0],['VerdanturfTown',0,1,1,35,19,'Route110'],
+       ['MauvilleCity',37,0,3,22,0],
        ['Route112',0,4,9,9,4],['Route112',16,5,5,9,4],
        ['SafariZone',119,21,1,6,0],['SafariZone',119,22,1,11,0,'Route101'],
        ['LilycoveCity',4,0,4,11,0,'Route101'],['LilycoveCity',15,0,4,11,0,'Route101'],

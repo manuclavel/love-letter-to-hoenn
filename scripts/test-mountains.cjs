@@ -136,7 +136,8 @@ const assert=require('node:assert/strict')
    await p.waitForFunction(()=>document.querySelector('#play').getAttribute('aria-label')==='Pause')
    await p.click('#play')
   }
-  await clickAt(439,112,'MtPyre-Peak(2)','2-18')
+  // The Orb Keeper occupies (439,112). Click bare summit ground beside them.
+  await clickAt(438,112,'MtPyre-Peak(2)','2-18')
   await p.click('#fill')
   assert.equal(await p.evaluate(()=>testMap.at(439,112)),'Route122')
   await p.click('#fill')
