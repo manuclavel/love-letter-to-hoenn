@@ -65,6 +65,11 @@ def export_pages(site):
         text = (Path('src')/source).read_text()
         # The local terrain inspector is not part of the static atlas.
         if source == 'map.html':
+            # Pages inserts Web Analytics at the explicit closing body tag.
+            if '<body' not in text.lower():
+                text = text.replace('<main>', '<body>\n<main>', 1)
+            if '</body>' not in text.lower():
+                text = text.replace('</html>', '</body></html>', 1)
             text = re.sub(r"^if\(location\.hostname==='127\.0\.0\.1'&&new URLSearchParams\(location\.search\).has\('debug'\)\).*?$", '', text, flags=re.M)
         text = text.replace('http://127.0.0.1:8765/', '/library/').replace('http://127.0.0.1:8767/', '/')
         for name in ('world', 'objects', 'join', 'tracks'):
