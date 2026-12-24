@@ -115,8 +115,11 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(pickerKey(e,key))return
- const modal=e.target.closest('dialog[open]')
- if(!modal&&document.querySelector('dialog[open]'))return
+ // Rebuilding a panel can detach the focused button. Chromium then
+ // sends keys to body until focus is restored. Keep the dialog in charge.
+ const modal=e.target.closest('dialog[open]')||document.querySelector('dialog:modal')
+ const detachedFocus=modal&&!modal.contains(e.target)
+ if(detachedFocus&&e.target!==document.body)return
  if(!field&&!e.shiftKey&&(key==='l'||key==='r')&&!modal?.classList.contains('in-round')){
   const host=modal||document.querySelector('header.titlebar')
   const historyButton=host?.querySelector('.atlas-history [aria-keyshortcuts="'+key.toUpperCase()+'"]')
@@ -126,6 +129,7 @@ document.addEventListener('keydown',e=>{
    return
   }
  }
+ if(detachedFocus){modal.focus({preventScroll:true});handlers.get(modal)?.(e,key);return}
  for(const surface of e.composedPath()){
   const handle=handlers.get(surface)
   if(handle){handle(e,key);return}

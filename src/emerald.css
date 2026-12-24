@@ -336,7 +336,7 @@ body .transport button#play.game-action{
  background:transparent;color:var(--ink);font:26px/1 var(--font);font-palette:normal;
  white-space:nowrap;box-shadow:none;clip-path:none;image-rendering:pixelated
 }
-body :is(#move-dex,#berry-dex) button.game-action,
+body :is(#move-dex,#berry-dex,#pokenav) button.game-action,
 body .transport button#play.game-action{position:relative;padding:0 12px}
 body .game-action .key-a{width:20px;height:20px}
 body .game-action:focus-visible{outline-offset:0}
@@ -348,12 +348,12 @@ body button.game-action:enabled:is(:hover,:focus-visible)::before,
 body #berry-dex .game-action{font:24px/1 var(--small)}
 body #berry-dex .notes button.game-action{padding:0 5px;white-space:normal}
 body #pokenav .aw-stage .game-action{font:22px/1 var(--small);border-width:6px}
-body .transport button#play.game-action{border-width:6px;padding:0}
-body .transport #play.game-action .key-a{display:block;position:absolute;bottom:-6px;right:-6px;width:16px;height:16px;filter:drop-shadow(1px 1px #394858)}
+body .transport button#play.game-action{border-width:5px;padding:0;gap:2px}
+body .transport #play.game-action .key-a{display:block;position:static;width:14px;height:14px;filter:none}
 body .transport button#play.game-action:enabled::before{display:none}
 body .transport button#play.game-action:is(:hover,:focus-visible){color:#b43118}
 @media(min-width:1050px){
- body .transport button#play.game-action{width:116px;height:44px}
+ body .transport button#play.game-action{width:116px;height:44px;gap:7px}
  body .transport #play.game-action svg{display:none}
  body .transport #play.game-action #verb{display:inline}
  body .transport #play.game-action .key-a{position:static;width:20px;height:20px;filter:none}
@@ -365,5 +365,12 @@ body .transport button#play.game-action:is(:hover,:focus-visible){color:#b43118}
 }
 @media(max-width:470px),(max-height:520px){
  body .transport button#play.game-action{border-width:4px}
+ body .transport #play.game-action .key-a{width:12px;height:12px}
+ body .transport #play.game-action svg{max-width:16px}
  body #berry-dex button.game-action::before{display:none}
+}
+body #pokenav .tc-actions button.game-action{font:24px/1 var(--small);padding-inline:3px}
+@media(max-width:620px){
+ body #pokenav .tc-actions button.game-action{font-size:21px}
+ body #pokenav .tc-actions button.game-action::before{display:none}
 }

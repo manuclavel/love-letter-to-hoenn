@@ -298,7 +298,7 @@ export function play(panel,round,finish,leave){
  let audio
  try{audio=roundAudio(signal);round.cue=audio.cue}catch(e){console.warn('Blender audio unavailable',e)}
  const q=s=>panel.querySelector(s)
- panel.innerHTML='<div class="game-tip" role="status">Loading Blender…</div><canvas class="blend-game" width="240" height="160" aria-label="Berry Blender"></canvas><div class="controls"><button class="action">A　Hit</button><button>Pause</button><button>Quit</button></div><div class="game-score"></div>'
+ panel.innerHTML='<div class="game-tip" role="status">Loading Blender…</div><canvas class="blend-game" width="240" height="160" aria-label="Berry Blender"></canvas><div class="controls"><button class="action game-action" aria-keyshortcuts="A"><i class="key key-a" aria-hidden="true"></i>Hit</button><button class="game-action">Pause</button><button>Quit</button></div><div class="game-score"></div>'
  const tip=q('.game-tip'),canvas=q('canvas'),ctx=canvas.getContext('2d')
  const [hit,pause,quit]=panel.querySelectorAll('button')
  const score=q('.game-score')

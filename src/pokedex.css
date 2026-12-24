@@ -93,8 +93,8 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 #dex-cry-title{left:34.1667%;top:11.8056%;font:6.66667cqw/1 var(--font);white-space:nowrap}
 #dex-cry-title span{display:block;font:6.66667cqw/1 var(--narrow)}
 #dex-cry #dex-listen.game-action{
- top:38.8889%;left:36.6667%;width:20%;height:11.1111%;padding:0;
- border-width:clamp(3px,1cqw,8px);gap:.8cqw;font-size:clamp(17px,5cqw,32px)
+ top:38.8889%;left:36.6667%;width:20%;height:11.1111%;min-height:22px;padding:0;
+ border-width:clamp(3px,1cqw,8px);gap:.8cqw;font-size:clamp(16px,5cqw,32px);line-height:.86
 }
 #dex-cry #dex-listen .key{width:clamp(10px,4cqw,22px);height:auto;aspect-ratio:1}
 #dex-cry #dex-listen[aria-pressed=true]{border-image-source:url('/interface/gold.png')}

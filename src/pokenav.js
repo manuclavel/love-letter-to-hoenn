@@ -871,7 +871,9 @@ function drawCard(reverse=false,flip=false){
  }
  if(flip&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
   face.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:140})
- control('a','Flip',()=>drawCard(!reverse,true)).focus()
+ const flipButton=control('a','Flip',()=>drawCard(!reverse,true))
+ flipButton.classList.add('game-action')
+ flipButton.focus()
  control('select','Badges',()=>wallet(slot))
  control('start','Edit',editCard)
  control('b','Exit',cardBack)

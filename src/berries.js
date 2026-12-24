@@ -328,6 +328,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
    <div class="controls"><button class="action begin game-action" aria-keyshortcuts="A"><i class="key key-a" aria-hidden="true"></i>Start blending</button><button class="calc-open">Calculator</button></div></div>`
   panel.querySelectorAll('.party button').forEach((btn,i)=>btn.onclick=()=>{team=i;draw();panel.querySelectorAll('.party button')[i].focus({preventScroll:true})})
   q('.calc-open').onclick=()=>navigate(3,true)
+  if(pocket.contains(document.activeElement))q('.begin').focus({preventScroll:true})
   q('.begin').onclick=()=>{
    d.classList.add('in-round')
    pocket.inert=true
@@ -359,8 +360,9 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
     <div class="controls"><button class="action">Open Case</button><button class="game-action" aria-keyshortcuts="A"><i class="key key-a" aria-hidden="true"></i>Play again</button></div>`
    const open=q('.controls button')
    open.onclick=()=>navigate(3)
-   open.focus()
-   q('.controls button:last-child').onclick=draw
+   const again=q('.controls button:last-child')
+   again.onclick=draw
+   again.focus()
   }
  }
  function showCase(){
