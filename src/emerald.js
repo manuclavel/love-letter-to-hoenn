@@ -245,3 +245,81 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-call],.aw-stage'))return
  if(e.isTrusted&&e.target.closest('#atlas-menu button,#menu-trigger,.pokedex button:not(.dex-row,[role=tab],#dex-next,#dex-prev),#pokenav button,.music-tabs button,#music-back,body.library nav button'))selectSound(e.target.closest('#menu-trigger')?'win_open':'select')
 },true)
+
+// Keep the actual options as focusable dots. The original pocket label spans 8 tiles.
+export function pocketStrip(options,host){
+ const buttons=[...options.children]
+ const strip=document.createElement('div')
+ strip.className='pocket'
+ const name=options.getAttribute('aria-label')
+ strip.innerHTML='<button type="button"></button><div class="pocket-label" aria-live="polite"></div><button type="button"></button><i hidden></i>'
+ const [left,label,right,ball]=strip.children
+ host.insertBefore(strip,host.querySelector(':scope > button:last-of-type'))
+ options.classList.add('pocket-dots')
+ strip.append(options)
+ buttons.forEach(b=>{b.title ||= b.textContent})
+ let active=-1,dir=0
+ function step(delta){
+  if(active<0)return
+  dir=delta
+  buttons[(active+delta+buttons.length)%buttons.length].click()
+  dir=0
+ }
+ for(const [b,delta] of [[left,-1],[right,1]]){
+  b.setAttribute('aria-label',(delta<0?'Previous ':'Next ')+name)
+  b.onclick=()=>step(delta)
+ }
+ strip.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  e.stopPropagation()
+  step(e.key==='ArrowLeft'?-1:1)
+  if(options.contains(e.target))buttons[active].focus()
+ })
+ swipeStrip(strip,step)
+ return index=>{
+  if(index===active)return
+  const old=active
+  active=index
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+  const text=buttons[index].textContent.toUpperCase()
+  label.textContent=text
+  if(old>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   slidePocket(label,ball,buttons[old].textContent.toUpperCase(),text,dir||((index-old+buttons.length)%buttons.length<=buttons.length/2?1:-1))
+ }
+}
+
+export function swipeStrip(node,step){
+ let start
+ node.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return
+  start=e
+  e.target.setPointerCapture(e.pointerId)
+ })
+ node.addEventListener('pointercancel',()=>start=null)
+ node.addEventListener('pointerup',e=>{
+  if(!start||start.pointerId!==e.pointerId)return
+  const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY
+  start=null
+  if(Math.abs(dx)<36||Math.abs(dx)<Math.abs(dy)*1.5)return
+  step(dx<0?1:-1)
+  const cancel=event=>{event.preventDefault();event.stopImmediatePropagation()}
+  node.addEventListener('click',cancel,{once:true,capture:true})
+  setTimeout(()=>node.removeEventListener('click',cancel,true),0)
+ })
+}
+
+export function slidePocket(label,ball,previous,current,dir){
+  const duration=16*1000/59.7275
+  const incoming=document.createElement('span'),outgoing=document.createElement('span')
+  incoming.textContent=current
+  outgoing.textContent=previous
+  outgoing.setAttribute('aria-hidden','true')
+  label.replaceChildren(incoming,outgoing)
+  const slide=(el,from,to)=>el.animate([{transform:'translateX('+from+'%)'},{transform:'translateX('+to+'%)'}],{duration,easing:'steps(8)',fill:'forwards'})
+  slide(outgoing,0,-dir*100)
+  slide(incoming,dir*100,0).onfinish=()=>{if(incoming.isConnected)label.textContent=current}
+  ball.getAnimations().forEach(a=>a.cancel())
+  ball.hidden=false
+  ball.animate([{transform:'rotate(0deg)'},{transform:'rotate('+dir*180+'deg)'}],{duration,easing:'steps(16)'}).onfinish=()=>ball.hidden=true
+}

@@ -1,5 +1,5 @@
 // Shared menu pass
-import {trail,menuSwipe,selectSound} from '/emerald.js'
+import {pocketStrip,trail,menuSwipe,selectSound} from '/emerald.js'
 const titles=['Match Call','Ribbons']
 const dialog=document.createElement('dialog')
 dialog.id='pokenav'
@@ -15,7 +15,11 @@ let data,api,section=0,leader=0,ribbon=1
 // Fit the native card independently of the menu controls and editable fields.
 const cardFit=new ResizeObserver(([entry])=>{
  const {width,height}=entry.contentRect
- if(width&&height)entry.target.style.setProperty('--card-scale',Math.min(3,width/240,height/160))
+ if(!width||!height)return
+ const fit=Math.min(3,width/240,height/160)
+ // Snap the entire card together when this still fills the available stage.
+ const scale=Math.floor(fit*devicePixelRatio)/devicePixelRatio
+ entry.target.style.setProperty('--card-scale',scale>=fit*.85?scale:fit)
 })
 let loading
 export function loadDirectory(){
@@ -93,7 +97,7 @@ function showSection(i){
  endCall?.()
  section=i
  const name=titles[i]
- dialog.innerHTML='<div class="pn-page"><div class="pn-bar">'+name.toUpperCase()+'<button aria-label="Back"><i class="key key-b" aria-hidden="true"></i>Back</button></div><div class="pn-content"></div><output aria-live="polite"></output></div>'
+ dialog.innerHTML='<div class="pn-page"><div class="pn-bar app-bar">'+name.toUpperCase()+'<button aria-label="Back"><i class="key key-b" aria-hidden="true"></i>Back</button></div><div class="pn-content"></div><output aria-live="polite"></output></div>'
  $('.pn-bar button').onclick=back
  if(i===0)contacts($('.pn-content'))
  else awards($('.pn-content'))
@@ -322,7 +326,10 @@ function contacts(panel){
  title.setAttribute('aria-label','Match Call')
  const count=document.createElement('span')
  count.className='mc-location'
- $('.pn-bar').prepend(title,count)
+ const heading=document.createElement('div')
+ heading.className='app-name'
+ heading.append(title,count)
+ $('.pn-bar').prepend(heading)
  panel.classList.add('pn-calls')
  panel.innerHTML='<div class="pn-leaders"></div><div class="pn-profile"><img alt=""><div class="pn-actions"><button>Call</button><button>Visit Gym</button></div></div><div class="pn-party" aria-label="Pokémon team"></div>'
  const [call,visit]=dialog.querySelectorAll('.pn-actions button')
@@ -418,7 +425,7 @@ function contacts(panel){
  panel.before(groups)
  const rows=[...dialog.querySelectorAll('.pn-leaders button')]
  function filter(group){
-  for(const button of groups.children)button.setAttribute('aria-pressed',button.textContent===group)
+  displayGroup(groupNames.indexOf(group))
   const visible=[]
   rows.forEach((row,i)=>{
    row.hidden=group!=='All'&&groupOf(entries[i])!==group
@@ -435,6 +442,7 @@ function contacts(panel){
   const button=action(name,()=>filter(name),groups)
   button.title=({League:'Elite Four and Champion',Friends:'Rivals, family and story contacts',Trainers:'Rematch trainers'})[name]||name
  }
+ const displayGroup=pocketStrip(groups,$('.pn-bar'))
  filter(api.actor?groupOf(entries[leader]):'All')
  rows[leader].focus({preventScroll:true})
 }

@@ -56,7 +56,7 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 .dex-n{color:#526a6a;font-size:26px}
 #dex-empty{padding:8px;font-size:26px}
 .dex-art{display:block;background-repeat:no-repeat;background-size:1600% 2500%}
-.dex-icon{background-image:url('/pokedex/icons.png');width:min(40px,var(--row));aspect-ratio:1}
+.dex-icon{background-image:url('/pokedex/icons.png');width:var(--party-frame);justify-self:center;image-rendering:pixelated;aspect-ratio:1}
 .dex-entry{position:relative;grid-area:entry;container-type:inline-size;min-width:0;align-self:start;box-shadow:0 0 0 3px #182531}
 .dex-tabs{display:grid;grid-template-columns:4fr 1fr;width:100%;aspect-ratio:15;align-items:stretch;padding:0 2.7027%;
  background:url('/pokedex/tabs.png') top / 100% 400%}
@@ -202,7 +202,7 @@ a.dex-place::after{content:'';position:absolute;right:0;top:6px;width:13px;heigh
 @media(max-width:930px),(max-height:620px){
  .pokedex{--step:56px;--pad:10px;--gap:12px;--margin:10px;font-size:26px}
  .pokedex .dex-row{font-size:27px;grid-template-columns:34px 38px auto;padding-left:16px;gap:3px}
- .dex-icon{width:min(34px,var(--row))}.dex-n{font-size:24px}.dex-filters select{font-size:24px}.dex-caption{font-size:23px}
+ .dex-n{font-size:24px}.dex-filters select{font-size:24px}.dex-caption{font-size:23px}
  .dex-step strong{font-size:24px}.dex-step small{font-size:20px}
 }
 @media(max-width:755px) and (min-height:550px),(max-width:479px), (max-width:559px) and (min-height:440px){
@@ -229,7 +229,7 @@ a.dex-place::after{content:'';position:absolute;right:0;top:6px;width:13px;heigh
  #dex-count{display:none}
  .dex-filters select{font-size:18px;padding-right:10px;background-size:12px 6px}
  .pokedex .dex-row{font-size:23px;grid-template-columns:26px 26px auto;gap:2px}
- .dex-icon{width:26px}.dex-n{font-size:20px}
+ .dex-n{font-size:20px}
 }
 
 /* Field guide. The base-stat panel uses the original 160×56 Skills tilemap. */
@@ -261,15 +261,15 @@ body .pokedex .guide-actions [aria-pressed=true]{border-image-source:url('/inter
 .guide-rule::after{content:'';width:14px;height:14px;background:url('/interface/arrow.png') center/contain no-repeat}
 .guide-panel .guide-mon,.guide-panel .guide-item{border:0;background:none;color:#154fa0;gap:2px;white-space:normal;padding:2px;min-height:32px}
 .guide-panel .guide-mon{flex-direction:column;justify-self:center;display:flex;width:100%}
-.guide-mon .dex-icon{width:clamp(32px,8cqw,64px)}
+.guide-mon .dex-icon{width:var(--party-frame)}
 body .pokedex .guide-panel .guide-mon:disabled{filter:none;color:#963922;opacity:1;background:transparent}
-.guide-panel .guide-item .bag-icon{width:clamp(22px,5cqw,40px);height:auto;aspect-ratio:1}
+.guide-panel .guide-item .bag-icon{width:var(--item-frame);height:auto;aspect-ratio:1}
 .guide-panel .guide-item:hover,.guide-panel .guide-mon:enabled:hover,.guide-panel summary:hover{background:#ffedac}
 .guide-method{position:sticky;top:calc(-1 * clamp(5px,1.8cqw,14px));display:grid;grid-template-columns:repeat(3,1fr);background:var(--menu-edge);gap:2px;z-index:1}
 .pokedex .guide-method button{min-height:34px}
 .guide-move{display:grid;grid-template-columns:24% 1fr;align-items:baseline;background:transparent;padding:4px 6px;border-bottom:2px solid #d6dac4}
 .guide-move summary{cursor:pointer;min-height:32px;padding:4px}
-.guide-move summary img{float:right;width:clamp(32px,8cqw,56px);image-rendering:pixelated}
+.guide-move summary img{float:right;width:var(--type-frame);image-rendering:pixelated}
 .guide-move p{padding:4px;background:transparent}
 .guide-move p:first-of-type{color:#205877}
 @container(max-width:550px){

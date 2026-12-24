@@ -485,7 +485,7 @@ export function createPokedex(launcher,bagAccess){
    const power=move.power===0?'—':move.power===1?'Varies':move.power
    details.append(head,element('p','','Power '+power+' · Accuracy '+(move.accuracy?move.accuracy+'%':'—')+' · PP '+move.pp),element('p','',move.text))
    const inspect=element('button','mv-link','Open in Move Dex')
-   inspect.onclick=()=>moveBook(key)
+   inspect.onclick=()=>moveBook(key,'',false,true)
    details.append(inspect)
    row.append(method==='machines'?itemLink(label):element('span','',method==='level'?'Lv. '+label:label),details)
    panel.append(row)

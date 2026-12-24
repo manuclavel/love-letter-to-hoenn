@@ -22,7 +22,7 @@
 .roll.down{transform:rotate(180deg)}
 #berry-dex .open-list{display:none}
 .fruit{display:block;width:48px;height:48px;flex:none;background:url(/berries/berries.png) no-repeat 0 0/4300% 100%}
-:is(.berry-list,.open-list) .fruit{width:34px;height:34px;background-image:url(/berries/items.png)}
+#berry-dex :is(.berry-list,.open-list) .fruit,:is(.berry-list,.open-list) .fruit{width:24px;height:24px;image-rendering:pixelated;background-image:url(/berries/items.png)}
 .berry-body section{position:relative;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:stretch;min-height:0;min-width:0;background:#91c9ef url(/interface/ocean.png) repeat 0 0/16px 16px;border:4px solid #394858;box-shadow:inset 0 0 0 2px white;touch-action:pan-y pinch-zoom}
 .berry-body section>*{flex-shrink:0}
 .berry-body :is(.window,.panel){padding:6px}
@@ -117,7 +117,7 @@
 .result .berry-name{border:0;background:none}
 .result .radar{max-width:340px;margin:auto}
 
-#berry-dex .pocket-dots{left:80px}
+
 @media(max-width:680px){
  #berry-dex{font-size:22px}
  #berry-dex :is(button,input){padding-inline:3px}
@@ -167,24 +167,10 @@
 }
 
 .berry-tabs{display:flex;align-items:center;justify-content:space-between;flex:none;padding:0 10px 0 0;background:#638cff url('/berries/pocket-bg.png') 0 0/16px 16px}
-.pocket{position:relative;width:216px;height:64px;flex:none;background:url('/berries/pocket.png') no-repeat 0 0/216px 64px;user-select:none;touch-action:pan-y;cursor:grab}
-.pocket:active{cursor:grabbing}
-#berry-dex .pocket button{position:absolute;top:10px;width:40px;height:44px;border:0;padding:0;background:transparent;touch-action:pan-y}
-.pocket>button:first-child{left:36px}
-.pocket>button:nth-child(3){left:180px}
-.pocket>button::before{content:'';width:32px;height:32px;background:url('/berries/pocket-arrow.png') center/contain no-repeat}
-.pocket>button:nth-child(3)::before{transform:scaleX(-1)}
-.pocket-label{pointer-events:none;position:absolute;left:64px;top:16px;width:128px;height:32px;overflow:hidden;text-align:center;white-space:nowrap;font:32px/32px var(--font);color:white;font-palette:--pocket}
-@font-palette-values --pocket{font-family:Emerald;base-palette:0;override-colors:0 #ce3918}
-.pocket-label span{position:absolute;inset:0}
-.pocket-dots{position:absolute;left:92px;top:46px;display:flex}
-#berry-dex .pocket-dots button{position:static;width:24px;height:18px;background:url('/berries/pocket-empty.png') center/16px 16px no-repeat}
-#berry-dex .pocket-dots button[aria-pressed=true]{background-image:url('/berries/pocket-active.png')}
-.pocket i{position:absolute;top:16px;left:16px;width:32px;height:32px;background:url('/berries/pocket-ball.png') center/contain no-repeat}
 .berry-body section{touch-action:pan-y pinch-zoom}
 #berry-dex.in-round .pocket{pointer-events:none}
 #berry-dex .pocket button:focus-visible{outline:2px solid white;outline-offset:-2px}
-@media(max-width:350px){.berry-tabs{padding-right:3px}.pocket{margin-left:-8px}}
+@media(max-width:350px){.berry-tabs{padding-right:3px}}
 
 /* list_menu.c, vertical scroll arrows, 32 frames. The lower arrow is rotated. */
 @keyframes berry-arrow{

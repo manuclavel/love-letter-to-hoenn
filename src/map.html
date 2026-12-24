@@ -69,7 +69,7 @@ header a:hover{color:#ffee62}
 #trainer-box:has(#team-preview:not([hidden])) #end-talk{font-size:23px}
 #team-preview{font:24px/1 var(--small);padding:4px 8px 8px}
 .team-meta,#team-extra{display:flex;align-items:center;gap:8px}
-.opponent{width:72px;height:72px;object-fit:contain}
+.opponent{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
 .team-meta strong{font:26px/1 var(--font)}
 .team-choice{font-size:21px;color:#516875}
 #team-preview :is(.team-meta,#team-extra) :is(select,button){font:inherit;border-width:6px;padding:0 6px;min-height:36px}
@@ -88,14 +88,13 @@ header a:hover{color:#ffee62}
 .team-slots button{aspect-ratio:6;width:100%;max-width:288px;border:0;background-size:100% 100%;font:clamp(20px,4.7cqw,26px)/1 var(--small);color:white;font-palette:--dark;padding:0 5% 0 0;gap:2px}
 .team-slots>div:only-child button{padding-right:12px}
 .team-slots button:is(:hover,:focus-visible){outline:3px solid #ffca42;outline-offset:-3px}
-.team-slots img{width:20%;height:100%;object-fit:contain}
+.team-slots img{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
 .team-slots span{margin-left:auto}
 .team-slots p{margin:4px 0;color:#236050}
 .team-slots ul{list-style:none;padding:0;margin:0 0 6px;display:grid;grid-template-columns:1fr 1fr;gap:3px;font-size:20px}
 .team-slots li{padding:3px 4px;background:#f1e7bf}
 @container(max-width:485px){
  #team-preview{font-size:21px;padding-inline:5px}
- .opponent{width:56px;height:56px}
  .team-meta strong{font-size:22px}
  .team-choice{font-size:19px}
  .team-meta,#team-extra{gap:4px;flex-wrap:wrap}
@@ -289,15 +288,13 @@ footer .volume{gap:6px}
 @font-palette-values --start-text{font-family:Emerald;base-palette:0;override-colors:0 #d5d5cd}
 #atlas-menu{position:absolute;right:0;top:calc(100% + 10px);width:min(252px,calc(100vw - 24px));padding:14px 0;max-height:calc(100dvh - 85px);overflow:auto;overscroll-behavior:contain}
 #atlas-menu>*{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;width:100%;height:44px;min-height:44px;padding:0 0 0 16px;border:0;background:none;color:#626262;font:32px/32px var(--font);font-palette:--start-text;white-space:nowrap;translate:none;outline:none}
- .start-menu .menu-icon{flex:0 0 32px;height:32px;pointer-events:none;background:no-repeat center;text-align:center}
-#open-dex .menu-icon{background-image:url('/interface/ball.png');background-size:21px}
+ .start-menu .menu-icon{display:grid;place-items:center;image-rendering:pixelated;flex:0 0 32px;height:32px;pointer-events:none;background:no-repeat center;text-align:center}
 #open-bag .menu-icon{background-image:url('/berries/bag.png');background-size:32px 192px;background-position:0 0}
-#open-berries .menu-icon{background-image:url('/berries/berries.png');background-size:4300% 100%;background-position:left center}
 #open-card .menu-icon{background-image:url('/interface/card-icon.png');background-size:32px auto}
 #open-ribbons .menu-icon{background-size:32px}
 #open-match .menu-icon{background-image:url('/interface/nav.png')}
 #library .menu-icon{color:#3868b0}
-#menu-exit .menu-icon{background-image:url('/interface/b.png');background-size:20px}
+#menu-exit .menu-icon{background-image:url('/interface/b.png');background-size:24px}
 #atlas-menu>:focus::before{content:"▶";position:absolute;left:0;top:50%;transform:translateY(-50%)}
 @media(forced-colors:active){#atlas-menu>:focus{outline:2px solid Highlight}}
 @media(max-width:540px){#menu-trigger{font-size:24px}#open-nav{font-size:24px}}
@@ -324,9 +321,8 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
 #controls .guide-grid section>button:enabled:is(:hover,:focus-visible)::before{content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);width:16px;height:16px;background:url('/interface/arrow.png') no-repeat center/contain}
 #controls .guide-grid span{display:flex;align-items:center;gap:6px}
 #controls kbd{display:inline-grid;place-items:center;min-width:32px;height:30px;padding:0 4px;border:3px solid #426363;color:#314252;background-color:#f8fff8;box-shadow:inset 0 -3px #adc6bd,0 2px #84948c;font:26px/1 var(--small)}
-#controls kbd:is(.round,.shoulder){background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;box-shadow:none;border:0;color:transparent;font-size:0;width:32px;height:32px}
+#controls kbd.round{background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;box-shadow:none;border:0;color:transparent;font-size:0;width:32px;height:32px}
 #controls kbd.round{background-size:22px 22px}
-#controls kbd.shoulder{width:60px}
 #controls .guide-grid .pan-key{padding:0;border:none;background:none}
 #controls .pan-key kbd,#controls kbd.direction{font:bold 17px/1 monospace}
 #controls .pan-key:hover kbd{background:#ffe486}
@@ -397,7 +393,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
   <button id="menu-trigger" title="Start menu (M)" aria-expanded="false" aria-controls="atlas-menu" aria-keyshortcuts="M" disabled><i class="key key-start" aria-hidden="true"></i>Menu</button>
   <nav id="atlas-menu" class="panel" aria-label="Explore Hoenn" hidden>
    <button id="open-dex" aria-haspopup="dialog" aria-keyshortcuts="D"><span aria-hidden="true" class="menu-icon"></span>POKéDEX</button>
-   <button id="open-moves" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon">⚡</span>MOVE DEX</button>
+   <button id="open-moves" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon"></span>MOVE DEX</button>
    <button disabled id="open-bag" aria-haspopup="dialog" aria-keyshortcuts="G"><span aria-hidden="true" class="menu-icon"></span>BAG</button>
    <button disabled id="open-berries" aria-label="Berries · Berry Dex" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon"></span>BERRIES</button>
    <button id="open-match" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon"></span>MATCH CALL</button>
@@ -498,8 +494,6 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
    <div><span>Pan map or room</span><span><button class="pan-key" data-action="ArrowLeft" aria-label="Pan left"><kbd class="direction">←</kbd></button><button class="pan-key" data-action="ArrowUp" aria-label="Pan up"><kbd class="direction">↑</kbd></button><button class="pan-key" data-action="ArrowDown" aria-label="Pan down"><kbd class="direction">↓</kbd></button><button class="pan-key" data-action="ArrowRight" aria-label="Pan right"><kbd class="direction">→</kbd></button></span></div>
    <button type="button" data-action="plus"><span>Zoom in</span><span><kbd>+</kbd></span></button>
    <button type="button" data-action="minus"><span>Zoom out</span><span><kbd>−</kbd></span></button>
-   <button type="button" data-action="history-back"><span>Previous view</span><span><kbd class="shoulder key key-l">L</kbd></span></button>
-   <button type="button" data-action="history-next"><span>Next view</span><span><kbd class="shoulder key key-r">R</kbd></span></button>
    <button type="button" data-action="weather-button"><span>Weather</span><span><kbd>V</kbd></span></button>
   </section>
   <section><h3>QUICK ACCESS</h3>
@@ -527,7 +521,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
 </dialog>
 <script type="module">
 import {trainerHill,fieldSites,caveEntrances,waterActions} from '/sites.js'
-import {placeLabel,trail,selectSound} from "/emerald.js"
+import {placeLabel,trail,selectSound,slidePocket} from "/emerald.js"
 import {createBag} from '/bag.js'
 import {createBerryDex} from "/berries.js"
 import {createPokedex,drawAreas} from "/pokedex.js"
@@ -668,7 +662,7 @@ const berryDex=createBerryDex(el('open-berries'),berryAreas,({a})=>{
  const previous=trackKey
  focusLocation(areas.indexOf(a),true)
  if(playing&&previous!==trackKey)music(true)
-},drawAreas,world.areas,trail,selectSound)
+},drawAreas,world.areas,trail,selectSound,slidePocket)
 const bagData=await (await fetch('/berries/bag.json')).json()
 const bag=createBag(bagData,areas,berryDex,visitItem,()=>draw())
 el('open-bag').onclick=()=>bag.open()
@@ -1621,6 +1615,7 @@ function excursions(a){
    title.setAttribute('aria-live','polite')
    title.textContent=roomTitle(a)
    nav.append(title)
+   if(a.file==='FallarborTown_MoveRelearnersHouse')link('Move Dex',()=>el('open-moves').click())
   }else if(door&&group.choices){
    const other=group.choices.find(d=>d.route===door.route&&d!==door)
    link('Use '+other.side.toLowerCase()+' entrance',()=>approach(a,other))
@@ -2047,7 +2042,7 @@ guide.onclick=()=>{
  closeTalk()
  toggleMenu(false)
  for(const button of controls.querySelectorAll('[data-action]')){
-  const target=guideTarget(button.dataset.action)
+  const target=el(button.dataset.action)
   button.disabled=!!target?.disabled
  }
  controls.showModal()
@@ -2059,12 +2054,6 @@ function panMap(key){
   hoverPoint=null;tip.textContent=''
   return adjust(0,0,1,dx*step,dy*step)
 }
-function guideTarget(id){
- if(id==='history-back'||id==='history-next'){
-  return document.querySelector('header .atlas-history [aria-keyshortcuts="'+(id==='history-back'?'L':'R')+'"]')
- }
- return el(id)
-}
 controls.querySelector('h2 button').onclick=()=>controls.close()
 controls.querySelector('.guide-grid').onclick=e=>{
  const button=e.target.closest('button[data-action]')
@@ -2073,7 +2062,7 @@ controls.querySelector('.guide-grid').onclick=e=>{
  controls.close()
  if(id.startsWith('Arrow'))panMap(id)
  else if(id==='itemfinder')bag.toggle()
- else if(id!=='close')guideTarget(id)?.click()
+ else if(id!=='close')el(id)?.click()
 }
 controls.onkeydown=e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return

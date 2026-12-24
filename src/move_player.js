@@ -48,7 +48,7 @@ export function battlePlayer(canvas,button,note){
   tick()
  }
  button.onclick=play
- async function load(url){
+ async function load(url,autoplay=false){
   request?.abort()
   stop()
   last=-1
@@ -64,14 +64,7 @@ export function battlePlayer(canvas,button,note){
     gain.connect(ctx.destination)
    }
    ctx.resume()
-   // Debounce consecutive changes before starting a new emulator process.
-   if(url.startsWith('/move-preview/'))await new Promise(resolve=>setTimeout(resolve,250))
-   if(signal.aborted)return
-   let r=await fetch(url,{signal})
-   if(r.status===503&&!signal.aborted){
-    note.textContent='Still preparing this pairing…'
-    r=await fetch(url,{signal})
-   }
+   const r=await fetch(url,{signal})
    if(!r.ok)throw Error('Missing capture')
    const bytes=await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()
    if(signal.aborted)return
@@ -91,8 +84,9 @@ export function battlePlayer(canvas,button,note){
    note.textContent=''
    button.disabled=false
    button.textContent='A  Play'
+   if(autoplay)play()
   }catch(err){
-   if(!signal.aborted)note.textContent='Preview unavailable. Try the original pairing or reopen the local map.'
+   if(!signal.aborted)note.textContent='Preview unavailable. Select the move to retry.'
   }
  }
  return {dispose,load,play}

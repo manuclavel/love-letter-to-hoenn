@@ -21,6 +21,8 @@ const assert=require('node:assert/strict')
  assert.equal(await tip.innerText(),'Aroma Lady Rose')
  await p.mouse.down();await p.mouse.up()
 
+ await p.click('.team-toggle')
+ await p.locator('#team-extra').getByRole('button',{name:'Match Call'}).click()
  await d.locator('.pn-leaders').waitFor()
  assert.equal(await d.locator('.pn-leaders [aria-pressed=true]').innerText(),'Rose')
  await d.locator('.pn-party button').first().click()

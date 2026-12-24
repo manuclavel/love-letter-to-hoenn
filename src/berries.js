@@ -112,13 +112,13 @@ async function menuLayers(host){
  }))
 }
 
-export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,trail,selectSound){
+export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,trail,selectSound,slidePocket){
  const d=document.createElement('dialog')
  d.id='berry-dex'
  d.setAttribute('aria-label','Berry Dex')
  document.body.append(d)
  d.innerHTML=`
- <div class="berry-tabs">
+ <div class="berry-tabs app-bar"><strong>BERRY DEX</strong>
   <div class="pocket" role="group" aria-label="Berry Dex pockets">
    <button aria-label="Previous pocket"></button><div class="pocket-label" aria-live="polite"></div><button aria-label="Next pocket"></button>
    <div class="pocket-dots"><button aria-label="Berry Tag"></button><button aria-label="Grow and Find"></button><button aria-label="Blender"></button><button aria-label="Pokéblock Case"></button></div><i hidden></i>
@@ -426,18 +426,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
   center()
   if(reduced()||old===page)return
   const duration=16*1000/59.7275
-  const incoming=document.createElement('span'),outgoing=document.createElement('span')
-  incoming.textContent=titles[page]
-  outgoing.textContent=titles[old]
-  outgoing.setAttribute('aria-hidden','true')
-  label.replaceChildren(incoming,outgoing)
-  const slide=(el,from,to)=>el.animate([{transform:'translateX('+from+'%)'},{transform:'translateX('+to+'%)'}],{duration,easing:'steps(8)',fill:'forwards'})
-  slide(outgoing,0,-dir*100)
-  slide(incoming,dir*100,0).onfinish=()=>{if(incoming.isConnected)label.textContent=titles[page]}
-  const ball=q('.pocket i')
-  ball.getAnimations().forEach(a=>a.cancel())
-  ball.hidden=false
-  ball.animate([{transform:'rotate(0deg)'},{transform:'rotate('+dir*180+'deg)'}],{duration,easing:'steps(16)'}).onfinish=()=>ball.hidden=true
+  slidePocket(label,q('.pocket i'),titles[old],titles[page],dir)
   panel.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0)'}],{duration,easing:'steps(16)'})
  }
  function switchPocket(dir){navigate((page+dir+4)%4,false,dir)}

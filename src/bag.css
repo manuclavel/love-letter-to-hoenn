@@ -4,24 +4,17 @@
 #bag::backdrop{background:var(--menu-shade)}
 #bag button,#bag input{padding:0 6px;font:inherit;min-width:0}
 #bag button:focus-visible{outline-offset:-3px}
-.bag-head,.bag-tabs,.bag-tag div,.bag-directions,.bag-cost{display:flex;align-items:center}
+.bag-head,.bag-tag div,.bag-directions,.bag-cost{display:flex;align-items:center}
 .bag-head{background:#237866;color:white;font-palette:--dark;gap:12px;padding:4px 8px;flex:none}
 .bag-head strong{font:30px/1 var(--font);margin-right:auto}
 #bag .bag-head button{border:0;background:none;color:white;font-palette:--dark;gap:6px;min-height:38px}
 #bag .bag-head button:hover,#bag .finder[aria-pressed=true]{color:#ffe66b}
-.bag-tabs{flex:none;background:#d6e8cd;border-bottom:4px solid #596955}
-#bag .bag-tabs button{border:0;background:none;min-height:46px;flex:1;gap:4px;box-shadow:inset 0 -4px #a5bd97}
-#bag .bag-tabs button+button{border-left:2px solid #97ad90}
-#bag .bag-tabs button:hover{background:#f5f8c8}
-#bag .bag-tabs [aria-pressed=true]{background:#ffda59;box-shadow:inset 0 4px #fff699,inset 0 -4px #db883a}
-.bag-tabs i{width:26px;height:26px;background:url(/berries/pocket-ball.png) center/contain;display:none}
-.bag-tabs [aria-pressed=true] i{display:block}
 .bag-body{min-height:0;flex:1;display:grid;grid-template-columns:46% 54%;touch-action:pan-y}
 .bag-info,.bag-index{display:flex;flex-direction:column;min-height:0;min-width:0}
 .bag-info{overflow:auto;overscroll-behavior:contain;background:#fffdf0}
 .bag-top{display:grid;place-items:center;min-height:0;flex:1;background:#a4dada url(/interface/ocean.png) center/16px;container-type:size;border-bottom:4px solid #93b7b5}
 .pack{width:min(128px,94cqh);aspect-ratio:1;background:url(/berries/bag.png) 0 0/100% 600%}
-.bag-icon{display:inline-block;width:32px;height:32px;background-image:url(/berries/bag-icons.png);background-size:2000% 2000%;flex:none;image-rendering:pixelated}
+.bag-icon{display:inline-block;width:var(--item-frame);height:var(--item-frame);background-image:url(/berries/bag-icons.png);background-size:2000% 2000%;flex:none;image-rendering:pixelated}
 .bag-tag{padding:12px 18px;flex:none}
 .bag-tag div{gap:10px}
 .bag-tag strong{font:26px/1 var(--font)}
@@ -45,9 +38,6 @@
  .bag-head{gap:3px;padding:2px 3px}
  .bag-head strong{font-size:24px}
  #bag .bag-head button{gap:3px;padding-inline:2px}
- .bag-head .bag-icon{width:24px;height:24px}
- #bag .bag-tabs button{font-size:21px;padding-inline:2px;white-space:normal}
- #bag .bag-tabs i{display:none}
  .bag-tag{padding:8px}
  .bag-tag strong{font-size:22px}
  .bag-cost{font-size:20px}
@@ -62,7 +52,7 @@
  .pack{width:min(90%,96px)}
  .bag-tag{grid-column:2;padding:6px 10px}
  .bag-tag div{gap:5px}
- .bag-tag .bag-icon{width:32px;height:32px}
+ .bag-tag .bag-icon{width:24px;height:24px}
  .bag-tag p{white-space:normal;margin:3px 0}
  .bag-cost{padding-top:4px}
  .bag-directions,.bag-places{grid-column:1/-1}
@@ -75,9 +65,9 @@
  .bag-top{border:0}
  .pack{width:min(96px,96cqh)}
  .bag-head{padding-block:0}
- #bag .bag-tabs button,#bag .bag-head button{min-height:32px}
+ #bag .bag-head button{min-height:32px}
  .bag-tag{padding:4px 8px}
- .bag-tag .bag-icon{width:28px;height:28px}
+ .bag-tag .bag-icon{width:24px;height:24px}
  .bag-tag strong{font-size:21px}
  .bag-tag p{white-space:normal;margin:4px 0}
  .bag-cost{font-size:19px;padding-top:3px}

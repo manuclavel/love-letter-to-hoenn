@@ -12,6 +12,9 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+/* Base sizes are one source frame. Keep icon artwork separate from hit areas. */
+:root{--item-frame:24px;--party-frame:32px;--type-frame:32px}
+:where(dialog,nav,header,footer) :where(img,canvas,.key,.menu-icon){image-rendering:pixelated}
 body{margin:0;background:white url('/interface/dots.png') repeat;background-size:16px;image-rendering:pixelated}
 h1,h2,h3,b,strong{font:inherit;margin:0}
 ::selection{color:#293131;background:#ffee62}
@@ -96,7 +99,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;background:u
 nav.atlas-history{display:none}
 header.titlebar h1{margin-right:auto}
 @media(max-width:350px){
- #berry-dex .pocket{zoom:.62}
 }
 @media(max-height:520px){body header.titlebar nav.atlas-history button{height:30px}}
 #pokenav .pn-page .pn-bar,#pokenav .pn-page:has(.pn-calls) .pn-bar{padding-inline:2px}
@@ -122,10 +124,8 @@ header.titlebar h1{margin-right:auto}
 }
 @media(max-width:600px){
  :is(header.titlebar,#berry-dex,#pokenav) nav.atlas-history button{width:40px;height:36px}
- #berry-dex .pocket{zoom:.8}
 }
 @media(max-width:380px){
- #berry-dex .pocket{zoom:.68}
  header.titlebar #menu-trigger .key-start{display:none}
 }
 
@@ -137,10 +137,10 @@ body :is(dialog.pokedex,dialog#berry-dex,dialog#pokenav,dialog#move-dex,dialog#m
  border:4px solid var(--menu-edge);outline:2px solid var(--menu-glint);box-shadow:0 0 0 5px #273342;
  image-rendering:pixelated;overscroll-behavior:contain}
 body :is(#pokenav,.pokedex) .dex-caption nav.atlas-history button{width:48px;height:30px}
-body .pokedex .dex-caption nav.atlas-history button::before{width:41px;height:22px}
+body .pokedex .dex-caption nav.atlas-history button::before{width:45px;height:24px}
 body .pokedex .dex-caption:has(.atlas-history) img{flex:0 1 240px;min-width:0;max-width:100%;padding:0;height:24px;clip-path:inset(0 3%)}
 @media(max-width:600px){
- nav.atlas-history button::before{width:34px;height:18px}
+ nav.atlas-history button::before{width:30px;height:16px}
 }
 body dialog.pokedex{background:var(--teal)}
 body .pokedex #dex-picker{display:none}
@@ -175,7 +175,7 @@ body .pokedex .dex-filters{display:grid;grid-template-columns:repeat(2,minmax(0,
 body .pokedex .dex-filters select{max-width:100%;font-size:22px;padding-right:16px}
 body .pokedex .dex-step{background:var(--teal) url('/interface/help-stripe.png') repeat-x bottom;background-size:auto 100%}
 body .pokedex .dex-step small{color:white}
-body .pokedex #dex-types img{width:44px;height:22px;vertical-align:middle;margin-inline:2px}
+body .pokedex #dex-types img{width:var(--type-frame);height:16px;vertical-align:middle;margin-inline:2px}
 body .pokedex #dex-area{background:#a4ccff url('/interface/ocean.png') repeat}
 body .pokedex #dex-odds{background:transparent;color:var(--ink);font-palette:normal}
 body .pokedex .dex-row{font-family:var(--narrow)}
@@ -217,3 +217,75 @@ body #music-window{padding:0;width:min(1140px,96vw);height:min(820px,96dvh);max-
  body .pokedex .dex-reel{transition:transform var(--menu-scroll) steps(6)}
  @keyframes menu-in{from{opacity:0}to{opacity:1}}
 }
+
+.pocket{position:relative;width:216px;height:64px;flex:none;background:url('/berries/pocket.png') no-repeat 0 0/216px 64px;user-select:none;touch-action:pan-y;cursor:grab}
+.pocket:active{cursor:grabbing}
+body :is(#berry-dex,#bag,#move-dex,#pokenav) .pocket button{position:absolute;top:10px;width:40px;height:44px;border:0;padding:0;background:transparent;touch-action:pan-y}
+.pocket>button:first-child{left:36px}
+.pocket>button:nth-child(3){left:180px}
+.pocket>button::before{content:'';width:32px;height:32px;background:url('/berries/pocket-arrow.png') center/contain no-repeat}
+.pocket>button:nth-child(3)::before{transform:scaleX(-1)}
+.pocket-label{pointer-events:none;position:absolute;left:64px;top:16px;width:128px;height:32px;overflow:hidden;text-align:center;white-space:nowrap;font:32px/32px var(--font);color:white;font-palette:--pocket}
+@font-palette-values --pocket{font-family:Emerald;base-palette:0;override-colors:0 #ce3918}
+.pocket-label span{position:absolute;inset:0}
+.pocket i{position:absolute;top:16px;left:16px;width:32px;height:32px;background:url('/berries/pocket-ball.png') center/contain no-repeat}
+/* Shared Bag pocket controls and app title bars */
+body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar,body.library header.music-tabs{
+ display:flex;align-items:center;justify-content:space-between;flex:none;gap:6px;
+ height:64px;padding:0 10px;
+ /* Exact two-colour rows of pocket-bg at 2x, also available on the separate music server. */
+ background:repeating-linear-gradient(#d56aff 0 2px,#4a83ff 2px 6px,#d56aff 6px 8px);
+ font:30px/1 var(--small);font-palette:normal;color:var(--ink);image-rendering:pixelated
+}
+body .app-bar strong,body.library header.music-tabs strong{font:inherit;white-space:nowrap;margin:0}
+body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar>button:last-of-type,body.library header.music-tabs #music-back{
+ margin:0;gap:5px;padding:0 5px;display:flex;align-items:center;white-space:nowrap;
+ font:25px/1 var(--small);color:var(--ink);font-palette:normal;
+ border:8px solid transparent;border-image:url('/interface/panel.png') 14 fill stretch;background:none;min-height:40px
+}
+body .app-bar>button:last-of-type:hover,body.library #music-back:hover{filter:brightness(1.08)}
+body #bag .app-bar .finder{font:24px/1 var(--small);font-palette:normal;color:var(--ink);margin:0}
+body #bag .app-bar .finder:is(:hover,[aria-pressed=true]){background:#ffde73}
+body #pokenav .app-bar .mc-location{min-width:0;font:22px/1 var(--small);flex:none;max-width:100%;text-align:left}
+body #pokenav .app-bar .mc-title{flex:none;height:32px;width:144px;background-size:auto 50px}
+body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar:has(.pocket){
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)
+}
+.app-bar>.pocket{grid-area:1/2}
+.app-bar>button:last-of-type{justify-self:end}
+.app-name{display:flex;align-items:center;gap:12px;min-width:0}
+#pokenav .app-name{flex-direction:column;align-items:start;gap:0}
+@media(max-width:680px){
+ body #bag .app-bar .finder{font-size:0;gap:0;padding:0}
+ .app-name{gap:4px}
+}
+body :is(#bag,#pokenav,#move-dex,#berry-dex) .pocket .pocket-dots{
+ position:absolute;display:flex;left:128px;transform:translateX(-50%);top:46px;background:none;border:0;padding:0;gap:0
+}
+body :is(#bag,#pokenav,#move-dex,#berry-dex) .pocket .pocket-dots button{
+ position:static;min-width:24px;width:24px;height:18px;min-height:0;flex:none;font-size:0;
+ background:url('/berries/pocket-empty.png') center/16px 16px no-repeat;box-shadow:none
+}
+body :is(#bag,#pokenav,#move-dex,#berry-dex) .pocket .pocket-dots button[aria-pressed=true]{background-image:url('/berries/pocket-active.png')}
+body .pocket button:hover{filter:brightness(1.2)}
+body .pocket button:focus-visible{outline:2px solid white;outline-offset:-2px}
+@media(max-width:620px),(max-height:520px){
+ body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar,body.library header.music-tabs{height:48px;font-size:23px;padding:0 3px;gap:2px}
+ body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar .pocket{zoom:.75}
+ body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar:has(.pocket){background-size:12px 12px}
+ body #pokenav .app-bar .mc-location{display:none}
+ body #pokenav .app-bar .mc-title{width:100%;max-width:110px;background-size:auto 36px}
+ body #bag .app-bar .finder{font-size:0;gap:0;padding:0}
+ body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar>button:last-of-type,body.library header.music-tabs #music-back{font-size:21px;padding:0 2px;min-height:32px;border-width:6px}
+}
+@media(max-width:420px){
+ body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar .pocket{zoom:.6875}
+ body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar:has(.pocket){height:44px;background-size:11px 11px}
+ body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar:has(.pocket)>button:last-of-type{font-size:0;gap:0}
+ body #pokenav .app-bar .mc-title{width:100%;max-width:86px;background-size:auto 28px}
+}
+@media(max-width:344px){
+ body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar .pocket{zoom:.625}
+ body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar:has(.pocket){height:40px;background-size:10px 10px}
+}
+body #berry-dex.in-round .app-bar.berry-tabs{display:none}

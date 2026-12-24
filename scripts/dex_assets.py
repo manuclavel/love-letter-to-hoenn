@@ -18,7 +18,7 @@ def dex_assets():
         yield '/'+name, ('text/css' if name.endswith('.css') else 'text/javascript',Path('src')/name)
     for name in ('move-battle.png','move-contest.png','move-hearts.png','moves.json'):
         yield '/pokedex/'+name, ('image/png' if name.endswith('.png') else 'application/json',cache/'pokedex'/name)
-    for move in (19,33,52,55,57,63,85,89,94,144):
+    for move in range(1,355):
         name=f'move-{move}.bin'
         if (cache/'pokedex'/name).is_file():
             yield '/pokedex/'+name, ('application/octet-stream',cache/'pokedex'/name)

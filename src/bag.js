@@ -1,4 +1,4 @@
-import {selectSound,trail,placeLabel} from './emerald.js'
+import {pocketStrip,selectSound,trail,placeLabel} from './emerald.js'
 
 const pockets=['Items','Poké Balls','TMs & HMs','Key Items']
 const frames=[1,3,4,2] // item_menu_icons.c, sBagSpriteAnimTable
@@ -10,6 +10,11 @@ export function createBag(data,areas,berryDex,jump,repaint){
  // Keep source icon indices intact. Berry links from the Pokédex go to Berry Tags.
  const berries=new Map(data.items.filter(v=>v.pocket===3).map(v=>[v.id,v.name[0]+v.name.slice(1,-6).toLowerCase()+' Berry']))
  const items=new Map(data.items.flatMap((v,i)=>v.pocket===3?[]:[[v.id,{...v,i,pocket:v.pocket===4?3:v.pocket,places:[]}]]))
+ for(const [button,id] of [['open-dex','POKE_BALL'],['open-moves','TM24'],['open-berries','CHERI_BERRY']]){
+  const slot=document.querySelector('#'+button+' .menu-icon')
+  const i=data.items.findIndex(item=>item.id===id)
+  if(slot && i>=0)slot.innerHTML=icon({i})
+ }
  const rendered=new Map(areas.map(a=>[a.file,a]))
  const hidden=[]
  for(const [file,x,y,id,secret] of data.sites){
@@ -27,10 +32,10 @@ export function createBag(data,areas,berryDex,jump,repaint){
  dialog.id='bag'
  dialog.setAttribute('aria-label','Bag')
  dialog.innerHTML=`
- <div class="bag-head"><strong>BAG</strong>
- <button class="finder" aria-keyshortcuts="I" aria-pressed="false">${icon(items.get('ITEMFINDER'))}Itemfinder</button>
- <button class="bag-close"><i class="key key-b"></i>Close</button></div>
- <div class="bag-tabs" aria-label="Pockets">${pockets.map(p=>'<button><i aria-hidden="true"></i>'+p+'</button>').join('')}</div>
+ <div class="bag-head app-bar"><div class="app-name"><strong>BAG</strong>
+ <button class="finder" aria-keyshortcuts="I" aria-pressed="false">${icon(items.get('ITEMFINDER'))}Itemfinder</button></div>
+ <button class="bag-close" aria-label="Back"><i class="key key-b"></i>Back</button></div>
+ <div class="bag-tabs" role="group" aria-label="pocket">${pockets.map(p=>'<button>'+p+'</button>').join('')}</div>
  <div class="bag-body">
   <div class="bag-info">
    <div class="bag-top"><div class="pack"></div></div>
@@ -81,6 +86,7 @@ export function createBag(data,areas,berryDex,jump,repaint){
   input.value=''
   show(memory[(n+pockets.length)%pockets.length])
  }
+ const displayPocket=pocketStrip(q('.bag-tabs'),q('.bag-head'))
  tabs.forEach((b,i)=>b.onclick=()=>pocket(i))
  function show(id,quiet=false){
   const query=normalize(input.value)
@@ -96,18 +102,16 @@ export function createBag(data,areas,berryDex,jump,repaint){
   if(!results.includes(item))return show(results[0].id,true)
   memory[n]=current=id
   if(!quiet)selectSound()
-  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))
+  displayPocket(n)
   const sprite=q('.pack')
   sprite.style.backgroundPosition='0 '+frames[n]*20+'%'
   if(!reduced()&&dialog.open&&!quiet){
    sprite.getAnimations().forEach(a=>a.cancel())
    if(n!==old){
     // Task_SwitchBagPocket redraws 16 tile rows during the rotating ball animation.
-    const direction=(n-old+pockets.length)%pockets.length<=2?1:-1
     list.getAnimations().forEach(a=>a.cancel())
     list.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0)'}],{duration:16*frame,easing:'steps(16)'})
     sprite.animate([{backgroundPosition:'0 0%',transform:'translateY(-8%)'},{backgroundPosition:'0 0%',transform:'none'}],{duration:6*frame,easing:'steps(5)'})
-    tabs[n].querySelector('i').animate([{transform:'rotate(0)'},{transform:'rotate('+(direction*180)+'deg)'}],{duration:16*frame,easing:'steps(16)'})
    }else if(!quiet)sprite.animate([0,-4,4,-4,0].map((v,i)=>({transform:'rotate('+v*360/256+'deg)',offset:[0,2,6,10,12][i]/12})),{duration:12*frame})
   }
   const focus=list.contains(document.activeElement)

@@ -72,6 +72,8 @@ for type_name in ('Cool','Beauty','Cute','Smart','Tough','Mystery'):
     Image.open(root/('graphics/types/'+file+'.png')).save(buf,format='PNG',transparency=0)
     dex['badges'][type_name]='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
 data=dict(moves=rows,mons=mons,badges=dex['badges'])
+from move_service import complete_presets
+complete_presets(data)
 (out/'moves.json').write_text(json.dumps(data,separators=(',',':'),ensure_ascii=False))
 print('Moves:',len(rows),'species:',len(mons),'methods:',sum(len(v['learn']) for v in rows.values()))
 # Original summary screen tile indices from DrawContestMoveHearts.

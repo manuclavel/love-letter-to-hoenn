@@ -1,8 +1,8 @@
 """Launch a private, instrumented Emerald battle in an isolated libretro process."""
 from ctypes import *
 from pathlib import Path
-import struct,sys,zlib,json
-root=Path.home()/'Library/Caches/love-letter-to-hoenn/move-runtime'
+import struct,sys,zlib,os
+root=Path(os.environ.get('HOENN_PREVIEW_RUNTIME',Path.home()/'Library/Caches/love-letter-to-hoenn/move-runtime'))
 lib=CDLL(str(root/'mgba_libretro.dylib'))
 ptr=c_void_p
 u=c_uint
@@ -56,17 +56,31 @@ lib.retro_get_memory_data.restype=ptr
 addr=lib.retro_get_memory_data(2)
 stage=u.from_address(addr+int((root/'offset').read_text(),16))
 frames=[];pcm=[];end=0
-for i in range(1600):
+for i in range(4000):
     audio.clear()
     lib.retro_run()
     if stage.value and video:
         frames.append(video[0]);pcm.extend(audio)
-        if stage.value==4:
+        if (stage.value & 15)==4:
             end+=1
             if end>=24:break
 else:raise RuntimeError('preview timed out')
+events=stage.value
+if '--trace' in sys.argv or os.environ.get('HOENN_MOVE_TRACE'):
+    print(hex(stage.value),len(frames),file=sys.stderr)
 lib.retro_unload_game()
 lib.retro_deinit()
+# Exit 3 asks the parent to retry a missed or blocked move.
+if events & 0x100 and (not events & 0x10 or
+        (int(sys.argv[1]) in (248,353) and not events & 0x200000)):
+    sys.exit(3)
+# Doubles controller masks use bits 1 and 3 for opponents and 2 for our ally.
+move=int(sys.argv[1])
+if events & 0x400000 and move not in (266,270):
+    required=0xe if move in (89,120,153,222,298) else 0xa
+    recipients=((events >> 12) | (events >> 16)) & 15
+    if recipients & required != required:
+        sys.exit(3)
 sound=b''.join(pcm)
 if not sound or fmt!=2:raise RuntimeError('invalid audio/video')
 
