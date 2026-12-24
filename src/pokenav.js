@@ -158,15 +158,18 @@ function directory(){
  }
  if(clicked){
   const found=entries.findIndex(l=>l.target?.o===clicked.object)
-  if(found>=0)leader=found
+  if(found>=0){
+   leader=found
+   if(clicked.lineup)entries[found].team=clicked.lineup
+  }
   else{
    const target=api.targets.find(t=>t.o===clicked.object)
    if(!target)return null
    const {area,o}=target
-   const guest=data.guests[area.file+':'+o.x+':'+o.y]
+   const guest=data.guests[o.battleKey??(area.file+':'+o.x+':'+o.y)]
    if(!guest)return null
    leader=entries.length
-   entries.push({...guest,pic:data.portraits[guest.portrait],target})
+   entries.push({...guest,team:clicked.lineup??guest.team,pic:data.portraits[guest.portrait],target})
   }
  }else if(leader>=entries.length)leader=0
  return entries

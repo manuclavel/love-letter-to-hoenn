@@ -140,7 +140,8 @@ def battle(t):
     party=parties.split(re.search(r'\.party = \w+\((sParty_\w+)',block)[1]+'[]')[1].split('};')[0]
     team=[mon.title()+' Lv.'+lvl for lvl,mon in re.findall(r'\.lvl = (\d+),\s*\.species = SPECIES_(\w+)',party)]
     assert 1<=len(team)<=6,t
-    return dict(name=name,pic=png(sprite('../trainers/front_pics/'+pic)),team=team)
+    return dict(name=name,pic=png(sprite('../trainers/front_pics/'+pic)),team=team,
+                double='.doubleBattle = TRUE' in block,battleId=t)
 contacts=[]
 for key,t,m in rows:
     if key in ['ROXANNE','BRAWLY','WATTSON','FLANNERY','NORMAN','WINONA','TATE_AND_LIZA','JUAN']:continue
@@ -193,7 +194,7 @@ names=NpcNames(root)
 guests={}
 portrait_cache={}
 for file,events in objects.items():
-    source={'MtChimney-Peak':'MtChimney'}.get(file,file)
+    source={'MtChimney-Peak':'MtChimney','MtPyre-Peak(2)':'MtPyre_Summit'}.get(file,file)
     path=root/'data/maps'/source/'map.json'
     if not path.exists(): continue
     scripts=names.battles(source)
@@ -222,7 +223,40 @@ for o in objects['PetalburgWoods']:
         entry.update(name=o['title'],portrait=portrait_cache[entry.pop('pic')],location='PetalburgWoods',
                      walkers=[cached(o['asset'])],speech=o['intro'],guest=True)
         guests[f"PetalburgWoods:{o['x']}:{o['y']}"]=entry
+# A single Match Call contact may appear with different teams on each map.
+# Resolve the location before the display layer shifts an actor onto stitched terrain.
+rivals={'Route103':'ROUTE_103','Route104':'RUSTBORO','RustboroCity':'RUSTBORO',
+        'Route110':'ROUTE_110','Route119':'ROUTE_119','LilycoveCity':'LILYCOVE'}
+for file,events in objects.items():
+    for o in events:
+        if not o.get('intro'): continue
+        coord=f"{file}:{o['x']}:{o['y']}"
+        if coord in guests: continue
+        choices={}
+        if o['title'] in ('May','Brendan') and file in rivals:
+            choices={starter.title():f"TRAINER_{o['title'].upper()}_{rivals[file]}_{starter}"
+                     for starter in ('TREECKO','TORCHIC','MUDKIP')}
+        elif o['title']=='Wally' and file=='MauvilleCity':
+            choices={'Mauville':'TRAINER_WALLY_MAUVILLE'}
+        elif o['title'] in ('Cameraman Ty','Reporter Gabby'):
+            events=json.loads((root/'data/maps'/file/'map.json').read_text())['object_events']
+            for event in events:
+                match=re.fullmatch(r'GabbyAndTy_EventScript_(?:Gabby|Ty)Battle(\d+)',event['script'])
+                if match and (o['x'],o['y'])==(event['x'],event['y']):
+                    n=match[1]
+                    choices['Battle '+n]='TRAINER_GABBY_AND_TY_'+n
+        if not choices: raise ValueError(('Missing first battle',coord,o['title']))
+        entry=battle(next(iter(choices.values())))
+        if len(choices)>1:
+            entry['variantIds']=choices
+            entry['variants']={label:battle(key)['team'] for label,key in choices.items()}
+        portrait_cache.setdefault(entry['pic'],str(len(portrait_cache)))
+        entry.update(portrait=portrait_cache[entry.pop('pic')],location=file,walkers=[cached(o['asset'])],
+                     speech=o['intro'],guest=True)
+        guests[coord]=entry
 result['guests']=guests
+from trainer_details import build as build_details
+result['battles']=build_details(root,guests,portrait_cache,lambda name:png(sprite('../trainers/front_pics/'+name)))
 result['portraits']=list(portrait_cache)
 # Party menu windows use byte tile indices and the ordinary slot palette.
 party_dir = root/'graphics/party_menu'
@@ -246,10 +280,17 @@ def party_slot(empty):
 banks = dict(re.findall(r'\[SPECIES_(\w+)\]\s*=\s*(\d+),',(root/'src/pokemon_icon.c').read_text()))
 icons = {}
 for trainer in leaders+contacts+list(guests.values()):
-    for member in trainer['team']:
+    for member in trainer['team']+sum(trainer.get('variants',{}).values(),[]):
         species = member.split(' Lv.')[0]
         bank = banks[species.upper()]
         icons[species] = png(sprite('../pokemon/'+species.lower()+'/icon','../pokemon/icon_palettes/icon_palette_'+bank).crop((0,0,32,32)))
+for battle_data in result['battles'].values():
+    for member in battle_data['mons']:
+        species=member['species']
+        icon=member.get('icon',species)
+        if icon not in icons:
+            bank=banks[species.upper()]
+            icons[icon]=png(sprite('../pokemon/'+icon.lower()+'/icon','../pokemon/icon_palettes/icon_palette_'+bank).crop((0,0,32,32)))
 result['party'] = dict(icons=icons,slot=party_slot(False),empty=party_slot(True))
 from match_calls import build as build_calls
 build_calls(root,result)

@@ -50,10 +50,60 @@ header a:hover{color:#ffee62}
 #tooltip,#message{position:absolute;z-index:2;pointer-events:none;max-width:min(360px,92%);padding:2px 8px;font:32px/1 var(--small)}
 #tooltip:empty,#message:empty,#excursions:empty{display:none}
 #message{top:50%;left:50%;translate:-50% -50%}
-#trainer-box{position:absolute;z-index:3;left:50%;translate:-50% 0;bottom:14px;
+#trainer-box{position:absolute;z-index:5;left:50%;translate:-50% 0;bottom:14px;
  width:min(720px,100% - 32px);container-type:inline-size;cursor:default}
 #trainer-box.above{top:14px;bottom:auto}
 #trainer-box:focus{outline:none}
+#trainer-box:has(#team-preview:not([hidden])){
+ width:min(600px,100% - 24px);max-height:calc(100% - 28px);overflow:auto;
+ overscroll-behavior:contain;touch-action:pan-y;
+ border:12px solid transparent;border-image:url(/interface/panel.png) 14 stretch;
+ background:#fffbd5;background-clip:padding-box;image-rendering:pixelated
+}
+#trainer-box:has(#team-preview:not([hidden])) .speaker-row{
+ margin:0;padding:2px 8px;align-items:center;background:#237866
+}
+#trainer-box:has(#team-preview:not([hidden])) :is(#speaker,#end-talk){
+ color:white;font-palette:--dark;background:none;border:0;padding:0 3px;font-size:26px;min-height:32px;display:flex;align-items:center
+}
+#trainer-box:has(#team-preview:not([hidden])) #end-talk{font-size:23px}
+#team-preview{font:24px/1 var(--small);padding:4px 8px 8px}
+.team-meta,#team-extra{display:flex;align-items:center;gap:8px}
+.opponent{width:72px;height:72px;object-fit:contain}
+.team-meta strong{font:26px/1 var(--font)}
+.team-choice{font-size:21px;color:#516875}
+#team-preview :is(.team-meta,#team-extra) :is(select,button){font:inherit;border-width:6px;padding:0 6px;min-height:36px}
+#team-preview select{padding-right:26px!important}
+.team-toggle{margin-left:auto}
+#team-extra{margin:4px 0 8px;padding:6px 0;border-block:2px solid #bcbd97;flex-wrap:wrap}
+#team-extra span{color:#9e3921;margin-right:auto}
+.team-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+.team-slots>div:only-child{grid-column:1/-1}
+@container (min-width:486px){
+ #team-extra[hidden]+.team-slots>div:only-child button{margin-inline:auto}
+ #team-extra:not([hidden])+.team-slots>div:only-child{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:6px}
+ .team-slots>div:only-child ul{grid-column:1/-1;margin:0}
+ .team-slots>div:only-child p{padding-left:12px}
+}
+.team-slots button{aspect-ratio:6;width:100%;max-width:288px;border:0;background-size:100% 100%;font:clamp(20px,4.7cqw,26px)/1 var(--small);color:white;font-palette:--dark;padding:0 5% 0 0;gap:2px}
+.team-slots>div:only-child button{padding-right:12px}
+.team-slots button:is(:hover,:focus-visible){outline:3px solid #ffca42;outline-offset:-3px}
+.team-slots img{width:20%;height:100%;object-fit:contain}
+.team-slots span{margin-left:auto}
+.team-slots p{margin:4px 0;color:#236050}
+.team-slots ul{list-style:none;padding:0;margin:0 0 6px;display:grid;grid-template-columns:1fr 1fr;gap:3px;font-size:20px}
+.team-slots li{padding:3px 4px;background:#f1e7bf}
+@container(max-width:485px){
+ #team-preview{font-size:21px;padding-inline:5px}
+ .opponent{width:56px;height:56px}
+ .team-meta strong{font-size:22px}
+ .team-choice{font-size:19px}
+ .team-meta,#team-extra{gap:4px;flex-wrap:wrap}
+ .team-slots{grid-template-columns:1fr}
+ .team-slots button{max-width:100%;font-size:clamp(20px,7cqw,26px);height:44px}
+ .team-slots ul{font-size:19px}
+}
+
 .speaker-row{display:flex;align-items:end;justify-content:space-between;margin:0 2% -0.8cqw;gap:4px}
 #speaker,#end-talk{padding:0 7px;font:clamp(22px,6.4cqw,32px)/1 var(--small)}
 #end-talk{gap:6px;white-space:nowrap}
@@ -357,6 +407,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
    <span id="speaker" class="window"></span>
    <button id="end-talk" aria-keyshortcuts="B Escape"><i class="key key-b" aria-hidden="true"></i>Close</button>
   </div>
+  <div id="team-preview" hidden></div>
   <button id="speech" aria-describedby="speech-text" aria-keyshortcuts="A Enter Space">
    <span id="speech-text" aria-live="polite" aria-atomic="true"></span>
   </button>
@@ -532,6 +583,7 @@ function cast(file,events){
 const objects=await (await fetch('/objects')).json()
 const sheets=new Map()
 for(const a of sourceMaps){
+ for(const o of objects[a.file]??[])if(o.intro)o.battleKey=a.file+':'+o.x+':'+o.y
  a.objects=cast(a.file,objects[a.file]??[])
  for(const o of a.objects){
   if(!sheets.has(o.asset)){
@@ -1658,6 +1710,8 @@ let screens=[],screenIndex=0
 function closeTalk(){
  if(talk.hidden)return
  talk.hidden=true
+ encounter=null
+ preview.hidden=true
  screens=[]
 }
 function fitWords(){
@@ -1677,13 +1731,121 @@ function nextScreen(){
  speech.setAttribute('aria-label',more?'Continue dialogue':'Finish dialogue')
  fitWords()
 }
+const preview=el('team-preview')
+let encounter=null
+function arrangeTalk(actor){
+ talk.classList.toggle('above',actor.t+actor.h>H-talk.offsetHeight-16&&actor.t>H/2)
+}
+async function previewTrainer(actor){
+ encounter=actor
+ try{
+  const {loadDirectory}=await import('/pokenav.js')
+  const data=await loadDirectory()
+  if(encounter!==actor||talk.hidden)return
+  const key=actor.object.battleKey
+  const guest=data.guests[key],base=guest?.battleId??key
+  const initial=data.battles[base]
+  if(!initial)throw Error('Missing battle '+key)
+  preview.innerHTML=`
+   <div class="team-meta">
+    <img class="opponent" alt="">
+    <div><strong></strong><div class="team-choice"></div></div>
+    <button class="team-toggle" aria-expanded="false" aria-controls="team-extra">Details</button>
+   </div>
+   <div id="team-extra" hidden><span></span></div>
+   <div class="team-slots"></div>`
+  const q=s=>preview.querySelector(s)
+  const extra=q('#team-extra'),slots=q('.team-slots'),toggle=q('.team-toggle')
+  const hillBattle=!!initial.course
+  q('.opponent').src=data.portraits[guest?.portrait??initial.portrait]
+  q('.team-meta strong').textContent=hillBattle?initial.course+' · '+detail.hill:initial.double?'Double battle':'Single battle'
+  let selected=base
+  function picker(host,caption,choices){
+   const label=document.createElement('label'),select=document.createElement('select')
+   label.textContent=caption+' '
+   select.setAttribute('aria-label',caption)
+   for(const [text,value] of choices)select.add(new Option(text,value))
+   select.onchange=()=>{selected=select.value;lineup()}
+   label.append(select)
+   host.append(label)
+   return select
+  }
+  if(guest?.variantIds){
+   const rival='Treecko' in guest.variantIds
+   picker(q('.team-choice'),rival?'Your starter':'Encounter',Object.entries(guest.variantIds))
+  }else if(hillBattle)q('.team-choice').textContent='Matches your highest party level.'
+  const rounds=guest?.rematches
+  const rematch=rounds&&picker(extra,'Team',rounds.map((id,i)=>[i?'Rematch '+i:'First battle',id]))
+  if(!hillBattle&&trainerTargets().some(t=>t.o===actor.object)){
+   const more=document.createElement('button')
+   more.textContent='Match Call'
+   more.onclick=()=>{closeTalk();showNavigator(actor)}
+   extra.append(more)
+  }
+  function lineup(){
+   const battle=data.battles[selected]
+   extra.firstChild.textContent=hillBattle?'No prize money':'Base prize ¥'+battle.prize.toLocaleString('en-US')
+   slots.replaceChildren()
+   for(const mon of battle.mons){
+    const row=document.createElement('div')
+    const species=mon.species.replace('Mr_Mime','Mr. Mime')
+    const b=document.createElement('button')
+    b.style.backgroundImage='url('+data.party.slot+')'
+    b.setAttribute('aria-label',species+', '+(hillBattle?'scaled level':'level '+mon.level)+' · Open Pokédex')
+    const icon=new Image()
+    icon.src=data.party.icons[mon.icon??mon.species];icon.alt=''
+    const lv=document.createElement('span')
+    lv.textContent=hillBattle?'Scaled':'Lv.'+mon.level
+    b.append(icon,species.toUpperCase(),lv)
+    b.onclick=()=>{closeTalk();dex.open(species)}
+    row.append(b)
+    if(!extra.hidden){
+     const held=document.createElement('p'),moves=document.createElement('ul')
+     held.textContent=mon.held?'Holds '+mon.held:'No held item'
+     for(const move of mon.moves){
+      const li=document.createElement('li')
+      li.textContent=move
+      moves.append(li)
+     }
+     row.append(held,moves)
+    }
+    slots.append(row)
+   }
+   if(!hillBattle)actor.lineup=battle.mons.map(m=>m.species+' Lv.'+m.level)
+   arrangeTalk(actor)
+  }
+  toggle.onclick=()=>{
+   extra.hidden=!extra.hidden
+   toggle.setAttribute('aria-expanded',String(!extra.hidden))
+   toggle.textContent=extra.hidden?'Details':'Less'
+   if(extra.hidden&&rematch){rematch.selectedIndex=0;selected=base}
+   speech.hidden=hillBattle||!extra.hidden
+   lineup()
+   talk.scrollTop=0
+   if(!speech.hidden)fitWords()
+   selectSound()
+  }
+  preview.hidden=false
+  lineup()
+  talk.scrollTop=0
+ }catch(err){
+  console.error('Trainer preview unavailable',err)
+  if(!screens.length){words.textContent='Team unavailable.';speech.hidden=false}
+ }
+}
 function speak(actor){
+ encounter=null
+ preview.hidden=true
+ if(actor.object.battleKey)previewTrainer(actor)
  hoverPoint=null;tip.textContent=''
- screens=actor.dialogue;screenIndex=0
+ screens=actor.dialogue??[];screenIndex=0
+ speech.hidden=!screens.length
+ words.textContent=''
  el('speaker').textContent=actor.title
  talk.hidden=false
- talk.classList.toggle('above',actor.t+actor.h>H-talk.offsetHeight-16&&actor.t>H/2)
- nextScreen()
+ talk.scrollTop=0
+ arrangeTalk(actor)
+ if(screens.length)nextScreen()
  talk.focus({preventScroll:true})
 }
 speech.onclick=nextScreen
@@ -1697,7 +1859,7 @@ talk.addEventListener('click',e=>{
 },true)
 document.addEventListener('pointerdown',e=>{
  pressedTalkButton=e.target.closest('button')
- if(!talk.hidden&&(!scene.contains(e.target)||e.target.closest('#excursions,#inspect')))closeTalk()
+ if(!talk.hidden&&!e.target.closest('#emerald-picker')&&(!scene.contains(e.target)||e.target.closest('#excursions,#inspect')))closeTalk()
 })
 // Capture the actor on press so a walking character can't turn a tap into
 // a location change. Keep the existing generous hit area for Pokémon.
@@ -1766,7 +1928,8 @@ scene.onpointerup=e=>{
   if(!pts.size&&e.pointerType==='mouse'){hoverPoint=pos(e);updateTooltip(hoverPoint,true)}
   return
  }
- if(pressedActor?.person&&(pressedActor.object.intro||pressedActor.dialogue?.[0]?.startsWith('MR. STONE:')||/^(Leader |Professor Birch|May$|Brendan$|Mom$|Scott$|Wallace$|Wally$|Steven$|Pokémon Trainer Steven)/.test(pressedActor.title))){
+ if(pressedActor?.person&&pressedActor.object.battleKey)return speak(pressedActor)
+ if(pressedActor?.person&&(pressedActor.dialogue?.[0]?.startsWith('MR. STONE:')||/^(Leader |Professor Birch|May$|Brendan$|Mom$|Scott$|Wallace$|Wally$|Steven$|Pokémon Trainer Steven)/.test(pressedActor.title))){
   closeTalk()
   return showNavigator(pressedActor)
  }
@@ -1947,6 +2110,15 @@ document.addEventListener('keydown',e=>{
  }
  if(!talk.hidden){
   const key=e.key.toLowerCase()
+  if(!preview.hidden&&speech.hidden&&e.target===talk&&['a','enter',' '].includes(key)){
+   e.preventDefault()
+   if(!e.repeat)preview.querySelector('.team-toggle').click()
+   return
+  }
+  if(preview.contains(e.target)){
+   if(key==='a'&&e.target.matches('button')){e.preventDefault();if(!e.repeat)e.target.click();return}
+   if(!['b','escape'].includes(key))return
+  }
   if(key==='escape'||key==='b'||key==='a'||(['enter',' '].includes(key)&&(e.target===speech||e.target===talk))){
    e.preventDefault()
    if(!e.repeat)(key==='escape'||key==='b'?closeTalk:nextScreen)()

@@ -341,8 +341,9 @@ export async function trainerHill(data,world){
   a.indoor='building'
   a.shadeBorder=true
   a.border=name==='Elevator'?[16,64,16]:[16,80,16]
-  a.variants=r.variants.map(v=>({
-   img:image(v.pic),objects:v.people.map(o=>({...o,sheet:sheets.get(o.asset)}))
+  a.variants=r.variants.map((v,courseIndex)=>({
+   img:image(v.pic),objects:v.people.map((o,slot)=>({...o,sheet:sheets.get(o.asset),
+    battleKey:/^[1-4]F$/.test(name)?'Hill:'+data.modes[courseIndex]+':'+name+':'+slot:null}))
   }))
  }
  await Promise.all(pending)
