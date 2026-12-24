@@ -706,11 +706,21 @@ for(const [title,group] of [['Towns and cities',world.areas.filter(a=>!a.name.st
  el('place').append(opt)
 }
 // Indoor maps load on demand. A late response must never replace a newer room.
+// A single dropped image request should not force another full atlas download.
+async function decodeImage(image){
+ try{await image.decode()}
+ catch(error){
+  if(!image.src.startsWith(location.origin+'/')||!navigator.onLine)throw error
+  await new Promise(resolve=>setTimeout(resolve,300))
+  image.src=image.src
+  await image.decode()
+ }
+}
 function loadMap(a){
  if(a.pending)return a.pending
  a.img=new Image()
  a.img.src='/'+a.file+'.png'
- a.pending=a.img.decode().then(()=>{a.ready=true}).catch(error=>{
+ a.pending=decodeImage(a.img).then(()=>{a.ready=true}).catch(error=>{
   a.pending=null
   throw error
  })
@@ -847,7 +857,7 @@ const bag=createBag(bagData,areas,berryDex,visitItem)
 el('open-bag').onclick=()=>bag.open()
 const itemSheet=new Image()
 itemSheet.src='/berries/bag-icons.png'
-await itemSheet.decode()
+await decodeImage(itemSheet)
 
 let pickupPin=null
 function visitItem({area,x:col,y:row,item,secret}){
@@ -894,7 +904,7 @@ function drawPickupPin(){
 }
 let sheetsReady=0
 await Promise.all([...sheets.values()].map(async s=>{
- await s.decode()
+ await decodeImage(s)
  progress.value=60+30*++sheetsReady/sheets.size
 }))
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -1658,6 +1668,18 @@ function move(X,Y,Z){
  }
  animation=requestAnimationFrame(tick)
 }
+function sizeCanvas(){
+ W=scene.clientWidth;H=scene.clientHeight
+ canvas.width=Math.round(W*devicePixelRatio);canvas.height=Math.round(H*devicePixelRatio)
+}
+function worldMinimum(){
+ return Math.min((W-24)/MW,Math.max(60,H-26)/(MH-north))
+}
+function roomMinimum(a){
+ if(a===city||a===hill.rooms.Roof)return Math.max(W/a.w,H/a.h)
+ const scale=focusScale(a)
+ return a.hill?Math.min(scale,a===hill.rooms.Elevator?4:3):scale
+}
 function fit(){
  tideOption.remove()
  insideName.remove()
@@ -1669,9 +1691,8 @@ function fit(){
  cabin=null
  el('lines').disabled=false;inspect.hidden=!seams;inspect.value=''
  el('tooltip').textContent=''
- W=scene.clientWidth;H=scene.clientHeight
- canvas.width=Math.round(W*devicePixelRatio);canvas.height=Math.round(H*devicePixelRatio)
- z=min=Math.min((W-24)/MW,Math.max(60,H-26)/(MH-north))
+ sizeCanvas()
+ z=min=worldMinimum()
  x=(W-(east+west)*z)/2;y=(H-(MH+north)*z)/2
  hover=-1
  if(onMap(areas[selected]))el("place").value=mappedValue(areas[selected])
@@ -1679,9 +1700,8 @@ function fit(){
 }
 function roomCamera(a,landing){
  const h=roomHeight(a)
- min=a===city?Math.max(W/a.w,H/a.h):focusScale(a)
+ min=roomMinimum(a)
  if(a.hill&&a!==hill.rooms.Roof){
-  min=Math.min(min,a===hill.rooms.Elevator?4:3)
   z=min
   x=(W-a.w*z)/2
   y=(H-h*z)/2+26
@@ -1689,7 +1709,6 @@ function roomCamera(a,landing){
  }
  if(a===hill.rooms.Roof||a===city&&!landing){
   // Fill the view without repeating the terrace beyond the railings.
-  min=Math.max(W/a.w,H/a.h)
   z=Math.max(min,1.5)
   x=(W-a.w*z)/2
   y=(H-a.h*z)/2
@@ -2677,15 +2696,23 @@ function animate(){
 }
 requestAnimationFrame(animate)
 new ResizeObserver(()=>{
- // Keep an open floor and its controls together through a phone rotation.
- const keep=detail||areas[selected].site&&z>min*1.3
- const outside=arrival,inside=detail,suite=cabin
- fit()
- if(keep&&outside){
-  arrival=outside
-  if(inside){detail=inside;cabin=suite;focusLocation(selected)}
-  else approach(areas[selected],outside.door)
- }else if(keep&&!caves.byRoom.has(areas[selected]))focusLocation(selected)
+ if(!scene.clientWidth||!scene.clientHeight||W===scene.clientWidth&&H===scene.clientHeight)return
+ // Preserve the explored tile and story state on rotation or browser chrome resize.
+ // A full overview should still fit the new screen.
+ const u=(W/2-x)/z,v=(H/2-y-talkLift)/z
+ const overview=z===min
+ stopCamera()
+ sizeCanvas()
+ min=detail?roomMinimum(detail):worldMinimum()
+ z=overview?min:Math.max(min,z)
+ x=W/2-u*z
+ y=H/2-v*z-talkLift
+ if(detail)constrainRoom()
+ else if(overview){
+  x=(W-(east+west)*z)/2
+  y=(H-(MH+north)*z)/2
+ }
+ render()
 }).observe(scene)
 fit();info();setMotion(moving)
 el('labels').hidden=false
@@ -2702,7 +2729,9 @@ function showLocation(){
  closeTalk()
  if(dex.sync())return
  if(location.hash==='#southwest')return coast()
- const [hash,route]=decodeURIComponent(location.hash.slice(1)).split('@')
+ let fragment
+ try{fragment=decodeURIComponent(location.hash.slice(1))}catch{return}
+ const [hash,route]=fragment.split('@')
  if(destinationsByHabitat.has(hash))return focusPilot(hash)
  const regional=Object.hasOwn(regionalFiles,hash)&&regionalFiles[hash]
  const file=regional||({FallarborCoast:'FallarborTown',NorthRiver:'Route119',SouthRiver:'Route119',SkyPillar:tower.island.file,SkyPillar_Top:tower.island.file,BirthIsland:'BirthIsland_Exterior',FarawayIsland:'FarawayIsland_Entrance',NavelRock:'NavelRock_Exterior'})[hash]||hash
@@ -2753,7 +2782,7 @@ function showLocation(){
 }
 // Preserve room, camera and audio selection without recording each pan or animation frame.
 function mapSnapshot(){
- const saved={x,y:y+talkLift,z,min,W,H,selected,detail,cabin,filled,trackKey,revealed,course:hill.course,arrival:arrival&&{...arrival}}
+ const saved={x,y:y+talkLift,z,min,W,H,selected,detail,cabin,filled,trackKey,lakeStart,revealed,course:hill.course,arrival:arrival&&{...arrival}}
  return ()=>{
   stopCamera()
   closeTalk()
@@ -2763,9 +2792,11 @@ function mapSnapshot(){
   if(saved.detail?.hill)hill.select(saved.course)
   if(filled!==saved.filled)toggleFill(saved.filled)
   const previous=trackKey
-  ;({z,min,selected,detail,cabin,trackKey,revealed,arrival}=saved)
-  x=saved.x+(W-saved.W)/2
-  y=saved.y+(H-saved.H)/2
+  ;({selected,detail,cabin,trackKey,lakeStart,revealed,arrival}=saved)
+  min=detail?roomMinimum(detail):worldMinimum()
+  z=saved.z===saved.min?min:Math.max(min,saved.z)
+  x=W/2-(saved.W/2-saved.x)*z/saved.z
+  y=H/2-(saved.H/2-saved.y)*z/saved.z
   if(detail)constrainRoom()
   el('lines').disabled=!!detail
   inspect.hidden=!!detail||!seams
@@ -2874,8 +2905,19 @@ function drawMeter(now){
  }
 }
 drawMeter(0)
+const musicSources=new Set()
 async function music(on){
  const n=++request,key=trackKey
+ // Resuming a suspended context also restarts any unfinished crossfade.
+ // Discard the old mix before resuming to load a different destination.
+ if(on&&!playing&&current&&current.key!==key){
+  current=null
+  for(const source of musicSources){
+   source.disconnect()
+   source.stop()
+  }
+  musicSources.clear()
+ }
  playing=on&&Boolean(tracks[key])
  on=playing
  drawMeter(performance.now())
@@ -2928,6 +2970,8 @@ async function music(on){
    gain.gain.linearRampToValueAtTime(1,now+.65)
   }
   source.start(now)
+  musicSources.add(source)
+  source.addEventListener('ended',()=>musicSources.delete(source),{once:true})
   current={source,gain,key}
   drawMeter(performance.now())
   el('message').textContent=''

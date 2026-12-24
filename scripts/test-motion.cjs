@@ -30,6 +30,19 @@ async function test(){
      await img.decode()
      o.sheet=img
      if(walker(a,o,0))drawn++
+     // A blocked corner can trap a patrol in a two-tile loop even
+     // though each individual step passes collision checks.
+     if(r.mode==='sequence'||r.mode==='patrol'){
+      const patrol={...o}
+      pose(a,patrol,0)
+      let steps=0
+      for(let n=1;n<=2*Object.keys(r.graph).length;n++){
+       const p=pose(a,patrol,n*frameMs+.01)
+       if(!p.dx&&!p.dy){steps=n;break}
+      }
+      if(!steps)throw Error('Patrol never returned home '+file+' '+key)
+      if(file==='MagmaHideout_2F_1R'&&key==='12,14'&&steps!==26)throw Error('Incomplete Magma loop')
+     }
      let moved=false
      for(let t=0;t<20000;t+=50){
       const {dx,dy,dir,frame,flip}=walker(a,o,t)

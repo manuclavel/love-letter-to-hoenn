@@ -101,7 +101,7 @@ class Ground:
                 mid = cell & 1023
                 # These passable Magma Hideout floor tiles have a small
                 # painted pebble in BG1 at the patrolling grunt's feet.
-                if self.volcanic and mid in (0x311, 0x313) and not cell & 0xc00:
+                if self.volcanic and mid in (0x310, 0x311, 0x312, 0x313) and not cell & 0xc00:
                     continue
                 block = tileset(self.paths[mid//512])[1][mid%512]
                 tile = block[4 + u//8%2 + 2*(v//8%2)]

@@ -9,9 +9,14 @@ const {chromium}=require('playwright')
  const post=body=>worker.fetch(new Request(origin+'/api/bugs',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body)}),env)
  const browser=await chromium.launch({channel:'chrome'})
  try{
+  let rejectNext=false
   global.fetch=async (url,options)=>{
    if(url.includes('siteverify'))return Response.json({success:options.body.get('response')==='verified',action:'report_bug',hostname:new URL(origin).hostname})
    assert.equal(url,'https://api.github.com/repos/manuclavel/love-letter-to-hoenn/issues')
+   if(rejectNext){
+    rejectNext=false
+    return Response.json({message:'Temporary outage'},{status:503})
+   }
    reports.push(JSON.parse(options.body))
    return Response.json({number:123},{status:201})
   }
@@ -61,6 +66,13 @@ const {chromium}=require('playwright')
    assert(await p.isDisabled('#bug-send'))
    await p.check('#bug-consent')
    assert(await p.locator('#bug-report').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+   const before=images.size
+   rejectNext=true
+   await p.click('#bug-send')
+   await p.waitForFunction(()=>document.querySelector('#bug-status').textContent.includes('GitHub could not accept'))
+   assert.equal(images.size,before,'rejected issues must not leave uploaded screenshots')
+   assert(await p.isVisible('#bug-photo img'))
+   assert.equal(await p.inputValue('#bug-description'),'Clipped trees near @example')
    await p.click('#bug-send')
    await p.waitForSelector('#bug-link[href$="/123"]')
    const {body}=reports.at(-1)

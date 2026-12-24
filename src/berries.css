@@ -171,6 +171,22 @@
 #berry-dex.in-round .pocket{pointer-events:none}
 @media(max-width:350px){.berry-tabs{padding-right:3px}}
 
+/* Short phones need a visible scroll surface outside the swipeable tag. */
+@media(min-width:510px) and (max-width:680px) and (max-height:480px){
+ #berry-dex[data-page=tag]:not(.choosing) .berry-body section{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start
+ }
+ #berry-dex[data-page=tag] .tag-window{align-self:center;max-width:calc(150dvh - 210px)}
+ #berry-dex[data-page=tag] .profile{font-size:20px;align-content:center}
+ #berry-dex[data-page=tag] .notes{display:flex}
+ #berry-dex[data-page=tag] .radar{min-width:0;flex-basis:100%}
+ #berry-dex[data-page=tag] .radar svg{width:44%}
+ #berry-dex[data-page=tag] .say{grid-column:1/-1}
+}
+@media(max-width:509px) and (max-height:480px){
+ #berry-dex .tag-window{touch-action:pan-y pinch-zoom}
+}
+
 /* list_menu.c, vertical scroll arrows, 32 frames. The lower arrow is rotated. */
 @keyframes berry-arrow{
  0%,40.625%,90.625%{translate:0 0}

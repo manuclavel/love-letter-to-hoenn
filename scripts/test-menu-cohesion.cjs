@@ -48,6 +48,14 @@ const assert=require('node:assert/strict')
   await close()
   await open('open-berries')
   await p.waitForSelector('.tag-art')
+  for(const [width,height] of [[568,320],[667,375]]){
+   await p.setViewportSize({width,height})
+   await check()
+   const tag=await p.locator('.tag-window').boundingBox()
+   const blend=await p.locator('.notes button').boundingBox()
+   assert(tag.y+tag.height<=height&&tag.x+tag.width<=blend.x&&blend.y+blend.height<=height,
+     'Short landscape screens must fit both the swipeable tag and blend action')
+  }
   for(const [width,height] of sizes){
    await p.setViewportSize({width,height})
    for(const name of ['tag','grow','blend','case']){
@@ -75,6 +83,14 @@ const assert=require('node:assert/strict')
   for(const id of ['open-match','open-ribbons','open-card']){
    await open(id)
    await p.waitForSelector('#pokenav[open]')
+   if(id==='open-ribbons'){
+    await p.setViewportSize({width:320,height:568})
+    await p.waitForSelector('.pn-ribbons button img')
+    await check()
+    assert(await p.locator('.pn-ribbons button img').evaluateAll(imgs=>imgs.every(img=>
+     img.clientHeight<=img.parentElement.clientHeight+1&&img.clientWidth<=img.parentElement.clientWidth+1
+    )), 'Each ribbon should fit inside its button')
+   }
    for(const [width,height] of sizes){
     await p.setViewportSize({width,height})
     await check()

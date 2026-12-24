@@ -173,14 +173,14 @@ html[data-input=keyboard] #pokenav :is(.tc-badge,.tc-slots button):focus::after,
 .aw-row{display:flex;justify-content:space-evenly;min-height:0}
 #pokenav .pn-ribbons button{position:relative;display:grid;place-items:center;min-height:0;height:100%;min-width:0;flex:1;container-type:size;border:none;box-shadow:none;padding:0;background:none}
 /* All rows share a scale, including the seven-column row. */
-#pokenav .pn-ribbons button img{width:32px}
+#pokenav .pn-ribbons button img{width:min(32px,100cqw,100cqh)}
 @media(min-resolution:2dppx){
  @container ribbon-grid (min-width:336px) and (min-height:456px){
-  #pokenav .pn-ribbons button img{width:48px}
+  #pokenav .pn-ribbons button img{width:min(48px,100cqw,100cqh)}
  }
 }
 @container ribbon-grid (min-width:448px) and (min-height:580px){
- #pokenav .pn-ribbons button img{width:64px}
+ #pokenav .pn-ribbons button img{width:min(64px,100cqw,100cqh)}
 }
 #pokenav .pn-ribbons button:hover{background:#ffeebe}
 #pokenav .pn-ribbons [aria-pressed=true]{background:#ffdf8a;box-shadow:inset 0 0 0 3px #d65b31}

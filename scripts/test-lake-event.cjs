@@ -17,6 +17,8 @@ const assert=require('node:assert/strict')
      return visible.filter(v=>v.pokemon).map(v=>[v.title,v.l,v.t,v.frame])
     },
     camera:()=>[x,y,z],
+    center:()=>[(W/2-x)/z,(H/2-y)/z,z],
+    width:()=>W,
     pan:factor=>adjust(W/2,H/2,factor,15,12),
     audio:()=>current?.key,
     finish:()=>current.source.stop(),
@@ -54,6 +56,14 @@ const assert=require('node:assert/strict')
   assert.equal(samples[3].length,3)
   await p.evaluate(()=>lake.pan(.85))
   assert.equal(await p.evaluate(()=>lake.sample(300).length),3)
+  const center=await p.evaluate(()=>lake.center())
+  for(const width of [390,980]){
+   await p.setViewportSize({width,height:720})
+   await p.waitForFunction(w=>lake.width()===w,width)
+   const after=await p.evaluate(()=>lake.center())
+   assert(after.every((value,i)=>Math.abs(value-center[i])<.01),'lost camera on resize: '+after)
+   assert.equal(await p.getAttribute('#lake-event','aria-pressed'),'true')
+  }
   await p.evaluate(()=>lake.pan(.1))
   assert.equal(await p.evaluate(()=>lake.sample(401).length),3)
   if(await p.locator('#verb').textContent()==='Play')await p.click('#play')
