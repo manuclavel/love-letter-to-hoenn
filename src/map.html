@@ -366,6 +366,28 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
  #excursions.hill select{padding-right:20px}
  #excursions.hill:has(button:nth-child(4)) span{display:none}
 }
+#coffee-note{width:min(540px,96vw);max-width:96vw;max-height:96dvh;margin:auto;padding:0;overflow:auto;border:4px solid #394858;outline:2px solid #fff;box-shadow:0 0 0 6px #394858;background:#a5d6bd url(/interface/dots.png) 0 0/16px 16px;font:26px/1.08 var(--font);image-rendering:pixelated}
+#coffee-note::backdrop{background:var(--menu-shade)}
+#coffee-note h2{display:flex;align-items:center;gap:12px;margin:0;padding:4px 16px 14px;font:32px/1 var(--font);color:white;font-palette:--dark}
+#coffee-note h2::before{content:'';width:48px;height:48px;background:url(/interface/mail.png) center/contain no-repeat;flex:none}
+#coffee-note .letter{margin:10px 10px 0;padding:6px 12px;color:#52525a}
+#coffee-note p{margin:0 0 14px}
+#coffee-note .signature{margin:0;display:flex;align-items:center;justify-content:end;gap:10px;color:#217368}
+.coffee-cup{width:32px;height:32px;flex:none;shape-rendering:crispEdges}
+#coffee-note footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 10px;border:none;flex-direction:row}
+#coffee-note :is(button,a){font:26px/1 var(--small);padding:3px 12px;gap:8px}
+#coffee-note #coffee-link{color:#394858;font-palette:normal}
+#coffee-note #coffee-link[aria-disabled=true]{pointer-events:none}
+@media(max-width:440px),(max-height:600px){
+ #coffee-note{font-size:21px}
+ #coffee-note h2{font-size:25px;padding:3px 10px 12px;gap:8px}
+ #coffee-note h2::before{width:36px;height:36px}
+ #coffee-note .letter{margin:5px 5px 0;padding:2px 6px;border-width:10px}
+ #coffee-note p{margin-bottom:9px}
+ #coffee-note footer{padding:5px 6px;gap:4px}
+ #coffee-note :is(button,a){font-size:21px;padding-inline:5px;gap:4px}
+}
+
 </style>
 <main>
 <header class="titlebar">
@@ -382,6 +404,13 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
    <button id="open-ribbons" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon">★</span>RIBBONS</button>
    <button id="open-card" aria-haspopup="dialog" aria-keyshortcuts="T"><span aria-hidden="true" class="menu-icon"></span>TRAINER CARD</button>
    <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" id="library" aria-label="Music Library" aria-keyshortcuts="Enter"><span aria-hidden="true" class="menu-icon">♪</span>MUSIC</a>
+   <button id="open-coffee" aria-haspopup="dialog" aria-controls="coffee-note" hidden><svg class="menu-icon coffee-cup" aria-hidden="true" viewBox="0 0 16 16"><g id="coffee-art">
+    <path fill="#94735a" d="M5 1h1v2H5zm1 2h1v1H6zm3-3h1v2H9zm-1 2h1v2H8z"/>
+    <path fill="#493941" d="M1 5h11v1h3v1h1v3h-1v1h-4v1h-1v1H3v-1H2v-2H1zm11 3v1h2V8z" fill-rule="evenodd"/>
+    <path fill="#ffce41" d="M2 6h9v4h-1v1H9v1H4v-1H3v-1H2zm10 1h3v3h-3V9h2V8h-2z"/>
+    <path fill="#fff6bd" d="M2 6h9v1H2zm1 2h1v2H3z"/><path fill="#bc6828" d="M3 7h7v1H3zm6 1h2v2H9z"/>
+    <path fill="#395254" d="M0 13h14v1h-2v1H2v-1H0z"/><path fill="#8bd6bd" d="M2 13h10v1H2z"/>
+   </g></svg>SUPPORT</button>
    <button id="menu-exit"><span aria-hidden="true" class="menu-icon"></span>EXIT</button>
   </nav>
  </div>
@@ -446,6 +475,19 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
   </div>
  </div>
 </footer></main>
+<dialog id="coffee-note" aria-labelledby="coffee-title">
+ <h2 id="coffee-title" class="titlebar">A note from Manu</h2>
+ <div class="letter panel">
+ <p>I grew up exploring Hoenn. I wanted to be able to revisit it without having to dig out my Game Boy Advance or find my old Pokémon cartridge.</p>
+ <p>If you grew up playing these games too, I hope you had fun looking around and that it brought back a few good memories.</p>
+ <p>And if you feel like buying me a coffee, I’d really appreciate it.</p>
+ <p class="signature">Manu<svg class="coffee-cup" aria-hidden="true" viewBox="0 0 16 16"><use href="#coffee-art"/></svg></p>
+ </div>
+ <footer>
+  <a id="coffee-link" class="button action" target="_blank" rel="noopener noreferrer" aria-disabled="true"><i class="key key-a" aria-hidden="true"></i>Buy me a coffee</a>
+  <button type="button" autofocus><i class="key key-b" aria-hidden="true"></i>Back</button>
+ </footer>
+</dialog>
 <dialog id="controls" aria-labelledby="controls-title">
  <h2><i class="nav-device" aria-hidden="true"></i><span id="controls-title">CONTROLS</span><button autofocus><i class="key key-b" aria-hidden="true"></i>Close</button></h2>
  <p>Click a map shortcut or press its key on the map.</p>
@@ -2040,6 +2082,30 @@ controls.onkeydown=e=>{
   if(!e.repeat)controls.close()
  }
 }
+// Set this to Manuel's HTTPS payment page to enable Support on the public site.
+const coffeeURL='https://buymeacoffee.com/manuclavel'
+const coffee=el('coffee-note'),coffeeButton=el('open-coffee'),coffeeLink=el('coffee-link')
+if(coffeeURL.startsWith('https://')){
+ coffeeLink.href=coffeeURL
+ coffeeLink.removeAttribute('aria-disabled')
+}
+if(coffeeLink.hasAttribute('href')||(location.protocol==='http:'&&location.port==='8767')){
+ coffeeButton.hidden=false
+ coffeeButton.onclick=()=>coffee.showModal()
+ coffee.querySelector('button').onclick=()=>coffee.close()
+ coffee.onclose=()=>toggleMenu(true)
+ coffee.onkeydown=e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return
+  const k=e.key.toLowerCase()
+  if(k==='b'||k==='m'||k==='a'){
+   e.preventDefault()
+   if(!e.repeat){
+    if(k==='a'&&e.target===coffeeLink)coffeeLink.click()
+    else coffee.close()
+   }
+  }
+ }
+}else coffeeButton.remove()
 const menuItems=[...menu.children]
 let lastMenuItem=menuItems[0]
 menu.addEventListener('focusin',e=>{lastMenuItem=e.target})
@@ -2083,7 +2149,7 @@ document.addEventListener('focusin',dismissMenu)
 settings.onclick=()=>settings.setAttribute('aria-expanded',settings.getAttribute('aria-expanded')!=='true')
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tools,.picker'))closeOptions()})
 document.addEventListener('keydown',e=>{
- if(e.defaultPrevented||e.isComposing||document.querySelector('#move-dex[open]')||controls.open||bag.active||musicWindow.open||document.getElementById("pokenav")?.open||berryDex.active||dex.active||e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.defaultPrevented||e.isComposing||document.querySelector('#move-dex[open]')||coffee.open||controls.open||bag.active||musicWindow.open||document.getElementById("pokenav")?.open||berryDex.active||dex.active||e.ctrlKey||e.altKey||e.metaKey)return
  if(!e.repeat&&['/','?','Select'].includes(e.key)&&!e.target.matches('input,select,textarea,[contenteditable]')){
   e.preventDefault()
   return guide.click()
