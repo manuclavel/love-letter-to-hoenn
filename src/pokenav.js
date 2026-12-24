@@ -323,14 +323,15 @@ function contacts(panel){
  title.className='app-title'
  title.textContent='MATCH CALL'
  title.setAttribute('aria-label','Match Call')
- const count=document.createElement('span')
- count.className='mc-location'
+ const locationLabel=document.createElement('span')
+ locationLabel.className='mc-location'
  const heading=document.createElement('div')
  heading.className='app-name'
- heading.append(title,count)
+ heading.append(title)
  $('.pn-bar').prepend(heading)
  panel.classList.add('pn-calls')
  panel.innerHTML='<div class="pn-leaders"></div><div class="pn-profile"><img alt=""><div class="pn-actions"><button>Call</button><button>Visit Gym</button></div></div><div class="pn-party" aria-label="Pokémon team"></div>'
+ $('.pn-profile img').after(locationLabel)
  const [call,visit]=dialog.querySelectorAll('.pn-actions button')
  const info=action('Profile',null,$('.pn-actions'))
  visit.before(info)
@@ -341,8 +342,8 @@ function contacts(panel){
   const l=entries[i]
   const destination=l.target?.area
   $('.pn-profile img').alt=l.name
-  count.textContent=destination?.name||({Gabrielle:'Mt. Pyre 3F',Valerie:'Mt. Pyre 6F'}[l.name]??'Pokémon League')
-  count.title=count.textContent
+  locationLabel.textContent=destination?.name||({Gabrielle:'Mt. Pyre 3F',Valerie:'Mt. Pyre 6F'}[l.name]??'Pokémon League')
+  locationLabel.title=locationLabel.textContent
   const phone=Boolean(l.callIds)
   const label=l.guest?'Talk':phone?'Call':'Profile'
   rows.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))

@@ -104,8 +104,11 @@ const assert=require('node:assert/strict')
    return frames.map(time=>[
     trace('Fortree to Mauville',251,-28,69,197,river,time),
     trace('Route 114',16,4,43,27,[
-     [18,16,0],[24,24],[31,24,0],[31,22],[31,21],[31,20],[31,17,3],
-     [35,17],[40,17],[46,17],[51,22,3],[50,11],[50,7,6]
+     // Follow the rebuilt western outlet through its bend. Only the
+     // original waterfall above the pond remains on the new route.
+     [18,26,0],[24,24,0],[25,22,0],[26,20,0],[28,18,0],[31,17,0],
+     [35,17,0],[40,17,0],[46,17,0],[51,22,0],[50,13,0],[50,12,1],
+     [50,11,2],[50,10,3],[50,7,3]
     ],time),
     trace('Safari Zone',502,22,42,34,[[541,45,0],[528,44],[520,44],[516,45],[509,46,0],[506,35,3]],time),
     trace('Ever Grande',766,230,30,29,[[780,253,0],[780,239,9]],time),

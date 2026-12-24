@@ -30,7 +30,8 @@ const expected=require('../data/wildlife.json')
   const result=await p.evaluate(async()=>{
    const paths=await(await fetch('/motion.json')).json()
    const {world,pilots,regionLayers,surface,sourceMaps,route130,island,tower,yard,landscape,frameMs,walker,spriteSheet,draw}=guard
-   const byFile=new Map(sourceMaps.map(a=>[a.file,a]))
+   // Trainer Hill creates additional floors after sourceMaps is captured.
+   const byFile=new Map([...sourceMaps,...world.extra.filter(a=>a.hill)].map(a=>[a.file,a]))
    const g=Object.assign(document.createElement('canvas'),{width:16,height:16}).getContext('2d',{willReadFrequently:true})
    const read=()=>new Uint32Array(g.getImageData(0,0,16,16).data.buffer)
    function tile(img,x,y){

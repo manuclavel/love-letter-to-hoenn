@@ -9,7 +9,7 @@ const [tracks,world,covers]=await Promise.all([
 const maps=world?[...world.areas,...world.extra].filter(a=>!a.sourceOnly):[]
 const seek = $('#seek'), volume = $('#volume'), play = $('#play')
 const rate = 44100
-let ctx, master, current, chosen, offset = 0, token = 0
+let ctx, master, current, chosen, pending=false, offset = 0, token = 0
 const filter=$("#filter"), search=$("#search")
 const buffers = new Map()
 function load(t) {
@@ -34,7 +34,13 @@ function load(t) {
 function fade(seconds){
   if (!current) return
   const {gain,source}=current, now=ctx.currentTime
-  gain.gain.cancelAndHoldAtTime(now)
+  const level=gain.gain
+  if(level.cancelAndHoldAtTime)level.cancelAndHoldAtTime(now)
+  else{
+    const value=level.value
+    level.cancelScheduledValues(now)
+    level.setValueAtTime(value,now)
+  }
   gain.gain.linearRampToValueAtTime(0,now+seconds)
   source.stop(now+seconds)
   current=null
@@ -49,6 +55,8 @@ function position(){
 async function start(at=0){
   const n=++token,t=chosen
   offset=at
+  pending=true
+  setPlaying(true)
   $('#status').textContent='Loading…'
   try{
     if(!ctx){
@@ -63,6 +71,7 @@ async function start(at=0){
       master.connect(analyser)
     }
     await ctx.resume()
+    if(n!==token)return
     const buffer=await load(t)
     if(n!==token) return
     const source=ctx.createBufferSource(), gain=ctx.createGain()
@@ -72,6 +81,7 @@ async function start(at=0){
     source.onended=()=>{
       if(current?.source!==source)return
       current=null
+      if(pending)return
       setPlaying(false)
       offset=0
     }
@@ -95,7 +105,7 @@ async function start(at=0){
     setPlaying(false)
     $('#status').textContent='Could not play this FLAC. Check the local cache and retry in Chrome.'
     console.error(e)
-  }
+  }finally{if(n===token)pending=false}
 }
 function select(t){
   chosen=t
@@ -129,20 +139,21 @@ tracks.forEach(t=>{
   $('nav').append(button)
   t.button=button
 })
-play.onclick=()=>{
-  if(!current)return start(offset)
+function pause(){
   token++
-  offset=position()
+  if(!pending)offset=position()
+  pending=false
   fade(.02)
   setPlaying(false)
   $('#status').textContent=''
 }
+play.onclick=()=>pending||current?pause():start(offset)
 let moving=false
 seek.oninput=()=>moving=true
 seek.onchange=()=>{
   moving=false
   offset=Math.min(+seek.value,+seek.max-.001)
-  if(current)start(offset)
+  if(current||pending)start(offset)
 }
 volume.oninput=()=>master?.gain.setTargetAtTime(+volume.value,ctx.currentTime,.01)
 function clock(seconds){
@@ -351,12 +362,7 @@ if(embedded){
  let initial=true
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==originMap)return
-  if(e.data?.action==='stop'){
-   token++
-   offset=position()
-   fade(.02)
-   setPlaying(false)
-  }
+  if(e.data?.action==='stop')pause()
   if(e.data?.action==='open'){
    volume.value=e.data.volume
    window.updateMeter?.(volume)
@@ -384,7 +390,7 @@ bindKeys(document,(e,k)=>{
   return
  }
  if(e.target.matches('input,select'))return
- const control=({l:$('#back'),a:e.target.closest('nav button')||play,r:$('#next')})[k]
+ const control=({l:$('#back'),a:e.target.closest('nav button[aria-pressed=false]')||play,r:$('#next')})[k]
  if(control){e.preventDefault();if(!e.repeat)control.click();return}
  if(k==='s'||k==='select'){e.preventDefault();search.focus();return}
  if(k==='arrowup'||k==='arrowdown'){

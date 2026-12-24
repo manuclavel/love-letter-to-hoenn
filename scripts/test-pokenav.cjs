@@ -18,6 +18,13 @@ const assert=require('node:assert/strict')
  assert(await d.locator('.pn-leaders button').evaluateAll(rows=>rows.every(r=>r.querySelector('img'))))
  await d.locator('.pn-leaders img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())))
  assert.equal(await d.locator('select').count(),0)
+ assert.equal(await d.locator('.pn-bar .mc-location').count(),0)
+ for(const name of ['Abigail','Benjamin']){
+  const trainer=d.locator('.pn-leaders button').filter({hasText:new RegExp('^'+name+'$')})
+  await trainer.click()
+  assert.equal(await trainer.locator('img').evaluate(i=>i.naturalWidth),14)
+  assert.equal(await d.locator('.pn-profile .mc-location').textContent(),'Route 110')
+ }
 
  for(let i=0;i<8;i++){
   await d.locator('.pn-leaders button').nth(i).click()

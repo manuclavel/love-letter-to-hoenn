@@ -1,11 +1,15 @@
-const paths=await (await fetch('/motion.json')).json()
-const {actors,initial,rules,wildlife,eon,trainerHill}=await (await fetch('/animations/actors.json')).json()
-export {wildlife,eon,trainerHill}
-const {groups,locations,variants,doors,peakPatches,stillOcean={},stillOceanEdges={}}=await (await fetch('/animations/tiles.json')).json()
-if(peakPatches)locations['MtChimney-Peak']=peakPatches
+// Terrain frames, motion paths and actor metadata are independent.
 const atlas=new Image()
 atlas.src='/animations/tiles.png'
-await atlas.decode()
+const [paths,{actors,initial,rules,wildlife,eon,trainerHill},
+ {groups,locations,variants,doors,peakPatches,stillOcean={},stillOceanEdges={}}]=await Promise.all([
+ fetch('/motion.json').then(r=>r.json()),
+ fetch('/animations/actors.json').then(r=>r.json()),
+ fetch('/animations/tiles.json').then(r=>r.json()),
+ atlas.decode()
+])
+export {wildlife,eon,trainerHill}
+if(peakPatches)locations['MtChimney-Peak']=peakPatches
 export const frameMs=16000/59.7275
 const vectors={U:[0,-1],R:[1,0],D:[0,1],L:[-1,0]}
 const states=new WeakMap()
@@ -247,15 +251,16 @@ export function landscape(a,t){
   const ctx=canvas.getContext('2d')
   ctx.drawImage(a.img,0,0)
   state={ctx,entries:renderPlan(a,locationsByGroup).map(e=>({...e,last:null}))}
-  // A wide viewport can contain more than twelve chunks. Keep all layers
-  // used in the current or previous frame to avoid rebuilding them in a loop.
-  while(layers.size>=12){
-   const oldest=layers.keys().next().value
-   if(tick-layers.get(oldest).tick<=6)break
-   layers.delete(oldest)
-  }
  }else layers.delete(a)
  layers.set(a,state)
+ // A wide viewport can touch dozens of chunks per frame. Protect recent
+ // layers, but trim stale ones even on a hit: a closer view may never
+ // request a new layer after the regional view has populated the cache.
+ while(layers.size>12){
+  const oldest=layers.keys().next().value
+  if(tick-layers.get(oldest).tick<=6)break
+  layers.delete(oldest)
+ }
  if(state.tick===tick)return state.ctx.canvas
  state.tick=tick
  for(const entry of state.entries){

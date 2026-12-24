@@ -14,7 +14,9 @@
 #pokenav .tc button i,#pokenav .tc-leader i i{display:block;width:16px;height:16px}
 #pokenav .tc-slots button{position:relative}
 #pokenav .tc-slots button[aria-pressed=true]{outline:none}
-#pokenav .tc-badge:hover::after,#pokenav .tc-slots button[aria-pressed=true]::after{content:"";position:absolute;inset:2px;background:#ca3821;mask:url('/interface/large-cursor.png') center -6px / 32px 96px no-repeat}
+#pokenav .tc-badge:hover::after,
+html[data-input=keyboard] #pokenav :is(.tc-badge,.tc-slots button):focus::after,
+#pokenav .tc-slots button[aria-pressed=true]::after{content:"";position:absolute;inset:2px;background:#ca3821;mask:url('/interface/large-cursor.png') center -6px / 32px 96px no-repeat}
 #pokenav .tc-slots .missing i{opacity:.42;filter:grayscale(1)}
 #pokenav .tc-count{position:absolute;top:17px;right:24px}
 #pokenav .tc-leader{position:absolute;inset:33px 10px 49px;display:flex;align-items:center;gap:4px;border:4px solid transparent;border-image:url('/interface/dialog.png') 8 fill stretch}
@@ -35,7 +37,7 @@
 #pokenav .mc-title{width:176px;height:52px;background:var(--mc-header) no-repeat left center/auto 52px}
 /* Keep the contact screen on Emerald's continuous Match Call backdrop. */
 #pokenav .pn-page:has(.pn-calls){background:var(--mc-ui) repeat 0 0/16px 32px;padding:0;gap:0}
-#pokenav .mc-location{min-width:0;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:26px/1 var(--small)}
+#pokenav .mc-location{max-width:94%;flex:none;text-align:center;text-wrap:balance;overflow-wrap:anywhere;font:24px/1 var(--small);padding:2px 6px;background:var(--paper);color:var(--ink);font-palette:normal}
 #pokenav .pn-calls{display:grid;grid-template-columns:32% 21% minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1;min-height:0;padding:12px 8px 12px 0}
 #pokenav .pn-leaders{border:10px solid transparent;border-left:0;border-image:var(--mc-panel) 6 fill stretch;min-height:0;container-type:size;scroll-snap-type:y mandatory;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9c7245 #f6c57b}
 #pokenav .pn-leaders button{border:0;box-shadow:none;background:none;display:flex;width:100%;height:44px;scroll-snap-align:start;justify-content:start;padding:0 0 0 16px;gap:6px;font:26px/1 var(--font)}
@@ -85,7 +87,7 @@
  #pokenav .pn-actions{width:100%;gap:6px}
  #pokenav .pn-bar:has(.mc-title)>button[aria-label=Back]{font-size:0;gap:0;padding:0 3px}
  #pokenav .mc-title{width:106px;flex:none}
- #pokenav .mc-location{white-space:normal;line-height:20px;max-height:40px}
+ #pokenav .mc-location{line-height:19px;font-size:20px;padding:1px 3px}
  #pokenav .pn-leaders button[aria-pressed=true]{background-size:12px 24px}
  #pokenav .pn-leaders{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start}
  #pokenav .pn-leaders button{font:22px/1 var(--small);height:38px;gap:3px;padding-left:13px}

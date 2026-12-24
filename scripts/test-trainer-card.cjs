@@ -80,6 +80,15 @@ const assert=require('node:assert/strict')
  }
  assert.equal(await d.locator('.tc-badge i').count(),8)
  await click('Badges')
+ for(const width of [390,1366]){
+  await p.setViewportSize({width,height:844})
+  for(let n=0;n<8;n++){
+   await key('ArrowRight')
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+   assert.equal(await d.locator('.keyboard-pointer').count(),0)
+   assert(await d.locator('.tc-slots button[aria-pressed=true]:focus').evaluate(b=>getComputedStyle(b,'::after').maskImage.includes('large-cursor')))
+  }
+ }
  await click('Remove')
  await click('B Card')
  assert.equal(await d.locator('.tc-badge i').count(),7)

@@ -361,7 +361,14 @@ export function bugReporter(trigger,scene,prepare,locate){
  const banner=get('marking'),photo=get('photo'),pin=get('pin'),link=get('link')
  let marking=false,busy=false,reviewing=false,token='',widget,version=0
  const say=message=>status.textContent=message
- trigger.onclick=()=>{prepare();dialog.showModal()}
+ trigger.onclick=()=>{
+  // Reopening retains the draft but requires a fresh review and consent.
+  if(reviewing)edit()
+  link.href='https://github.com/manuclavel/love-letter-to-hoenn/issues'
+  link.textContent='View public reports ↗'
+  prepare()
+  dialog.showModal()
+ }
  get('close').onclick=()=>dialog.close()
  dialog.oncancel=e=>{if(busy)e.preventDefault()}
  function clearChallenge(){
@@ -409,15 +416,18 @@ export function bugReporter(trigger,scene,prepare,locate){
   photo.firstElementChild.removeAttribute('src')
   file.value=''
  }
+ let imageVersion=0
  file.onchange=async()=>{
   const selected=file.files[0]
   if(!selected)return
   photo.querySelector('button').click()
   send.disabled=true
+  const job=++imageVersion
   say('Preparing screenshot…')
   try{
    if(!['image/png','image/webp','image/jpeg'].includes(selected.type)||selected.size>10000000)throw Error()
    const bitmap=await createImageBitmap(selected)
+   if(job!==imageVersion){bitmap.close();return}
    const canvas=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height))
    canvas.width=Math.max(1,Math.round(bitmap.width*scale))
    canvas.height=Math.max(1,Math.round(bitmap.height*scale))
@@ -431,8 +441,8 @@ export function bugReporter(trigger,scene,prepare,locate){
    photo.firstElementChild.src=url
    photo.hidden=false
    say('')
-  }catch{say('Choose a smaller PNG, JPEG or WebP under 10 MB.')}
-  finally{send.disabled=false}
+  }catch{if(job===imageVersion)say('Choose a smaller PNG, JPEG or WebP under 10 MB.')}
+  finally{if(job===imageVersion)send.disabled=false}
  }
  function available(){send.disabled=!token||!consent.checked||busy}
  consent.onchange=available
@@ -453,9 +463,9 @@ export function bugReporter(trigger,scene,prepare,locate){
    })
    if(run!==version)return
    widget=window.turnstile.render(get('verify'),{sitekey:siteKey,action:'report_bug',size:'flexible',
-    callback:value=>{token=value;available()},
-    'expired-callback':()=>{token='';available()},
-    'error-callback':()=>{token='';available();say('Verification failed. Edit and review to retry.')}
+    callback:value=>{if(run!==version)return;token=value;available()},
+    'expired-callback':()=>{if(run!==version)return;token='';available()},
+    'error-callback':()=>{if(run!==version)return;token='';available();say('Verification failed. Edit and review to retry.')}
    })
   }catch{if(run===version)say('Submission unavailable here. Nothing was sent. You can report directly on GitHub below.')}
  }
@@ -527,7 +537,7 @@ function positionCursor(){
   return
  }
  // Lists with an existing selection sprite already indicate the active row.
- if(target.matches('.dex-row[aria-selected=true],:is(.bag-list,.berry-list,.case-list,.mv-types,.pn-leaders) [aria-pressed=true],.mv-list [aria-current],.bag-places button')){
+ if(target.matches('.tc-badge,.tc-slots button,.dex-row[aria-selected=true],:is(.bag-list,.berry-list,.case-list,.mv-types,.pn-leaders) [aria-pressed=true],.mv-list [aria-current],.bag-places button')){
   keyCursor.remove()
   return
  }

@@ -207,11 +207,14 @@ profiles=(root/'src/data/text/match_call_messages.h').read_text()
 flavors=dict(re.findall(r'\[REMATCH_(\w+)\] = MCFLAVOR\((\w+)\)',profiles))
 profiles=profiles.replace('{POKEBLOCK}','POKéBLOCK')
 lines=dict(re.findall(r'gText_MatchCall(\w+)\[\] = _\("([^"]*)"',profiles))
-def small(im):
-    im=im.convert('RGBA').crop((0,0,16,32))
+# Each object sheet contains horizontal frames. Cyclists use 32px frames.
+frame_sizes = {o['asset']:(o['w'],o['h']) for events in objects.values() for o in events}
+def small(im, size=(16,32)):
+    im=im.convert('RGBA').crop((0,0,*size))
     return png(im.crop(im.getbbox()))
 def cached(asset):
-    return small(Image.open(cache/'sprites'/asset))
+    with Image.open(cache/'sprites'/asset) as sheet:
+        return small(sheet, frame_sizes.get(asset,(16,32)))
 def battle(t):
     block=trainers.split('['+t+'] =')[1].split('},\n\n')[0]
     name=re.search(r'trainerName = _\("(.+?)"',block)[1].title()

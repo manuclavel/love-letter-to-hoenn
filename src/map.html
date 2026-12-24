@@ -302,7 +302,6 @@ footer .volume{gap:6px}
 #controls-trigger,#menu-trigger{border:0;color:white;font:28px/1 var(--small);font-palette:--dark;padding:0;min-height:40px;gap:6px}
 header.titlebar .start-menu{margin-left:10px}
 header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[aria-expanded=true]){color:#fff391}
-#controls-trigger::after{content:"S";display:none}
 #controls{margin:auto;width:min(820px,96vw);max-height:94dvh;padding:0;border:4px solid #394952;outline:2px solid #f8fff8;box-shadow:0 0 0 5px #273342;font:28px/1 var(--small);overflow:auto;overscroll-behavior:contain;color:var(--ink);image-rendering:pixelated;background:#f8fff8 url('/interface/dots.png');scroll-padding-top:68px}
 #controls::backdrop{background:#071822b8}
 #controls h2,#controls h3{margin:0;display:flex;align-items:center;gap:8px;color:white;font-palette:--dark}
@@ -337,10 +336,9 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
  header.titlebar .start-menu{margin-left:6px}
 }
 @media(max-width:570px){
- #controls-trigger span{display:none}
- #controls-trigger{width:28px}
- #controls-trigger::after{display:block;font:28px/1 var(--font)}
- header.titlebar .start-menu{margin-left:0}
+ /* Keep the action names visible on touchscreens without keyboard hints. */
+ #menu-trigger{min-width:42px}
+ header.titlebar .start-menu{margin-left:4px}
  #controls{font-size:24px;max-width:96vw}
  #controls h2{padding-inline:6px;gap:4px;font-size:28px}
  #controls .guide-grid section>:is(button,div){padding-inline:16px 3px}
@@ -581,6 +579,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
   <section hidden>
    <h3>Credits</h3>
    <p>GAME FREAK created the original games. Thanks to the contributors to <a href="https://github.com/pret/pokeemerald" target="_blank" rel="noopener noreferrer">pret/pokeemerald</a> and <a href="https://github.com/pret/pokeruby" target="_blank" rel="noopener noreferrer">pret/pokeruby</a> for documenting how they work, and to the map makers at <a href="https://www.vgmaps.com/Atlas/GBA/index.htm#PokemonEmeraldVersion" target="_blank" rel="noopener noreferrer">VGMaps</a>.</p>
+   <p><a href="https://github.com/manuclavel/love-letter-to-hoenn/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">Full credits</a></p>
   </section>
   <section hidden>
    <h3>Music</h3>
@@ -590,6 +589,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
   <section hidden>
    <h3>Unofficial fan project</h3>
    <p>This project is independent of Nintendo, GAME FREAK, Creatures Inc. and The Pokémon Company. None of them sponsors or endorses it. Pokémon names, characters, artwork, music and trademarks belong to their respective owners.</p>
+   <p><a href="https://github.com/manuclavel/love-letter-to-hoenn/blob/main/COPYRIGHT.md" target="_blank" rel="noopener noreferrer">Copyright notice</a></p>
   </section>
  </article>
  <div class="about-keys">
@@ -680,8 +680,11 @@ const el=id=>document.getElementById(id)
 const dex=createPokedex(el('open-dex'),()=>({items:bagData.items,open:bag.open}))
 let mapWeather,weatherActive=false
 const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
-const themes=await (await fetch('/interface/themes.json')).json()
-const world=await (await fetch('/world')).json()
+// Keep literal fetch paths so the static exporter can rewrite local endpoints.
+const [themes,world,tracks,objects,bagData]=await Promise.all([
+ fetch('/interface/themes.json'),fetch('/world'),fetch('/join'),
+ fetch('/objects'),fetch('/berries/bag.json')
+].map(async response=>(await response).json()))
 placeLandmarks(world)
 // The summit supplies the tower's roof and sprite without a separate view.
 const sourceMaps=[...world.areas,...world.extra]
@@ -692,7 +695,6 @@ const destinations=areas.filter(a=>a.position||a.parent||a.file==='SkyPillar(Ext
 const city=areas.find(a=>a.file==='SootopolisCity')
 const route111=areas.find(a=>a.file==='Route111')
 const desert={x:route111.x,y:route111.y+34*16,w:route111.w,h:74*16}
-const tracks=await (await fetch('/join')).json()
 for(const [title,group] of [['Towns and cities',world.areas.filter(a=>!a.name.startsWith('Route')&&!destinations.includes(a))],['Islands and Sky Pillar',destinations],['Routes',world.areas.filter(a=>a.name.startsWith('Route'))],['Gyms',extras.filter(a=>a.indoor==='building'&&a.name.endsWith(' Gym'))],['Cave entrances and landmarks',extras.filter(a=>a.site&&a.indoor!=='building'&&!a.name.includes(' · ')&&!a.name.includes(' ('))],['Separate maps',extras.filter(a=>!a.parent&&!a.site)]]){
  const opt=document.createElement('optgroup')
  opt.label=title
@@ -767,7 +769,6 @@ function cast(file,events){
  }
  return [...tiles.values()]
 }
-const objects=await (await fetch('/objects')).json()
 const sheets=new Map()
 const eventButton=el('lake-event')
 let lakeStart=null
@@ -842,7 +843,6 @@ const berryDex=createBerryDex(el('open-berries'),berryAreas,({a})=>{
  focusLocation(areas.indexOf(a),true)
  if(playing&&previous!==trackKey)music(true)
 },drawAreas,world.areas,trail,selectSound,slidePocket,bindKeys)
-const bagData=await (await fetch('/berries/bag.json')).json()
 const bag=createBag(bagData,areas,berryDex,visitItem)
 el('open-bag').onclick=()=>bag.open()
 const itemSheet=new Image()
@@ -2915,7 +2915,13 @@ async function music(on){
   }else Object.assign(source,{buffer:b,loop:true,loopStart:start/44100,loopEnd:(start+period)/44100})
   source.connect(gain).connect(master)
   if(current){
-   current.gain.gain.cancelAndHoldAtTime(now)
+   const level=current.gain.gain
+   if(level.cancelAndHoldAtTime)level.cancelAndHoldAtTime(now)
+   else{
+    const value=level.value
+    level.cancelScheduledValues(now)
+    level.setValueAtTime(value,now)
+   }
    current.gain.gain.linearRampToValueAtTime(0,now+.65)
    current.source.stop(now+.65)
    gain.gain.setValueAtTime(0,now)
