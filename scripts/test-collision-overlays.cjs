@@ -81,7 +81,7 @@ const expected=require('../data/wildlife.json')
    // Each direction lists its standing frame followed by both stepping frames.
    const facing=[[0,0,0],[1,1,1],[2,2,2]]
    const native={
-    Pikachu:facing,Kecleon:facing,Zigzagoon:facing,
+    Pikachu:facing,Kecleon:facing,Zigzagoon:facing,Skitty:facing,
     Wingull:[[0,1,1],[2,3,3],[4,5,5]],
     Poochyena:[[0,3,4],[1,5,6],[2,7,8]]
    }

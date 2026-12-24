@@ -1,8 +1,9 @@
 """Build static atlas annotations from the pinned Emerald decompilation."""
 from pathlib import Path
 import json,re,struct,zlib,collections,sys
+from PIL import Image
 from cache import cache
-from placements import position
+from placements import position, fixed_stage_pose, INTERIORS
 from collision import Ground
 from field_graphics import FieldGraphics
 from npc_names import NpcNames
@@ -53,6 +54,10 @@ for file,parts in maps.items():
         for o in events:
             k=o.get('graphics_id','')[14:]
             if k=='BERRY_TREE' and '_SOIL' in o['trainer_sight_or_berry_tree_id']:continue
+            stop=position(name,o)
+            if stop is None:
+                omitted+=1
+                continue
             try:
                 path,w,h,frame,flip,anim=sprite(o)
                 png=transparent(root/'graphics/object_events/pics'/path)
@@ -63,7 +68,18 @@ for file,parts in maps.items():
             if sw<w*(frame+1):frame=0;flip=flip and k=='SS_TIDAL'
             if (sw<w or sh<h):print('size',path,sw,sh,w,h)
             asset=path.replace('/','-')
-            (out/asset).write_bytes(png)
+            # The three golems share indices, with different NPC palette slots.
+            if k in ('REGIROCK','REGICE','REGISTEEL'):
+                body=graphics.info[graphics.ids[k]]
+                pal=re.search(r'\.paletteTag = OBJ_EVENT_PAL_TAG_(NPC_\d+)',body)[1].lower()
+                colors=(root/'graphics/object_events/palettes'/(pal+'.pal')).read_text().splitlines()[3:19]
+                path='pokemon/'+k.lower()+'.png'
+                asset=path.replace('/','-')
+                with Image.open(root/'graphics/object_events/pics/pokemon/regi.png') as sheet:
+                    sheet.putpalette([int(c) for line in colors for c in line.split()])
+                    sheet.save(out/asset,transparency=0,bits=4)
+            else:
+                (out/asset).write_bytes(png)
             flag=o['flag']
             category=path.split('/')[0]
             title=path.split('/')[-1][:-4].replace('_',' ').title()
@@ -76,6 +92,13 @@ for file,parts in maps.items():
             if name in ('NavelRock_Top','NavelRock_Bottom','FarawayIsland_Interior','BirthIsland_Exterior','SkyPillar_Top') and category=='pokemon':
                 ordinary=True
                 if k=='HOOH':title='Ho-Oh'
+            if k in ('REGIROCK','REGICE','REGISTEEL','ROOFTOP_SALE_WOMAN'):ordinary=True
+            if name in ('TerraCave_End','MarineCave_End') and category=='pokemon':
+                ordinary=True
+                title='Groudon' if name=='TerraCave_End' else 'Kyogre'
+            if flag in ('FLAG_HIDE_AQUA_HIDEOUT_GRUNTS','FLAG_HIDE_MAGMA_HIDEOUT_GRUNTS'):
+                ordinary=True
+            if name in INTERIORS:ordinary=True
             opening=ordinary
             if name in ('LittlerootTown','Route101'):
                 opening=flag not in hidden and 'MAYS_HOUSE_TRUCK' not in flag and k!='VAR_' or k=='MOM'
@@ -83,16 +106,12 @@ for file,parts in maps.items():
                 title=o['script'].split('_')[-1].removeprefix('Item')
                 title=re.sub(r'([a-z])([A-Z])',r'\1 \2',title)
                 title=re.sub(r'^(TM|X|HP|PP)(?=[A-Z])',r'\1 ',title.rstrip('0123456789')).replace('Poke Ball','Poké Ball')
-            stop=position(name,o)
-            if stop is None:
-                omitted+=1
-                continue
             x,y=stop
             if category=='people':title=names.label(name,o)
             cover=[]
             if category in ('people','pokemon'):
                 block=ground.cell(x,y)
-                if block & 0xc00 or (x,y) in warps:
+                if (block & 0xc00 and not fixed_stage_pose(name,o,x,y,block)) or (x,y) in warps:
                     raise ValueError((name,title,x,y,'blocked',hex(block)))
                 # Fixed trainers can stand behind overhanging branches, not on
                 # their trunks. Store the visible foreground over their feet.
@@ -103,7 +122,7 @@ for file,parts in maps.items():
                 intro=names.intro(name,o)
                 if intro:data[file][-1]['intro']=intro
                 else:
-                    lines=names.conversation(name,o)
+                    lines=names.conversation(name,o,optional=name in INTERIORS)
                     if lines:data[file][-1]['dialogue']=lines
             if cover:data[file][-1]['cover']=cover
             stats[category]+=1

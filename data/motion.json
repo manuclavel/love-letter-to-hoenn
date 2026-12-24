@@ -3646,6 +3646,2253 @@
  "SkyPillar(Exterior)": {},
  "SouthernIsland-1": {},
  "SouthernIsland-2": {},
+ "RusturfTunnel": {},
+ "MeteorFalls_1F_1R": {
+  "6,21": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "13,23": {
+   "mode": "turn",
+   "dirs": "ULR",
+   "move": "FACE_UP_LEFT_AND_RIGHT",
+   "graph": {}
+  }
+ },
+ "FieryPath": {},
+ "GraniteCave_1F": {
+  "36,9": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "ShoalCave_LowTideEntranceRoom": {},
+ "ShoalCave_HighTideEntranceRoom": {},
+ "ScorchedSlab": {},
+ "ArtisanCave_1F": {},
+ "ArtisanCave_B1F": {},
+ "DesertRuins": {},
+ "IslandCave": {},
+ "AncientTomb": {},
+ "LilycoveCity_DepartmentStoreRooftop": {
+  "7,5": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "R",
+    "1,0": "L"
+   }
+  }
+ },
+ "TrainerHill_Roof": {},
+ "NewMauville_Inside": {},
+ "TerraCave_End": {},
+ "TerraCave_Entrance": {},
+ "MarineCave_End": {},
+ "MarineCave_Entrance": {},
+ "Underwater_MarineCave": {},
+ "AquaHideout_1F": {
+  "20,4": {
+   "mode": "sequence",
+   "dirs": "DLUR",
+   "move": "WALK_SEQUENCE_DOWN_LEFT_UP_RIGHT",
+   "graph": {
+    "0,0": "DL",
+    "0,1": "DU",
+    "-1,0": "LR",
+    "0,2": "DU",
+    "-2,0": "LR",
+    "0,3": "DU",
+    "-3,0": "LR",
+    "0,4": "DU",
+    "-4,0": "LR",
+    "0,5": "LU",
+    "-5,0": "LR",
+    "-1,5": "LR",
+    "-6,0": "LR",
+    "-2,5": "LR",
+    "-7,0": "LR",
+    "-3,5": "LR",
+    "-8,0": "LR",
+    "-4,5": "LR",
+    "-9,0": "LR",
+    "-5,5": "LR",
+    "-10,0": "LR",
+    "-6,5": "LR",
+    "-11,0": "LR",
+    "-7,5": "LR",
+    "-12,0": "LR",
+    "-8,5": "LR",
+    "-13,0": "DR",
+    "-9,5": "LR",
+    "-13,1": "DU",
+    "-10,5": "LR",
+    "-13,2": "DU",
+    "-11,5": "LR",
+    "-13,3": "DU",
+    "-12,5": "LR",
+    "-13,4": "DU",
+    "-13,5": "UR"
+   }
+  }
+ },
+ "AquaHideout_B1F": {
+  "20,18": {
+   "mode": "rotate",
+   "dirs": "ULDR",
+   "move": "ROTATE_COUNTERCLOCKWISE",
+   "graph": {}
+  }
+ },
+ "AquaHideout_B2F": {
+  "23,10": {
+   "mode": "sequence",
+   "dirs": "ULDR",
+   "move": "WALK_SEQUENCE_UP_LEFT_DOWN_RIGHT",
+   "graph": {
+    "0,0": "UL",
+    "0,-1": "UD",
+    "-1,0": "LR",
+    "0,-2": "UD",
+    "-2,0": "LR",
+    "0,-3": "D",
+    "-3,0": "ULR",
+    "-3,-1": "LD",
+    "-4,0": "UR",
+    "-4,-1": "UDR",
+    "-4,-2": "UD",
+    "-4,-3": "DR",
+    "-3,-3": "L"
+   }
+  }
+ },
+ "MagmaHideout_1F": {},
+ "MagmaHideout_2F_1R": {
+  "18,19": {
+   "mode": "sequence",
+   "dirs": "LURD",
+   "move": "WALK_SEQUENCE_LEFT_UP_RIGHT_DOWN",
+   "graph": {
+    "0,0": "LU",
+    "-1,0": "LR",
+    "0,-1": "UD",
+    "-2,0": "LR",
+    "0,-2": "UD",
+    "-3,0": "LR",
+    "0,-3": "UD",
+    "-4,0": "LR",
+    "0,-4": "LD",
+    "-5,0": "UR",
+    "-1,-4": "LR",
+    "-5,-1": "UD",
+    "-2,-4": "LR",
+    "-5,-2": "UD",
+    "-3,-4": "LR",
+    "-5,-3": "UD",
+    "-4,-4": "LR",
+    "-5,-4": "RD"
+   }
+  },
+  "12,14": {
+   "mode": "sequence",
+   "dirs": "DRUL",
+   "move": "WALK_SEQUENCE_DOWN_RIGHT_UP_LEFT",
+   "graph": {
+    "0,0": "DR",
+    "0,1": "DU",
+    "1,0": "RL",
+    "0,2": "DU",
+    "2,0": "RL",
+    "0,3": "DU",
+    "3,0": "RL",
+    "0,4": "DU",
+    "4,0": "RL",
+    "0,5": "DU",
+    "5,0": "RL",
+    "0,6": "RU",
+    "6,0": "RL",
+    "1,6": "RL",
+    "7,0": "DL",
+    "2,6": "RL",
+    "7,1": "DU",
+    "3,6": "RL",
+    "7,2": "DU",
+    "4,6": "RL",
+    "7,3": "U",
+    "5,6": "RL",
+    "6,6": "RL",
+    "7,6": "UL",
+    "7,5": "D"
+   }
+  }
+ },
+ "MagmaHideout_2F_2R": {},
+ "MagmaHideout_2F_3R": {},
+ "MagmaHideout_3F_1R": {},
+ "MagmaHideout_3F_2R": {
+  "16,3": {
+   "mode": "turn",
+   "dirs": "DL",
+   "move": "FACE_DOWN_AND_LEFT",
+   "graph": {}
+  }
+ },
+ "MagmaHideout_3F_3R": {},
+ "MagmaHideout_4F": {},
+ "MeteorFalls_1F_2R": {},
+ "MeteorFalls_B1F_1R": {},
+ "MeteorFalls_B1F_2R": {},
+ "MeteorFalls_StevensCave": {},
+ "GraniteCave_B1F": {},
+ "GraniteCave_B2F": {},
+ "GraniteCave_StevensRoom": {
+  "7,8": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "ShoalCave_HighTideInnerRoom": {},
+ "ShoalCave_LowTideInnerRoom": {},
+ "ShoalCave_LowTideStairsRoom": {},
+ "ShoalCave_LowTideLowerRoom": {
+  "11,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "ShoalCave_LowTideIceRoom": {},
+ "SeafloorCavern_Entrance": {},
+ "SeafloorCavern_Room1": {},
+ "SeafloorCavern_Room2": {},
+ "SeafloorCavern_Room3": {},
+ "SeafloorCavern_Room4": {},
+ "SeafloorCavern_Room5": {},
+ "SeafloorCavern_Room6": {},
+ "SeafloorCavern_Room7": {},
+ "SeafloorCavern_Room8": {},
+ "SeafloorCavern_Room9": {},
+ "Underwater_SeafloorCavern": {},
+ "LittlerootTown_MaysHouse_1F": {},
+ "LittlerootTown_MaysHouse_2F": {},
+ "LittlerootTown_BrendansHouse_1F": {},
+ "LittlerootTown_BrendansHouse_2F": {},
+ "LittlerootTown_ProfessorBirchsLab": {
+  "9,8": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "DL",
+    "1,0": "DL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "OldaleTown_House1": {
+  "6,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "OldaleTown_House2": {},
+ "OldaleTown_PokemonCenter_1F": {},
+ "OldaleTown_Mart": {
+  "9,4": {
+   "mode": "wander",
+   "dirs": "UD",
+   "move": "WANDER_UP_AND_DOWN",
+   "graph": {
+    "0,0": "UD",
+    "0,-1": "D",
+    "0,1": "U"
+   }
+  }
+ },
+ "AlteringCave": {},
+ "Route110_TrickHouseEntrance": {},
+ "Route110_SeasideCyclingRoadNorthEntrance": {},
+ "Route110_SeasideCyclingRoadSouthEntrance": {},
+ "PetalburgCity_House1": {
+  "7,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "URDL",
+    "1,0": "URDL",
+    "0,1": "URDL",
+    "-1,0": "URDL",
+    "0,-2": "DL",
+    "1,-1": "RDL",
+    "-1,-1": "URDL",
+    "2,0": "UDL",
+    "1,1": "URDL",
+    "0,2": "URL",
+    "-1,1": "URDL",
+    "-2,0": "URD",
+    "-1,-2": "RDL",
+    "2,-1": "DL",
+    "-2,-1": "URD",
+    "2,1": "UDL",
+    "1,2": "URL",
+    "-1,2": "URL",
+    "-2,1": "URD",
+    "-2,-2": "RD",
+    "2,2": "UL",
+    "-2,2": "UR"
+   }
+  }
+ },
+ "PetalburgCity_WallysHouse": {},
+ "PetalburgCity_Gym": {},
+ "PetalburgCity_PokemonCenter_1F": {
+  "9,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "5,4": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "PetalburgCity_House2": {
+  "2,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RD",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "RD",
+    "1,-1": "DL",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "PetalburgCity_Mart": {},
+ "MauvilleCity_Gym": {},
+ "MauvilleCity_PokemonCenter_1F": {
+  "8,6": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "11,4": {
+   "mode": "wander",
+   "dirs": "UD",
+   "move": "WANDER_UP_AND_DOWN",
+   "graph": {
+    "0,0": "UD",
+    "0,-1": "D",
+    "0,1": "U"
+   }
+  },
+  "2,8": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "MauvilleCity_BikeShop": {
+  "7,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "MauvilleCity_Mart": {},
+ "MauvilleCity_House1": {},
+ "MauvilleCity_GameCorner": {},
+ "MauvilleCity_House2": {},
+ "SlateportCity_PokemonCenter_1F": {},
+ "SlateportCity_Mart": {
+  "5,5": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "SlateportCity_SternsShipyard_1F": {
+  "18,8": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "R",
+    "1,0": "L"
+   }
+  }
+ },
+ "SlateportCity_SternsShipyard_2F": {},
+ "SlateportCity_BattleTentLobby": {
+  "1,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UDL",
+    "0,-1": "D",
+    "0,1": "URL",
+    "-1,0": "RD",
+    "1,1": "L",
+    "-1,1": "UR"
+   }
+  },
+  "1,8": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "SlateportCity_PokemonFanClub": {
+  "1,5": {
+   "mode": "wander",
+   "dirs": "UD",
+   "move": "WANDER_UP_AND_DOWN",
+   "graph": {
+    "0,0": "UD",
+    "0,-1": "D",
+    "0,1": "U"
+   }
+  },
+  "6,2": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "3,9": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "8,3": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "10,8": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "SlateportCity_OceanicMuseum_1F": {},
+ "SlateportCity_OceanicMuseum_2F": {},
+ "SlateportCity_NameRatersHouse": {},
+ "SlateportCity_Harbor": {},
+ "SlateportCity_House": {},
+ "Route104_MrBrineysHouse": {},
+ "Route104_PrettyPetalFlowerShop": {
+  "7,3": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "R",
+    "1,0": "L"
+   }
+  },
+  "11,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UDL",
+    "0,-1": "UDL",
+    "0,1": "UDL",
+    "-1,0": "URDL",
+    "0,-2": "RDL",
+    "-1,-1": "URDL",
+    "0,2": "URL",
+    "-1,1": "URDL",
+    "-2,0": "URD",
+    "1,-2": "RL",
+    "-1,-2": "RDL",
+    "-2,-1": "URD",
+    "1,2": "RL",
+    "-1,2": "URL",
+    "-2,1": "URD",
+    "2,-2": "L",
+    "-2,-2": "RD",
+    "2,2": "L",
+    "-2,2": "UR"
+   }
+  }
+ },
+ "Route111_WinstrateFamilysHouse": {},
+ "Route111_OldLadysRestStop": {},
+ "MirageTower_1F": {},
+ "MirageTower_2F": {},
+ "MirageTower_3F": {},
+ "MirageTower_4F": {},
+ "Route117_PokemonDayCare": {},
+ "Route109_SeashoreHouse": {
+  "10,5": {
+   "mode": "turn",
+   "dirs": "LR",
+   "move": "FACE_LEFT_AND_RIGHT",
+   "graph": {}
+  }
+ },
+ "RustboroCity_Gym": {},
+ "RustboroCity_Flat1_1F": {},
+ "RustboroCity_Flat1_2F": {
+  "4,6": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "R",
+    "1,0": "LR",
+    "2,0": "LR",
+    "3,0": "L"
+   }
+  }
+ },
+ "RustboroCity_Mart": {
+  "8,4": {
+   "mode": "wander",
+   "dirs": "UD",
+   "move": "WANDER_UP_AND_DOWN",
+   "graph": {
+    "0,0": "UD",
+    "0,-1": "D",
+    "0,1": "U"
+   }
+  }
+ },
+ "RustboroCity_PokemonCenter_1F": {
+  "3,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "DL",
+    "1,0": "DL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "RustboroCity_PokemonSchool": {},
+ "RustboroCity_DevonCorp_1F": {
+  "2,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "15,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "DL",
+    "1,0": "RDL",
+    "0,1": "URL",
+    "-1,0": "URDL",
+    "-1,-1": "RDL",
+    "2,0": "DL",
+    "1,1": "URL",
+    "-1,1": "URL",
+    "-2,0": "URD",
+    "-2,-1": "RD",
+    "2,1": "UL",
+    "-2,1": "UR"
+   }
+  }
+ },
+ "RustboroCity_DevonCorp_2F": {
+  "2,6": {
+   "mode": "turn",
+   "dirs": "UL",
+   "move": "FACE_UP_AND_LEFT",
+   "graph": {}
+  }
+ },
+ "RustboroCity_DevonCorp_3F": {},
+ "RustboroCity_House1": {},
+ "RustboroCity_CuttersHouse": {
+  "9,2": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "R",
+    "1,0": "L"
+   }
+  }
+ },
+ "RustboroCity_House2": {},
+ "RustboroCity_Flat2_1F": {},
+ "RustboroCity_Flat2_2F": {
+  "7,3": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "R",
+    "1,0": "LR",
+    "2,0": "L"
+   }
+  }
+ },
+ "RustboroCity_Flat2_3F": {
+  "7,3": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "LR",
+    "1,0": "LR",
+    "-2,0": "R",
+    "2,0": "L"
+   }
+  }
+ },
+ "RustboroCity_House3": {},
+ "Route113_GlassWorkshop": {
+  "5,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "Route112_CableCarStation": {},
+ "VerdanturfTown_BattleTentLobby": {
+  "0,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "RD",
+    "1,0": "UDL",
+    "0,1": "UR",
+    "1,-1": "D",
+    "1,1": "UL"
+   }
+  },
+  "9,7": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "VerdanturfTown_Mart": {},
+ "VerdanturfTown_PokemonCenter_1F": {
+  "4,5": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "R",
+    "1,0": "L"
+   }
+  }
+ },
+ "VerdanturfTown_WandasHouse": {},
+ "VerdanturfTown_FriendshipRatersHouse": {},
+ "VerdanturfTown_House": {},
+ "Route119_WeatherInstitute_1F": {
+  "14,11": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "Route119_WeatherInstitute_2F": {
+  "18,6": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "Route119_House": {
+  "1,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "UDL",
+    "1,0": "RDL",
+    "0,1": "URDL",
+    "-1,0": "URD",
+    "0,-2": "D",
+    "-1,-1": "RD",
+    "2,0": "DL",
+    "1,1": "URDL",
+    "0,2": "URL",
+    "-1,1": "URD",
+    "2,1": "UL",
+    "1,2": "UL",
+    "-1,2": "UR"
+   }
+  },
+  "0,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "U",
+    "0,-1": "RD",
+    "1,-1": "RL",
+    "2,-1": "RL",
+    "3,-1": "L"
+   }
+  },
+  "2,2": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "RL",
+    "1,0": "L",
+    "-1,0": "R"
+   }
+  },
+  "8,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "URDL",
+    "1,0": "UDL",
+    "0,1": "URDL",
+    "-1,0": "URDL",
+    "0,-2": "RDL",
+    "1,-1": "UDL",
+    "-1,-1": "URDL",
+    "1,1": "UL",
+    "0,2": "UL",
+    "-1,1": "URD",
+    "-2,0": "URL",
+    "1,-2": "DL",
+    "-1,-2": "RDL",
+    "-2,-1": "URDL",
+    "-1,2": "URL",
+    "-3,0": "URD",
+    "-2,-2": "RD",
+    "-3,-1": "RD",
+    "-2,2": "RL",
+    "-3,1": "UD",
+    "-3,2": "UR"
+   }
+  },
+  "5,3": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UL",
+    "0,-1": "RDL",
+    "-1,0": "URD",
+    "1,-1": "L",
+    "-1,-1": "RD",
+    "-1,1": "UD",
+    "-1,2": "UD",
+    "-1,3": "U"
+   }
+  }
+ },
+ "Route123_BerryMastersHouse": {},
+ "Route116_TunnelersRestHouse": {
+  "3,6": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "FallarborTown_Mart": {
+  "5,3": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UL",
+    "0,1": "UL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "-1,1": "UR"
+   }
+  },
+  "2,5": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "FallarborTown_BattleTentLobby": {
+  "1,5": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "L",
+    "-1,0": "R"
+   }
+  },
+  "12,6": {
+   "mode": "wander",
+   "dirs": "UD",
+   "move": "WANDER_UP_AND_DOWN",
+   "graph": {
+    "0,0": "UD",
+    "0,-1": "D",
+    "0,1": "U"
+   }
+  }
+ },
+ "FallarborTown_PokemonCenter_1F": {},
+ "FallarborTown_CozmosHouse": {
+  "6,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "5,6": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "R",
+    "1,0": "L"
+   }
+  }
+ },
+ "FallarborTown_MoveRelearnersHouse": {},
+ "LavaridgeTown_HerbShop": {
+  "7,5": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "9,3": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "L",
+    "-1,0": "R"
+   }
+  }
+ },
+ "LavaridgeTown_Gym_1F": {},
+ "LavaridgeTown_Gym_B1F": {},
+ "LavaridgeTown_Mart": {},
+ "LavaridgeTown_PokemonCenter_1F": {},
+ "LavaridgeTown_House": {
+  "2,3": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "6,6": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "8,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "FortreeCity_PokemonCenter_1F": {
+  "4,7": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "8,5": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "FortreeCity_House1": {
+  "7,4": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "FortreeCity_Gym": {},
+ "FortreeCity_Mart": {
+  "8,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URD",
+    "0,-1": "RD",
+    "1,0": "UDL",
+    "0,1": "UR",
+    "1,-1": "DL",
+    "1,1": "UL"
+   }
+  }
+ },
+ "FortreeCity_House2": {
+  "2,3": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "L",
+    "-1,0": "R"
+   }
+  }
+ },
+ "FortreeCity_House3": {
+  "5,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RD",
+    "1,0": "UDL",
+    "0,1": "UR",
+    "-1,0": "R",
+    "1,-1": "DL",
+    "1,1": "UL"
+   }
+  }
+ },
+ "FortreeCity_House4": {
+  "6,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UL",
+    "0,1": "UL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "FortreeCity_House5": {
+  "6,4": {
+   "mode": "turn",
+   "dirs": "DUR",
+   "move": "FACE_DOWN_UP_AND_RIGHT",
+   "graph": {}
+  }
+ },
+ "FortreeCity_DecorationShop": {
+  "6,5": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "Route114_FossilManiacsHouse": {},
+ "Route114_FossilManiacsTunnel": {},
+ "DesertUnderpass": {},
+ "Route114_LanettesHouse": {},
+ "DewfordTown_Hall": {
+  "14,7": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "R",
+    "1,0": "L"
+   }
+  }
+ },
+ "DewfordTown_PokemonCenter_1F": {
+  "5,5": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "LR",
+    "1,0": "LR",
+    "-2,0": "R",
+    "2,0": "L"
+   }
+  }
+ },
+ "DewfordTown_Gym": {},
+ "DewfordTown_House1": {},
+ "DewfordTown_House2": {
+  "2,3": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "Route121_SafariZoneEntrance": {},
+ "PacifidlogTown_PokemonCenter_1F": {
+  "4,5": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "PacifidlogTown_House1": {},
+ "PacifidlogTown_House2": {
+  "8,6": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "1,7": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "PacifidlogTown_House3": {
+  "3,5": {
+   "mode": "turn",
+   "dirs": "DR",
+   "move": "FACE_DOWN_AND_RIGHT",
+   "graph": {}
+  }
+ },
+ "PacifidlogTown_House4": {
+  "7,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "D",
+    "1,1": "UL",
+    "-1,1": "UR",
+    "-1,-1": "D"
+   }
+  },
+  "7,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "U",
+    "0,-1": "RDL",
+    "1,-1": "L",
+    "-1,-1": "R"
+   }
+  }
+ },
+ "PacifidlogTown_House5": {},
+ "LilycoveCity_DepartmentStore_1F": {
+  "14,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "U",
+    "-1,1": "U"
+   }
+  },
+  "4,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "3,6": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "2,6": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "LilycoveCity_DepartmentStore_2F": {
+  "0,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URD",
+    "0,-1": "RD",
+    "1,0": "UDL",
+    "0,1": "UR",
+    "1,-1": "DL",
+    "1,1": "UL"
+   }
+  },
+  "13,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UDL",
+    "0,-1": "DL",
+    "0,1": "UL",
+    "-1,0": "URD",
+    "-1,-1": "RD",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "LilycoveCity_DepartmentStore_3F": {
+  "0,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URD",
+    "0,-1": "RD",
+    "1,0": "UDL",
+    "0,1": "UR",
+    "1,-1": "DL",
+    "1,1": "UL"
+   }
+  },
+  "7,7": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URL",
+    "0,-1": "RDL",
+    "1,0": "UL",
+    "-1,0": "UR",
+    "1,-1": "DL",
+    "-1,-1": "RD"
+   }
+  },
+  "13,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UDL",
+    "0,-1": "DL",
+    "0,1": "UL",
+    "-1,0": "URD",
+    "-1,-1": "RD",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "LilycoveCity_DepartmentStore_4F": {
+  "0,2": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "RD",
+    "1,0": "DL",
+    "0,1": "UR",
+    "1,1": "UL"
+   }
+  },
+  "6,2": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "RDL",
+    "1,0": "DL",
+    "0,1": "URL",
+    "-1,0": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "13,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URL",
+    "0,-1": "RDL",
+    "1,0": "UL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "-1,1": "U"
+   }
+  }
+ },
+ "LilycoveCity_DepartmentStore_5F": {
+  "1,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UDL",
+    "0,-1": "DL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "-1,-1": "RD",
+    "1,1": "L",
+    "-1,1": "UR"
+   }
+  },
+  "7,7": {
+   "mode": "turn",
+   "dirs": "DL",
+   "move": "FACE_DOWN_AND_LEFT",
+   "graph": {}
+  }
+ },
+ "LilycoveCity_CoveLilyMotel_1F": {},
+ "LilycoveCity_CoveLilyMotel_2F": {},
+ "LilycoveCity_PokemonCenter_1F": {},
+ "LilycoveCity_LilycoveMuseum_1F": {
+  "13,10": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "LR",
+    "1,0": "LR",
+    "-2,0": "R",
+    "2,0": "L"
+   }
+  }
+ },
+ "LilycoveCity_LilycoveMuseum_2F": {},
+ "LilycoveCity_ContestLobby": {
+  "18,8": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "4,9": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "URDL",
+    "1,0": "URDL",
+    "0,1": "URDL",
+    "-1,0": "URDL",
+    "0,-2": "RDL",
+    "1,-1": "URDL",
+    "-1,-1": "URDL",
+    "2,0": "UDL",
+    "1,1": "URDL",
+    "0,2": "URL",
+    "-1,1": "URDL",
+    "-2,0": "URD",
+    "1,-2": "RDL",
+    "-1,-2": "RDL",
+    "2,-1": "UDL",
+    "-2,-1": "URD",
+    "2,1": "UDL",
+    "1,2": "URL",
+    "-1,2": "URL",
+    "-2,1": "URD",
+    "2,-2": "DL",
+    "-2,-2": "RD",
+    "2,2": "UL",
+    "-2,2": "UR"
+   }
+  },
+  "3,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "5,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URL",
+    "0,-1": "RD",
+    "1,0": "UL",
+    "-1,0": "R",
+    "1,-1": "DL"
+   }
+  },
+  "8,7": {
+   "mode": "wander",
+   "dirs": "UD",
+   "move": "WANDER_UP_AND_DOWN",
+   "graph": {
+    "0,0": "UD",
+    "0,-1": "D",
+    "0,1": "U"
+   }
+  }
+ },
+ "LilycoveCity_PokemonTrainerFanClub": {},
+ "LilycoveCity_MoveDeletersHouse": {},
+ "LilycoveCity_House1": {},
+ "LilycoveCity_House2": {},
+ "LilycoveCity_House3": {},
+ "LilycoveCity_House4": {
+  "1,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UDL",
+    "0,-1": "RDL",
+    "0,1": "UL",
+    "-1,0": "URD",
+    "1,-1": "L",
+    "-1,-1": "RD",
+    "-1,1": "UR"
+   }
+  },
+  "7,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "LilycoveCity_Harbor": {
+  "3,13": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "Route124_DivingTreasureHuntersHouse": {},
+ "MossdeepCity_House1": {
+  "3,3": {
+   "mode": "wander",
+   "dirs": "UD",
+   "move": "WANDER_UP_AND_DOWN",
+   "graph": {
+    "0,0": "UD",
+    "0,-1": "D",
+    "0,1": "U"
+   }
+  }
+ },
+ "MossdeepCity_Gym": {},
+ "MossdeepCity_PokemonCenter_1F": {
+  "3,5": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "MossdeepCity_House2": {},
+ "MossdeepCity_Mart": {
+  "8,3": {
+   "mode": "wander",
+   "dirs": "UD",
+   "move": "WANDER_UP_AND_DOWN",
+   "graph": {
+    "0,0": "UD",
+    "0,-1": "D",
+    "0,1": "U"
+   }
+  },
+  "5,3": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UL",
+    "0,1": "UL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "MossdeepCity_House3": {},
+ "MossdeepCity_StevensHouse": {},
+ "MossdeepCity_House4": {
+  "6,6": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "R",
+    "1,0": "L"
+   }
+  },
+  "2,4": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "MossdeepCity_SpaceCenter_1F": {
+  "14,7": {
+   "mode": "wander",
+   "dirs": "UD",
+   "move": "WANDER_UP_AND_DOWN",
+   "graph": {
+    "0,0": "UD",
+    "0,-1": "D",
+    "0,1": "U"
+   }
+  }
+ },
+ "MossdeepCity_SpaceCenter_2F": {},
+ "MossdeepCity_GameCorner_1F": {},
+ "EverGrandeCity_PokemonLeague_1F": {},
+ "EverGrandeCity_PokemonCenter_1F": {},
+ "VictoryRoad_1F": {
+  "27,34": {
+   "mode": "turn",
+   "dirs": "DR",
+   "move": "FACE_DOWN_AND_RIGHT",
+   "graph": {}
+  }
+ },
+ "VictoryRoad_B1F": {
+  "14,20": {
+   "mode": "turn",
+   "dirs": "UR",
+   "move": "FACE_UP_AND_RIGHT",
+   "graph": {}
+  }
+ },
+ "VictoryRoad_B2F": {},
+ "SootopolisCity_PokemonCenter_1F": {
+  "12,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "4,7": {
+   "mode": "wander",
+   "dirs": "LR",
+   "move": "WANDER_LEFT_AND_RIGHT",
+   "graph": {
+    "0,0": "LR",
+    "-1,0": "R",
+    "1,0": "L"
+   }
+  },
+  "2,3": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "SootopolisCity_Mart": {},
+ "SootopolisCity_Gym_1F": {},
+ "SootopolisCity_Gym_B1F": {},
+ "CaveOfOrigin_Entrance": {},
+ "CaveOfOrigin_1F": {},
+ "CaveOfOrigin_B1F": {},
+ "SootopolisCity_House1": {},
+ "SootopolisCity_House2": {},
+ "SootopolisCity_House3": {
+  "6,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "SootopolisCity_House4": {
+  "2,3": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "SootopolisCity_House5": {},
+ "SootopolisCity_House6": {
+  "4,3": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "SootopolisCity_House7": {
+  "1,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "SootopolisCity_LotadAndSeedotHouse": {},
+ "SootopolisCity_MysteryEventsHouse_1F": {},
+ "BattleFrontier_BattlePikeLobby": {
+  "8,9": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UDL",
+    "0,-1": "RD",
+    "0,1": "UL",
+    "-1,0": "RD",
+    "1,-1": "L",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "BattleFrontier_BattleDomeLobby": {
+  "1,11": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "RDL",
+    "1,0": "DL",
+    "0,1": "URL",
+    "-1,0": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "14,14": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "18,14": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UL",
+    "0,-1": "DL",
+    "-1,0": "UR",
+    "-1,-1": "RD"
+   }
+  },
+  "8,14": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "BattleFrontier_BattleFactoryLobby": {
+  "3,11": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URL",
+    "0,-1": "RDL",
+    "1,0": "UL",
+    "-1,0": "UR",
+    "1,-1": "DL",
+    "-1,-1": "RD"
+   }
+  },
+  "6,10": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "BattleFrontier_Lounge2": {
+  "4,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "URDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "0,-2": "RDL",
+    "1,-1": "UDL",
+    "-1,-1": "URD",
+    "1,1": "UL",
+    "-1,1": "UR",
+    "1,-2": "DL",
+    "-1,-2": "RD"
+   }
+  }
+ },
+ "BattleFrontier_Mart": {},
+ "BattleFrontier_ScottsHouse": {
+  "2,3": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "BattleFrontier_Lounge4": {
+  "6,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "BattleFrontier_Lounge7": {
+  "0,7": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URD",
+    "0,-1": "RD",
+    "1,0": "UDL",
+    "0,1": "UR",
+    "1,-1": "DL",
+    "1,1": "UL"
+   }
+  }
+ },
+ "BattleFrontier_ReceptionGate": {},
+ "BattleFrontier_BattleTowerLobby": {
+  "17,8": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "15,9": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UL",
+    "0,-1": "DL",
+    "-1,0": "UR",
+    "-1,-1": "RD"
+   }
+  }
+ },
+ "BattleFrontier_BattleArenaLobby": {
+  "2,10": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "BattleFrontier_BattlePalaceLobby": {
+  "11,8": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "18,10": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "2,10": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "BattleFrontier_BattlePyramidLobby": {
+  "2,15": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "12,16": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "BattleFrontier_RankingHall": {
+  "4,10": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "44,11": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "BattleFrontier_Lounge1": {
+  "7,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "URDL",
+    "1,0": "UDL",
+    "0,1": "URDL",
+    "-1,0": "URD",
+    "0,-2": "RDL",
+    "1,-1": "UDL",
+    "-1,-1": "URD",
+    "1,1": "UDL",
+    "0,2": "URL",
+    "-1,1": "URD",
+    "1,-2": "DL",
+    "-1,-2": "RD",
+    "1,2": "UL",
+    "-1,2": "UR"
+   }
+  },
+  "5,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UDL",
+    "0,-1": "RDL",
+    "0,1": "UL",
+    "-1,0": "URDL",
+    "1,-1": "RL",
+    "-1,-1": "RDL",
+    "-1,1": "URL",
+    "-2,0": "URD",
+    "2,-1": "L",
+    "-2,-1": "RD",
+    "-2,1": "UR"
+   }
+  }
+ },
+ "BattleFrontier_ExchangeServiceCorner": {
+  "14,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UDL",
+    "0,-1": "DL",
+    "0,1": "UL",
+    "-1,0": "URD",
+    "-1,-1": "RD",
+    "-1,1": "UR"
+   }
+  },
+  "1,9": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UR",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "1,-1": "DL",
+    "-1,-1": "R",
+    "1,1": "U"
+   }
+  },
+  "12,10": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UL",
+    "0,-1": "RDL",
+    "-1,0": "UR",
+    "1,-1": "L",
+    "-1,-1": "RD"
+   }
+  }
+ },
+ "BattleFrontier_Lounge5": {
+  "11,7": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
+ "BattleFrontier_Lounge6": {},
+ "BattleFrontier_Lounge3": {
+  "0,6": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URD",
+    "0,-1": "URD",
+    "1,0": "UDL",
+    "0,1": "URD",
+    "0,-2": "URD",
+    "1,-1": "UDL",
+    "1,1": "UDL",
+    "0,2": "UR",
+    "0,-3": "RD",
+    "1,-2": "UDL",
+    "1,2": "UDL",
+    "1,-3": "DL",
+    "1,3": "U"
+   }
+  }
+ },
+ "BattleFrontier_Lounge8": {
+  "4,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "URDL",
+    "1,0": "URDL",
+    "0,1": "URDL",
+    "-1,0": "URDL",
+    "0,-2": "RDL",
+    "1,-1": "URDL",
+    "-1,-1": "URDL",
+    "2,0": "UDL",
+    "1,1": "URDL",
+    "0,2": "URL",
+    "-1,1": "URDL",
+    "-2,0": "URD",
+    "1,-2": "RDL",
+    "-1,-2": "RDL",
+    "2,-1": "UDL",
+    "-2,-1": "URD",
+    "2,1": "UDL",
+    "1,2": "URL",
+    "-1,2": "URL",
+    "-2,1": "URD",
+    "2,-2": "DL",
+    "-2,-2": "RD",
+    "2,2": "UL",
+    "-2,2": "UR"
+   }
+  }
+ },
+ "BattleFrontier_PokemonCenter_1F": {
+  "4,5": {
+   "mode": "turn",
+   "dirs": "LR",
+   "move": "FACE_LEFT_AND_RIGHT",
+   "graph": {}
+  }
+ },
  "BirthIsland_Exterior": {},
  "FarawayIsland_Entrance": {},
  "FarawayIsland_Interior": {},

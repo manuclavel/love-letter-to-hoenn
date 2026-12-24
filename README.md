@@ -34,6 +34,8 @@ python3 scripts/test-dex-data.py /path/to/pokeemerald
 
 With the local map server running, use `node scripts/test-pokedex.cjs` to test navigation, screen fit, filters, sprite taps, trainer comparisons, audio and location targets. Share an entry with `/#pokedex/280/info`, `/#pokedex/280/area` or `/#pokedex/280/size`. Shared links always use the National number.
 
+Open [Pikachu’s Cry tab](http://127.0.0.1:8767/#pokedex/025/cry) and press Play or A. The 386 original WAV files are packed in groups of up to eight and fetched on demand. Switching species, leaving the tab or closing the Pokédex stops the cry. The meter and trace respond to the decoded audio. Run `node scripts/test-cries.cjs` to check playback and decode every entry.
+
 Emerald’s text, sprite palettes, size offsets and Pokédex tilemaps come from the supplied source. The atlas uses explicit representative forms for first-seen Pokémon such as Unown A and a fixed Spinda personality. Wild tables and scripts determine habitats independently of the small selection of Pokémon drawn on the map. Percentages describe encounters for a method or rod. Interior links marked “via” take you to the exterior. No save data is needed. The site gives conditions for roaming, moving caves and Feebas fishing spots without trying to reconstruct an individual save.
 
 ## Local playback lab
@@ -80,6 +82,20 @@ Open http://127.0.0.1:8767/ or http://127.0.0.1:8767/#BattleFrontier. The PokéN
 The six Safari Zone sections use their native 120 × 80 layout at (404,−20). The northern margin extends 40 tiles beyond the original origin. A fenced path links the two gatehouses. Open http://127.0.0.1:8767/#SafariZone to focus the park.
 
 The fill covers 219,952 otherwise blank metatiles inside the 800 × 456 atlas and another 2,410 along the outer edges of Route 115, Rustboro, Route 104 and Ever Grande. Its contours interpret the illustrated reference and PokéNav. Source map tiles supply the palette, foliage, cliffs, water and shores. The regional mountains, crater, Petalburg Woods, Abandoned Ship and Day Care have actors and music triggers. The rest of the generated terrain is scenery. Hide custom fill reveals the source footprints. Use `node scripts/test-terrain.cjs` to check coverage, animation bounds, sampled joins, viewport edges and Frontier selection against the running preview.
+
+### Buildings
+
+Zoom in and hover over a building to see its name. Click or tap the building to open its interior. Try the [Pretty Petal Flower Shop](http://127.0.0.1:8767/#Route104_PrettyPetalFlowerShop), [Game Corner](http://127.0.0.1:8767/#MauvilleCity_GameCorner) or [Petalburg Gym](http://127.0.0.1:8767/#PetalburgCity_Gym). The room buttons in Petalburg follow the branching doors to Norman. Outside takes you back to the same building. These rooms are for exploring the atlas. Battles, puzzles and story events are outside the scope of the viewer.
+
+`scripts/buildings.py` combines Emerald’s door coordinates with the visible footprint of each building. Run `node scripts/test-buildings.cjs` with the preview open to check hover labels, room navigation, all eight Gyms and mobile return.
+
+### Caves and hideouts
+
+Rusturf Tunnel stays visible on the regional map. The other cave interiors and New Mauville open only when you click the structure or dive spot. Location links, including Pokédex links, first center the map on the entrance. The cursor marks the spot. Outside returns to the same entrance. Lilycove's rooftop stays visible and Trainer Hill's roof still opens in place.
+
+[Terra Cave](http://127.0.0.1:8767/#TerraCave) starts on Route 116 and [Marine Cave](http://127.0.0.1:8767/#MarineCave) on Route 105. The atlas has no save clock, so it displays one of Emerald's scripted entrances for each cave at a time. Choose another route from Groudon's or Kyogre's special encounters, then use the direction button to switch between that route's two possible sites. Clicking the entrance opens the legendary chamber. The adjoining rooms are available through the buttons above the map.
+
+[Team Magma](http://127.0.0.1:8767/#MagmaHideout) has eight rooms on Jagged Pass and [Team Aqua](http://127.0.0.1:8767/#AquaHideout) has three in Lilycove. Use the room buttons to browse the layouts. [Shoal Cave](http://127.0.0.1:8767/#ShoalCave) has a manual tide switch and [Artisan Cave](http://127.0.0.1:8767/#ArtisanCave) has both floors. There are seven Shoal Cave layouts across both tides, five at Meteor Falls and four at Granite Cave. [Seafloor Cavern](http://127.0.0.1:8767/#SeafloorCavern) opens from the dive spot immediately south of the Route 128 reef. Run `node scripts/test-sites.cjs` with the map preview running to check doors, navigation and Pokémon links.
 
 ### Petalburg Woods
 
@@ -129,17 +145,19 @@ Sprites appear at zoom 0.42 and above. Opening illustrates the move to Littleroo
 
 ### Emerald animation preview
 
-Use the same local Emerald checkout for all four steps. The sprite and movement exporters require Pillow. The tile compiler also requires NumPy. The generated graphics, frame tables and tile locations live in the local cache outside Git.
+Use the same local Emerald checkout for each step. The sprite and movement exporters require Pillow. The tile compiler also requires NumPy. The generated graphics, frame tables and tile locations live in the local cache outside Git.
 
 ```sh
+python3 scripts/world.py /path/to/pokeemerald
 python3 scripts/objects.py /path/to/pokeemerald
 python3 scripts/motion.py /path/to/pokeemerald
 python3 scripts/check_motion.py /path/to/pokeemerald
 python3 scripts/animation_cache.py /path/to/pokeemerald
+python3 scripts/pokedex.py /path/to/pokeemerald
 python3 scripts/map_server.py
 ```
 
-Open /#Route104 and enable Motion if reduced motion is set. Sprite animation starts at zoom 0.42 and terrain at 0.14. Motion off uses a matching still frame on plain ocean tiles in the five captures whose wave patterns differ. Regenerate the local animation cache after updating the compiler. The regional fill reuses the animation assignments of each source tile, including the staggered shoreline updates. Motion off keeps the fill visible as a static layer.
+Open /#Route104 and enable Motion if reduced motion is set. Sprite animation starts at zoom 0.42 and terrain at 0.14. Motion off uses a matching still frame on plain ocean tiles and open-water quadrants beside banks where the captured phases differ. Regenerate the local animation cache after updating the compiler. The regional fill reuses the animation assignments of each source tile, including the staggered shoreline updates. Motion off keeps the fill visible as a static layer.
 
 The compiler reads the object picture tables, animation commands, directions and delays, then resolves the two layers of each animated tile from local layout blocks, tile indices, flips and palettes. Water and shoreline layers can change on separate ticks. The preview uses a shared terrain clock and independent random seeds for actors. The movement exporter checks solid blocks, elevation changes, one-way edges, warps and occupied positions. Walkers avoid foreground pixels across the width of their feet, including bicycles. Fixed actors behind foliage use the original foreground as a mask. These checks and the reserved routes can shorten walks. It does not simulate player interaction, game flags, encounters or cutscenes.
 
@@ -149,13 +167,13 @@ Run `node scripts/test-motion.cjs` with Playwright and Chrome against the runnin
 
 ### Wild Pokémon
 
-The atlas places a small selection of wild Pokémon on the map. These sightings are fixed for the atlas, so rare species appear on every visit. The atlas does not simulate encounter odds or levels.
+The atlas has 125 wild sightings across 94 species. Look for Plusle and Minun on Route 110, Skitty on Route 116 and Whismur inside Rusturf Tunnel. Each sighting has a fixed starting point. Rare species appear on every visit, regardless of encounter odds or levels.
 
-Each entry in `data/wildlife.json` records a species and its starting tile in local Emerald coordinates. The animation compiler checks the species against `src/data/wild_encounters.json` in the supplied Emerald checkout. It checks land, Surf and fishing encounters separately and uses each Safari Zone section’s own table. Land Pokémon stay in encounter grass, ash or desert sand. Water Pokémon stay on open water. The Mirage Island group can also step onto the grass beside its encounter patch.
+Each entry in `data/wildlife.json` records a species and its starting tile in local Emerald coordinates. The animation compiler checks the species against `src/data/wild_encounters.json` in the supplied Emerald checkout. It checks land, Surf and fishing encounters separately and uses each Safari Zone section’s own table. Land Pokémon stay in encounter grass, ash, deep sand or designated cave and indoor encounter tiles. Water Pokémon stay on open water. The Mirage Island group can also step onto the grass beside its encounter patch.
 
-Wild Pokémon use Emerald’s overworld sprites and directional frame tables when available. The current matches are Wingull, Poochyena, Pikachu, Zigzagoon and Kecleon. Wingull flaps and Poochyena has a full walking cycle. The other three reuse one pose per direction. The remaining species use their two-frame party icons. All use Emerald’s Azurill wandering routine.
+Wild Pokémon use Emerald’s overworld sprites and directional frame tables when available. Wingull flaps and Poochyena has a full walking cycle. Pikachu, Zigzagoon, Skitty and Kecleon reuse one pose per direction. The remaining species use their two-frame party icons. All use Emerald’s Azurill wandering routine.
 
-Run `python3 scripts/animation_cache.py /path/to/pokeemerald` to refresh the local cache, then run `node scripts/test-collision-overlays.cjs` with the preview open to check the walks and rendered terrain. Motion off freezes the Pokémon at their starting tiles. No sprites hides them.
+Refresh the local cache with `python3 scripts/animation_cache.py /path/to/pokeemerald`. Run `python3 scripts/test-wildlife.py /path/to/pokeemerald` to verify every reachable tile against Emerald’s encounter flags, other walkers and scripted cave entrances. Run `node scripts/test-collision-overlays.cjs` with the preview open to check the walks and rendered terrain. Motion off freezes the Pokémon at their starting tiles. No sprites hides them.
 
 ### Mirage Island
 
@@ -180,7 +198,7 @@ The [Mew Forest](http://127.0.0.1:8767/#MewForest) clearing sits at the north en
 
 Sky Pillar sits at (514,234) facing Route 131. The atlas builds a three-dimensional tower from octagonal sections, using the exterior wall, summit floor and trim from the local Emerald maps. It draws the tower once from a fixed angle. The roof shows the original sleeping Rayquaza sprite. The summit artwork is used only on the regional tower. Old links to `#SkyPillar_Top` open that same view. No sprites hides Rayquaza, and Hide custom fill shows the original exterior. Run `node scripts/test-sky-pillar.cjs` to check the tower, sprite layers, music and phone layouts.
 
-The atlas places Faraway Island north of Route 124, Birth Island northeast of Mossdeep City and Navel Rock south of Ever Grande City. These three positions are atlas choices. To move them, edit `data/islands.json` and rebuild `data/world.json`. The forest, cliffs and small reef move with the Faraway Island landing. The caps, connecting terrain and shoreline extensions reuse existing tiles. Nine maps, including Petalburg Woods and the Abandoned Ship deck, are built from the supplied local Emerald layouts by `animation_cache.py`. If the source maps change, rerun the animation preview steps too. Emerald leaves Birth Island silent until the encounter. The atlas shows Deoxys and plays “Deoxys’ Appearance” when you select the island. Navel Rock plays “Sevii Islands” outside and “Mt. Moon” at both the summit and the depths. Run `python3 scripts/cache.py` and restart the map server to add these three [FireRed and LeafGreen recordings](https://archive.org/details/pkmn-frlg-soundtrack) to an older cache. They use the loop points in `data/joins.json` and stay separate from the 136-track playback lab. Run `node scripts/test-islands.cjs` to check navigation and audio loops.
+The atlas places Faraway Island north of Route 124, Birth Island northeast of Mossdeep City and Navel Rock south of Ever Grande City. These three positions are atlas choices. To move them, edit `data/islands.json` and rebuild `data/world.json`. The forest, cliffs and small reef move with the Faraway Island landing. The caps, connecting terrain and shoreline extensions reuse existing tiles. Forty maps, including Petalburg Woods and the Abandoned Ship deck, are built from the supplied local Emerald layouts by `animation_cache.py`. If the source maps change, rerun the animation preview steps too. Emerald leaves Birth Island silent until the encounter. The atlas shows Deoxys and plays “Deoxys’ Appearance” when you select the island. Navel Rock plays “Sevii Islands” outside and “Mt. Moon” at both the summit and the depths. Run `python3 scripts/cache.py` and restart the map server to add these three [FireRed and LeafGreen recordings](https://archive.org/details/pkmn-frlg-soundtrack) to an older cache. They use the loop points in `data/joins.json` and stay separate from the 136-track playback lab. Run `node scripts/test-islands.cjs` to check navigation and audio loops.
 
 ### Rendering checks
 

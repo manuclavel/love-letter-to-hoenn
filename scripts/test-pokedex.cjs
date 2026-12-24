@@ -201,7 +201,7 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
    await q.waitForSelector('#dex-info')
    await checkLogo(q)
    const frame=await q.locator('.pokedex').boundingBox()
-   for(const tab of ['info','size','area']){
+   for(const tab of ['info','size','cry','area']){
     await q.tap('#dex-tab-'+tab)
     await checkFrame(q)
     const current=await q.locator('.pokedex').boundingBox()

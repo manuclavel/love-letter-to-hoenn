@@ -56,6 +56,7 @@ class Ground:
     def __init__(self, root, layout):
         folders, self.barriers, self.priorities = tables(root)
         self.paths = tuple(folders[layout[k]] for k in ('primary_tileset','secondary_tileset'))
+        self.volcanic = layout['secondary_tileset'] == 'gTileset_Lavaridge'
         self.w, self.h = layout['width'], layout['height']
         self.cells = struct.unpack(f'<{self.w*self.h}H', (root/layout['blockdata_filepath']).read_bytes())
 
@@ -98,6 +99,10 @@ class Ground:
                 if self.attributes(cell)>>12 == 1:
                     continue
                 mid = cell & 1023
+                # These passable Magma Hideout floor tiles have a small
+                # painted pebble in BG1 at the patrolling grunt's feet.
+                if self.volcanic and mid in (0x311, 0x313) and not cell & 0xc00:
+                    continue
                 block = tileset(self.paths[mid//512])[1][mid%512]
                 tile = block[4 + u//8%2 + 2*(v//8%2)]
                 for dx,dy,length in foreground_tile(self.paths, tile):

@@ -8,7 +8,7 @@ async function test(){
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto('http://127.0.0.1:8767/#Route125')
-  await page.waitForFunction(()=>document.querySelector('#motion').textContent==='Motion off' && document.querySelectorAll('.tag').length>0)
+  await page.waitForFunction(()=>document.querySelector('#motion').textContent==='Motion off' && document.querySelector('#track').textContent && document.querySelectorAll('.tag').length>0)
   assert.equal(await page.getAttribute('#fill','aria-pressed'),'true')
   await page.click('#fill')
   assert.equal(await page.getAttribute('#fill','aria-pressed'),'false')

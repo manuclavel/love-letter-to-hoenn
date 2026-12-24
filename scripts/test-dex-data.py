@@ -31,6 +31,10 @@ for e in entries:
     assert len(e['description'].splitlines()) == 4 and e['category'] and e['types'], e['key']
     assert min(e[k] for k in ('height', 'weight', 'pokemonScale', 'trainerScale')) > 0, e['key']
     assert e['areas'], e['key']
+    sound = root / 'sound/direct_sound_samples/cries' / (e['key'].lower()+'.wav')
+    filename, start, end = e['cry']
+    assert filename in FILES and 0 <= start < end
+    assert (folder / filename).read_bytes()[start:end] == sound.read_bytes()
 
 for name in FILES:
     if name.endswith('.png'):
@@ -105,7 +109,7 @@ def expect(key, method, **values):
 expect('RALTS', 'Grass', target='Route102', level='4', chance='4%')
 expect('MAGIKARP', 'Old Rod', target='Route103', chance='70%')
 expect('MAGIKARP', 'Good Rod', target='Route103', chance='60%')
-expect('BAGON', 'Walking', target='Route114', via='Route 114', level='25, 30, 35')
+expect('BAGON', 'Walking', target='MeteorFalls_B1F_2R', place='Meteor Falls · B1F room 2', level='25, 30, 35')
 expect('FEEBAS', 'Any rod', target='Route119', chance='50%')
 expect('MILOTIC', 'Evolution', related=349)
 expect('WYNAUT', 'Grass', target='MirageIsland', special=True)

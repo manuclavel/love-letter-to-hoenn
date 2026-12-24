@@ -11,11 +11,39 @@ from dex_species import species
 from dex_wild import wild, cells
 from dex_special import acquisition
 
-from dex_assets import FILES
+from dex_assets import FILES, CRIES, PACK_SIZE
+import re
+import wave
+
+
+def compile_cries(root, out, entries):
+    # The cry table is in internal sound order, not National Dex order.
+    # Resolve each sample by species, leaving both unused slots behind.
+    sound = root / 'sound'
+    samples = dict(re.findall(r'(Cry_\w+)::\s*\.incbin "sound/direct_sound_samples/cries/(\w+)\.bin"',
+                              (sound / 'direct_sound_data.inc').read_text()))
+    table = re.findall(r'^\s*cry (Cry_\w+)', (sound / 'cry_tables.inc').read_text(), re.M)
+    available = {samples[key] for key in table}
+    assert available - {mon['key'].lower() for mon in entries} == {'unused_265','unused_268'}
+    packs = [bytearray() for _ in CRIES]
+    for mon in entries:
+        index = (mon['id'] - 1) // PACK_SIZE
+        pack = packs[index]
+        key = mon['key'].lower()
+        assert key in available
+        path = sound / 'direct_sound_samples/cries' / (key + '.wav')
+        with wave.open(str(path)) as clip:
+            assert clip.getparams()[:3] == (1, 1, 10512) and clip.getnframes() > 0
+        start = len(pack)
+        pack.extend(path.read_bytes())
+        mon['cry'] = [CRIES[index], start, len(pack)]
+    for filename, pack in zip(CRIES, packs, strict=True):
+        (out / filename).write_bytes(pack)
 
 
 def compile_dex(root, out):
     entries = species(root, out)
+    compile_cries(root, out, entries)
     glow = graphics(root, out)
     habitats = wild(root)
     extras = acquisition(root, entries, habitats)

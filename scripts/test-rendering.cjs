@@ -9,7 +9,7 @@ const assert=require('node:assert/strict')
   await page.route(url,async route=>{
    const res=await route.fetch()
    await route.fulfill({response:res,body:(await res.text()).replace('</script>',
-    'window.surfaces=[...terrain,...areas,island,...surface.values(),southern.layer,ocean]</script>')})
+    'await Promise.all(areas.filter(a=>a.indoor).map(loadMap));window.surfaces=[...terrain,...areas,island,...surface.values(),southern.layer,ocean]</script>')})
   })
   await page.route('**/single.js',async route=>{
    const res=await route.fetch({url:url+'motion.js'})

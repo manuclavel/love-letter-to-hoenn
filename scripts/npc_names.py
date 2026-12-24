@@ -100,6 +100,7 @@ CHALLENGES = {
 # different script or have several speakers. Pick the first encounter, stop at
 # questions and omit system messages such as "received item".
 CONVERSATIONS = {
+    'TrainerHill_Roof_EventScript_Owner': ('TrainerHill_Roof_Text_YouFinallyCameBravo',),
     'LittlerootTown_EventScript_Mom': ('LittlerootTown_Text_WearTheseRunningShoes',
         'LittlerootTown_Text_ExplainRunningShoes', 'LittlerootTown_Text_ComeHomeIfAnythingHappens'),
     'ProfBirch_EventScript_RatePokedexOrRegister': ('gBirchDexRatingText_AreYouCurious',),
@@ -196,7 +197,8 @@ class NpcNames:
         self.intros = {}
         self.greetings = {}
         self.text = {}
-        for path in ('text/trainers.inc', 'text/tv.inc', 'scripts/gabby_and_ty.inc',
+        for path in ('text/trainers.inc', 'text/tv.inc', 'text/shoal_cave.inc',
+                     'maps/TrainerHill_Entrance/scripts.inc', 'scripts/gabby_and_ty.inc',
                      'scripts/day_care.inc', 'scripts/move_tutors.inc', 'text/move_tutors.inc',
                      'scripts/secret_power_tm.inc', 'scripts/safari_zone.inc', 'text/pokedex_rating.inc',
                      'text/mart_clerk.inc', 'text/berries.inc', 'text/event_ticket_1.inc',
@@ -247,27 +249,34 @@ class NpcNames:
         if event['trainer_type'] != 'TRAINER_TYPE_NONE':
             raise ValueError(f'No challenge text for {script}')
 
-    def conversation(self, area, event):
+    def conversation(self, area, event, optional=False):
         self.battles(area)
         script = event['script']
         keys = SCENES.get(event.get('local_id')) or CONVERSATIONS.get(script)
         if not keys:
             if script == '0x0':
                 return None
+            if optional and script not in self.greetings:return None
             if script not in self.greetings:
                 raise ValueError(f'No conversation for {area} {script}')
             keys = (self.greetings[script],)
         screens = []
         for key in keys:
+            if optional and key not in self.text:return None
             text = self.text[key]
             if key in SAVE_WORDS:
                 text = text.replace('{STR_VAR_1}', SAVE_WORDS[key])
+            # Skip interactive menus or save-dependent responses.
+            if optional and re.search(r'{(?!(?:PLAYER|KUN|RIVAL|POKEBLOCK)})',text):return None
             screens.extend(dialogue(text))
         return screens
 
     def label(self, area, event):
         script = event['script']
         gfx = event['graphics_id'].removeprefix('OBJ_EVENT_GFX_')
+        if event['flag']=='FLAG_HIDE_FALLARBOR_HOUSE_PROF_COZMO':return 'Professor Cozmo'
+        if gfx in ('TATE','LIZA','BRAWLY','ROXANNE','NORMAN','WATTSON','JUAN','FLANNERY','WINONA'):
+            return 'Leader '+gfx.title()
         # Victor asks before starting the family battle in a separate block.
         if script == 'Route111_EventScript_Victor':
             script = 'Route111_EventScript_BattleWinstrates'

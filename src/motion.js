@@ -1,7 +1,8 @@
 const paths=await (await fetch('/motion.json')).json()
 const {actors,initial,rules,wildlife,eon}=await (await fetch('/animations/actors.json')).json()
 export {wildlife,eon}
-const {groups,locations,variants,stillOcean={}}=await (await fetch('/animations/tiles.json')).json()
+const {groups,locations,variants,doors,peakPatches,stillOcean={},stillOceanEdges={}}=await (await fetch('/animations/tiles.json')).json()
+if(peakPatches)locations['MtChimney-Peak']=peakPatches
 const atlas=new Image()
 atlas.src='/animations/tiles.png'
 await atlas.decode()
@@ -110,17 +111,33 @@ export function oceanTile(areas){
  const source=areas.find(a=>a.file==='Route109')
  img.getContext('2d').drawImage(source.img,32,0,16,16,0,0,16,16)
  for(const a of areas){
-  const xy=stillOcean[a.file]
-  if(!xy)continue
+  const xy=stillOcean[a.file]??[],edges=stillOceanEdges[a.file]??[]
+  if(!xy.length&&!edges.length)continue
   const copy=Object.assign(document.createElement('canvas'),{width:a.w,height:a.h})
   const ctx=copy.getContext('2d')
   ctx.drawImage(a.img,0,0)
   for(let i=0;i<xy.length;i+=2)ctx.drawImage(img,xy[i],xy[i+1])
+  // At a mixed bank, only the open quadrant takes the paused sea phase.
+  for(let i=0;i<edges.length;i+=2){
+   const x=edges[i],y=edges[i+1]
+   ctx.drawImage(img,x%16,y%16,8,8,x,y,8,8)
+  }
   a.img=copy
  }
  const index=patchIndex(source.file),patches={}
  for(const y of [0,8])for(const x of [0,8])(patches[index(32+x,y)]??=[]).push(x,y)
  return {img,w:16,h:16,patches}
+}
+// Small transparent overlays for the doors placed by Emerald scripts.
+// Each ocean quadrant runs on the same clock as its parent route.
+export function scriptedDoors(){
+ return doors.map(({route,side,x,y,stamps,patches})=>{
+  const w=Math.max(...stamps.map(s=>s[0]))+8,h=Math.max(...stamps.map(s=>s[1]))+8
+  const img=Object.assign(document.createElement('canvas'),{width:w,height:h})
+  const ctx=img.getContext('2d')
+  for(const [u,v,id] of stamps)stamp(ctx,id,u,v)
+  return {route,side,x,y,layer:{img,w,h,patches}}
+ })
 }
 // Keep the normal capture intact. Alternate layouts have independent
 // animation caches so ocean patches cannot paint over the island.

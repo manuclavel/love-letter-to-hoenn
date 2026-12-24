@@ -1,4 +1,4 @@
-"""Compare Emerald's outdoor tile writes with the local atlas animation cache."""
+"""Compare Emerald's indoor and outdoor tile writes with the local atlas animation cache."""
 from collections import Counter, defaultdict
 from functools import lru_cache
 import json
@@ -29,6 +29,11 @@ def writes(key):
         return {}
     channels = {}
     queues = set(re.findall(r'(QueueAnimTiles_\w+)\(', functions[callback]))
+    if callback=='TilesetAnim_BattleDome':
+        # The arena cycles palette bank 8, not tile VRAM. Check below
+        # that the represented lobby never references that palette.
+        assert 'BlendAnimPalette_BattleDome_FloorLights(' in functions[callback]
+        return {}
     assert queues, callback
     for queue in queues:
         body = functions[queue]
@@ -79,6 +84,8 @@ for file, parts in {**maps, 'MirageIsland': maps['Route130']}.items():
                 continue
             mid = cell & 1023
             block = blocks[mid//512][mid%512]
+            if layout['secondary_tileset']=='gTileset_BattleDome':
+                assert all(tile>>12!=8 for tile in block), (file, 'Battle Dome floor lights')
             for q in range(4):
                 effects = {channels.get(tile & 1023) for tile in (block[q], block[q+4])}
                 for effect in effects - {None}:

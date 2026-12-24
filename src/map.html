@@ -14,7 +14,11 @@ h1{display:flex;align-items:center;gap:10px;white-space:nowrap}
 header a{display:flex;align-items:center;gap:10px;font:32px/1 var(--small)}
 header a:hover{color:#ffee62}
 #scene{position:relative;touch-action:none;cursor:grab;overflow:hidden;background:#9cd5ff url('/interface/ocean.png') repeat;background-size:16px}
+#scene.enterable{cursor:pointer}
 #scene:active{cursor:grabbing}
+#scene.indoor{background:#000}
+#scene:has(#entrance:not([hidden])) #message,#scene.indoor #message{top:auto;bottom:16px;translate:-50% 0}
+#entrance{width:1px;height:1px;pointer-events:none}
 #world,#labels,#scene::after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #scene::after{content:"";box-sizing:border-box;border:12px solid transparent;border-image:url('/interface/frame.png') 8 stretch}
 #world{image-rendering:pixelated}
@@ -163,6 +167,7 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
 <div id="scene">
  <canvas id="world" aria-label="Interactive Hoenn map"></canvas>
  <div id="labels" aria-hidden="true"></div>
+ <span id="entrance" class="tag active" hidden aria-hidden="true"></span>
  <div id="sign" hidden aria-hidden="true"></div>
  <div id="tooltip" class="window"></div>
  <div id="trainer-box" role="dialog" tabindex="-1" aria-labelledby="speaker" aria-describedby="speech-text" hidden>
@@ -174,7 +179,7 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
    <span id="speech-text" aria-live="polite" aria-atomic="true"></span>
   </button>
  </div>
- <nav id="excursions" aria-label="Island destinations"></nav>
+ <nav id="excursions" aria-label="Nearby destinations"></nav>
  <select hidden id="inspect" aria-label="Inspect connection"><option value="">Inspect a join</option></select>
  <div id="message" class="window" role="status"></div>
 </div>
@@ -209,6 +214,7 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
  </div>
 </footer></main>
 <script type="module">
+import {fieldSites,caveEntrances} from '/sites.js'
 import {placeLabel} from "/emerald.js"
 import {createPokedex} from "/pokedex.js"
 import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon} from '/motion.js'
@@ -228,7 +234,7 @@ const city=areas.find(a=>a.file==='SootopolisCity')
 const route111=areas.find(a=>a.file==='Route111')
 const desert={x:route111.x,y:route111.y+34*16,w:route111.w,h:74*16}
 const tracks=await (await fetch('/join')).json()
-for(const [title,group] of [['Towns and cities',world.areas.filter(a=>!a.name.startsWith('Route')&&!destinations.includes(a))],['Islands and Sky Pillar',destinations],['Routes',world.areas.filter(a=>a.name.startsWith('Route'))],['Separate maps',extras.filter(a=>!a.parent)]]){
+for(const [title,group] of [['Towns and cities',world.areas.filter(a=>!a.name.startsWith('Route')&&!destinations.includes(a))],['Islands and Sky Pillar',destinations],['Routes',world.areas.filter(a=>a.name.startsWith('Route'))],['Gyms',extras.filter(a=>a.indoor==='building'&&a.name.endsWith(' Gym'))],['Cave entrances and landmarks',extras.filter(a=>a.site&&a.indoor!=='building'&&!a.name.includes(' · ')&&!a.name.includes(' ('))],['Separate maps',extras.filter(a=>!a.parent&&!a.site)]]){
  const opt=document.createElement('optgroup')
  opt.label=title
  for(const a of [...group].sort((a,b)=>a.name.localeCompare(b.name))){
@@ -238,16 +244,23 @@ for(const [title,group] of [['Towns and cities',world.areas.filter(a=>!a.name.st
  }
  el('place').append(opt)
 }
-for(const a of sourceMaps){
+// Indoor maps load on demand. A late response must never replace a newer room.
+function loadMap(a){
+ if(a.pending)return a.pending
  a.img=new Image()
  a.img.src='/'+a.file+'.png'
+ a.pending=a.img.decode().then(()=>{a.ready=true}).catch(error=>{
+  a.pending=null
+  throw error
+ })
+ return a.pending
 }
 for(const a of areas){
  a.tag=document.createElement('span')
  a.tag.textContent=placeLabel(a.name)
  el('labels').append(a.tag)
 }
-await Promise.all(sourceMaps.map(a=>a.img.decode()))
+await Promise.all(sourceMaps.filter(a=>!a.indoor).map(loadMap))
 const route130=areas.find(a=>a.file==='Route130')
 const island=alternateLayout(route130,'MirageIsland')
 // The island is the permanent Route 130 layout. Keep both names in the
@@ -340,6 +353,8 @@ function combined(objects){
 const focusedHabitat=()=>z>=.125&&(detail||z>min*1.3)&&wildlife?.maps[areas[selected].file]
 const focusedFaraway=()=>filled&&!detail&&z>min*1.3&&(areas[selected]===faraway.entrance||areas[selected]===faraway.forest)
 function focusedActors(){
+ if(detail?.site)return [detail]
+ if(filled&&sites.has(areas[selected])&&z>min*1.3)return [sites.get(areas[selected]).actor]
  if(focusedSouthern())return [southern.actors,southern.flight]
  if(detail===southern.interior)return [detail]
  if(focusedFaraway())return [faraway.entrance,faraway.actor]
@@ -353,6 +368,17 @@ function focusedActors(){
   if(world.areas.includes(a))return [a]
  }
 }
+// The nine Petalburg rooms occupy one tall source image, with
+// five rows of black padding between them. Preserve their native doors.
+const gymRoom=()=>arrival&&detail?.rooms?.[arrival.room??8]
+function gymDoor(px,py){
+ const u=Math.floor((px-x)/(z*16)),v=Math.floor((py-y)/(z*16))
+ return gymRoom()?.doors.find(([dx,dy])=>dx===u&&dy===v)?.[2]
+}
+function visitRoom(index){
+ arrival.room=index
+ focusLocation(selected)
+}
 const visible=[]
 function drawObjects(){
  visible.length=0
@@ -363,18 +389,21 @@ function drawObjects(){
  const small=z>=.42?null:focusedActors()
  if(z<.42&&!small)return
  pen.imageSmoothingEnabled=false
- const actorsOnMap=detail?[detail]:filled?withActors:world.areas
+ const cut=openSite()
+ const actorsOnMap=detail?[detail]:filled?cut?[...withActors,cut.actor]:withActors:world.areas
  for(const a of small??actorsOnMap){
   for(const o of mode==='all'?combined(a.objects):a.objects){
+   if(a===detail&&gymRoom()&&Math.floor(o.y/13)!==(arrival.room??8))continue
    if(a===route130&&!island&&o.kind==='berry_trees')continue
    if(mode!=='all'&&!o[mode])continue
    const motion=moving?walker(a.motionSource??a,o,clock):null
+   if(cut&&a!==cut.actor&&cut.view.contains(a.x+16*o.x+8+(motion?.dx??0),a.y+16*o.y+8+(motion?.dy??0)))continue
    const sprite=motion??o
    const l=Math.round(x+(a.x+16*o.x+8+(motion?.dx??0)-o.w/2)*z)
    // The stitched peak capture is cropped by eight pixels at the
    // crater and nine at the station. Preserve actor coordinates for motion.
    const crop=a.file==='MtChimney-Peak'?(o.y<20?8:9):0
-   const t=Math.round(y+(a.y+16*o.y+16+(motion?.dy??0)-o.h-crop)*z)
+   const t=Math.round(y+(a.y+16*(o.y-(a===detail&&gymRoom()?(arrival.room??8)*13:0))+16+(motion?.dy??0)-o.h-crop)*z)
    const w=Math.round(o.w*z),h=Math.round(o.h*z)
    if(l+w<0||l>W||t+h<0||t>H)continue
    if(motion)active=true
@@ -401,9 +430,10 @@ function updateSign(){
  const a=areas[id]
  const view=onMap(a),b=view||bounds(a)
  const inView=detail?detail===a:(view||world.areas.includes(a)||filled&&landmarkRoutes.has(a))&&x+b.x*z<W&&x+(b.x+b.w)*z>0&&y+b.y*z<H&&y+(b.y+b.h)*z>0
- sign.hidden=hover<0&&(!inView||!detail&&z<=min*1.3)
+ sign.hidden=hover<0&&(!(inView||arrival&&caves.byRoom.has(a))||!detail&&z<=min*1.3)
  if(sign.hidden)return
- const name=view?regionalName(a):views.has(a)||landmarkRoutes.has(a)?placeLabel(a.name):a.tag.textContent.split(', ')[0]
+ const name=gymRoom()?'Petalburg Gym, '+gymRoom().label:view?regionalName(a):views.has(a)||landmarkRoutes.has(a)?placeLabel(a.name):
+  detail&&caves.byRoom.has(a)?a.tag.textContent:a.tag.textContent.split(', ')[0]
  if(sign.textContent===name)return
  const section=name.toLowerCase().replace(/[^a-z0-9]/g,'')
  const theme=themes[section]||themes[a.file.toLowerCase().replace(/[^a-z0-9]/g,'')]||'wood'
@@ -441,12 +471,20 @@ for(const a of landmarkRoutes.keys()){
 }
 landmarks.append(new Option(forest.woods.name,forest.woods.file))
 const terrain=hoennTerrain(world.areas,world.extra.find(a=>a.file==='MtChimney-Peak').img,pass,caldera,faraway)
-const regionLayers=[...terrain,...world.areas,forest.layer,southern.layer,ship.layer,tower.model]
-const regionalFiles={PetalburgWoods:forest.woods.file,MewForest:faraway.forest.file,SouthernIsland:southern.exterior.file,Sootopolis:city.file,SootopolisCity:city.file,MtChimney:'MtChimney-Peak',ChimneyCrater:'MtChimney-Peak',MtPyre:'MtPyre-Peak(2)',JaggedPass:'JaggedPass'}
+const {byArea:sites,aliases:siteFiles}=fieldSites(sourceMaps)
+const caves=caveEntrances(sourceMaps,world.fronts,caldera)
+const gateAt=(u,v)=>caves.find(u,v,z>=.32||!!arrival)
+let arrival=null
+const permanent=[...sites.values()].filter(s=>s.fixed)
+for(const s of sites.values())views.set(s.area,s.view)
+let revealed
+const openSite=()=>filled&&!detail&&z>min*1.3?revealed:null
+const regionLayers=[...terrain,...world.areas,forest.layer,southern.layer,ship.layer,tower.model,...permanent.map(s=>s.layer)]
+const regionalFiles={...siteFiles,...caves.aliases,PetalburgWoods:forest.woods.file,MewForest:faraway.forest.file,SouthernIsland:southern.exterior.file,Sootopolis:city.file,SootopolisCity:city.file,MtChimney:'MtChimney-Peak',ChimneyCrater:'MtChimney-Peak',MtPyre:'MtPyre-Peak(2)',JaggedPass:'JaggedPass'}
 const peaks=document.createElement('optgroup')
 peaks.label='Mountains on the map'
 const regionalName=a=>a===faraway.forest?'Mew Forest':a===southern.exterior?'Southern Island':a.file==='MtPyre-Peak(2)'?'Mt. Pyre':placeLabel(a.name)
-for(const a of views.keys())if(a!==city&&a!==forest.woods&&a!==southern.exterior&&a!==faraway.forest)peaks.append(new Option(regionalName(a),'mountain:'+areas.indexOf(a)))
+for(const a of views.keys())if(!a.site&&a!==city&&a!==forest.woods&&a!==southern.exterior&&a!==faraway.forest)peaks.append(new Option(regionalName(a),'mountain:'+areas.indexOf(a)))
 const cityEntry=new Option(city.name,'city')
 const southernEntry=new Option(regionalName(southern.exterior),'SouthernIsland')
 function showRegionalOptions(show){
@@ -462,8 +500,8 @@ function showRegionalOptions(show){
 showRegionalOptions(true)
 let filled=true
 const onMap=a=>filled&&!detail&&views.get(a)
-const mappedValue=a=>a===forest.woods?a.file:a===faraway.forest?areas.indexOf(a):a===southern.exterior?'SouthernIsland':a===city?'city':'mountain:'+areas.indexOf(a)
-const withActors=[...world.areas.filter(a=>a.file!=='Route126'),...swimmers,...actors,southern.actors,southern.flight,tower.actor,...yard.actors]
+const mappedValue=a=>a.site?areas.indexOf(a):a===forest.woods?a.file:a===faraway.forest?areas.indexOf(a):a===southern.exterior?'SouthernIsland':a===city?'city':'mountain:'+areas.indexOf(a)
+const withActors=[...world.areas.filter(a=>a.file!=='Route126'),...swimmers,...actors,southern.actors,southern.flight,tower.actor,...yard.actors,...permanent.map(s=>s.actor)]
 const inspect=el('inspect')
 world.joins.forEach(([, , , ,a,b],i)=>inspect.add(new Option(a+' / '+b,i)))
 inspect.onchange=()=>{
@@ -486,8 +524,12 @@ function draw(){
  const ratio=canvas.width/W,vertical=canvas.height/H
  pen.setTransform(ratio,0,0,vertical,0,0)
  pen.clearRect(0,0,W,H)
+ if(detail?.indoor&&!detail.ready){visible.length=0;return}
  pen.imageSmoothingEnabled=z<.5
- for(const a of detail?[detail]:filled?regionLayers:world.areas){
+ const cut=openSite()
+ const layers=detail?[detail]:filled?[...regionLayers,...caves.layers()]:world.areas
+ if(cut)layers.push(cut.layer)
+ for(const a of layers){
   const l=Math.round((x+a.x*z)*ratio)/ratio,t=Math.round((y+a.y*z)*vertical)/vertical
   const r=Math.round((x+(a.x+a.w)*z)*ratio)/ratio,b=Math.round((y+(a.y+a.h)*z)*vertical)/vertical
   if(r>0&&b>0&&l<W&&t<H){
@@ -495,7 +537,8 @@ function draw(){
    const layer=moving&&z>=.14&&landscape(sourceMap,clock)
    if(layer)active=true
    const source=layer||sourceMap.img
-   pen.drawImage(source,l,t,r-l,b-t)
+   if(a===detail&&gymRoom())pen.drawImage(source,0,13*16*(arrival.room??8),a.w,128,l,t,r-l,128*z)
+   else pen.drawImage(source,l,t,r-l,b-t)
    // A resampled hole in a chunk can round a pixel wider than the map
    // inside it. Extend only the four edge pixels behind transparent gaps.
    if(filled&&!detail&&a.file&&z%1){
@@ -539,16 +582,29 @@ function draw(){
 let x,y,z,min,W,H,selected=0,animation
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
 const labelHits=[]
+const entrance=el('entrance')
+const insideName=new Option('','current-room')
+insideName.disabled=true
 function render(){
+ scene.classList.toggle('indoor',caves.byRoom.has(detail))
+ entrance.hidden=!!detail||!arrival||z<=min*1.3
+ if(!entrance.hidden){
+  entrance.style.left=Math.round(x+arrival.door.x*16*z)+'px'
+  entrance.style.top=Math.round(y+(arrival.door.y*16-7)*z)+'px'
+ }
  draw()
  el('view').classList.toggle('zoom',!!detail||z>min*1.05)
  updateSign()
  labelHits.length=0
- const placed=[]
+ const placed=[],cut=openSite()
  const order=[areas[selected],...areas.filter(a=>!a.name.startsWith('Route')),...world.areas.filter(a=>a.name.startsWith('Route'))]
  for(const a of areas)a.tag.hidden=true
  for(const a of new Set(order)){
-  const view=onMap(a),b=view||bounds(a)
+  const view=onMap(a),site=sites.get(a)
+  if(caves.byRoom.has(a))continue
+  const b=view&&site&&!site.fixed&&site!==cut?site.entrance:view||bounds(a)
+  if(!detail&&site&&!site.fixed&&site!==cut&&(z<.24||z>1.3))continue
+  if(cut&&a!==cut.area&&cut.view.contains(b.x+b.w/2,b.y+b.h/2))continue
   if(detail?a!==detail:world.extra.includes(a)&&!view)continue
   if(!detail&&filled&&(a.file==='Route122'||a.file==='Route126'))continue
   if(landmarkRoutes.has(a)&&(!filled||z>.68||z<.22&&areas[selected]!==a))continue
@@ -591,6 +647,9 @@ function move(X,Y,Z){
  animation=requestAnimationFrame(tick)
 }
 function fit(){
+ insideName.remove()
+ arrival=null
+ revealed=null
  el('excursions').replaceChildren()
  cancelAnimationFrame(animation)
  detail=null
@@ -610,10 +669,11 @@ function adjust(cx,cy,f,dx=0,dy=0){
  const next=clamp(z*f,min,8)
  if(!detail&&f<1&&next===min){fit();return}
  x=clamp(cx-(cx-x)*next/z+dx,40-(detail?.w??east)*next,W-40-(detail?0:west*next))
- y=clamp(cy-(cy-y)*next/z+dy,40-(detail?.h??MH)*next,H-40-(detail?0:north*next))
+ y=clamp(cy-(cy-y)*next/z+dy,40-(gymRoom()?128:detail?.h??MH)*next,H-40-(detail?0:north*next))
  z=next;render()
 }
 function focusScale(a){
+ if(caves.byRoom.has(a))return Math.min((W-32)/a.w,Math.max(60,H-98)/(a.rooms?128:a.h))
  if(a===nursery)return Math.min(W/a.w,H/a.h)*.82
  if(a===tower.view||a===ship.view)return Math.min(W/a.w,H/a.h)*.92
  return Math.min(W/a.w,(H-55)/a.h)*.9
@@ -635,20 +695,64 @@ function musicAt(a,u,v){
 function musicBounds(a){
  return a===route111&&trackKey===world.desert?desert:bounds(a)
 }
+function reveal(a){
+ const site=sites.get(a)
+ revealed=site&&!site.fixed?site:null
+}
+// Outside links stop at the entrance. Carry the requested floor through
+// the click, and return to the same door even for a multi-exit cave.
+function approach(a,door){
+ const group=caves.byRoom.get(a)
+ door=door||group.doors[0]
+ if(group.choices)group.doors[0]=door
+ if(detail)fit()
+ if(!filled)toggleFill(true)
+ selected=areas.indexOf(a)
+ arrival={group,door}
+ revealed=null
+ const u=door.x*16,v=door.y*16
+ const route=door.route?areas.find(t=>t.file===door.route):
+  world.areas.find(t=>u>=t.x&&v>=t.y&&u<t.x+t.w&&v<t.y+t.h)
+ if(a.indoor&&!a.ready)loadMap(a).catch(()=>{})
+ const previous=trackKey
+ trackKey=route?musicAt(route,u,v):a.key
+ el('tooltip').textContent=''
+ info()
+ if(playing&&previous!==trackKey)music(true)
+ const scale=Math.min(3,Math.max(1.45,Math.min(W/320,(H-55)/208)))
+ move(W/2-u*scale,H/2-v*scale,scale)
+}
 function focusLocation(i,mapped=false,key=areas[i].key){
+ if(!caves.byRoom.has(areas[i]))arrival=null
  selected=i
  hover=-1
  trackKey=key
- const a=areas[i],view=(mapped||a===faraway.forest)&&filled&&views.get(a),b=view||musicBounds(a),s=focusScale(b)
+ const a=areas[i],view=(mapped||a.site||a===faraway.forest)&&filled&&views.get(a),b=view||musicBounds(a),s=focusScale(b)
  el('tooltip').textContent=''
  if(!view&&world.extra.includes(a)){
   cancelAnimationFrame(animation)
-  detail=a;z=min=s;x=(W-a.w*s)/2;y=(H-a.h*s)/2
+  detail=a
+  // Prefetch only adjacent floors of the indoor group. A short room
+  // switch should not flash a black canvas while a PNG is in flight.
+  const neighbors=caves.byRoom.get(a)?.rooms
+  if(neighbors?.length>1){
+   const index=neighbors.indexOf(a)
+   for(const room of [neighbors[index-1],neighbors[index+1]]){
+    if(room?.indoor&&!room.ready)loadMap(room).catch(()=>{})
+   }
+  }
+  if(a.indoor&&!a.ready){
+   loadMap(a).then(()=>{if(detail===a)render()}).catch(()=>{
+    if(detail===a)el('message').textContent='Could not load this room. Go outside and try again.'
+   })
+  }
+  z=min=s;x=(W-a.w*s)/2;y=(H-(a.rooms?128:a.h)*s)/2+(caves.byRoom.has(a)?30:0)
   el('lines').disabled=true;inspect.hidden=true
   render()
  }else{
- if(detail)fit()
- centerOn(b,s)
+  if(detail)fit()
+  reveal(a)
+  centerOn(b,s)
  }
  info()
 }
@@ -659,6 +763,60 @@ function choose(i,mapped,key){
 function excursions(a){
  const nav=el('excursions')
  nav.replaceChildren()
+ function link(label,action){
+  const b=document.createElement('button')
+  b.textContent=label;b.onclick=action;nav.append(b)
+ }
+ const group=caves.byRoom.get(a)
+ if(group){
+  const door=arrival?.door
+  if(detail===a){
+   link('← Outside',()=>approach(a,door))
+   if(gymRoom()){
+    const doors=gymRoom().doors
+    const next=new Set(doors.filter(([,v])=>v===1).map(d=>d[2]))
+    if(arrival.back?.length)link('‹ Back',()=>visitRoom(arrival.back.pop()))
+    for(const target of next)link(a.rooms[target].label+' ›',()=>{
+     (arrival.back??=[]).push(arrival.room??8)
+     visitRoom(target)
+    })
+    return
+   }
+   const rooms=group.tides?.find(list=>list.includes(a))||group.rooms,index=rooms.indexOf(a)
+   const change=room=>{
+    const previous=trackKey,wasPlaying=playing
+    focusLocation(areas.indexOf(room))
+    if(wasPlaying&&previous!==trackKey)music(true)
+   }
+   if(group.tides){
+    const high=rooms===group.tides[1]
+    const other=group.tides[high?0:1]
+    link(high?'Low tide':'High tide',()=>change(other[index]||other[0]))
+   }
+   if(rooms.length===2&&!a.indoor&&!group.tides){
+    const labels=
+     group.rooms[0].file.startsWith('ArtisanCave')?['B1F','1F']:['Entrance','Groudon']
+    link(labels[index],()=>change(rooms[1-index]))
+   }else if(rooms.length>1){
+    const label=room=>room.name.split(' · ')[1]?.replace(' (High Tide)','')||
+     (room.file==='MarineCave_End'?'Kyogre':room.file.endsWith('_Entrance')||group.tides?'Entrance':'1F')
+    if(index)link('‹ '+label(rooms[index-1]),()=>change(rooms[index-1]))
+    if(index<rooms.length-1)link(label(rooms[index+1])+' ›',()=>change(rooms[index+1]))
+   }
+  }else if(door&&group.choices){
+   const other=group.choices.find(d=>d.route===door.route&&d!==door)
+   link('Use '+other.side.toLowerCase()+' entrance',()=>approach(a,other))
+  }
+  return
+ }
+ const site=sites.get(a)
+ if(site){
+  if(!site.fixed&&filled&&!detail){
+   const [u,v]=site.doors[0]
+   const route=world.areas.find(r=>u*16>=r.x&&v*16>=r.y&&u*16<r.x+r.w&&v*16<r.y+r.h)
+   if(route)link('← '+placeLabel(route.name),()=>choose(areas.indexOf(route),true,musicAt(route,u*16,v*16)))
+  }
+ }
  const root=a.parent||a.file
  for(const target of destinations){
   if(target===a||(target.parent||target.file)!==root)continue
@@ -670,8 +828,20 @@ function excursions(a){
 }
 function info(){
  const a=areas[selected],t=tracks[trackKey]
- el('place').value=a===route111&&trackKey===world.desert?'Route111Desert':
+ const group=caves.byRoom.get(a)
+ insideName.remove()
+ const parent=group?.rooms[0]
+ const menuArea=parent?.indoor==='building'&&!parent.name.endsWith(' Gym')
+  ?areas.find(t=>t.file===group.doors[0].route):parent
+ el('place').value=group?menuArea===city?'city':areas.indexOf(menuArea):a===route111&&trackKey===world.desert?'Route111Desert':
   a===route130&&island?'MirageIsland':onMap(a)?mappedValue(a):selected
+ // The sign is hidden on phones while room controls are present.
+ // Keep the current room name in the location picker at every width.
+ if(group&&detail===a){
+  insideName.textContent=gymRoom()?'Petalburg Gym, '+gymRoom().label:placeLabel(a.name)
+  el('place').prepend(insideName)
+  insideName.selected=true
+ }
  excursions(a)
  el('track').textContent=t?.title??({'FRLG-1-61':'Sevii Islands','FRLG-1-30':'Mt. Moon','FRLG-2-01':"Deoxys' Appearance"}[trackKey]||placeLabel(a.name))
  el('artist').textContent=t?.artist??(trackKey?'Recording unavailable':'No background music')
@@ -681,13 +851,23 @@ function info(){
 function hit(px,py){
  const u=(px-x)/z,v=(py-y)/z
  if(detail)return u>=0&&v>=0&&u<detail.w&&v<detail.h?areas.indexOf(detail):-1
+ if(filled){
+  const cut=openSite()
+  if(cut&&(cut.view.contains(u,v)||cut.atDoor(u,v)))return selected
+  for(const s of permanent)if(s.view.contains(u,v))return areas.indexOf(s.area)
+  for(const s of sites.values())if(s.atDoor(u,v))return areas.indexOf(s.area)
+ }
  if(filled)for(const a of landmarkRoutes.keys())if(a.contains(u,v))return areas.indexOf(a)
- if(filled)for(const [a,view] of views)if(view.contains(u,v))return areas.indexOf(a)
+ if(filled)for(const [a,view] of views)if(!a.site&&view.contains(u,v))return areas.indexOf(a)
  if(filled&&tower.contains(u,v))return areas.indexOf(tower.island)
  if(filled&&caldera.shelf(u/16,v/16))return areas.indexOf(caldera.route)
  return world.areas.findIndex(a=>u>=a.x&&u<a.x+a.w&&v>=a.y&&v<a.y+a.h)
 }
 function pointerHit(px,py){
+ // A structure can open a room without changing the geographic
+ // footprint used by the underlying city, route or landmark.
+ const gate=!detail&&filled&&gateAt((px-x)/z,(py-y)/z)
+ if(gate)return areas.indexOf(gate.group.rooms[gate.door.floor||0])
  const label=labelHits.find(t=>Math.abs(t.left-px)<t.half&&Math.abs(t.top-py)<12)
  return label?.i??hit(px,py)
 }
@@ -716,9 +896,12 @@ function onPixel(o,px,py){
 function updateTooltip([px,py],moved=false){
  if(!talk.hidden)return
  const items=visible.filter(o=>px>=o.l&&px<o.l+o.w&&py>=o.t&&py<o.t+o.h)
- const label=items.some(o=>o.person)
+ const actor=items.some(o=>o.person)
   ?items.findLast(o=>onPixel(o,px,py))?.title??''
   :items.map(o=>o.title).join(' / ')
+ const gate=!detail&&filled&&gateAt((px-x)/z,(py-y)/z)
+ const label=actor||detail?.rooms?.[gymDoor(px,py)]?.label||gate?.group.label||gate?.group.rooms[0].name||''
+ scene.classList.toggle('enterable',!!gate)
  if(!moved&&tip.textContent===label)return
  tip.textContent=label
  if(!label)return
@@ -819,7 +1002,7 @@ scene.onpointermove=e=>{
  drag ||= Math.hypot(p[0]-down[0],p[1]-down[1])>4
  if(drag){closeTalk();adjust(a,b,d?k/d:1,c-a,h-b)}
 }
-scene.onpointerleave=()=>{hoverPoint=null;tip.textContent='';hover=-1;updateSign()}
+scene.onpointerleave=()=>{scene.classList.remove('enterable');hoverPoint=null;tip.textContent='';hover=-1;updateSign()}
 scene.onpointercancel=e=>{pts.delete(e.pointerId);drag=true}
 scene.onpointerup=e=>{
  if(!pts.delete(e.pointerId)||drag)return
@@ -828,6 +1011,22 @@ scene.onpointerup=e=>{
  // Silent cutscene actors still occupy their tile. Don't play the location.
  if(pressedActor?.person||!talk.hidden)return closeTalk()
  const [px,py]=pos(e),i=pointerHit(px,py)
+ if(caves.byRoom.has(areas[i])){
+  if(detail){
+   const target=gymDoor(px,py)
+   if(target!==undefined){
+    if(arrival.back?.at(-1)===target)arrival.back.pop()
+    else (arrival.back??=[]).push(arrival.room??8)
+    visitRoom(target)
+   }
+   return
+  }
+  const gate=gateAt((px-x)/z,(py-y)/z)
+  if(!gate)return
+  const room=arrival?.door===gate.door&&arrival.group===gate.group?selected:i
+  arrival=gate
+  return choose(room)
+ }
  if(i>=0)choose(i,!detail,musicAt(areas[i],(px-x)/z,(py-y)/z))
 }
 scene.addEventListener('wheel',e=>{
@@ -837,6 +1036,7 @@ scene.addEventListener('wheel',e=>{
 },{passive:false})
 el('place').onchange=e=>{
  const value=e.target.value
+ if(caves.byRoom.has(areas[value]))return approach(areas[value])
  if(value==='Route111Desert')return choose(areas.indexOf(route111),false,world.desert)
  if(value===forest.woods.file)return choose(areas.indexOf(forest.woods),true)
  if(value==='SouthernIsland')return choose(areas.indexOf(southern.exterior),true)
@@ -878,15 +1078,23 @@ function coast(){
  move(W/2-120*16*s,H/2-292*16*s,s)
 }
 el('coast').onclick=coast
-el('fill').onclick=e=>{
- filled=!filled
- e.target.textContent=filled?'Hide custom fill':'Show custom fill'
- e.target.setAttribute('aria-pressed',filled)
+function toggleFill(value){
+ filled=value
+ el('fill').textContent=filled?'Hide custom fill':'Show custom fill'
+ el('fill').setAttribute('aria-pressed',filled)
  showRegionalOptions(filled)
+}
+el('fill').onclick=()=>{
+ toggleFill(!filled)
+ if(caves.byRoom.has(areas[selected])){
+  if(!detail&&!filled)fit()
+  else render()
+  return
+ }
  hover=-1
  el('tooltip').textContent=''
  // Switch between regional and original views without restarting the music.
- if(areas[selected]===forest.woods||areas[selected]===southern.exterior||areas[selected]===faraway.forest){
+ if(sites.has(areas[selected])||areas[selected]===forest.woods||areas[selected]===southern.exterior||areas[selected]===faraway.forest){
   if(!filled&&!detail)return focusLocation(selected)
   if(filled&&detail)return focusLocation(selected,true)
  }
@@ -919,23 +1127,40 @@ function animate(){
  if(hoverPoint)updateTooltip(hoverPoint)
 }
 requestAnimationFrame(animate)
-new ResizeObserver(fit).observe(scene)
+new ResizeObserver(()=>{
+ // Keep an open floor and its controls together through a phone rotation.
+ const keep=areas[selected].site&&(detail||z>min*1.3)
+ const outside=arrival,inside=detail
+ fit()
+ if(keep&&outside){
+  arrival=outside
+  if(inside)focusLocation(selected)
+  else approach(areas[selected],outside.door)
+ }else if(keep&&!caves.byRoom.has(areas[selected]))focusLocation(selected)
+}).observe(scene)
 fit();info();setMotion(moving)
 function showLocation(){
  closeTalk()
  if(dex.sync())return
  if(location.hash==='#southwest')return coast()
- const hash=decodeURIComponent(location.hash.slice(1))
+ const [hash,route]=decodeURIComponent(location.hash.slice(1)).split('@')
  const regional=Object.hasOwn(regionalFiles,hash)&&regionalFiles[hash]
  const file=regional||({FallarborCoast:'FallarborTown',NorthRiver:'Route119',SouthRiver:'Route119',AbandonedShip:ship.area.file,SkyPillar:tower.island.file,SkyPillar_Top:tower.island.file,BirthIsland:'BirthIsland_Exterior',FarawayIsland:'FarawayIsland_Entrance',NavelRock:'NavelRock_Exterior'})[hash]||hash
  const target=file==='Route111Desert'?route111:areas.find(a=>a.file===(file==='MirageIsland'?'Route130':file))
  if(!target)return
+ const group=caves.byRoom.get(target)
+ if(group){
+  const door=group.choices?.find(d=>d.route===route)||group.doors.find(d=>group.rooms[d.floor||0]===target)
+  return approach(target,door)
+ }
+ arrival=null
  const a=filled?target:landmarkRoutes.get(target)??target
  const i=areas.indexOf(a)
  if(detail)fit()
  const view=regional&&filled&&views.get(a)
  detail=!view&&world.extra.includes(a)?a:null
  selected=i
+ reveal(a)
  trackKey=file==='Route111Desert'?world.desert:a.key
  info()
  // Follow in-page links only after playback has been started by the listener.

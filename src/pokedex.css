@@ -58,16 +58,17 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 .dex-art{display:block;background-repeat:no-repeat;background-size:1600% 2500%}
 .dex-icon{background-image:url('/pokedex/icons.png');width:min(40px,var(--row));aspect-ratio:1}
 .dex-entry{position:relative;grid-area:entry;container-type:inline-size;min-width:0;align-self:start;box-shadow:0 0 0 3px #182531}
-.dex-tabs{display:grid;grid-template-columns:3fr 1fr;width:100%;aspect-ratio:15;align-items:stretch;padding:0 3.33333%;
- background:url('/pokedex/tabs.png') top / 100% 300%}
-.dex-tabs [role=tablist]{display:grid;grid-template-columns:repeat(3,1fr)}
+.dex-tabs{display:grid;grid-template-columns:4fr 1fr;width:100%;aspect-ratio:15;align-items:stretch;padding:0 2.7027%;
+ background:url('/pokedex/tabs.png') top / 100% 400%}
+.dex-tabs [role=tablist]{display:grid;grid-template-columns:repeat(4,1fr)}
 .pokedex .dex-tabs button{border:0;background:transparent;padding:0;line-height:1;height:100%}
 .pokedex .dex-tabs button:hover{background:#fff3}
 @font-palette-values --dex-normal{font-family:Emerald;base-palette:0;override-colors:0 #085a83}
 @font-palette-values --dex-active{font-family:Emerald;base-palette:0;override-colors:0 #318bff}
 #dex-tab-info{font:6.66667cqw/1 var(--font);color:black;font-palette:--dex-normal}
 #dex-tab-info[aria-selected=true]{font-palette:--dex-active}
-.pokedex[data-tab=area] .dex-tabs{background-position:center}
+.pokedex[data-tab=area] .dex-tabs{background-position:0 33.333%}
+.pokedex[data-tab=cry] .dex-tabs{background-position:0 66.667%}
 .pokedex[data-tab=size] .dex-tabs{background-position:bottom}
 .dex-entry [role=tabpanel]{position:relative;width:100%;aspect-ratio:240/144}
 #dex-info,#dex-size{font:6.666667cqw/1 var(--font);background:transparent url('/pokedex/info.png') center / 100% 100% no-repeat}
@@ -81,6 +82,16 @@ html:has(.pokedex[open]),body:has(.pokedex[open]){overflow:hidden;overscroll-beh
 .dex-measure abbr{width:12.75cqw;text-decoration:none}
 .dex-ht{top:28.47222%}.dex-wt{top:39.58333%}
 #dex-description{white-space:pre!important;left:50%;transform:translateX(-50%);top:54.86111%;width:max-content}
+#dex-cry{background:url('/pokedex/cry.png') center / 100% 100% no-repeat}
+#dex-cry>*{position:absolute}
+#dex-cry canvas{inset:0;width:100%;height:100%;pointer-events:none}
+#dex-cry-art{background-image:url('/pokedex/fronts.png');width:26.66667%;height:44.44444%;left:6.66667%;top:5.55556%}
+#dex-cry-title{left:34.1667%;top:11.8056%;font:6.66667cqw/1 var(--font);white-space:nowrap}
+#dex-cry-title span{display:block;font:6.66667cqw/1 var(--narrow)}
+#dex-listen{top:38.8889%;left:36.6667%;width:20%;height:11.1111%;padding:0;border:0;background:url('/pokedex/play.png') top / 100% 200%}
+#dex-listen::after{content:'';position:absolute;inset:-8px -6px}
+#dex-listen:hover,#dex-listen[aria-pressed=true]{background-position:bottom}
+#dex-cry-error{left:50%;top:70%;translate:-50% 0;color:white;background:#000;white-space:nowrap;font:5cqw/1 var(--small)}
 #dex-size{background-image:url('/pokedex/size.png')}
 #dex-size canvas,#dex-map canvas{display:block;width:100%;height:auto}
 #dex-size canvas{filter:brightness(0)}
@@ -130,18 +141,20 @@ a.dex-place::after{content:'';position:absolute;right:0;top:6px;width:13px;heigh
 @container (min-width:600px){
  .dex-tabs{aspect-ratio:auto;height:40px;padding:0;background:#a4a4a4;--row-y:0px}
  .pokedex[data-tab=area] .dex-tabs{--row-y:-32px}
- .pokedex[data-tab=size] .dex-tabs{--row-y:-64px}
+ .pokedex[data-tab=cry] .dex-tabs{--row-y:-64px}
+ .pokedex[data-tab=size] .dex-tabs{--row-y:-96px}
  .pokedex .dex-tabs button{position:relative;isolation:isolate}
  .pokedex .dex-tabs button:focus-visible{outline:none}
  .dex-tabs button:focus-visible::before{outline:3px solid #ef6208}
  .pokedex .dex-tabs button:hover{background:none}
  .dex-tabs button:hover::before{filter:brightness(1.08)}
  .dex-tabs button::before{content:'';position:absolute;z-index:-1;width:112px;height:32px;
-  background:url('/pokedex/tabs.png') var(--tab-x) var(--row-y) / 480px 96px}
+  background:url('/pokedex/tabs.png') var(--tab-x) var(--row-y) / 592px 128px}
  #dex-tab-info{--tab-x:-16px;font-size:32px}
  #dex-tab-area{--tab-x:-128px}
- #dex-tab-size{--tab-x:-240px}
- #dex-close{--tab-x:-352px}
+ #dex-tab-cry{--tab-x:-240px}
+ #dex-tab-size{--tab-x:-352px}
+ #dex-close{--tab-x:-464px}
 }
 #dex-portrait{display:none}
 @container (min-width:680px){

@@ -39,6 +39,21 @@ const assert=require('node:assert/strict')
     const actual=pixels(section.img,x-section.x/16,y-section.y/16)
     if(!src.every((c,i)=>c===actual[i]))throw Error('Mt. Chimney tile mismatch '+[x,y])
    }
+   // The basin moves three rows south. All four frames should animate
+   // the lava there without replacing any rock or equipment pixels.
+   const colors=new Set([0xc83000,0xf09000,0xf01818,0x903000])
+   const molten=[0,1,2,3].map(i=>{
+    const canvas=landscape(section,100+270*i)
+    return canvas.getContext('2d').getImageData(105*16-section.x,28*16-section.y,13*16,8*16).data
+   })
+   let changes=0
+   for(let j=0;j<molten[0].length;j+=4){
+    const rgb=molten.map(f=>f[j]*65536+f[j+1]*256+f[j+2])
+    if(rgb.every(v=>v===rgb[0]))continue
+    if(!rgb.every(v=>colors.has(v)))throw Error('Lava animation crossed the rim '+rgb)
+    changes++
+   }
+   if(changes<40)throw Error('Missing regional lava animation '+changes)
    // Follow the entire exposed contour. The Route 112 corners must keep
    // their original rock pixels and show Route 113 ash through the gaps.
    const route112=areas.find(a=>a.file==='Route112').img

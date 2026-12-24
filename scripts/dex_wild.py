@@ -20,15 +20,15 @@ ENTRANCES = {
     'CAVE_OF_ORIGIN': 'SootopolisCity',
     'DESERT_UNDERPASS': 'Route114',
     'FIERY_PATH': 'Route112',
-    'GRANITE_CAVE': 'Route106',
+    'GRANITE_CAVE': 'GraniteCave_1F',
     'MAGMA_HIDEOUT': 'JaggedPass',
-    'METEOR_FALLS': 'Route114',
+    'METEOR_FALLS': 'MeteorFalls_1F_1R',
     'MIRAGE_TOWER': 'Route111Desert',
     'MT_PYRE': 'MtPyre-Peak(1)',
     'NEW_MAUVILLE': 'Route110',
     'RUSTURF_TUNNEL': 'Route116',
     'SEAFLOOR_CAVERN': 'Route128',
-    'SHOAL_CAVE': 'Route125',
+    'SHOAL_CAVE': 'ShoalCave_LowTideEntranceRoom',
     'SKY_PILLAR': 'SkyPillar',
     'VICTORY_ROAD': 'EverGrandeCity',
 }
@@ -136,6 +136,7 @@ def _habitat(root, name, section, field, target):
     elif name.startswith('ShoalCave_'):
         if water or rod:
             note = 'High tide only.'
+            target = 'ShoalCave_HighTideInnerRoom' if name.endswith('InnerRoom') else 'ShoalCave_HighTideEntranceRoom'
         elif name.endswith(('StairsRoom', 'LowerRoom', 'IceRoom')):
             note = 'Low tide only.'
     elif name in ('SafariZone_Northeast', 'SafariZone_Southeast', 'AlteringCave',

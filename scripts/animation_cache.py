@@ -5,9 +5,11 @@ from functools import lru_cache
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from atlas_maps import atlas_layout, maps, world, compiled_maps
+from atlas_maps import atlas_layout, maps, world, compiled_maps, islands
 from cache import cache
 from wildlife import compile_wildlife
+
+island_files={a["file"] for a in islands}
 
 root=Path(sys.argv[1])
 out=cache/'animations'
@@ -50,13 +52,31 @@ def channels(primary,secondary):
     if 'InitTilesetAnim_General,' in sets[primary]:
         for offset,(name,start) in enumerate([('Flower',508),('Water',432),('SandWaterEdge',464),('Waterfall',496),('LandWaterEdge',480)]):
             add('General_'+name,start,16,offset)
+    if 'InitTilesetAnim_Building,' in sets[primary]:
+        add('Building_TvTurnedOn',496,8,0)
     callback=re.search(r'\.callback = (\w+)',sets[secondary])[1]
+    if callback=='InitTilesetAnim_MauvilleGym':add('MauvilleGym_ElectricGates',512+144,2,0)
+    if callback=='InitTilesetAnim_SootopolisGym':
+        add('SootopolisGym_SideWaterfall',512+496,8,0)
+        add('SootopolisGym_FrontWaterfall',512+464,8,0)
     if callback=='InitTilesetAnim_Lavaridge':
         # QueueAnimTiles_Lavaridge_Steam writes both sets on the same tick.
         # The second set reads (timer + 2) % 4. The player subtracts lag.
         add('Lavaridge_Steam',512+288,16,0)
         add('Lavaridge_Steam',512+292,16,0,lag=-2)
-    if callback=='InitTilesetAnim_Pacifidlog':add('Pacifidlog_WaterCurrents',1008,16,1)
+        add('Lavaridge_Cave_Lava',512+160,16,1)
+    if callback=='InitTilesetAnim_Underwater':add('Underwater_Seaweed',512+496,16,0)
+    if callback=='InitTilesetAnim_Cave':add('Lavaridge_Cave_Lava',512+416,16,1)
+    if callback=='InitTilesetAnim_BikeShop':add('BikeShop_BlinkingLights',512+496,4,0)
+    if callback=='InitTilesetAnim_Pacifidlog':
+        add('Pacifidlog_LogBridges',512+464,16,0)
+        add('Pacifidlog_WaterCurrents',1008,16,1)
+    if callback=='InitTilesetAnim_Slateport':add('Slateport_Balloons',512+224,16,0)
+    if callback in ('InitTilesetAnim_BattleFrontierOutsideWest','InitTilesetAnim_BattleFrontierOutsideEast'):
+        add(callback.removeprefix('InitTilesetAnim_')+'_Flag',512+218,8,0)
+    if callback=='InitTilesetAnim_BattlePyramid':
+        add('BattlePyramid_Torch',512+151,8,0)
+        add('BattlePyramid_StatueShadow',512+135,8,0)
     if callback=='InitTilesetAnim_Sootopolis':add('Sootopolis_StormyWater',752,16,0)
     if callback=='InitTilesetAnim_Rustboro':add('Rustboro_Fountain',960,8,0)
     for name in ['Rustboro_WindyWater','Mauville_Flower1','Mauville_Flower2','EverGrande_Flowers']:
@@ -120,6 +140,9 @@ def render_map(layout,defs,cells,file):
         shade=((img.astype('uint16') * 13 // 16) & 248).astype('uint8')
         Image.fromarray(shade).save(cache/'maps'/(file+'.png'))
         return
+    if file not in island_files:
+        Image.fromarray(img).save(cache/'maps'/(file+'.png'))
+        return
     # Use the same still ocean frame as the atlas fill for motion off.
     # Animated water continues to use the original layout and VRAM table.
     ocean=Image.open(cache/'maps/Route109.png').convert('RGB').crop((32,0,48,16))
@@ -132,11 +155,12 @@ def render_map(layout,defs,cells,file):
 # and dive spots keep their own graphics. Pixel coordinates include the
 # offsets for the Frontier's two independently encoded exteriors.
 stillOcean=defaultdict(list)
-different_sea_frame={'Route103','MauvilleCity','Route104','RustboroCity','BattleFrontier'}
+different_sea_frame={'Route103','MauvilleCity','Route104','RustboroCity','BattleFrontier'} | {a['file'] for a in islands if 'position' in a}
 bounds={a['file']:(a['w'],a['h']) for a in world['areas']+world['extra']}
 bounds['MirageIsland']=bounds['Route130']
 locations={}
 variants={}
+ocean_groups=set()
 for file,parts in {**maps,'MirageIsland':maps['Route130']}.items():
     by_group=defaultdict(list)
     for name,ox,oy in parts:
@@ -166,6 +190,8 @@ for file,parts in {**maps,'MirageIsland':maps['Route130']}.items():
         for mid in np.unique(cells):
             row=defs[mid//512][mid%512]
             indices[mid]=[patch(primary,secondary,int(row[q]),int(row[q+4])) for q in range(4)]
+        if file=='Route109':
+            ocean_groups.update(indices[0x170])
         for pos,mid in enumerate(cells):
             y,x=divmod(pos,l['width'])
             # Route 103's PNG omits the last two rows of its layout.
@@ -188,13 +214,105 @@ for file,parts in {**maps,'MirageIsland':maps['Route130']}.items():
                 stats[groups[g][6]]+=1
                 if groups[g][7]:stats[groups[g][7][-1]]+=1
     locations[file]=by_group
+
+def summit_patches():
+    # The summit screenshot omits the first 8px of the native layout.
+    # A stitched strip changes that offset by one pixel below the lip.
+    # Repack the native frames on the screenshot grid for both the
+    # standalone view and the regional basin, preserving the stone rim.
+    name='MtChimney-Peak'
+    still=np.asarray(Image.open(cache/'maps'/(name+'.png')).convert('RGB'))
+    source=locations[name]
+    height=max(max(xy[1::2]) for xy in source.values())+8
+    frames=np.repeat(still[None,:height],4,axis=0)
+    for group,xy in source.items():
+        period,offset,lag,count,alt,start,key,overlay=groups[group]
+        assert (period,offset,lag,count,alt,key,overlay)==(16,1,0,4,0,'Lavaridge_Cave_Lava',None)
+        native=np.asarray(atlas[start:start+count])
+        for x,y in zip(xy[::2],xy[1::2]):
+            if not y:continue
+            top=y-(8 if y<64 or (y<80 and x>=400) else 7)
+            dest=frames[:,top:top+8,x:x+8]
+            match=(native==dest).all(axis=-1).any(axis=0)
+            dest[:,match]=native[:,match]
+    patches=defaultdict(list)
+    ids={}
+    for y in range(0,height,8):
+        for x in range(0,still.shape[1],8):
+            quad=frames[:,y:y+8,x:x+8]
+            if np.all(quad==quad[0]):continue
+            signature=quad.tobytes()
+            if signature not in ids:
+                ids[signature]=len(groups)
+                groups.append([period,offset,lag,count,alt,len(atlas),key,overlay])
+                atlas.extend(quad)
+            patches[ids[signature]].extend([x,y])
+    return patches
+
+peakPatches=summit_patches()
+# A mixed metatile at a bend can contain a plain 8px quadrant beside
+# the bank. Include it only if its entire animation matches open water.
+# This keeps surf, submerged shadows and rocks out of the still pass.
+def plain_wave(g):
+    _,_,_,count,alt,start,key,overlay=groups[g]
+    if key=='General_Water' and not overlay:
+        return b''.join(tile.tobytes() for tile in atlas[start:start+count+alt])
+waves={plain_wave(g) for g in ocean_groups}
+assert None not in waves and len(waves)==2
+plain={g for g in range(len(groups)) if plain_wave(g) in waves}
+stillOceanEdges=defaultdict(list)
+for file in sorted(different_sea_frame):
+    # render_map already aligned full sea tiles in the island captures.
+    full=stillOcean.pop(file,[]) if file in island_files else stillOcean.get(file,[])
+    covered=set(zip(full[::2],full[1::2]))
+    for g,coords in locations[file].items():
+        if g not in plain:continue
+        for x,y in zip(coords[::2],coords[1::2]):
+            if (x//16*16,y//16*16) not in covered:
+                stillOceanEdges[file].extend([x,y])
+
+# Scripted doors are absent from ordinary route captures. Compile the
+# exact event metatiles independently, including the animated dive spots.
+labels={key:int(value,16) for key,value in re.findall(
+    r'#define (METATILE_\w+)\s+(0x[0-9A-Fa-f]+)',
+    (root/'include/constants/metatile_labels.h').read_text())}
+doors=[]
+def door(name,side,script):
+    cells=[(int(x),int(y),labels[key]) for x,y,key in re.findall(
+        r'setmetatile (\d+), (\d+), (METATILE_\w+)',script)]
+    x0=min(x for x,y,k in cells)
+    y0=min(y for x,y,k in cells)
+    layout=layouts[json.loads((root/'data/maps'/name/'map.json').read_text())['layout']]
+    p,s=layout['primary_tileset'],layout['secondary_tileset']
+    blocks=[np.fromfile(folder(k)/'metatiles.bin',dtype='<u2').reshape(-1,8) for k in (p,s)]
+    stamps=[]
+    patches=defaultdict(list)
+    for x,y,mid in cells:
+        row=blocks[mid//512][mid%512]
+        for q in range(4):
+            u,v=(x-x0)*16+q%2*8,(y-y0)*16+q//2*8
+            lo,hi=int(row[q]),int(row[q+4])
+            group=patch(p,s,lo,hi)
+            if group is not None:patches[group].extend([u,v])
+            bottom,_=layer(p,s,lo,0)
+            top,mask=layer(p,s,hi,0)
+            stamps.append([u,v,len(atlas)])
+            atlas.append(np.where(mask[:,:,None],top,bottom))
+    doors.append(dict(route=name,side=side,x=x0,y=y0,stamps=stamps,patches=patches))
+
+weather=(root/'data/scripts/abnormal_weather.inc').read_text()
+for route,side,script in re.findall(r'PlaceTiles(Route\d+)(\w+)::(.*?)\breturn',weather,re.S):
+    door(route,side,script)
+assert len(doors)==16
+jagged=(root/'data/maps/JaggedPass/scripts.inc').read_text()
+door('JaggedPass','', '\n'.join(line for line in jagged.splitlines() if 'METATILE_Lavaridge_CaveEntrance' in line))
 print(stats,len(atlas))
 sheet=np.zeros(((len(atlas)+127)//128*8,1024,3),dtype='uint8')
 for i,img in enumerate(atlas):
     x,y=i%128*8,i//128*8
     sheet[y:y+8,x:x+8]=img
 Image.fromarray(sheet).save(out/'tiles.png')
-(out/'tiles.json').write_text(json.dumps(dict(groups=groups,locations=locations,variants=variants,stillOcean=stillOcean),separators=(',',':')))
+(out/'tiles.json').write_text(json.dumps(dict(groups=groups,locations=locations,variants=variants,stillOcean=stillOcean,stillOceanEdges=stillOceanEdges,peakPatches=peakPatches,doors=doors),separators=(',',':')))
 
 # Resolve animation commands through each actor's own frame table. Some
 # creatures reuse a picture in multiple slots or start partway into a sheet.
@@ -317,7 +435,7 @@ def party_animation():
         table['GO'+d]=[[f,t+int(f==1),d=='R'] for f,t in seq]
 
 party_animation()
-wildlife=compile_wildlife(routes,objects,sheet_url,compile_frames)
+wildlife=compile_wildlife(routes,objects,sheet_url,compile_frames,doors)
 eon=southern_flight()
 (out/'actors.json').write_text(json.dumps(dict(actors=actors,initial=initial,rules=rules,wildlife=wildlife,eon=eon)))
 print(len(actors),'animation tables',len(rules),'random movement types')

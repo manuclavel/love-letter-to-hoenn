@@ -18,7 +18,7 @@ def save_json(path, data):
 def export_catalogue(site, areas):
     """Emit the same metadata as map_server.py and lab.py. Leave FLACs in the cache."""
     points = json.loads(Path('data/joins.json').read_text())
-    keys = {area['key'] for area in areas} | {world['east'], world['desert']}
+    keys = {area['key'] for area in areas if area['key']} | {world['east'], world['desert']}
     tracks, joins, audio = [], {}, set()
     for track in recordings():
         key = track['archive_id']
@@ -49,6 +49,7 @@ def export_pages(site):
     # the atlas URL that the music library uses to build location hashes.
     pages = {'map.html': 'index.html', 'index.html': 'library/index.html',
              'player.js': 'player.js', 'motion.js': 'motion.js', 'southwest.js': 'southwest.js',
+             'sites.js': 'sites.js',
              'emerald.css': 'emerald.css', 'emerald.js': 'emerald.js'}
     (site / 'pokedex').mkdir()
     for url, (_, source) in dex_assets():

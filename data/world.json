@@ -442,6 +442,3004 @@
       "key": "2-31"
     }
   ],
+  "fronts": [
+    {
+      "town": "LittlerootTown",
+      "label": "May\u2019s House",
+      "doors": [
+        [
+          14,
+          8
+        ]
+      ],
+      "bounds": [
+        1,
+        5,
+        5
+      ],
+      "rooms": [
+        "LittlerootTown_MaysHouse_1F",
+        "LittlerootTown_MaysHouse_2F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LittlerootTown",
+      "label": "Brendan\u2019s House",
+      "doors": [
+        [
+          5,
+          8
+        ]
+      ],
+      "bounds": [
+        3,
+        5,
+        5
+      ],
+      "rooms": [
+        "LittlerootTown_BrendansHouse_1F",
+        "LittlerootTown_BrendansHouse_2F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LittlerootTown",
+      "label": "Professor Birch\u2019s Lab",
+      "doors": [
+        [
+          7,
+          16
+        ]
+      ],
+      "bounds": [
+        4,
+        7,
+        5
+      ],
+      "rooms": [
+        "LittlerootTown_ProfessorBirchsLab"
+      ],
+      "cave": false
+    },
+    {
+      "town": "OldaleTown",
+      "label": "House",
+      "doors": [
+        [
+          5,
+          7
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "OldaleTown_House1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "OldaleTown",
+      "label": "House",
+      "doors": [
+        [
+          15,
+          16
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "OldaleTown_House2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "OldaleTown",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          6,
+          16
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "OldaleTown_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "OldaleTown",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          14,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "OldaleTown_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route103",
+      "label": "Altering Cave",
+      "doors": [
+        [
+          45,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        2
+      ],
+      "rooms": [
+        "AlteringCave"
+      ],
+      "cave": true
+    },
+    {
+      "town": "Route110",
+      "label": "Trick House",
+      "doors": [
+        [
+          11,
+          66
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        6
+      ],
+      "rooms": [
+        "Route110_TrickHouseEntrance"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route110",
+      "label": "Cycling Road North Gate",
+      "doors": [
+        [
+          15,
+          16
+        ]
+      ],
+      "bounds": [
+        1,
+        6,
+        5
+      ],
+      "rooms": [
+        "Route110_SeasideCyclingRoadNorthEntrance"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route110",
+      "label": "Cycling Road South Gate",
+      "doors": [
+        [
+          16,
+          88
+        ]
+      ],
+      "bounds": [
+        1,
+        6,
+        5
+      ],
+      "rooms": [
+        "Route110_SeasideCyclingRoadSouthEntrance"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PetalburgCity",
+      "label": "House",
+      "doors": [
+        [
+          10,
+          19
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "PetalburgCity_House1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PetalburgCity",
+      "label": "Wally\u2019s House",
+      "doors": [
+        [
+          7,
+          5
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        4
+      ],
+      "rooms": [
+        "PetalburgCity_WallysHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PetalburgCity",
+      "label": "Petalburg Gym",
+      "doors": [
+        [
+          15,
+          8
+        ]
+      ],
+      "bounds": [
+        3,
+        6,
+        5
+      ],
+      "rooms": [
+        "PetalburgCity_Gym"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PetalburgCity",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          20,
+          16
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "PetalburgCity_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PetalburgCity",
+      "label": "House",
+      "doors": [
+        [
+          20,
+          24
+        ]
+      ],
+      "bounds": [
+        1,
+        5,
+        4
+      ],
+      "rooms": [
+        "PetalburgCity_House2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PetalburgCity",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          25,
+          12
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "PetalburgCity_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MauvilleCity",
+      "label": "Mauville Gym",
+      "doors": [
+        [
+          8,
+          5
+        ]
+      ],
+      "bounds": [
+        3,
+        6,
+        5
+      ],
+      "rooms": [
+        "MauvilleCity_Gym"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MauvilleCity",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          22,
+          5
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "MauvilleCity_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MauvilleCity",
+      "label": "Rydel\u2019s Cycles",
+      "doors": [
+        [
+          35,
+          5
+        ]
+      ],
+      "bounds": [
+        1,
+        5,
+        4
+      ],
+      "rooms": [
+        "MauvilleCity_BikeShop"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MauvilleCity",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          23,
+          14
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "MauvilleCity_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MauvilleCity",
+      "label": "House",
+      "doors": [
+        [
+          32,
+          14
+        ]
+      ],
+      "bounds": [
+        1,
+        5,
+        4
+      ],
+      "rooms": [
+        "MauvilleCity_House1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MauvilleCity",
+      "label": "Mauville Game Corner",
+      "doors": [
+        [
+          8,
+          13
+        ]
+      ],
+      "bounds": [
+        3,
+        7,
+        4
+      ],
+      "rooms": [
+        "MauvilleCity_GameCorner"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MauvilleCity",
+      "label": "House",
+      "doors": [
+        [
+          19,
+          14
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "MauvilleCity_House2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SlateportCity",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          19,
+          19
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "SlateportCity_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SlateportCity",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          13,
+          26
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "SlateportCity_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SlateportCity",
+      "label": "Stern\u2019s Shipyard",
+      "doors": [
+        [
+          26,
+          38
+        ]
+      ],
+      "bounds": [
+        2,
+        8,
+        7
+      ],
+      "rooms": [
+        "SlateportCity_SternsShipyard_1F",
+        "SlateportCity_SternsShipyard_2F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SlateportCity",
+      "label": "Slateport Battle Tent",
+      "doors": [
+        [
+          10,
+          12
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        5
+      ],
+      "rooms": [
+        "SlateportCity_BattleTentLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SlateportCity",
+      "label": "Pok\u00e9mon Fan Club",
+      "doors": [
+        [
+          4,
+          26
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        5
+      ],
+      "rooms": [
+        "SlateportCity_PokemonFanClub"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SlateportCity",
+      "label": "Oceanic Museum",
+      "doors": [
+        [
+          30,
+          26
+        ]
+      ],
+      "bounds": [
+        2,
+        6,
+        4
+      ],
+      "rooms": [
+        "SlateportCity_OceanicMuseum_1F",
+        "SlateportCity_OceanicMuseum_2F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SlateportCity",
+      "label": "Name Rater\u2019s House",
+      "doors": [
+        [
+          5,
+          19
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "SlateportCity_NameRatersHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SlateportCity",
+      "label": "Slateport Harbor",
+      "doors": [
+        [
+          28,
+          12
+        ]
+      ],
+      "bounds": [
+        3,
+        7,
+        6
+      ],
+      "rooms": [
+        "SlateportCity_Harbor"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SlateportCity",
+      "label": "House",
+      "doors": [
+        [
+          21,
+          44
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "SlateportCity_House"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route104",
+      "label": "Mr. Briney\u2019s Cottage",
+      "doors": [
+        [
+          17,
+          50
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        4
+      ],
+      "rooms": [
+        "Route104_MrBrineysHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route104",
+      "label": "Pretty Petal Flower Shop",
+      "doors": [
+        [
+          5,
+          18
+        ]
+      ],
+      "bounds": [
+        2,
+        6,
+        4
+      ],
+      "rooms": [
+        "Route104_PrettyPetalFlowerShop"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route111",
+      "label": "Winstrate Family\u2019s House",
+      "doors": [
+        [
+          13,
+          113
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        5
+      ],
+      "rooms": [
+        "Route111_WinstrateFamilysHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route111",
+      "label": "Old Lady\u2019s Rest Stop",
+      "doors": [
+        [
+          26,
+          18
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "Route111_OldLadysRestStop"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route111",
+      "label": "Mirage Tower",
+      "doors": [
+        [
+          19,
+          58
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        7
+      ],
+      "rooms": [
+        "MirageTower_1F",
+        "MirageTower_2F",
+        "MirageTower_3F",
+        "MirageTower_4F"
+      ],
+      "cave": true
+    },
+    {
+      "town": "Route117",
+      "label": "Pok\u00e9mon Day Care",
+      "doors": [
+        [
+          51,
+          5
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "Route117_PokemonDayCare"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route109",
+      "label": "Seashore House",
+      "doors": [
+        [
+          12,
+          5
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        4
+      ],
+      "rooms": [
+        "Route109_SeashoreHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "Rustboro Gym",
+      "doors": [
+        [
+          27,
+          19
+        ]
+      ],
+      "bounds": [
+        3,
+        6,
+        5
+      ],
+      "rooms": [
+        "RustboroCity_Gym"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "Rustboro Apartments",
+      "doors": [
+        [
+          13,
+          30
+        ]
+      ],
+      "bounds": [
+        4,
+        9,
+        6
+      ],
+      "rooms": [
+        "RustboroCity_Flat1_1F",
+        "RustboroCity_Flat1_2F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          16,
+          45
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "RustboroCity_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          16,
+          38
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "RustboroCity_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "Pok\u00e9mon Trainers\u2019 School",
+      "doors": [
+        [
+          27,
+          34
+        ]
+      ],
+      "bounds": [
+        3,
+        7,
+        5
+      ],
+      "rooms": [
+        "RustboroCity_PokemonSchool"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "Devon Corporation",
+      "doors": [
+        [
+          11,
+          15
+        ]
+      ],
+      "bounds": [
+        4,
+        10,
+        8
+      ],
+      "rooms": [
+        "RustboroCity_DevonCorp_1F",
+        "RustboroCity_DevonCorp_2F",
+        "RustboroCity_DevonCorp_3F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "House",
+      "doors": [
+        [
+          33,
+          19
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        5
+      ],
+      "rooms": [
+        "RustboroCity_House1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "Cutter\u2019s House",
+      "doors": [
+        [
+          9,
+          38
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        5
+      ],
+      "rooms": [
+        "RustboroCity_CuttersHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "House",
+      "doors": [
+        [
+          30,
+          28
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        5
+      ],
+      "rooms": [
+        "RustboroCity_House2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "Rustboro Apartments",
+      "doors": [
+        [
+          5,
+          51
+        ]
+      ],
+      "bounds": [
+        2,
+        7,
+        8
+      ],
+      "rooms": [
+        "RustboroCity_Flat2_1F",
+        "RustboroCity_Flat2_2F",
+        "RustboroCity_Flat2_3F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "RustboroCity",
+      "label": "House",
+      "doors": [
+        [
+          26,
+          46
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        5
+      ],
+      "rooms": [
+        "RustboroCity_House3"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route113",
+      "label": "Glass Workshop",
+      "doors": [
+        [
+          33,
+          5
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "Route113_GlassWorkshop"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route112",
+      "label": "Cable Car Station",
+      "doors": [
+        [
+          28,
+          27
+        ]
+      ],
+      "bounds": [
+        1,
+        5,
+        5
+      ],
+      "rooms": [
+        "Route112_CableCarStation"
+      ],
+      "cave": false
+    },
+    {
+      "town": "VerdanturfTown",
+      "label": "Verdanturf Battle Tent",
+      "doors": [
+        [
+          3,
+          7
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        5
+      ],
+      "rooms": [
+        "VerdanturfTown_BattleTentLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "VerdanturfTown",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          12,
+          3
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "VerdanturfTown_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "VerdanturfTown",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          16,
+          3
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "VerdanturfTown_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "VerdanturfTown",
+      "label": "Wanda\u2019s House",
+      "doors": [
+        [
+          10,
+          14
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        4
+      ],
+      "rooms": [
+        "VerdanturfTown_WandasHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "VerdanturfTown",
+      "label": "Friendship Rater\u2019s House",
+      "doors": [
+        [
+          1,
+          14
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "VerdanturfTown_FriendshipRatersHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "VerdanturfTown",
+      "label": "House",
+      "doors": [
+        [
+          17,
+          15
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "VerdanturfTown_House"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route119",
+      "label": "Weather Institute",
+      "doors": [
+        [
+          6,
+          32
+        ]
+      ],
+      "bounds": [
+        5,
+        10,
+        7
+      ],
+      "rooms": [
+        "Route119_WeatherInstitute_1F",
+        "Route119_WeatherInstitute_2F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route119",
+      "label": "House",
+      "doors": [
+        [
+          33,
+          109
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "Route119_House"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route123",
+      "label": "Berry Master\u2019s House",
+      "doors": [
+        [
+          22,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "Route123_BerryMastersHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route116",
+      "label": "Tunneler\u2019s Rest House",
+      "doors": [
+        [
+          38,
+          8
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        4
+      ],
+      "rooms": [
+        "Route116_TunnelersRestHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FallarborTown",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          15,
+          15
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "FallarborTown_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FallarborTown",
+      "label": "Fallarbor Battle Tent",
+      "doors": [
+        [
+          8,
+          7
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        5
+      ],
+      "rooms": [
+        "FallarborTown_BattleTentLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FallarborTown",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          14,
+          7
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "FallarborTown_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FallarborTown",
+      "label": "Professor Cozmo\u2019s House",
+      "doors": [
+        [
+          6,
+          17
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        5
+      ],
+      "rooms": [
+        "FallarborTown_CozmosHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FallarborTown",
+      "label": "Move Reminder\u2019s House",
+      "doors": [
+        [
+          1,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "FallarborTown_MoveRelearnersHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LavaridgeTown",
+      "label": "Herb Shop",
+      "doors": [
+        [
+          12,
+          15
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "LavaridgeTown_HerbShop"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LavaridgeTown",
+      "label": "Lavaridge Gym",
+      "doors": [
+        [
+          5,
+          15
+        ]
+      ],
+      "bounds": [
+        3,
+        6,
+        5
+      ],
+      "rooms": [
+        "LavaridgeTown_Gym_1F",
+        "LavaridgeTown_Gym_B1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LavaridgeTown",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          15,
+          5
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "LavaridgeTown_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LavaridgeTown",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          9,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "LavaridgeTown_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LavaridgeTown",
+      "label": "House",
+      "doors": [
+        [
+          16,
+          15
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "LavaridgeTown_House"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FortreeCity",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          5,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "FortreeCity_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FortreeCity",
+      "label": "Tree House",
+      "doors": [
+        [
+          10,
+          3
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        3
+      ],
+      "rooms": [
+        "FortreeCity_House1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FortreeCity",
+      "label": "Fortree Gym",
+      "doors": [
+        [
+          22,
+          11
+        ]
+      ],
+      "bounds": [
+        3,
+        6,
+        5
+      ],
+      "rooms": [
+        "FortreeCity_Gym"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FortreeCity",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          4,
+          14
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "FortreeCity_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FortreeCity",
+      "label": "Tree House",
+      "doors": [
+        [
+          17,
+          3
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        3
+      ],
+      "rooms": [
+        "FortreeCity_House2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FortreeCity",
+      "label": "Tree House",
+      "doors": [
+        [
+          25,
+          3
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        3
+      ],
+      "rooms": [
+        "FortreeCity_House3"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FortreeCity",
+      "label": "Tree House",
+      "doors": [
+        [
+          32,
+          2
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        3
+      ],
+      "rooms": [
+        "FortreeCity_House4"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FortreeCity",
+      "label": "Tree House",
+      "doors": [
+        [
+          12,
+          13
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        3
+      ],
+      "rooms": [
+        "FortreeCity_House5"
+      ],
+      "cave": false
+    },
+    {
+      "town": "FortreeCity",
+      "label": "Decoration Shop",
+      "doors": [
+        [
+          37,
+          13
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        3
+      ],
+      "rooms": [
+        "FortreeCity_DecorationShop"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route114",
+      "label": "Fossil Maniac\u2019s House",
+      "doors": [
+        [
+          29,
+          5
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "Route114_FossilManiacsHouse",
+        "Route114_FossilManiacsTunnel",
+        "DesertUnderpass"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route114",
+      "label": "Lanette\u2019s House",
+      "doors": [
+        [
+          27,
+          36
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        4
+      ],
+      "rooms": [
+        "Route114_LanettesHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "DewfordTown",
+      "label": "Dewford Hall",
+      "doors": [
+        [
+          3,
+          3
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        4
+      ],
+      "rooms": [
+        "DewfordTown_Hall"
+      ],
+      "cave": false
+    },
+    {
+      "town": "DewfordTown",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          2,
+          10
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "DewfordTown_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "DewfordTown",
+      "label": "Dewford Gym",
+      "doors": [
+        [
+          8,
+          17
+        ]
+      ],
+      "bounds": [
+        3,
+        6,
+        5
+      ],
+      "rooms": [
+        "DewfordTown_Gym"
+      ],
+      "cave": false
+    },
+    {
+      "town": "DewfordTown",
+      "label": "House",
+      "doors": [
+        [
+          17,
+          14
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "DewfordTown_House1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "DewfordTown",
+      "label": "House",
+      "doors": [
+        [
+          8,
+          8
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "DewfordTown_House2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route121",
+      "label": "Safari Zone Gate",
+      "doors": [
+        [
+          37,
+          5
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        5
+      ],
+      "rooms": [
+        "Route121_SafariZoneEntrance"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PacifidlogTown",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          8,
+          15
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "PacifidlogTown_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PacifidlogTown",
+      "label": "Floating House",
+      "doors": [
+        [
+          16,
+          13
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "PacifidlogTown_House1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PacifidlogTown",
+      "label": "Floating House",
+      "doors": [
+        [
+          3,
+          22
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "PacifidlogTown_House2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PacifidlogTown",
+      "label": "Floating House",
+      "doors": [
+        [
+          12,
+          24
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "PacifidlogTown_House3"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PacifidlogTown",
+      "label": "Floating House",
+      "doors": [
+        [
+          2,
+          12
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "PacifidlogTown_House4"
+      ],
+      "cave": false
+    },
+    {
+      "town": "PacifidlogTown",
+      "label": "Floating House",
+      "doors": [
+        [
+          17,
+          21
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "PacifidlogTown_House5"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "Lilycove Department Store",
+      "doors": [
+        [
+          27,
+          6
+        ]
+      ],
+      "bounds": [
+        4,
+        9,
+        3
+      ],
+      "rooms": [
+        "LilycoveCity_DepartmentStore_1F",
+        "LilycoveCity_DepartmentStore_2F",
+        "LilycoveCity_DepartmentStore_3F",
+        "LilycoveCity_DepartmentStore_4F",
+        "LilycoveCity_DepartmentStore_5F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "Cove Lily Motel",
+      "doors": [
+        [
+          37,
+          24
+        ]
+      ],
+      "bounds": [
+        1,
+        6,
+        5
+      ],
+      "rooms": [
+        "LilycoveCity_CoveLilyMotel_1F",
+        "LilycoveCity_CoveLilyMotel_2F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          24,
+          14
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "LilycoveCity_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "Lilycove Museum",
+      "doors": [
+        [
+          11,
+          5
+        ]
+      ],
+      "bounds": [
+        4,
+        10,
+        5
+      ],
+      "rooms": [
+        "LilycoveCity_LilycoveMuseum_1F",
+        "LilycoveCity_LilycoveMuseum_2F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "Pok\u00e9mon Contest Hall",
+      "doors": [
+        [
+          23,
+          24
+        ]
+      ],
+      "bounds": [
+        3,
+        7,
+        6
+      ],
+      "rooms": [
+        "LilycoveCity_ContestLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "Pok\u00e9mon Trainer Fan Club",
+      "doors": [
+        [
+          39,
+          14
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        4
+      ],
+      "rooms": [
+        "LilycoveCity_PokemonTrainerFanClub"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "Move Deleter\u2019s House",
+      "doors": [
+        [
+          36,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "LilycoveCity_MoveDeletersHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "House",
+      "doors": [
+        [
+          42,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "LilycoveCity_House1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "House",
+      "doors": [
+        [
+          55,
+          15
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "LilycoveCity_House2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "House",
+      "doors": [
+        [
+          11,
+          22
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "LilycoveCity_House3"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "House",
+      "doors": [
+        [
+          12,
+          14
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "LilycoveCity_House4"
+      ],
+      "cave": false
+    },
+    {
+      "town": "LilycoveCity",
+      "label": "Lilycove Harbor",
+      "doors": [
+        [
+          12,
+          32
+        ]
+      ],
+      "bounds": [
+        3,
+        7,
+        6
+      ],
+      "rooms": [
+        "LilycoveCity_Harbor"
+      ],
+      "cave": false
+    },
+    {
+      "town": "Route124",
+      "label": "Diving Treasure Hunter\u2019s House",
+      "doors": [
+        [
+          70,
+          48
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "Route124_DivingTreasureHuntersHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MossdeepCity",
+      "label": "House",
+      "doors": [
+        [
+          28,
+          9
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "MossdeepCity_House1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MossdeepCity",
+      "label": "Mossdeep Gym",
+      "doors": [
+        [
+          38,
+          9
+        ]
+      ],
+      "bounds": [
+        3,
+        6,
+        5
+      ],
+      "rooms": [
+        "MossdeepCity_Gym"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MossdeepCity",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          28,
+          16
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "MossdeepCity_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MossdeepCity",
+      "label": "House",
+      "doors": [
+        [
+          67,
+          25
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "MossdeepCity_House2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MossdeepCity",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          37,
+          18
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "MossdeepCity_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MossdeepCity",
+      "label": "House",
+      "doors": [
+        [
+          49,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "MossdeepCity_House3"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MossdeepCity",
+      "label": "Steven\u2019s House",
+      "doors": [
+        [
+          19,
+          10
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "MossdeepCity_StevensHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MossdeepCity",
+      "label": "House",
+      "doors": [
+        [
+          18,
+          16
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "MossdeepCity_House4"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MossdeepCity",
+      "label": "Mossdeep Space Center",
+      "doors": [
+        [
+          64,
+          15
+        ]
+      ],
+      "bounds": [
+        4,
+        9,
+        9
+      ],
+      "rooms": [
+        "MossdeepCity_SpaceCenter_1F",
+        "MossdeepCity_SpaceCenter_2F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "MossdeepCity",
+      "label": "Mossdeep Game Corner",
+      "doors": [
+        [
+          36,
+          24
+        ]
+      ],
+      "bounds": [
+        2,
+        5,
+        4
+      ],
+      "rooms": [
+        "MossdeepCity_GameCorner_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "EverGrandeCity",
+      "label": "Pok\u00e9mon League",
+      "doors": [
+        [
+          18,
+          5
+        ]
+      ],
+      "bounds": [
+        5,
+        11,
+        8
+      ],
+      "rooms": [
+        "EverGrandeCity_PokemonLeague_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "EverGrandeCity",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          27,
+          48
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "EverGrandeCity_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "EverGrandeCity",
+      "label": "Victory Road",
+      "doors": [
+        [
+          18,
+          41
+        ],
+        [
+          18,
+          27
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        2
+      ],
+      "rooms": [
+        "VictoryRoad_1F",
+        "VictoryRoad_B1F",
+        "VictoryRoad_B2F"
+      ],
+      "cave": true
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          43,
+          31
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "SootopolisCity_PokemonCenter_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          17,
+          29
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "SootopolisCity_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "Sootopolis Gym",
+      "doors": [
+        [
+          31,
+          32
+        ]
+      ],
+      "bounds": [
+        3,
+        6,
+        5
+      ],
+      "rooms": [
+        "SootopolisCity_Gym_1F",
+        "SootopolisCity_Gym_B1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "Cave of Origin",
+      "doors": [
+        [
+          31,
+          16
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        2
+      ],
+      "rooms": [
+        "CaveOfOrigin_Entrance",
+        "CaveOfOrigin_1F",
+        "CaveOfOrigin_B1F"
+      ],
+      "cave": true
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "House",
+      "doors": [
+        [
+          9,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        5
+      ],
+      "rooms": [
+        "SootopolisCity_House1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "House",
+      "doors": [
+        [
+          45,
+          6
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "SootopolisCity_House2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "House",
+      "doors": [
+        [
+          9,
+          17
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        5
+      ],
+      "rooms": [
+        "SootopolisCity_House3"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "House",
+      "doors": [
+        [
+          44,
+          17
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        5
+      ],
+      "rooms": [
+        "SootopolisCity_House4"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "House",
+      "doors": [
+        [
+          9,
+          26
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "SootopolisCity_House5"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "House",
+      "doors": [
+        [
+          53,
+          28
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "SootopolisCity_House6"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "House",
+      "doors": [
+        [
+          8,
+          35
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "SootopolisCity_House7"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "Lotad and Seedot House",
+      "doors": [
+        [
+          48,
+          25
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "SootopolisCity_LotadAndSeedotHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "SootopolisCity",
+      "label": "Mystery Events House",
+      "doors": [
+        [
+          51,
+          36
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "SootopolisCity_MysteryEventsHouse_1F"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Pike",
+      "doors": [
+        [
+          42,
+          27
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        7
+      ],
+      "rooms": [
+        "BattleFrontier_BattlePikeLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Dome",
+      "doors": [
+        [
+          19,
+          17
+        ]
+      ],
+      "bounds": [
+        6,
+        13,
+        14
+      ],
+      "rooms": [
+        "BattleFrontier_BattleDomeLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Factory",
+      "doors": [
+        [
+          11,
+          38
+        ]
+      ],
+      "bounds": [
+        7,
+        15,
+        9
+      ],
+      "rooms": [
+        "BattleFrontier_BattleFactoryLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Frontier Lounge",
+      "doors": [
+        [
+          45,
+          44
+        ]
+      ],
+      "bounds": [
+        1,
+        6,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_Lounge2"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Pok\u00e9 Mart",
+      "doors": [
+        [
+          51,
+          51
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_Mart"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Scott\u2019s House",
+      "doors": [
+        [
+          44,
+          5
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_ScottsHouse"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Frontier Lounge",
+      "doors": [
+        [
+          53,
+          44
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_Lounge4"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Frontier Lounge",
+      "doors": [
+        [
+          5,
+          20
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_Lounge7"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Frontier Reception",
+      "doors": [
+        [
+          26,
+          65
+        ]
+      ],
+      "bounds": [
+        3,
+        7,
+        5
+      ],
+      "rooms": [
+        "BattleFrontier_ReceptionGate"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Tower",
+      "doors": [
+        [
+          72,
+          14
+        ]
+      ],
+      "bounds": [
+        8,
+        17,
+        18
+      ],
+      "rooms": [
+        "BattleFrontier_BattleTowerLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Arena",
+      "doors": [
+        [
+          95,
+          29
+        ]
+      ],
+      "bounds": [
+        6,
+        13,
+        9
+      ],
+      "rooms": [
+        "BattleFrontier_BattleArenaLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Palace",
+      "doors": [
+        [
+          101,
+          56
+        ]
+      ],
+      "bounds": [
+        5,
+        11,
+        7
+      ],
+      "rooms": [
+        "BattleFrontier_BattlePalaceLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Pyramid",
+      "doors": [
+        [
+          114,
+          14
+        ]
+      ],
+      "bounds": [
+        7,
+        15,
+        11
+      ],
+      "rooms": [
+        "BattleFrontier_BattlePyramidLobby"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Ranking Hall",
+      "doors": [
+        [
+          91,
+          12
+        ]
+      ],
+      "bounds": [
+        3,
+        7,
+        5
+      ],
+      "rooms": [
+        "BattleFrontier_RankingHall"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Frontier Lounge",
+      "doors": [
+        [
+          60,
+          44
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_Lounge1"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Exchange Service Corner",
+      "doors": [
+        [
+          66,
+          28
+        ]
+      ],
+      "bounds": [
+        3,
+        7,
+        5
+      ],
+      "rooms": [
+        "BattleFrontier_ExchangeServiceCorner"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Frontier Lounge",
+      "doors": [
+        [
+          78,
+          51
+        ]
+      ],
+      "bounds": [
+        1,
+        6,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_Lounge5"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Frontier Lounge",
+      "doors": [
+        [
+          61,
+          8
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_Lounge6"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Frontier Lounge",
+      "doors": [
+        [
+          121,
+          31
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_Lounge3"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Battle Frontier Lounge",
+      "doors": [
+        [
+          70,
+          51
+        ]
+      ],
+      "bounds": [
+        1,
+        3,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_Lounge8"
+      ],
+      "cave": false
+    },
+    {
+      "town": "BattleFrontier",
+      "label": "Pok\u00e9mon Center",
+      "doors": [
+        [
+          59,
+          51
+        ]
+      ],
+      "bounds": [
+        1,
+        4,
+        4
+      ],
+      "rooms": [
+        "BattleFrontier_PokemonCenter_1F"
+      ],
+      "cave": false
+    }
+  ],
   "joins": [
     [
       1920,
@@ -991,6 +3989,2820 @@
       "w": 432,
       "h": 384,
       "key": "2-40"
+    },
+    {
+      "file": "RusturfTunnel",
+      "name": "Rusturf Tunnel",
+      "x": 0,
+      "y": 0,
+      "w": 576,
+      "h": 384,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "MeteorFalls_1F_1R",
+      "name": "Meteor Falls",
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 672,
+      "key": "2-28",
+      "site": true
+    },
+    {
+      "file": "FieryPath",
+      "name": "Fiery Path",
+      "x": 0,
+      "y": 0,
+      "w": 560,
+      "h": 608,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "GraniteCave_1F",
+      "name": "Granite Cave",
+      "x": 0,
+      "y": 0,
+      "w": 672,
+      "h": 240,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "ShoalCave_LowTideEntranceRoom",
+      "name": "Shoal Cave",
+      "x": 0,
+      "y": 0,
+      "w": 560,
+      "h": 560,
+      "key": "2-15",
+      "site": true
+    },
+    {
+      "file": "ShoalCave_HighTideEntranceRoom",
+      "name": "Shoal Cave (High Tide)",
+      "x": 0,
+      "y": 0,
+      "w": 560,
+      "h": 560,
+      "key": "2-15",
+      "site": true
+    },
+    {
+      "file": "ScorchedSlab",
+      "name": "Scorched Slab",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 320,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "ArtisanCave_1F",
+      "name": "Artisan Cave",
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 352,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "ArtisanCave_B1F",
+      "name": "Artisan Cave (B1F)",
+      "x": 0,
+      "y": 0,
+      "w": 736,
+      "h": 864,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "DesertRuins",
+      "name": "Desert Ruins",
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 528,
+      "key": "2-37",
+      "site": true
+    },
+    {
+      "file": "IslandCave",
+      "name": "Island Cave",
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 528,
+      "key": "2-37",
+      "site": true
+    },
+    {
+      "file": "AncientTomb",
+      "name": "Ancient Tomb",
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 528,
+      "key": "2-37",
+      "site": true
+    },
+    {
+      "file": "LilycoveCity_DepartmentStoreRooftop",
+      "name": "Lilycove Rooftop",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 192,
+      "key": "2-07",
+      "site": true
+    },
+    {
+      "file": "TrainerHill_Roof",
+      "name": "Trainer Hill Roof",
+      "x": 0,
+      "y": 0,
+      "w": 400,
+      "h": 256,
+      "key": "2-41",
+      "site": true
+    },
+    {
+      "file": "NewMauville_Inside",
+      "name": "New Mauville",
+      "x": 0,
+      "y": 0,
+      "w": 656,
+      "h": 656,
+      "key": "2-15",
+      "site": true
+    },
+    {
+      "file": "TerraCave_End",
+      "name": "Terra Cave",
+      "x": 0,
+      "y": 0,
+      "w": 432,
+      "h": 480,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "TerraCave_Entrance",
+      "name": "Terra Cave \u00b7 Entrance",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "MarineCave_End",
+      "name": "Marine Cave",
+      "x": 0,
+      "y": 0,
+      "w": 432,
+      "h": 480,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "MarineCave_Entrance",
+      "name": "Marine Cave \u00b7 Entrance",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "Underwater_MarineCave",
+      "name": "Marine Cave \u00b7 Underwater",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 160,
+      "key": "1-23",
+      "site": true
+    },
+    {
+      "file": "AquaHideout_1F",
+      "name": "Team Aqua Hideout",
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 480,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "AquaHideout_B1F",
+      "name": "Team Aqua Hideout \u00b7 B1F",
+      "x": 0,
+      "y": 0,
+      "w": 816,
+      "h": 384,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "AquaHideout_B2F",
+      "name": "Team Aqua Hideout \u00b7 B2F",
+      "x": 0,
+      "y": 0,
+      "w": 544,
+      "h": 384,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "MagmaHideout_1F",
+      "name": "Team Magma Hideout",
+      "x": 0,
+      "y": 0,
+      "w": 592,
+      "h": 608,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "MagmaHideout_2F_1R",
+      "name": "Team Magma Hideout \u00b7 2F room 1",
+      "x": 0,
+      "y": 0,
+      "w": 528,
+      "h": 624,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "MagmaHideout_2F_2R",
+      "name": "Team Magma Hideout \u00b7 2F room 2",
+      "x": 0,
+      "y": 0,
+      "w": 784,
+      "h": 448,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "MagmaHideout_2F_3R",
+      "name": "Team Magma Hideout \u00b7 2F room 3",
+      "x": 0,
+      "y": 0,
+      "w": 960,
+      "h": 304,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "MagmaHideout_3F_1R",
+      "name": "Team Magma Hideout \u00b7 3F room 1",
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 384,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "MagmaHideout_3F_2R",
+      "name": "Team Magma Hideout \u00b7 3F room 2",
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 272,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "MagmaHideout_3F_3R",
+      "name": "Team Magma Hideout \u00b7 3F room 3",
+      "x": 0,
+      "y": 0,
+      "w": 528,
+      "h": 384,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "MagmaHideout_4F",
+      "name": "Team Magma Hideout \u00b7 4F",
+      "x": 0,
+      "y": 0,
+      "w": 944,
+      "h": 448,
+      "key": "2-19",
+      "site": true
+    },
+    {
+      "file": "MeteorFalls_1F_2R",
+      "name": "Meteor Falls \u00b7 1F room 2",
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 512,
+      "key": "2-28",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "MeteorFalls_B1F_1R",
+      "name": "Meteor Falls \u00b7 B1F room 1",
+      "x": 0,
+      "y": 0,
+      "w": 464,
+      "h": 608,
+      "key": "2-28",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "MeteorFalls_B1F_2R",
+      "name": "Meteor Falls \u00b7 B1F room 2",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 288,
+      "key": "2-28",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "MeteorFalls_StevensCave",
+      "name": "Meteor Falls \u00b7 Steven",
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 512,
+      "key": "2-28",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "GraniteCave_B1F",
+      "name": "Granite Cave \u00b7 B1F",
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 416,
+      "key": "1-23",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "GraniteCave_B2F",
+      "name": "Granite Cave \u00b7 B2F",
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 416,
+      "key": "1-23",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "GraniteCave_StevensRoom",
+      "name": "Granite Cave \u00b7 Steven",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 224,
+      "key": "1-23",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "ShoalCave_HighTideInnerRoom",
+      "name": "Shoal Cave \u00b7 Inner (High Tide)",
+      "x": 0,
+      "y": 0,
+      "w": 736,
+      "h": 608,
+      "key": "2-15",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "ShoalCave_LowTideInnerRoom",
+      "name": "Shoal Cave \u00b7 Inner",
+      "x": 0,
+      "y": 0,
+      "w": 736,
+      "h": 608,
+      "key": "2-15",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "ShoalCave_LowTideStairsRoom",
+      "name": "Shoal Cave \u00b7 Stairs",
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 240,
+      "key": "2-15",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "ShoalCave_LowTideLowerRoom",
+      "name": "Shoal Cave \u00b7 Lower",
+      "x": 0,
+      "y": 0,
+      "w": 496,
+      "h": 224,
+      "key": "2-15",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "ShoalCave_LowTideIceRoom",
+      "name": "Shoal Cave \u00b7 Ice",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 480,
+      "key": "2-15",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SeafloorCavern_Entrance",
+      "name": "Seafloor Cavern",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SeafloorCavern_Room1",
+      "name": "Seafloor Cavern \u00b7 Room 1",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 336,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SeafloorCavern_Room2",
+      "name": "Seafloor Cavern \u00b7 Room 2",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 192,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SeafloorCavern_Room3",
+      "name": "Seafloor Cavern \u00b7 Room 3",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 272,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SeafloorCavern_Room4",
+      "name": "Seafloor Cavern \u00b7 Room 4",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 304,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SeafloorCavern_Room5",
+      "name": "Seafloor Cavern \u00b7 Room 5",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 320,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SeafloorCavern_Room6",
+      "name": "Seafloor Cavern \u00b7 Room 6",
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 368,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SeafloorCavern_Room7",
+      "name": "Seafloor Cavern \u00b7 Room 7",
+      "x": 0,
+      "y": 0,
+      "w": 368,
+      "h": 400,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SeafloorCavern_Room8",
+      "name": "Seafloor Cavern \u00b7 Room 8",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 224,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SeafloorCavern_Room9",
+      "name": "Seafloor Cavern \u00b7 Room 9",
+      "x": 0,
+      "y": 0,
+      "w": 432,
+      "h": 736,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "Underwater_SeafloorCavern",
+      "name": "Seafloor Cavern \u00b7 Underwater",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "LittlerootTown_MaysHouse_1F",
+      "name": "May\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 144,
+      "key": "1-05",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LittlerootTown_MaysHouse_2F",
+      "name": "May\u2019s House \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 128,
+      "key": "1-05",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LittlerootTown_BrendansHouse_1F",
+      "name": "Brendan\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 144,
+      "key": "1-05",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LittlerootTown_BrendansHouse_2F",
+      "name": "Brendan\u2019s House \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 128,
+      "key": "1-05",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LittlerootTown_ProfessorBirchsLab",
+      "name": "Professor Birch\u2019s Lab",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 208,
+      "key": "1-06",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "OldaleTown_House1",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "1-12",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "OldaleTown_House2",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-12",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "OldaleTown_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "OldaleTown_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "AlteringCave",
+      "name": "Altering Cave",
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 384,
+      "key": "FRLG-1-30",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "Route110_TrickHouseEntrance",
+      "name": "Trick House",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 128,
+      "key": "2-39",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route110_SeasideCyclingRoadNorthEntrance",
+      "name": "Cycling Road North Gate",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 96,
+      "key": "1-32",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route110_SeasideCyclingRoadSouthEntrance",
+      "name": "Cycling Road South Gate",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 96,
+      "key": "1-32",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PetalburgCity_House1",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "1-20",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PetalburgCity_WallysHouse",
+      "name": "Wally\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-20",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PetalburgCity_Gym",
+      "name": "Petalburg Gym",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 1792,
+      "key": "1-49",
+      "site": true,
+      "indoor": "building",
+      "rooms": [
+        {
+          "label": "Norman",
+          "doors": [
+            [
+              1,
+              7,
+              1
+            ],
+            [
+              2,
+              7,
+              1
+            ],
+            [
+              7,
+              7,
+              2
+            ],
+            [
+              6,
+              7,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Strength",
+          "doors": [
+            [
+              1,
+              7,
+              3
+            ],
+            [
+              2,
+              7,
+              3
+            ],
+            [
+              7,
+              7,
+              4
+            ],
+            [
+              6,
+              7,
+              4
+            ],
+            [
+              7,
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "label": "One-Hit KO",
+          "doors": [
+            [
+              1,
+              7,
+              4
+            ],
+            [
+              2,
+              7,
+              4
+            ],
+            [
+              7,
+              7,
+              5
+            ],
+            [
+              6,
+              7,
+              5
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "label": "Confusion",
+          "doors": [
+            [
+              7,
+              7,
+              6
+            ],
+            [
+              6,
+              7,
+              6
+            ],
+            [
+              7,
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "label": "Defense",
+          "doors": [
+            [
+              1,
+              7,
+              6
+            ],
+            [
+              2,
+              7,
+              6
+            ],
+            [
+              7,
+              7,
+              7
+            ],
+            [
+              6,
+              7,
+              7
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              7,
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Recovery",
+          "doors": [
+            [
+              1,
+              7,
+              7
+            ],
+            [
+              2,
+              7,
+              7
+            ],
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "label": "Speed",
+          "doors": [
+            [
+              7,
+              7,
+              8
+            ],
+            [
+              6,
+              7,
+              8
+            ],
+            [
+              1,
+              1,
+              3
+            ],
+            [
+              7,
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "label": "Accuracy",
+          "doors": [
+            [
+              1,
+              7,
+              8
+            ],
+            [
+              2,
+              7,
+              8
+            ],
+            [
+              1,
+              1,
+              4
+            ],
+            [
+              7,
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "label": "Entrance",
+          "doors": [
+            [
+              1,
+              1,
+              6
+            ],
+            [
+              7,
+              1,
+              7
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "file": "PetalburgCity_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PetalburgCity_House2",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 128,
+      "key": "1-20",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PetalburgCity_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MauvilleCity_Gym",
+      "name": "Mauville Gym",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 336,
+      "key": "1-49",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MauvilleCity_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MauvilleCity_BikeShop",
+      "name": "Rydel\u2019s Cycles",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MauvilleCity_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MauvilleCity_House1",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MauvilleCity_GameCorner",
+      "name": "Mauville Game Corner",
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 176,
+      "key": "1-36",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MauvilleCity_House2",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_SternsShipyard_1F",
+      "name": "Stern\u2019s Shipyard",
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 240,
+      "key": "1-32",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_SternsShipyard_2F",
+      "name": "Stern\u2019s Shipyard \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 240,
+      "key": "1-32",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_BattleTentLobby",
+      "name": "Slateport Battle Tent",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 160,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_PokemonFanClub",
+      "name": "Pok\u00e9mon Fan Club",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 176,
+      "key": "1-32",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_OceanicMuseum_1F",
+      "name": "Oceanic Museum",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 144,
+      "key": "1-33",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_OceanicMuseum_2F",
+      "name": "Oceanic Museum \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 144,
+      "key": "1-33",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_NameRatersHouse",
+      "name": "Name Rater\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 128,
+      "key": "1-32",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_Harbor",
+      "name": "Slateport Harbor",
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 240,
+      "key": "1-32",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SlateportCity_House",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-32",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route104_MrBrineysHouse",
+      "name": "Mr. Briney\u2019s Cottage",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 144,
+      "key": "1-20",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route104_PrettyPetalFlowerShop",
+      "name": "Pretty Petal Flower Shop",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 144,
+      "key": "1-20",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route111_WinstrateFamilysHouse",
+      "name": "Winstrate Family\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route111_OldLadysRestStop",
+      "name": "Old Lady\u2019s Rest Stop",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MirageTower_1F",
+      "name": "Mirage Tower",
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 272,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "MirageTower_2F",
+      "name": "Mirage Tower \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 272,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "MirageTower_3F",
+      "name": "Mirage Tower \u00b7 3F",
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 272,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "MirageTower_4F",
+      "name": "Mirage Tower \u00b7 4F",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 160,
+      "key": "1-46",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "Route117_PokemonDayCare",
+      "name": "Pok\u00e9mon Day Care",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route109_SeashoreHouse",
+      "name": "Seashore House",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 160,
+      "key": "1-30",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_Gym",
+      "name": "Rustboro Gym",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 320,
+      "key": "1-49",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_Flat1_1F",
+      "name": "Rustboro Apartments",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_Flat1_2F",
+      "name": "Rustboro Apartments \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_PokemonSchool",
+      "name": "Pok\u00e9mon Trainers\u2019 School",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 176,
+      "key": "1-28",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_DevonCorp_1F",
+      "name": "Devon Corporation",
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_DevonCorp_2F",
+      "name": "Devon Corporation \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_DevonCorp_3F",
+      "name": "Devon Corporation \u00b7 3F",
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_House1",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_CuttersHouse",
+      "name": "Cutter\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_House2",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_Flat2_1F",
+      "name": "Rustboro Apartments",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_Flat2_2F",
+      "name": "Rustboro Apartments \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_Flat2_3F",
+      "name": "Rustboro Apartments \u00b7 3F",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "RustboroCity_House3",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route113_GlassWorkshop",
+      "name": "Glass Workshop",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route112_CableCarStation",
+      "name": "Cable Car Station",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 192,
+      "key": "1-34",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "VerdanturfTown_BattleTentLobby",
+      "name": "Verdanturf Battle Tent",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 160,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "VerdanturfTown_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "VerdanturfTown_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "VerdanturfTown_WandasHouse",
+      "name": "Wanda\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 128,
+      "key": "1-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "VerdanturfTown_FriendshipRatersHouse",
+      "name": "Friendship Rater\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "VerdanturfTown_House",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "1-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route119_WeatherInstitute_1F",
+      "name": "Weather Institute",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 208,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route119_WeatherInstitute_2F",
+      "name": "Weather Institute \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 176,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route119_House",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route123_BerryMastersHouse",
+      "name": "Berry Master\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route116_TunnelersRestHouse",
+      "name": "Tunneler\u2019s Rest House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FallarborTown_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FallarborTown_BattleTentLobby",
+      "name": "Fallarbor Battle Tent",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 160,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FallarborTown_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FallarborTown_CozmosHouse",
+      "name": "Professor Cozmo\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "1-44",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FallarborTown_MoveRelearnersHouse",
+      "name": "Move Reminder\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-44",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LavaridgeTown_HerbShop",
+      "name": "Herb Shop",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-12",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LavaridgeTown_Gym_1F",
+      "name": "Lavaridge Gym",
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 304,
+      "key": "1-49",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LavaridgeTown_Gym_B1F",
+      "name": "Lavaridge Gym \u00b7 B1F",
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 304,
+      "key": "1-49",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LavaridgeTown_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LavaridgeTown_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LavaridgeTown_House",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 128,
+      "key": "1-12",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FortreeCity_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FortreeCity_House1",
+      "name": "Tree House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 96,
+      "key": "2-02",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FortreeCity_Gym",
+      "name": "Fortree Gym",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 400,
+      "key": "1-49",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FortreeCity_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FortreeCity_House2",
+      "name": "Tree House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 96,
+      "key": "2-02",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FortreeCity_House3",
+      "name": "Tree House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 96,
+      "key": "2-02",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FortreeCity_House4",
+      "name": "Tree House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 96,
+      "key": "2-02",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FortreeCity_House5",
+      "name": "Tree House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 96,
+      "key": "2-02",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "FortreeCity_DecorationShop",
+      "name": "Decoration Shop",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 96,
+      "key": "2-02",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route114_FossilManiacsHouse",
+      "name": "Fossil Maniac\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 128,
+      "key": "1-44",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route114_FossilManiacsTunnel",
+      "name": "Fossil Maniac\u2019s House \u00b7 Tunnel",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 416,
+      "key": "1-44",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "DesertUnderpass",
+      "name": "Fossil Maniac\u2019s House \u00b7 Desert Underpass",
+      "x": 0,
+      "y": 0,
+      "w": 2224,
+      "h": 368,
+      "key": "1-46",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route114_LanettesHouse",
+      "name": "Lanette\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-44",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "DewfordTown_Hall",
+      "name": "Dewford Hall",
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 144,
+      "key": "1-30",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "DewfordTown_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "DewfordTown_Gym",
+      "name": "Dewford Gym",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 448,
+      "key": "1-49",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "DewfordTown_House1",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 128,
+      "key": "1-30",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "DewfordTown_House2",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "1-30",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route121_SafariZoneEntrance",
+      "name": "Safari Zone Gate",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 224,
+      "key": "2-02",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PacifidlogTown_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PacifidlogTown_House1",
+      "name": "Floating House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PacifidlogTown_House2",
+      "name": "Floating House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PacifidlogTown_House3",
+      "name": "Floating House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PacifidlogTown_House4",
+      "name": "Floating House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "PacifidlogTown_House5",
+      "name": "Floating House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_DepartmentStore_1F",
+      "name": "Lilycove Department Store",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 128,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_DepartmentStore_2F",
+      "name": "Lilycove Department Store \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_DepartmentStore_3F",
+      "name": "Lilycove Department Store \u00b7 3F",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_DepartmentStore_4F",
+      "name": "Lilycove Department Store \u00b7 4F",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_DepartmentStore_5F",
+      "name": "Lilycove Department Store \u00b7 5F",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_CoveLilyMotel_1F",
+      "name": "Cove Lily Motel",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 144,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_CoveLilyMotel_2F",
+      "name": "Cove Lily Motel \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 144,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_LilycoveMuseum_1F",
+      "name": "Lilycove Museum",
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 224,
+      "key": "2-08",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_LilycoveMuseum_2F",
+      "name": "Lilycove Museum \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 208,
+      "key": "2-08",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_ContestLobby",
+      "name": "Pok\u00e9mon Contest Hall",
+      "x": 0,
+      "y": 0,
+      "w": 496,
+      "h": 192,
+      "key": "2-33",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_PokemonTrainerFanClub",
+      "name": "Pok\u00e9mon Trainer Fan Club",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 224,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_MoveDeletersHouse",
+      "name": "Move Deleter\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_House1",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_House2",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_House3",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_House4",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "LilycoveCity_Harbor",
+      "name": "Lilycove Harbor",
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 240,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "Route124_DivingTreasureHuntersHouse",
+      "name": "Diving Treasure Hunter\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "2-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_House1",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_Gym",
+      "name": "Mossdeep Gym",
+      "x": 0,
+      "y": 0,
+      "w": 416,
+      "h": 576,
+      "key": "1-49",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_House2",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 144,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_House3",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_StevensHouse",
+      "name": "Steven\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_House4",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 128,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_SpaceCenter_1F",
+      "name": "Mossdeep Space Center",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 160,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_SpaceCenter_2F",
+      "name": "Mossdeep Space Center \u00b7 2F",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 160,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "MossdeepCity_GameCorner_1F",
+      "name": "Mossdeep Game Corner",
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 160,
+      "key": "1-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "EverGrandeCity_PokemonLeague_1F",
+      "name": "Pok\u00e9mon League",
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 192,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "EverGrandeCity_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "VictoryRoad_1F",
+      "name": "Victory Road",
+      "x": 0,
+      "y": 0,
+      "w": 736,
+      "h": 720,
+      "key": "2-42",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "VictoryRoad_B1F",
+      "name": "Victory Road \u00b7 B1F",
+      "x": 0,
+      "y": 0,
+      "w": 736,
+      "h": 496,
+      "key": "2-42",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "VictoryRoad_B2F",
+      "name": "Victory Road \u00b7 B2F",
+      "x": 0,
+      "y": 0,
+      "w": 736,
+      "h": 496,
+      "key": "2-42",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SootopolisCity_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_Gym_1F",
+      "name": "Sootopolis Gym",
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 416,
+      "key": "1-49",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_Gym_B1F",
+      "name": "Sootopolis Gym \u00b7 B1F",
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 416,
+      "key": "1-49",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "CaveOfOrigin_Entrance",
+      "name": "Cave of Origin",
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 416,
+      "key": "2-28",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "CaveOfOrigin_1F",
+      "name": "Cave of Origin \u00b7 1F",
+      "x": 0,
+      "y": 0,
+      "w": 368,
+      "h": 368,
+      "key": "2-28",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "CaveOfOrigin_B1F",
+      "name": "Cave of Origin \u00b7 B1F",
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 304,
+      "key": "",
+      "site": true,
+      "indoor": "cave"
+    },
+    {
+      "file": "SootopolisCity_House1",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 112,
+      "key": "2-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_House2",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 112,
+      "key": "2-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_House3",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 112,
+      "key": "2-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_House4",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 112,
+      "key": "2-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_House5",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 112,
+      "key": "2-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_House6",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 112,
+      "key": "2-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_House7",
+      "name": "House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 112,
+      "key": "2-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_LotadAndSeedotHouse",
+      "name": "Lotad and Seedot House",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 112,
+      "key": "2-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "SootopolisCity_MysteryEventsHouse_1F",
+      "name": "Mystery Events House",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-27",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_BattlePikeLobby",
+      "name": "Battle Pike",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 208,
+      "key": "3-10",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_BattleDomeLobby",
+      "name": "Battle Dome",
+      "x": 0,
+      "y": 0,
+      "w": 368,
+      "h": 272,
+      "key": "3-08",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_BattleFactoryLobby",
+      "name": "Battle Factory",
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 192,
+      "key": "3-06",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_Lounge2",
+      "name": "Battle Frontier Lounge",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 128,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_Mart",
+      "name": "Pok\u00e9 Mart",
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 128,
+      "key": "2-14",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_ScottsHouse",
+      "name": "Scott\u2019s House",
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 128,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_Lounge4",
+      "name": "Battle Frontier Lounge",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 160,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_Lounge7",
+      "name": "Battle Frontier Lounge",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 160,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_ReceptionGate",
+      "name": "Battle Frontier Reception",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 224,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_BattleTowerLobby",
+      "name": "Battle Tower",
+      "x": 0,
+      "y": 0,
+      "w": 400,
+      "h": 160,
+      "key": "3-05",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_BattleArenaLobby",
+      "name": "Battle Arena",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 208,
+      "key": "3-07",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_BattlePalaceLobby",
+      "name": "Battle Palace",
+      "x": 0,
+      "y": 0,
+      "w": 400,
+      "h": 192,
+      "key": "3-11",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_BattlePyramidLobby",
+      "name": "Battle Pyramid",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 288,
+      "key": "3-12",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_RankingHall",
+      "name": "Ranking Hall",
+      "x": 0,
+      "y": 0,
+      "w": 848,
+      "h": 240,
+      "key": "2-08",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_Lounge1",
+      "name": "Battle Frontier Lounge",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 160,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_ExchangeServiceCorner",
+      "name": "Exchange Service Corner",
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 176,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_Lounge5",
+      "name": "Battle Frontier Lounge",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 128,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_Lounge6",
+      "name": "Battle Frontier Lounge",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 160,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_Lounge3",
+      "name": "Battle Frontier Lounge",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 160,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_Lounge8",
+      "name": "Battle Frontier Lounge",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 160,
+      "key": "2-41",
+      "site": true,
+      "indoor": "building"
+    },
+    {
+      "file": "BattleFrontier_PokemonCenter_1F",
+      "name": "Pok\u00e9mon Center",
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 144,
+      "key": "1-13",
+      "site": true,
+      "indoor": "building"
     },
     {
       "x": 0,

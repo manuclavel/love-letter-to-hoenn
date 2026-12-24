@@ -2,7 +2,7 @@
 import json
 from atlas_maps import atlas_layout
 from motion import root, layouts, maps, objects, vectors, build
-from placements import position
+from placements import position, fixed_stage_pose
 from collision import Ground
 
 routes=json.load(open('data/motion.json'))
@@ -25,7 +25,10 @@ for file,parts in maps.items():
             homes+=1
             key=f'{X},{Y}'
             events=[e for e in m['object_events'] if position(name,e)==(x,y)]
-            assert events and (x,y) not in warps and not ground.cell(x,y)&0xc00,(name,key)
+            assert events and (x,y) not in warps,(name,key)
+            block=ground.cell(x,y)
+            if block&0xc00:
+                assert key not in routes[file] and len(events)==1 and fixed_stage_pose(name,events[0],x,y,block),(name,key)
             mask=actor.get('cover',[])
             covered+=bool(mask)
             assert any(ground.foreground(x,y,ground.elevation(x,y,e),actor['w'],16)==mask

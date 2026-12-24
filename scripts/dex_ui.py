@@ -67,18 +67,41 @@ def graphics(root, out):
     catalog.crop((8, 8, 128, 16)).save(out / 'title.png')
     # The list moves behind this 16px centered selection band on BG3.
     screen(src, 'list_underlay').crop((134, 72, 230, 88)).save(out / 'selection.png')
-    # Adapt Emerald's main screen selector for web navigation. Replace Cry
-    # with a blank tab for the Info text and put it first.
-    tabs = Image.new('RGBA', (240, 48))
-    for selected, active in enumerate((1, 0, 2)):
-        bar = screen(src, 'screen_select_bar_main', highlight=active)
-        row = bar.crop((0, 0, 240, 16))
-        row.paste(bar.crop((8, 0, 64, 16)), (64, 0))
-        row.paste(bar.crop((64, 0, 120, 16)), (8, 0))
-        for x in range(18, 54):
-            row.paste(bar.crop((72, 0, 73, 16)), (x, 0))
-        tabs.paste(row, (0, selected * 16))
+    # Keep the four native selector tabs intact and add an Info tab.
+    tabs = Image.new('RGBA', (296, 64))
+    for selected in range(4):
+        bar = screen(src, 'screen_select_bar_main', highlight=selected-1)
+        row = Image.new('RGBA', (296, 16))
+        row.paste(bar.crop((0,0,8,16)))
+        row.paste(bar.crop((8,0,240,16)), (64,0))
+        blank = screen(src, 'screen_select_bar_main', highlight=1 if not selected else -1)
+        row.paste(blank.crop((64,0,120,16)), (8,0))
+        for x in range(18,54):
+            row.paste(blank.crop((72,0,73,16)), (x,0))
+        tabs.paste(row, (0,selected*16))
     tabs.save(out / 'tabs.png')
+    # WIN_VU_METER and WIN_CRY_WAVE, relative to the 16px selector.
+    cry = screen(src, 'cry_screen').crop((0,16,240,160))
+    meter = Image.open(src / 'cry_meter.png')
+    cry.paste(meter.convert('RGBA'), (144,8))
+    bg = Image.open(src / 'cry_screen_bg.png').convert('RGBA')
+    for y in range(80,136,8):
+        for x in range(0,240,8):
+            cry.paste(bg,(x,y))
+    # Palette slot 5:13 changes when Emerald starts playback.
+    plays = Image.new('RGBA',(48,32))
+    for i, color in enumerate(((123,172,0),(148,230,0))):
+        button = cry.crop((88,56,136,72))
+        for y in range(16):
+            for x in range(48):
+                r,g,b,a = button.getpixel((x,y))
+                if r>200 and g<32 and b>150:button.putpixel((x,y),(*color,a))
+        plays.paste(button,(0,i*16))
+    plays.save(out / 'play.png')
+    needle = Image.open(src / 'cry_meter_needle.png')
+    needle.info['transparency']=0
+    needle.convert('RGBA').save(out / 'needle.png')
+    cry.save(out / 'cry.png')
     for name in ('area_marker', 'area_glow', 'area_unknown'):
         picture = Image.open(src / (name + '.png'))
         picture.info['transparency'] = 0

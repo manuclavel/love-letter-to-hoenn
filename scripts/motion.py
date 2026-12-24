@@ -4,7 +4,7 @@ from pathlib import Path
 from collections import Counter, deque
 from cache import cache
 from atlas_maps import atlas_layout, maps
-from placements import position
+from placements import position, INTERIORS
 from collision import Ground
 
 root=Path(sys.argv[1]) if len(sys.argv)>1 else cache/'maps'
@@ -50,6 +50,9 @@ def build(name,ox,oy,actors,*,map_data=None,walkable=None):
             # side of each axis specified by its first horizontal/vertical leg.
             elevation=ground.elevation(x,y,e)
             if ground.foreground(x,y,elevation,actor['w'],16):
+                # Retain the native foreground mask for seated indoor
+                # actors rather than carrying it along with a walk.
+                if name in INTERIORS:continue
                 raise ValueError((name,stop,'walker starts behind foreground'))
             horizontal=next((vectors[d][0] for d in dirs if vectors[d][0]),0)
             vertical=next((vectors[d][1] for d in dirs if vectors[d][1]),0)
@@ -75,6 +78,9 @@ def build(name,ox,oy,actors,*,map_data=None,walkable=None):
                     graph[key]+=d
                     queue.append((a,b))
             taken.update((x+i,y+j) for i,j in (map(int,k.split(',')) for k in graph))
+        # Six Wingull share the small Route 119 house. Once neighboring
+        # walks are reserved, the one by the table has no free step.
+        if name in INTERIORS and graph and not graph['0,0']:continue
         result[f'{x+ox},{y+oy}']=dict(mode=mode,dirs=dirs,move=move,graph=graph)
     return result
 

@@ -158,9 +158,9 @@ def acquisition(root: Path, species: list, wild: dict) -> dict:
         add(child, 'Pokémon Day Care', 'DayCare', 'Breeding', note,
             folder='Route117', via='Route 117', related=adult)
 
-    event('AquaHideout_B1F', 'Aqua Hideout · B1F', 'LilycoveCity', 'Static encounter',
+    event('AquaHideout_B1F', 'Aqua Hideout · B1F', 'AquaHideout_B1F', 'Static encounter',
           'Check the Poké Balls in the room with the Master Ball.', 'Lilycove City')
-    event('NewMauville_Inside', 'New Mauville', 'Route110', 'Static encounter',
+    event('NewMauville_Inside', 'New Mauville', 'NewMauville_Inside', 'Static encounter',
           'Some of the Poké Balls on the floor are Voltorb.', 'Route 110')
     event('Route120', 'Route 120', 'Route120', 'Devon Scope',
           'Steven reveals a hidden Kecleon on the bridge. Use the scope to find the others.')
@@ -172,12 +172,12 @@ def acquisition(root: Path, species: list, wild: dict) -> dict:
           'Use the Wailmer Pail on the odd tree by the water.')
     event('SkyPillar_Top', 'Sky Pillar', 'SkyPillar', 'Static encounter',
           'After the crisis in Sootopolis, return to the summit with the Mach Bike.')
-    for folder, place, target, via, clue in (
-        ('DesertRuins', 'Desert Ruins', 'Route111Desert', 'Route 111', 'Use Rock Smash in the ruins.'),
-        ('IslandCave', 'Island Cave', 'Route105', 'Route 105', 'Walk a full lap along the cave wall.'),
-        ('AncientTomb', 'Ancient Tomb', 'Route120', 'Route 120', 'Use Flash in the middle of the room.'),
+    for folder, place, clue in (
+        ('DesertRuins', 'Desert Ruins', 'Use Rock Smash in the ruins.'),
+        ('IslandCave', 'Island Cave', 'Walk a full lap along the cave wall.'),
+        ('AncientTomb', 'Ancient Tomb', 'Use Flash in the middle of the room.'),
     ):
-        event(folder, place, target, 'Static encounter', f'Unlock the Sealed Chamber first. {clue}', via)
+        event(folder, place, folder, 'Static encounter', f'Unlock the Sealed Chamber first. {clue}')
 
     # These two caves move. Expose all possible routes as conditional links
     # rather than making one permanent pin on a route chosen arbitrarily.

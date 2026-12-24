@@ -9,7 +9,7 @@ from collision import Ground
 from field_graphics import FieldGraphics
 from motion import build, layouts, root
 
-LAND={'MB_TALL_GRASS','MB_LONG_GRASS','MB_ASHGRASS','MB_DEEP_SAND'}
+LAND={'MB_TALL_GRASS','MB_LONG_GRASS','MB_ASHGRASS','MB_DEEP_SAND','MB_CAVE','MB_INDOOR_ENCOUNTER'}
 WATER={'MB_OCEAN_WATER','MB_POND_WATER'}
 
 
@@ -63,7 +63,7 @@ def occupied(events, paths):
     return blocked
 
 
-def compile_wildlife(routes, objects, sheet_url, compile_frames):
+def compile_wildlife(routes, objects, sheet_url, compile_frames, doors):
     graphics=FieldGraphics(root)
     placements=json.loads(Path('data/wildlife.json').read_text())
     groups=json.loads((root/'src/data/wild_encounters.json').read_text())['wild_encounter_groups']
@@ -78,10 +78,17 @@ def compile_wildlife(routes, objects, sheet_url, compile_frames):
     visitors=defaultdict(list)
     for file,parts in maps.items():
         blocked=occupied(objects[file],routes[file])
+        # Every possible weather site must remain clickable, including
+        # alternate dive patches selected from the Pokédex.
+        for door in doors:
+            if door['route']!=file:continue
+            for dx,dy,_ in door['stamps']:
+                tx,ty=door['x']+dx//16,door['y']+dy//16
+                blocked.update((tx+i,ty+j) for i in (-1,0,1) for j in (-1,0,1))
         for name,ox,oy in parts:
             m=json.loads((root/'data/maps'/name/'map.json').read_text())
             encounters=wild.get(m['id'])
-            if not encounters:
+            if not encounters or name not in placements:
                 continue
             if name=='Route130':
                 m['layout']='LAYOUT_ROUTE130_MIRAGE_ISLAND'

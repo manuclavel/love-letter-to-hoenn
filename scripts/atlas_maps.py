@@ -5,6 +5,7 @@ world=json.loads(Path('data/world.json').read_text())
 islands=json.loads(Path('data/islands.json').read_text())
 # These maps are rendered from Emerald layouts by animation_cache.py.
 compiled_maps={'PetalburgWoods'} | {entry['file'] for entry in islands}
+compiled_maps.update(m['file'] for m in world['extra'] if m.get('site'))
 assert all(any(m['file']==a['file'] for m in world['extra']) for a in islands), 'Rebuild world.json first'
 maps={a['file']:[(a['file'],0,0)] for a in world['areas']+world['extra']}
 maps.update(BattleFrontier=[('BattleFrontier_OutsideWest',0,0),('BattleFrontier_OutsideEast',56,0)],

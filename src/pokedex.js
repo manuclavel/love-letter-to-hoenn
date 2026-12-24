@@ -1,7 +1,7 @@
 import {placeLabel} from '/emerald.js'
 
 // An overlay keeps the map camera and the active Web Audio graph alive.
-const pages=['info','area','size']
+const pages=['info','area','cry','size']
 const pad=n=>String(n).padStart(3,'0')
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]/g,'')
 const url=(id,tab)=>'#pokedex/'+pad(id)+'/'+tab
@@ -30,6 +30,7 @@ const markup=`
    <div role="tablist" aria-label="Pokédex screens">
     <button id="dex-tab-info" role="tab" aria-label="Info" aria-controls="dex-info">INFO</button>
     <button id="dex-tab-area" role="tab" aria-label="Area" aria-controls="dex-area"></button>
+    <button id="dex-tab-cry" role="tab" aria-label="Cry" aria-controls="dex-cry"></button>
     <button id="dex-tab-size" role="tab" aria-label="Size" aria-controls="dex-size"></button>
    </div>
    <button id="dex-close" aria-label="Close Pokédex" title="Back to the map (Esc)"></button>
@@ -54,6 +55,13 @@ const markup=`
     <div id="dex-odds" hidden>Chance per encounter with the listed method.</div>
    </div>
    <div id="dex-places" class="window" tabindex="0" aria-label="Locations and how to obtain"></div>
+  </section>
+  <section id="dex-cry" role="tabpanel" aria-labelledby="dex-tab-cry" hidden>
+   <div id="dex-cry-art" class="dex-art" aria-hidden="true"></div>
+   <div id="dex-cry-title">CRY OF<br><span></span></div>
+   <canvas width="240" height="144" aria-hidden="true"></canvas>
+   <button id="dex-listen" type="button" aria-pressed="false"></button>
+   <span id="dex-cry-error" role="status"></span>
   </section>
   <section id="dex-size" role="tabpanel" aria-labelledby="dex-tab-size" hidden>
    <canvas width="240" height="144" role="img"></canvas>
@@ -88,6 +96,10 @@ function drawSize(canvas,mon,trainer,images){
 
 // As in BuildAreaGlowTilemap, neighbors of a full tile receive direction
 // bits. Emerald's lookup selects the precise edge or corner from the sheet.
+function mapLink(row){
+ if(row.method==='Moving cave')return '#'+row.place.replace(' ','')+'@'+row.target
+ return '#'+row.target
+}
 function drawAreas(canvas,spots,rows,images,glow){
  const ctx=canvas.getContext('2d')
  ctx.clearRect(0,0,240,144)
@@ -120,7 +132,7 @@ function drawAreas(canvas,spots,rows,images,glow){
   const link=element('a',row.marker?'dex-spot pin':'dex-spot')
   link.style.left=index%30/30*100+'%'
   link.style.top=Math.floor(index/30)/18*100+'%'
-  link.href='#'+row.target
+  link.href=mapLink(row)
   link.title=placeLabel(row.place)
   link.tabIndex=-1
   link.setAttribute('aria-hidden','true')
@@ -132,7 +144,7 @@ function drawAreas(canvas,spots,rows,images,glow){
 function destination(row){
  const title=placeLabel(row.place)+(row.via?' via '+row.via:'')
  const link=element(row.target?'a':'strong','dex-place',title)
- if(row.target)link.href='#'+row.target
+ if(row.target)link.href=mapLink(row)
  return link
 }
 
@@ -177,7 +189,7 @@ function wildTable(rows){
 }
 
 async function load(){
- const names=['fronts','icons','footprints','may','brendan','area_marker','area_glow','area_unknown','info','size','tabs','title','region']
+ const names=['needle','cry','play','fronts','icons','footprints','may','brendan','area_marker','area_glow','area_unknown','info','size','tabs','title','region']
  const images={}
  const [data]=await Promise.all([
   fetch('/pokedex/entries.json').then(response=>{
@@ -204,8 +216,100 @@ export function createPokedex(launcher){
  const number=mon=>$('region').value==='hoenn'?mon.hoenn:mon.id
  const buttons=new Map()
 
+ // The music context can be suspended independently. Fetch only the
+ // selected cry on an explicit Play, never while scrolling the list.
+ let voice,source,request=0,frame
+ const packs=new Map()
+ async function clipBytes([name,start,end]){
+  if(!packs.has(name)){
+   packs.set(name,fetch('/pokedex/'+name).then(res=>{
+    if(!res.ok)throw Error('Missing cry')
+    return res.arrayBuffer()
+   }).catch(error=>{packs.delete(name);throw error}))
+  }
+  // decodeAudioData takes ownership of its ArrayBuffer.
+  return (await packs.get(name)).slice(start,end)
+ }
+ function stopCry(){
+  request++
+  cancelAnimationFrame(frame)
+  source?.stop()
+  source=null
+  $('listen')?.setAttribute('aria-pressed','false')
+  if(model&&$('cry-error')){
+   $('cry-error').textContent=''
+   if(tab==='cry')drawCry()
+  }
+ }
+ function drawCry(buffer,elapsed=0){
+  const g=$('cry').querySelector('canvas').getContext('2d')
+  g.imageSmoothingEnabled=false
+  g.clearRect(0,0,240,144)
+  const data=buffer?.getChannelData(0)
+  // Two columns per Emerald display frame. The trace and meter are
+  // driven by the decoded signal, independent of browser frame rate.
+  const rate=2*59.7275,end=Math.floor(elapsed*rate)
+  let last=28,peak=0
+  for(let x=0;x<240;x++){
+   const index=end-239+x
+   let amp=0
+   if(data&&index>=0){
+    const from=Math.floor(index*buffer.sampleRate/rate)
+    const to=Math.min(data.length,Math.floor((index+1)*buffer.sampleRate/rate))
+    for(let i=from;i<to;i++)if(Math.abs(data[i])>Math.abs(amp))amp=data[i]
+   }
+   if(x>227)peak=Math.max(peak,Math.abs(amp)*(x-227)/12)
+   const y=Math.min(55,Math.max(0,Math.floor((amp*127+127)/4.5)))
+   g.fillStyle='#fff'
+   g.fillRect(x,80+Math.min(last,y),1,Math.abs(last-y)+1)
+   last=y
+  }
+  g.save()
+  g.translate(184,64)
+  g.rotate(-Math.PI/4+Math.min(1,peak*1.6)*Math.PI/2)
+  g.drawImage(model.images.needle,-32,-56)
+  g.restore()
+ }
+ async function playCry(){
+  stopCry()
+  const token=request,mon=selected
+  try{
+   voice??=new AudioContext()
+   await voice.resume()
+   const clip=await voice.decodeAudioData(await clipBytes(mon.cry))
+   if(token!==request)return
+   const gain=voice.createGain()
+   gain.gain.value=Number(document.getElementById('volume')?.value??.45)
+   source=voice.createBufferSource()
+   source.buffer=clip
+   source.connect(gain).connect(voice.destination)
+   $('listen').setAttribute('aria-pressed','true')
+   const start=voice.currentTime
+   source.onended=()=>{
+    if(token!==request)return
+    source=null
+    $('listen').setAttribute('aria-pressed','false')
+    cancelAnimationFrame(frame)
+    drawCry(clip,clip.duration+.12)
+   }
+   source.start(start)
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)drawCry(clip,clip.duration)
+   else{
+    const tick=()=>{
+     drawCry(clip,voice.currentTime-start)
+     frame=requestAnimationFrame(tick)
+    }
+    tick()
+   }
+  }catch{
+   if(token===request){
+    stopCry()
+    $('cry-error').textContent='Cry unavailable. Try again.'
+   }
+  }
+ }
  function updateEntry(mon){
-  if(mon!==selected)special=false
+  if(mon!==selected){stopCry();special=false}
   const old=buttons.get(selected?.id)
   const button=buttons.get(mon.id)
   if(old){old.setAttribute('aria-selected','false');old.tabIndex=-1}
@@ -224,6 +328,10 @@ export function createPokedex(launcher){
   $('height').textContent=mon.height.toFixed(1)+' m'
   $('weight').textContent=mon.weight.toFixed(1)+' kg'
   $('description').textContent=mon.description
+  cell($('cry-art'),mon.id)
+  $('cry-title').querySelector('span').textContent=mon.name.toUpperCase()
+  $('listen').setAttribute('aria-label','Play '+mon.name+' cry')
+  $('listen').title='Play '+mon.name+' cry (A)'
   cell($('front'),mon.id)
   cell($('portrait'),mon.id)
   $('front').setAttribute('aria-label',mon.name)
@@ -235,7 +343,9 @@ export function createPokedex(launcher){
   updatePage()
  }
  function updatePage(){
+  if(tab!=='cry'&&dialog.dataset.tab==='cry')stopCry()
   dialog.dataset.tab=tab
+  if(tab==='cry'&&!source)drawCry()
   for(const page of pages){
    $(page).hidden=page!==tab
    $('tab-'+page).setAttribute('aria-selected',page===tab)
@@ -365,6 +475,8 @@ export function createPokedex(launcher){
  function init(){
   dialog.innerHTML=markup
   bindList()
+  $('listen').onclick=playCry
+  dialog.onclose=stopCry
   $('close').onclick=close
   $('search').oninput=()=>filter()
   $('clear').onclick=()=>{$('search').value='';filter();$('search').focus()}
@@ -384,12 +496,13 @@ export function createPokedex(launcher){
    const key=e.key.toLowerCase()
    const inTabs=e.target.matches('[role=tab]')
    if(inTabs&&['arrowleft','arrowright'].includes(key)){
-    tab=pages[(pages.indexOf(tab)+(key==='arrowright'?1:2))%3]
+    tab=pages[(pages.indexOf(tab)+(key==='arrowright'?1:pages.length-1))%pages.length]
     updatePage();$('tab-'+tab).focus()
    }else if(e.target.matches('[role=option]')&&['arrowleft','arrowright','pageup','pagedown','home','end'].includes(key)){
     // TryDoPokedexScroll jumps seven species for a horizontal D-pad press.
     step(({arrowleft:-7,arrowright:7,pageup:-7,pagedown:7,home:-results.length,end:results.length})[key])
-   }else if(key==='b')close()
+   }else if(key==='a'&&tab==='cry')playCry()
+   else if(key==='b')close()
    else if(['arrowup','arrowdown','l','r'].includes(key)){
     step(key==='arrowup'||key==='l'?-1:1)
    }else return
@@ -445,7 +558,7 @@ export function createPokedex(launcher){
  launcher.onclick=()=>open()
  return {open,get active(){return active()},sync(){
   if(restoring){restoring=false;return true}
-  const match=location.hash.match(/^#pokedex(?:\/(\d{1,3})(?:\/(info|area|size))?)?$/i)
+  const match=location.hash.match(/^#pokedex(?:\/(\d{1,3})(?:\/(info|area|cry|size))?)?$/i)
   if(match){open(Number(match[1])||null,match[2]?.toLowerCase(),true);return true}
   if(active())dialog.close()
   return false
