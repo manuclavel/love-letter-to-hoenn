@@ -6,7 +6,7 @@ Start with [the track list](data/tracks.csv), [location mappings](data/locations
 
 The map style is still open. To regenerate the sketches on macOS with Pillow installed, run `python3 ../scripts/map.py` from assets/.
 
-No audio is included. Recording permissions and loop alignment remain open. The map runs locally.
+The repository contains no soundtrack recordings. The public site serves separately cached recordings and game assets. Redistribution permissions remain unverified. See [credits](CREDITS.md), [asset inventory and history audit](ASSETS.md), [copyright and reuse](COPYRIGHT.md) and [software terms](LICENSE).
 
 ## Emerald interface
 
