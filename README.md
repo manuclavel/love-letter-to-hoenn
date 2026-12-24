@@ -1,57 +1,90 @@
 # Love Letter to Hoenn
 
-**An interactive music map of Pokémon Ruby, Sapphire and Emerald.**
+An interactive atlas of Pokémon Emerald with location-based music from Ruby, Sapphire and Emerald. The browser renders the map with Canvas 2D and handles playback with the Web Audio API. Python scripts build the map data, animation sheets and audio catalogue.
 
-I grew up playing these games. Years later, a few notes of Littleroot Town still put me right outside the moving truck. I wanted to see how much of Hoenn I could find my way around by ear.
+[Live map](https://lovelettertohoenn.pages.dev/) · [Music Library](https://lovelettertohoenn.pages.dev/library/) · [Run locally](#run-locally) · [Deployment guide](DEPLOYMENT.md)
 
-[**Open the map**](https://lovelettertohoenn.pages.dev/) · [Music Library](https://lovelettertohoenn.pages.dev/library/) · [How it was built](#how-it-was-built) · [Run locally](#run-locally)
+[![Littleroot Town in the atlas, with the map controls and music player](docs/screenshots/littleroot.png)](https://lovelettertohoenn.pages.dev/#LittlerootTown)
 
-[![Littleroot Town, with the moving truck parked outside and Professor Birch’s lab just down the path](docs/screenshots/littleroot.png)](https://lovelettertohoenn.pages.dev/#LittlerootTown)
+## From this repository to the live site
 
-**Start in [Littleroot](https://lovelettertohoenn.pages.dev/#LittlerootTown) and press Play.** Drag north to Route 101, click the road, then follow it to Oldale. Turn west toward Petalburg. Recognize the tune on Route 102?
+**GitHub stores the source. Cloudflare Pages serves a build I generate locally.** Pushing to `main` updates the repository. The public site stays on the previous release until I upload a new build with Wrangler.
 
-## Take a detour
+```text
+Git checkout                         Local asset cache
+src/     HTML, CSS, JavaScript       map images, sprites, fonts
+data/    map and music metadata      animation sheets, FLAC recordings
+worker/  bug reporting endpoint      generated reference data
+              │                                │
+              └───────────────┬────────────────┘
+                  scripts/export_pages.py
+                              │
+                       dist/pages/site/
+                              │
+                        Wrangler CLI
+                              │
+                 lovelettertohoenn.pages.dev
+```
 
-| [Fortree City](https://lovelettertohoenn.pages.dev/#FortreeCity) | [National Pokédex](https://lovelettertohoenn.pages.dev/#pokedex/280/info) |
+During development, I run two Python servers. The [map server](scripts/map_server.py) serves the atlas on port 8767 and the [playback lab](scripts/lab.py) serves the library on port 8765. Both read from the same [local cache](scripts/cache.py).
+
+For production, [the exporter](scripts/export_site.py) combines both apps under one origin. It rewrites local URLs, generates JSON files for the browser and copies the assets the release needs. Here’s where the main pieces end up.
+
+| Source | Published path | Purpose |
+| --- | --- | --- |
+| [src/map.html](src/map.html) | `/` | Map, camera, menus and location-based playback |
+| [src/index.html](src/index.html) and [src/player.js](src/player.js) | `/library/` and `/player.js` | Searchable music library and loop testing |
+| [scripts/atlas_maps.py](scripts/atlas_maps.py) and cached object data | `/world.json` and `/objects.json` | Map positions, dimensions and objects |
+| [data/joins.json](data/joins.json) and [track metadata](data/tracks.csv) | `/join.json` and `/tracks.json` | Loop positions, track titles and credits |
+| [worker/bugs.mjs](worker/bugs.mjs) | `/api/bugs*` | Bug reports and attached screenshots |
+
+The map and library run from static files. The one server-side feature is bug reporting. A Cloudflare Worker verifies submissions with Turnstile, stores optional screenshots in Workers KV and opens issues through the GitHub API. The GitHub token stays in the Worker’s environment.
+
+## How the map works
+
+I started with [three map studies](research/map-studies/) and a five-stop route from Littleroot to Petalburg. The first technical problem was placing separate map captures in one coordinate system.
+
+[The world builder](scripts/world.py) starts at Littleroot and follows Emerald’s map connections, converting each offset from 16-pixel tiles to pixels. It checks that different paths to the same map produce the same coordinates. The original 49 connected surface maps span **12,800 × 6,128 pixels**.
+
+One useful example is Route 103. Emerald’s layout is 22 tiles tall, but the [VGMaps capture](https://www.vgmaps.com/Atlas/GBA/index.htm#PokemonEmeraldVersion) is 20. Using the layout height shifted adjoining routes by 32 pixels. Using the image height made all 56 connections agree without stretching the artwork.
+
+[The terrain code](src/southwest.js) fills gaps between routes using the PokéNav as a geographic reference. The added coastline, forests and island placements are interpretations. **Hide custom map** lets you compare the result with the source maps.
+
+| [Fortree City](https://lovelettertohoenn.pages.dev/#FortreeCity) | [Sootopolis City](https://lovelettertohoenn.pages.dev/#SootopolisCity) |
 | --- | --- |
-| [![Fortree’s tree houses and rope bridges](docs/screenshots/fortree.png)](https://lovelettertohoenn.pages.dev/#FortreeCity) | [![Ralts, number 280, in the National Pokédex](docs/screenshots/ralts.png)](https://lovelettertohoenn.pages.dev/#pokedex/280/info) |
-| Zoom out past the canopy and follow the river south. Click a trainer along the way to meet their team. | Open **Area** to find Ralts, then jump to the route. Click a wild Pokémon on the map to go back to its entry. |
+| [![Fortree tree houses connected by rope bridges](docs/screenshots/fortree.png)](https://lovelettertohoenn.pages.dev/#FortreeCity) | [![Sootopolis lake during the Story Event](docs/screenshots/sootopolis.png)](https://lovelettertohoenn.pages.dev/#SootopolisCity) |
+| The map combines fixed terrain with independently positioned sprites. | **Story Event** combines separate Emerald sequences so the camera stays interactive during the encounter. |
 
-If you get distracted on the way, try clicking a berry tree. From there you can look up all 43 berries, blend a Pokéblock and keep the result in your Case.
+The browser draws the visible portion of the map. [The animation compiler](scripts/animation_cache.py) prepares sprite and tile frames from a local Emerald checkout. [Motion code](src/motion.js) selects frames during playback, and [the weather layer](src/layers.js) draws effects over the scene. The [animation audit](research/animation-audit.md) documents coverage and limitations.
 
-### A storm over Sootopolis
+## How the music loops
 
-[![Rayquaza hovering over Groudon and Kyogre in the rain at Sootopolis](docs/screenshots/sootopolis.png)](https://lovelettertohoenn.pages.dev/#SootopolisCity)
+The [first playback test](research/pilot-loops.csv) covered five locations with four recordings. Routes 101 and 102 both use the Route 101 theme. I kept [location mappings](data/locations.csv) separate from [recordings](data/tracks.csv) so several places can share a track. A single route can also change music partway through, as Route 118 does at tile column 24.
 
-Open [Sootopolis City](https://lovelettertohoenn.pages.dev/#SootopolisCity) and choose **Story Event**. Emerald tells this part in separate scenes. Here they share one lake, so you can stay through the downpour, watch the light change and zoom out over the crater.
+The game sequences give an expected loop duration. To find the corresponding points in the album recording, [the alignment script](scripts/align.py) searches near that duration and compares 40-millisecond windows in both stereo channels. It stores the loop start and period as frame counts at 44,100 Hz.
 
-## How it was built
+The player decodes the FLAC in the browser, blends the audio near the join and sets the loop boundaries on a Web Audio buffer source. The introduction plays once. **Test loop** in the [Music Library](https://lovelettertohoenn.pages.dev/library/) starts playback three seconds before the join so you can check the result by ear.
 
-### Five places, four tracks
+[Catalogue methodology](research/catalogue.md) · [Sequence data](data/sequences.csv) · [Combined JSON catalogue](data/catalogue.json)
 
-The first version followed the walk from Littleroot to Petalburg. Routes 101 and 102 share a theme, so those five stops only needed [four recordings](research/pilot-loops.csv). That became the starting point for the catalogue. A place points to a piece of music, and the same piece can turn up somewhere unexpected. Try comparing [Oldale](https://lovelettertohoenn.pages.dev/#OldaleTown) with [Lavaridge](https://lovelettertohoenn.pages.dev/#LavaridgeTown).
+## Linking the Pokédex to the map
 
-The trick was getting the introduction to play just once. The game’s music sequences tell us where the tune repeats. The album recordings have their own timing. I used the sequence length to narrow the search, then compared 40 milliseconds of stereo audio around possible joins. In the [Music Library](https://lovelettertohoenn.pages.dev/library/), **Test loop** takes you straight to the last three seconds before the music wraps around.
+[![National Pokédex entry for Ralts](docs/screenshots/ralts.png)](https://lovelettertohoenn.pages.dev/#pokedex/280/info)
 
-[Research notes](research/catalogue.md) · [136 tracks](data/tracks.csv) · [Location mappings](data/locations.csv) · [Full catalogue](data/catalogue.json)
-
-### Why Route 103 mattered in Dewford
-
-After [three early map studies](research/map-studies/), I started at Littleroot again, this time with the map connections from [pret’s Emerald decompilation](https://github.com/pret/pokeemerald) and Jaromaru’s [VGMaps captures](https://www.vgmaps.com/Atlas/GBA/index.htm#PokemonEmeraldVersion). Each connection tells you where the next town or route belongs on a grid of 16-pixel tiles.
-
-Route 103 was 22 tiles tall in the game data and only 20 in the capture. Those two rows were enough to throw off joins as far away as Fallarbor and Dewford. Keeping the capture at its original height brought all 56 connections into agreement.
-
-That gave me 49 connected maps and a new problem. **What goes between the places you could actually walk?**
-
-### Beyond the edge of the screen
-
-I used the PokéNav as a guide for the coastline and filled the gaps with forests, cliffs and stretches of open water. The crater around Sootopolis had to grow to fit the whole city. A few swimmers on Route 126 needed new paths around the rim.
-
-The extra terrain and island placements are my interpretation of Hoenn. You can compare them with the original routes using **Hide custom map**. For the details that move, the [animation notes](research/animation-audit.md) cover how the browser draws the tiles and sprites.
+The [Pokédex](src/pokedex.js) covers 386 species. Its **Area** tab links encounter data to map locations. Clicking a Pokémon on the map opens its entry. Both views use URL fragments, so [Ralts’s entry](https://lovelettertohoenn.pages.dev/#pokedex/280/info) and [its encounter map](https://lovelettertohoenn.pages.dev/#pokedex/280/area) can be shared directly.
 
 ## Run locally
 
-The public site is the quickest way to explore. A local build needs a separate asset cache. The repository contains the code and research, with no soundtrack recordings.
+A fresh clone includes the source and research data. The build also needs a local Emerald checkout and prepared assets in `~/Library/Caches/love-letter-to-hoenn/`. The soundtrack recordings are outside Git.
+
+Once the cache is ready, run these commands from the repository root in separate terminals.
+
+```sh
+python3 scripts/map_server.py  # http://127.0.0.1:8767/
+python3 scripts/lab.py         # http://127.0.0.1:8765/
+```
+
+To build the production directory locally, run `python3 scripts/export_pages.py`. This checks the recordings and package limits and writes `dist/pages/site/`. Publishing is a separate step described in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 <details>
 <summary><strong>Build instructions, map notes and tests</strong></summary>
