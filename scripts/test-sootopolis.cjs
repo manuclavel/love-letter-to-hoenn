@@ -11,6 +11,7 @@ const assert=require('node:assert/strict')
   await p.route(url,async route=>{
    const res=await route.fetch()
    const hook=`window.testCity={
+    zoomOut:()=>adjust(W/2,H/2,.5),
     state:()=>[areas[selected].file,trackKey,!!detail],
     at:(u,v)=>areas[hit(x+(560+u)*16*z,y+(140+v)*16*z)]?.file,
     point:(u,v)=>[x+(560+u)*16*z,y+(140+v)*16*z],
@@ -121,6 +122,9 @@ const assert=require('node:assert/strict')
   const i=await p.evaluate(()=>testCity.areas.indexOf(testCity.city))
   await p.selectOption('#place',String(i))
   assert.deepEqual(await state(),['SootopolisCity','2-27',true])
+  await p.evaluate(()=>testCity.zoomOut())
+  assert.deepEqual(await state(),['SootopolisCity','2-27',false])
+  await p.selectOption('#place',String(i))
   await p.setViewportSize({width:390,height:844})
   await settle()
   await p.evaluate(()=>location.hash='Sootopolis')

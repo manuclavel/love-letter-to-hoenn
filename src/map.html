@@ -693,6 +693,8 @@ function cast(file,events){
  const tiles=new Map()
  for(const o of events){
   const key=o.x+','+o.y
+  // The confrontation belongs to a scripted sequence, not the everyday lake.
+  if(file==='SootopolisCity'&&['Rayquaza','Groudon','Kyogre'].includes(o.title))continue
   const bridge=file==='Route120'&&o.title==='Kecleon'&&key==='12,16'
   if(!(o.ordinary||o.opening||o.story||bridge||scenes[file]?.includes(o.title)))continue
   if(file==='MtChimney-Peak'&&o.y===39&&o.title!=='Lava Cookie Lady'&&!o.ordinary)continue
@@ -1505,7 +1507,7 @@ function fit(){
 }
 function roomCamera(a,landing){
  const h=roomHeight(a)
- min=focusScale(a)
+ min=a===city?Math.max(W/a.w,H/a.h):focusScale(a)
  if(a.hill&&a!==hill.rooms.Roof){
   min=Math.min(min,a===hill.rooms.Elevator?4:3)
   z=min
@@ -1513,7 +1515,7 @@ function roomCamera(a,landing){
   y=(H-h*z)/2+26
   return
  }
- if(a===hill.rooms.Roof){
+ if(a===hill.rooms.Roof||a===city&&!landing){
   // Fill the view without repeating the terrace beyond the railings.
   min=Math.max(W/a.w,H/a.h)
   z=Math.max(min,1.5)
@@ -1537,7 +1539,7 @@ function roomCamera(a,landing){
 }
 function constrainRoom(){
  const w=detail.w*z,h=roomHeight(detail)*z
- if(detail===hill.rooms.Roof){
+ if(detail===hill.rooms.Roof||detail===city){
   x=clamp(x,W-w,0)
   y=clamp(y,H-h,0)
   return
@@ -1555,6 +1557,13 @@ function constrainRoom(){
 function adjust(cx,cy,f,dx=0,dy=0){
  stopCamera()
  hover=-1
+ // Continue into Route 126 at the same camera position when the raw city runs out.
+ if(detail===city&&filled&&f<1&&z*f<min){
+  const left=x-caldera.x*16*z,top=y-caldera.y*16*z,scale=z
+  fit()
+  x=left;y=top;z=scale
+  info()
+ }
  const next=clamp(z*f,min,8)
  if(!detail&&f<1&&next===min){fit();return}
  x=clamp(cx-(cx-x)*next/z+dx,40-(detail?.w??east)*next,W-40-(detail?0:west*next))
