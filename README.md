@@ -1,12 +1,62 @@
 # Love Letter to Hoenn
 
-An interactive music map in development. Emerald provides the geography. Ruby, Sapphire and Emerald provide the music references. Seamless playback is the goal.
+**An interactive music map of Pokémon Ruby, Sapphire and Emerald.**
 
-Start with [the track list](data/tracks.csv), [location mappings](data/locations.csv) and [research notes and rebuild instructions](research/catalogue.md). The [JSON catalogue](data/catalogue.json) combines the five tables. The [pilot timings](research/pilot-loops.csv) are an early sample.
+I grew up playing these games. Years later, a few notes of Littleroot Town still put me right outside the moving truck. I wanted to see how much of Hoenn I could find my way around by ear.
 
-The map style is still open. To regenerate the sketches on macOS with Pillow installed, run `python3 ../scripts/map.py` from assets/.
+[**Open the map**](https://lovelettertohoenn.pages.dev/) · [Music Library](https://lovelettertohoenn.pages.dev/library/) · [How it was built](#how-it-was-built) · [Run locally](#run-locally)
 
-The repository contains no soundtrack recordings. The public site serves separately cached recordings and game assets. Redistribution permissions remain unverified. See [credits](CREDITS.md), [asset inventory and history audit](ASSETS.md), [copyright and reuse](COPYRIGHT.md) and [software terms](LICENSE).
+[![Littleroot Town, with the moving truck parked outside and Professor Birch’s lab just down the path](docs/screenshots/littleroot.png)](https://lovelettertohoenn.pages.dev/#LittlerootTown)
+
+**Start in [Littleroot](https://lovelettertohoenn.pages.dev/#LittlerootTown) and press Play.** Drag north to Route 101, click the road, then follow it to Oldale. Turn west toward Petalburg. Recognize the tune on Route 102?
+
+## Take a detour
+
+| [Fortree City](https://lovelettertohoenn.pages.dev/#FortreeCity) | [National Pokédex](https://lovelettertohoenn.pages.dev/#pokedex/280/info) |
+| --- | --- |
+| [![Fortree’s tree houses and rope bridges](docs/screenshots/fortree.png)](https://lovelettertohoenn.pages.dev/#FortreeCity) | [![Ralts, number 280, in the National Pokédex](docs/screenshots/ralts.png)](https://lovelettertohoenn.pages.dev/#pokedex/280/info) |
+| Zoom out past the canopy and follow the river south. Click a trainer along the way to meet their team. | Open **Area** to find Ralts, then jump to the route. Click a wild Pokémon on the map to go back to its entry. |
+
+If you get distracted on the way, try clicking a berry tree. From there you can look up all 43 berries, blend a Pokéblock and keep the result in your Case.
+
+### A storm over Sootopolis
+
+[![Rayquaza hovering over Groudon and Kyogre in the rain at Sootopolis](docs/screenshots/sootopolis.png)](https://lovelettertohoenn.pages.dev/#SootopolisCity)
+
+Open [Sootopolis City](https://lovelettertohoenn.pages.dev/#SootopolisCity) and choose **Story Event**. Emerald tells this part in separate scenes. Here they share one lake, so you can stay through the downpour, watch the light change and zoom out over the crater.
+
+## How it was built
+
+### Five places, four tracks
+
+The first version followed the walk from Littleroot to Petalburg. Routes 101 and 102 share a theme, so those five stops only needed [four recordings](research/pilot-loops.csv). That became the starting point for the catalogue. A place points to a piece of music, and the same piece can turn up somewhere unexpected. Try comparing [Oldale](https://lovelettertohoenn.pages.dev/#OldaleTown) with [Lavaridge](https://lovelettertohoenn.pages.dev/#LavaridgeTown).
+
+The trick was getting the introduction to play just once. The game’s music sequences tell us where the tune repeats. The album recordings have their own timing. I used the sequence length to narrow the search, then compared 40 milliseconds of stereo audio around possible joins. In the [Music Library](https://lovelettertohoenn.pages.dev/library/), **Test loop** takes you straight to the last three seconds before the music wraps around.
+
+[Research notes](research/catalogue.md) · [136 tracks](data/tracks.csv) · [Location mappings](data/locations.csv) · [Full catalogue](data/catalogue.json)
+
+### Why Route 103 mattered in Dewford
+
+After [three early map studies](research/map-studies/), I started at Littleroot again, this time with the map connections from [pret’s Emerald decompilation](https://github.com/pret/pokeemerald) and Jaromaru’s [VGMaps captures](https://www.vgmaps.com/Atlas/GBA/index.htm#PokemonEmeraldVersion). Each connection tells you where the next town or route belongs on a grid of 16-pixel tiles.
+
+Route 103 was 22 tiles tall in the game data and only 20 in the capture. Those two rows were enough to throw off joins as far away as Fallarbor and Dewford. Keeping the capture at its original height brought all 56 connections into agreement.
+
+That gave me 49 connected maps and a new problem. **What goes between the places you could actually walk?**
+
+### Beyond the edge of the screen
+
+I used the PokéNav as a guide for the coastline and filled the gaps with forests, cliffs and stretches of open water. The crater around Sootopolis had to grow to fit the whole city. A few swimmers on Route 126 needed new paths around the rim.
+
+The extra terrain and island placements are my interpretation of Hoenn. You can compare them with the original routes using **Hide custom map**. For the details that move, the [animation notes](research/animation-audit.md) cover how the browser draws the tiles and sprites.
+
+## Run locally
+
+The public site is the quickest way to explore. A local build needs a separate asset cache. The repository contains the code and research, with no soundtrack recordings.
+
+<details>
+<summary><strong>Build instructions, map notes and tests</strong></summary>
+
+To regenerate the early sketches on macOS with Pillow installed, run `python3 ../scripts/map.py` from `assets/`.
 
 ## Emerald interface
 
@@ -217,8 +267,20 @@ The atlas places Faraway Island north of Route 124, Birth Island northeast of Mo
 
 The renderer groups identical animated 16-pixel tiles into rectangles and prepares a repeating pattern from the original four frame indices. Each quadrant retains its own timing. Partial tiles keep the individual 8-pixel draws. Run `node scripts/test-rendering.cjs` to compare the grouped renderer with separate draws at three points on the animation clock.
 
-### Bag and Itemfinder
+### Bag
 
 The existing berries.py build also runs scripts/bag.py. It reads item descriptions, prices, sprite palettes, finditem scripts and hidden background events from the local Emerald source. The Bag is a reference catalogue, including compatibility items. Only mapped pickups appear as location links. Prices are base values, not verified shop stock.
 
-Press G for the Bag, left or right to switch pockets, up or down to browse and / to search across pockets. A follows the action or focuses the list of locations. B goes back. Press I to toggle Itemfinder on the map. The overlay marks hidden pickups and uses the camera center for Emerald's seven-tile horizontal and five-tile vertical detection range. There is no collection or save-state requirement.
+Press G for the Bag, left or right to switch pockets, up or down to browse and / to search across pockets. A follows the action or focuses the list of locations. B goes back.
+
+</details>
+
+[Cloudflare Pages deployment](DEPLOYMENT.md) · [Move Dex notes](MOVE_DEX.md)
+
+## Credits and rights
+
+Built by [Manuel Clavel](https://github.com/manuclavel). Special thanks to the pret contributors and Jaromaru for making it possible to trace how Hoenn fits together.
+
+Love Letter to Hoenn is an independent fan project unaffiliated with Nintendo, Creatures, GAME FREAK or The Pokémon Company. The public site serves separately cached game assets and recordings. Redistribution permissions remain unverified.
+
+[Full credits](CREDITS.md) · [Asset inventory](ASSETS.md) · [Copyright and reuse](COPYRIGHT.md) · [Software terms](LICENSE)
