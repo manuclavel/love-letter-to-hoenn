@@ -34,13 +34,17 @@ const assert=require('node:assert/strict')
     if(a.file!=='CaveOfOrigin_B1F'&&!tracks[a.key])throw Error('Missing track '+a.file)
     if(regionLayers.includes(a)||withActors.some(row=>row.file===a.file))throw Error('Exposed '+a.file)
     for(const d of group.doors){
-     if(target(d.x,d.y)!==group.rooms[d.floor||0].file)throw Error('Wrong entrance '+a.file)
+     const first=group.rooms[d.floor||0].file
+     const dest=first==='MarineCave_End'?'Underwater_'+d.route:
+      first==='SeafloorCavern_Entrance'?'Underwater_Route128':
+      first==='SealedChamber_OuterRoom'?'Underwater_Route134':first
+     if(target(d.x,d.y)!==dest)throw Error('Wrong entrance '+a.file+' '+target(d.x,d.y)+' vs '+dest)
     }
    }
    const groups=[...new Set(caves.byRoom.values())].filter(g=>g.rooms[0].indoor!=='building')
    return {permanent,rooms:groups.flatMap(g=>g.rooms).length,groups:groups.length}
   })
-  assert.deepEqual(checks,{permanent:['RusturfTunnel','LilycoveCity_DepartmentStoreRooftop'],rooms:62,groups:19})
+  assert.deepEqual(checks,{permanent:['RusturfTunnel','LilycoveCity_DepartmentStoreRooftop'],rooms:87,groups:30})
   const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
   const goto=async hash=>{
    await p.evaluate(h=>location.hash=h,hash)
@@ -78,6 +82,10 @@ const assert=require('node:assert/strict')
    assert.equal(await p.evaluate(()=>testSites.file()),file)
    await enter(file)
    const title=legends[hash]
+   if(['DesertRuins','IslandCave','AncientTomb'].includes(hash)){
+    await p.locator('#passages [data-target="Inner chamber"]').click()
+    assert.equal(await p.textContent('#excursions span'),'Inner chamber')
+   }
    if(title){
     const actor=await p.evaluate(name=>testSites.visible.find(o=>o.title===name&&o.pokemon),title)
     assert(actor,title)
@@ -88,30 +96,47 @@ const assert=require('node:assert/strict')
     await p.keyboard.press('Escape')
     await p.waitForSelector('.pokedex',{state:'hidden'})
    }
-   if(hash==='ShoalCave'){
-    await p.getByRole('button',{name:'High tide'}).click()
-    assert.equal(await p.evaluate(()=>testSites.detail()),'ShoalCave_HighTideEntranceRoom')
-    const next=p.locator('#excursions button').filter({hasText:'›'})
-    await next.click()
-    await p.waitForFunction(()=>testSites.detail()==='ShoalCave_HighTideInnerRoom')
-    await p.getByRole('button',{name:'Low tide'}).click()
-    for(const room of ['Inner','Stairs','Lower','Ice']){
-     if(room!=='Inner')await next.click()
-     await p.waitForFunction(name=>testSites.detail()==='ShoalCave_LowTide'+name+'Room',room)
-    }
-    await p.getByRole('button',{name:'High tide'}).click()
-    await p.waitForFunction(()=>testSites.detail()==='ShoalCave_HighTideEntranceRoom')
+   const passage=async room=>{
+    const door=p.locator('#passages [data-target="'+room+'"]').first()
+    await door.focus()
+    await door.click()
+    await p.waitForFunction(f=>testSites.detail()===f,room)
+    assert.equal(await p.locator('#excursions button').count(),1)
+    assert(await p.locator('#excursions span').innerText())
    }
-   const floors={MagmaHideout:8,AquaHideout:3,MeteorFalls:5,GraniteCave:4,SeafloorCavern:11}
-   if(floors[hash]){
-    const visited=[file]
-    const next=p.locator('#excursions button').filter({hasText:'›'})
-    while(await next.count()&&visited.length<12){
-     await next.click()
-     await p.waitForFunction(()=>testSites.detail())
-     visited.push(await p.evaluate(()=>testSites.detail()))
+   if(hash==='ShoalCave'){
+    await p.selectOption('#place','switch-tide')
+    await passage('ShoalCave_HighTideInnerRoom')
+    await p.selectOption('#place','switch-tide')
+    for(const room of ['Stairs','Inner','Lower','Ice'])await passage('ShoalCave_LowTide'+room+'Room')
+    await p.selectOption('#place','switch-tide')
+    await p.waitForFunction(()=>testSites.detail()==='ShoalCave_HighTideEntranceRoom')
+   }else{
+    // Traverse the actual graph, including non-linear rooms and one-way exits.
+    const graph=await p.evaluate(f=>{
+     const {areas,caves}=testSites
+     const {rooms}=caves.byRoom.get(areas.find(a=>a.file===f))
+     return Object.fromEntries(rooms.map(a=>[a.file,[...(a.passages??[]).map(p=>p[2]),a.pool?.target[0]].filter(t=>rooms.some(r=>r.file===t))]))
+    },file)
+    let current=file
+    const seen=new Set([current])
+    while(seen.size<Object.keys(graph).length){
+     const queue=[[current]],checked=new Set()
+     let path
+     while(queue.length){
+      const route=queue.shift(),room=route.at(-1)
+      if(!seen.has(room)){path=route;break}
+      if(checked.has(room))continue
+      checked.add(room)
+      for(const to of graph[room])queue.push([...route,to])
+     }
+     assert(path,'Unreachable room in '+hash)
+     for(const room of path.slice(1)){
+      await passage(room)
+      current=room
+      seen.add(room)
+     }
     }
-    assert.equal(new Set(visited).size,floors[hash])
    }
    await outside()
   }
@@ -141,7 +166,9 @@ const assert=require('node:assert/strict')
   await p.selectOption('#place',{label:'Artisan Cave'})
   await settle()
   await enter('ArtisanCave_1F')
-  await p.getByRole('button',{name:'B1F',exact:true}).click()
+  const stairs=p.getByRole('button',{name:'B1F',exact:true})
+  await stairs.focus()
+  await stairs.click()
   await p.setViewportSize({width:844,height:390})
   await settle()
   assert.equal(await p.evaluate(()=>testSites.detail()),'ArtisanCave_B1F')
@@ -150,6 +177,6 @@ const assert=require('node:assert/strict')
   await p.evaluate(()=>document.querySelector('#plus').click())
   assert.equal(await p.evaluate(()=>testSites.detail()),undefined)
   assert.deepEqual(errors,[])
-  console.log('19 click-only locations, 62 interiors, all weather sites, five Pokédex links, tides, floors and mobile return passed.')
+  console.log('30 location groups, 87 interiors, all weather sites, five Pokédex links, tides, floors and mobile return passed.')
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})

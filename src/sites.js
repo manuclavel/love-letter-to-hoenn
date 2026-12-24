@@ -211,6 +211,21 @@ export function caveEntrances(areas,fronts,caldera){
  }
  weather(['TerraCave_End','TerraCave_Entrance'],false,'Route116','TerraCave')
  weather(['MarineCave_End','MarineCave_Entrance','Underwater_MarineCave'],true,'Route105','MarineCave')
+ // The miniature is part of Route 108. Boarding opens the native deck.
+ const coast=maps.get('Route108'),sx=coast.x/16+29.5,sy=coast.y/16+6.5
+ add(['AbandonedShip_Deck',...section('AbandonedShip').filter(f=>f!=='AbandonedShip_Deck')],
+  [{route:coast.file,x:sx,y:sy,contains:(u,v)=>u>=sx-2.5&&u<sx+3&&v>=sy-3&&v<sy+.5}], 'AbandonedShip')
+ const anchor=(route,x,y)=>({route:route.file,x:route.x/16+x+.5,y:route.y/16+y+.5,contains:()=>false})
+ const chamber=maps.get('Route134')
+ add(['SealedChamber_OuterRoom','SealedChamber_InnerRoom','Underwater_SealedChamber'],
+  [anchor(chamber,60,31)],'SealedChamber')
+ add(['Underwater_SootopolisCity'],[{route:caldera.city.file,x:caldera.x+29.5,y:caldera.y+53.5,contains:()=>false}])
+ for(const a of areas.filter(a=>a.file.startsWith('Underwater_Route'))){
+  const route=maps.get(a.file.slice(11))
+  const pool=patches.find(p=>p.deep&&p.route===route.file)
+  const [y,x]=route.pool?.runs.split(';')[0].split(',').map(Number)??[]
+  add([a.file],[pool??anchor(route,x,y)])
+ }
  // Field coordinates are in metatiles. Sootopolis moves with its crater.
  for(const {town,bounds,doors,rooms,label} of fronts){
   const area=maps.get(town),city=area===caldera.city
@@ -236,4 +251,81 @@ export function caveEntrances(areas,fronts,caldera){
  }
  const layers=()=>groups.flatMap(g=>g.doors.filter(d=>d.layer).map(d=>d.layer))
  return {byRoom,aliases,find,layers}
+}
+
+// Resolve water clicks in metatile space so a trench doesn't need thousands
+// of buttons. Ordinary door elements take priority over the water below.
+export function waterActions(areas,caldera,caves){
+ const maps=new Map(areas.map(a=>[a.file,a]))
+ const pools=new Map()
+ for(const a of areas){
+  if(!a.pool)continue
+  const cells=new Set()
+  for(const run of a.pool.runs.split(';')){
+   const [y,left,right]=run.split(',').map(Number)
+   for(let x=left;x<=right;x++)cells.add(y*256+x)
+  }
+  pools.set(a,cells)
+ }
+ const has=(a,x,y)=>x>=0&&y>=0&&x<a.w/16&&y<a.h/16&&pools.get(a)?.has(y*256+x)
+ const surface=areas.filter(a=>a.pool&&!a.pool.surface&&!a.site&&a!==caldera.city)
+ const marine=caves.byRoom.get(maps.get('Underwater_MarineCave'))
+ const at=(a,x,y)=>[x+(a===caldera.city?caldera.x:a.x/16),y+(a===caldera.city?caldera.y:a.y/16)]
+ // Associate the displaced Route 126 trenches with the closest valid seabed.
+ const deep=maps.get('Underwater_Route126')
+ function closest(cells,x,y){
+  let best,d=Infinity
+  for(const id of cells){
+   const u=id%256,v=Math.floor(id/256),dist=(x-u)**2+(y-v)**2
+   if(dist<d){best=[u,v];d=dist}
+  }
+  return best
+ }
+ const rim=new Map()
+ for(const id of caldera.diveTiles){
+  const x=id%256-64,y=Math.floor(id/256)-64
+  const target=closest(pools.get(deep),x+26,y-14)
+  rim.set(id,target)
+ }
+ function dive(u,v,filled){
+  const x=Math.floor(u/16),y=Math.floor(v/16)
+  if(filled){
+   const patch=marine.choices.find(d=>d.contains(x+.5,y+.5))
+   if(patch)return {to:maps.get('Underwater_'+patch.route),landing:[x-maps.get(patch.route).x/16,y-maps.get(patch.route).y/16],patch}
+   if(has(caldera.city,x-caldera.x,y-caldera.y))return {to:maps.get('Underwater_SootopolisCity'),landing:[9,6]}
+   const i=x-caldera.route.x/16,j=y-caldera.route.y/16
+   const target=rim.get((j+64)*256+i+64)
+   if(i>=-64&&i<192&&target)return {to:deep,landing:target}
+  }
+  for(const a of surface){
+   if(filled&&a===caldera.route)continue
+   const i=x-a.x/16,j=y-a.y/16
+   if(has(a,i,j)){
+    const [file,tx=i,ty=j]=a.pool.target
+    return {to:maps.get(file),landing:[tx,ty]}
+   }
+  }
+ }
+ function action(a,x,y,arrival,filled){
+  if(!a?.pool||!has(a,x,y))return
+  if(a===caldera.city)return {to:maps.get('Underwater_SootopolisCity'),landing:[9,6],label:'Dive · Sootopolis'}
+  const special=a.pool.special
+  const [file,tx=x,ty=y]=special&&x===special[0]&&y===special[1]?special.slice(2):a.pool.target
+  const to=maps.get(file)
+  const label=(a.pool.surface?'Surface':'Dive')+' · '+to.name
+  if(to.site)return {to,landing:[tx,ty],label}
+  let [u,v]=at(to,tx,ty)
+  if(filled&&to===caldera.route){
+   if(arrival?.landing?.[0]===tx&&arrival.landing[1]===ty)return {to,label,point:[arrival.door.x,arrival.door.y]}
+   let dist=Infinity
+   for(const [id,[i,j]] of rim){
+    const d=(i-tx)**2+(j-ty)**2
+    if(d<dist){dist=d;u=to.x/16+id%256-64;v=to.y/16+Math.floor(id/256)-64}
+   }
+  }
+  // The weather event only paints one 4×4 pool at a time.
+  if(!has(to,tx,ty)&&to!==caldera.route&&arrival?.patch)return {to,label,point:[arrival.patch.x,arrival.patch.y]}
+  return {to,label,point:[u+.5,v+.5]}
+ }
+ return {dive,action}
 }

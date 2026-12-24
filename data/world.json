@@ -133,7 +133,16 @@
       "y": 4160,
       "w": 1280,
       "h": 640,
-      "key": "2-01"
+      "key": "2-01",
+      "pool": {
+        "runs": "30,60,61;31,59,62;32,59,62;33,60,61",
+        "target": [
+          "Underwater_Route134",
+          8,
+          6
+        ],
+        "surface": false
+      }
     },
     {
       "file": "RustboroCity",
@@ -367,7 +376,14 @@
       "y": 960,
       "w": 1280,
       "h": 1280,
-      "key": "2-03"
+      "key": "2-03",
+      "pool": {
+        "runs": "3,10,11;4,9,12;4,42,43;5,9,12;5,41,44;6,10,11;6,41,44;7,42,43;9,68,69;10,67,70;11,67,70;12,68,69;19,65,66;20,64,67;21,64,67;22,65,66;30,30,31;31,29,32;32,29,32;32,65,66;33,13,14;33,30,31;33,64,67;34,13,14;34,64,67;35,44,45;35,65,66;36,43,46;37,43,46;37,69,70;38,44,45;38,68,71;39,68,71;40,69,70;47,52,53;48,51,54;49,51,54;50,52,53;51,63,64;52,62,65;53,62,65;54,62,65;55,63,64;57,55,56;58,54,57;59,54,57;60,10,11;60,55,56;61,9,12;62,9,12;63,10,11;63,70,71;64,30,31;64,69,72;65,29,32;65,69,72;66,29,32;66,70,71;67,30,31;71,52,53;72,51,54;73,51,54;74,52,53",
+        "target": [
+          "Underwater_Route124"
+        ],
+        "surface": false
+      }
     },
     {
       "file": "Route130",
@@ -385,7 +401,14 @@
       "y": 2240,
       "w": 1280,
       "h": 1280,
-      "key": "2-03"
+      "key": "2-03",
+      "pool": {
+        "runs": "1,26,27;2,25,28;3,10,11;3,25,28;4,10,11;4,26,27;9,32,41;10,30,44;11,36,46;12,37,51;13,37,39;13,45,53;14,20,28;14,37,39;14,47,54;15,19,30;15,37,39;15,48,56;16,18,31;16,37,39;16,49,60;17,18,31;17,37,42;17,49,61;18,18,21;18,27,31;18,37,43;18,49,65;19,18,20;19,29,31;19,37,43;19,49,66;20,38,42;20,49,66;21,49,67;22,49,54;22,58,67;23,49,53;23,60,67;24,48,53;24,61,67;25,18,20;25,31,35;25,46,53;25,63,67;26,19,20;26,31,37;26,44,54;26,63,66;27,19,20;27,30,57;27,62,66;28,19,20;28,29,66;29,19,22;29,28,65;30,10,10;30,19,65;31,10,10;31,20,36;31,41,65;32,10,11;32,20,32;32,46,65;33,9,12;33,20,30;33,57,66;34,9,12;34,20,29;34,59,66;35,9,13;35,20,27;35,60,66;36,9,13;36,19,25;36,61,67;37,9,13;37,18,24;37,62,67;38,9,12;38,18,23;38,63,67;39,10,12;39,17,23;39,64,68;40,10,12;40,17,22;40,64,68;41,10,12;41,17,22;41,65,68;42,10,12;42,17,22;42,66,69;43,11,11;43,17,21;43,66,69;44,16,21;44,66,69;45,16,21;45,66,70;46,15,21;46,67,70;47,15,21;47,67,71;48,15,20;48,67,71;49,15,20;49,67,71;50,15,20;50,66,71;51,15,20;51,66,71;52,15,20;52,65,71;53,15,21;53,65,70;54,15,21;54,65,70;55,15,21;55,64,70;56,16,22;56,64,70;57,16,22;57,63,69;58,17,23;58,63,68;59,17,24;59,63,68;60,17,25;60,62,67;61,18,26;61,62,67;62,18,28;62,61,67;63,18,29;63,60,66;64,19,32;64,57,66;65,22,39;65,52,66;66,24,65;67,9,10;67,26,64;68,8,11;68,30,61;69,8,11;69,31,60;70,9,10;70,33,57;71,36,55;72,39,53;73,41,47",
+        "target": [
+          "Underwater_Route126"
+        ],
+        "surface": false
+      }
     },
     {
       "file": "Route125",
@@ -421,7 +444,14 @@
       "y": 2240,
       "w": 1280,
       "h": 1280,
-      "key": "2-03"
+      "key": "2-03",
+      "pool": {
+        "runs": "6,71,72;7,70,73;8,70,73;9,70,73;10,70,73;11,70,73;12,69,73;13,24,25;13,68,74;14,23,26;14,68,74;15,23,27;15,68,75;16,23,27;16,68,75;17,23,27;17,69,75;18,23,27;18,69,75;19,23,28;19,70,75;20,23,28;20,70,75;21,24,28;21,71,75;22,24,28;22,71,75;23,24,29;23,72,75;24,25,29;24,72,75;25,25,29;25,72,74;26,25,30;26,72,74;27,25,30;27,72,74;28,25,30;28,49,49;28,72,74;29,26,30;29,48,50;30,26,30;30,48,50;31,26,31;31,48,50;32,26,31;32,48,51;33,26,31;33,48,51;34,26,31;34,37,38;34,49,52;35,26,31;35,37,39;35,49,52;36,26,31;36,37,39;36,49,52;37,26,31;37,37,39;37,49,52;38,12,13;38,26,31;38,37,40;38,49,52;39,12,13;39,26,31;39,36,40;39,49,52;40,11,14;40,26,31;40,36,40;40,48,52;41,10,14;41,26,31;41,36,40;41,48,52;42,10,15;42,26,32;42,36,40;42,48,51;43,10,15;43,25,32;43,36,41;43,48,51;44,10,15;44,25,32;44,36,41;44,47,51;45,11,16;45,25,32;45,36,41;45,47,51;46,11,16;46,25,32;46,36,41;46,47,51;47,12,16;47,25,32;47,37,41;47,47,50;48,12,16;48,25,33;48,37,40;48,47,50;48,72,73;49,13,17;49,25,33;49,37,40;49,46,49;49,71,74;50,13,17;50,25,33;50,37,40;50,46,49;50,71,74;51,13,17;51,25,33;51,37,40;51,45,49;51,72,73;52,13,18;52,24,33;52,36,40;52,45,48;53,14,18;53,24,40;53,44,48;54,14,18;54,24,40;54,44,48;54,68,69;55,14,18;55,24,40;55,44,47;55,67,70;56,14,18;56,24,40;56,44,47;56,67,70;57,14,18;57,24,39;57,44,46;57,68,69;58,14,18;58,24,39;58,44,46;59,15,18;59,25,39;59,44,45;60,15,17;60,25,39;61,16,17;61,25,39;62,16,17;62,25,38;63,16,17;63,26,38;64,16,17;64,26,37;65,16,17;65,26,37;66,16,17;66,27,37;67,28,37;68,28,36;69,29,36;70,29,36;71,29,36;72,29,36;73,29,36;74,29,36;75,29,36;76,29,36;77,29,36;78,29,36;79,29,36",
+        "target": [
+          "Underwater_Route127"
+        ],
+        "surface": false
+      }
     },
     {
       "file": "Route128",
@@ -430,7 +460,14 @@
       "y": 3520,
       "w": 1920,
       "h": 640,
-      "key": "2-03"
+      "key": "2-03",
+      "pool": {
+        "runs": "0,29,36;1,29,36;2,29,36;3,30,36;4,30,36;5,31,36;6,31,36;7,31,37;8,31,41;9,31,45;10,33,45;10,56,58;11,34,46;11,56,65;12,41,48;12,53,65;13,45,64;14,46,62;15,47,57;16,48,55;17,48,53;17,68,70;18,36,39;18,48,52;18,67,72;19,36,39;19,48,52;19,67,78;20,26,27;20,38,39;20,47,51;20,68,80;21,25,28;21,47,51;21,69,81;22,25,28;22,47,51;22,70,80;23,25,28;23,47,51;23,72,75;24,26,29;24,46,51;25,27,31;25,44,51;26,28,33;26,43,49;27,29,47;28,31,46;29,34,45;30,35,45;31,37,45;32,37,45;33,36,46;34,36,55;35,36,40;35,46,55;36,35,37;36,49,52;37,32,36",
+        "target": [
+          "Underwater_Route128"
+        ],
+        "surface": false
+      }
     },
     {
       "file": "EverGrandeCity",
@@ -3898,7 +3935,21 @@
       "y": 0,
       "w": 960,
       "h": 960,
-      "key": "2-27"
+      "key": "2-27",
+      "pool": {
+        "runs": "53,27,29;54,25,31;55,24,32",
+        "target": [
+          "Underwater_SootopolisCity",
+          9,
+          6
+        ],
+        "surface": false
+      },
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "BattleFrontier",
@@ -3907,7 +3958,8 @@
       "y": 0,
       "w": 2048,
       "h": 1152,
-      "key": "3-04"
+      "key": "3-04",
+      "border": "sea"
     },
     {
       "file": "SafariZone",
@@ -3916,7 +3968,12 @@
       "y": 0,
       "w": 1920,
       "h": 1280,
-      "key": "2-05"
+      "key": "2-05",
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "PetalburgWoods",
@@ -3925,7 +3982,12 @@
       "y": 0,
       "w": 768,
       "h": 704,
-      "key": "1-23"
+      "key": "1-23",
+      "border": [
+        0,
+        0,
+        32
+      ]
     },
     {
       "file": "JaggedPass",
@@ -3934,7 +3996,12 @@
       "y": 0,
       "w": 480,
       "h": 736,
-      "key": "1-23"
+      "key": "1-23",
+      "border": [
+        192,
+        0,
+        16
+      ]
     },
     {
       "file": "MtChimney-Peak",
@@ -3943,7 +4010,12 @@
       "y": 0,
       "w": 640,
       "h": 742,
-      "key": "1-46"
+      "key": "1-46",
+      "border": [
+        32,
+        0,
+        16
+      ]
     },
     {
       "file": "MtPyre-Peak(1)",
@@ -3952,7 +4024,12 @@
       "y": 0,
       "w": 608,
       "h": 816,
-      "key": "2-18"
+      "key": "2-18",
+      "border": [
+        160,
+        0,
+        16
+      ]
     },
     {
       "file": "MtPyre-Peak(2)",
@@ -3961,7 +4038,12 @@
       "y": 0,
       "w": 800,
       "h": 592,
-      "key": "2-18"
+      "key": "2-18",
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "SkyPillar(Exterior)",
@@ -3970,7 +4052,8 @@
       "y": 0,
       "w": 448,
       "h": 368,
-      "key": "1-46"
+      "key": "1-46",
+      "border": "sea"
     },
     {
       "file": "SouthernIsland-1",
@@ -3979,7 +4062,8 @@
       "y": 0,
       "w": 528,
       "h": 480,
-      "key": "2-40"
+      "key": "2-40",
+      "border": "sea"
     },
     {
       "file": "SouthernIsland-2",
@@ -3988,7 +4072,12 @@
       "y": 0,
       "w": 432,
       "h": 384,
-      "key": "2-40"
+      "key": "2-40",
+      "border": [
+        32,
+        0,
+        32
+      ]
     },
     {
       "file": "RusturfTunnel",
@@ -3998,7 +4087,29 @@
       "w": 576,
       "h": 384,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "passages": [
+        [
+          4,
+          10,
+          "Outside"
+        ],
+        [
+          29,
+          16,
+          "Outside"
+        ],
+        [
+          18,
+          20,
+          "Outside"
+        ]
+      ],
+      "border": [
+        160,
+        0,
+        16
+      ]
     },
     {
       "file": "MeteorFalls_1F_1R",
@@ -4008,7 +4119,62 @@
       "w": 480,
       "h": 672,
       "key": "2-28",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          10,
+          3
+        ],
+        [
+          26,
+          28
+        ]
+      ],
+      "passages": [
+        [
+          27,
+          18,
+          "Outside"
+        ],
+        [
+          6,
+          39,
+          "Outside"
+        ],
+        [
+          10,
+          3,
+          "MeteorFalls_1F_2R",
+          10,
+          29
+        ],
+        [
+          5,
+          4,
+          "MeteorFalls_B1F_1R",
+          3,
+          23
+        ],
+        [
+          26,
+          28,
+          "MeteorFalls_B1F_1R",
+          20,
+          36
+        ],
+        [
+          4,
+          2,
+          "MeteorFalls_StevensCave",
+          10,
+          29
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ]
     },
     {
       "file": "FieryPath",
@@ -4018,7 +4184,24 @@
       "w": 560,
       "h": 608,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "passages": [
+        [
+          26,
+          36,
+          "Outside"
+        ],
+        [
+          26,
+          4,
+          "Outside"
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "GraniteCave_1F",
@@ -4028,7 +4211,40 @@
       "w": 672,
       "h": 240,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "passages": [
+        [
+          37,
+          12,
+          "Outside"
+        ],
+        [
+          35,
+          3,
+          "GraniteCave_B1F",
+          25,
+          13
+        ],
+        [
+          17,
+          11,
+          "GraniteCave_B1F",
+          4,
+          21
+        ],
+        [
+          5,
+          10,
+          "GraniteCave_StevensRoom",
+          7,
+          3
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "ShoalCave_LowTideEntranceRoom",
@@ -4038,7 +4254,54 @@
       "w": 560,
       "h": 560,
       "key": "2-15",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          19,
+          5
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          27,
+          2
+        ]
+      ],
+      "passages": [
+        [
+          20,
+          30,
+          "Outside"
+        ],
+        [
+          19,
+          5,
+          "ShoalCave_LowTideInnerRoom",
+          34,
+          29
+        ],
+        [
+          6,
+          2,
+          "ShoalCave_LowTideInnerRoom",
+          14,
+          33
+        ],
+        [
+          27,
+          2,
+          "ShoalCave_LowTideInnerRoom",
+          40,
+          33
+        ]
+      ],
+      "border": [
+        384,
+        48,
+        16
+      ]
     },
     {
       "file": "ShoalCave_HighTideEntranceRoom",
@@ -4048,7 +4311,48 @@
       "w": 560,
       "h": 560,
       "key": "2-15",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          19,
+          5
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          27,
+          2
+        ]
+      ],
+      "passages": [
+        [
+          20,
+          30,
+          "Outside"
+        ],
+        [
+          19,
+          5,
+          "ShoalCave_HighTideInnerRoom"
+        ],
+        [
+          6,
+          2,
+          "ShoalCave_HighTideInnerRoom"
+        ],
+        [
+          27,
+          2,
+          "ShoalCave_HighTideInnerRoom"
+        ]
+      ],
+      "border": [
+        384,
+        48,
+        16
+      ]
     },
     {
       "file": "ScorchedSlab",
@@ -4058,7 +4362,19 @@
       "w": 240,
       "h": 320,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "passages": [
+        [
+          7,
+          16,
+          "Outside"
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "ArtisanCave_1F",
@@ -4068,7 +4384,26 @@
       "w": 336,
       "h": 352,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "passages": [
+        [
+          10,
+          17,
+          "Outside"
+        ],
+        [
+          6,
+          5,
+          "ArtisanCave_B1F",
+          38,
+          5
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "ArtisanCave_B1F",
@@ -4078,7 +4413,26 @@
       "w": 736,
       "h": 864,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "passages": [
+        [
+          8,
+          48,
+          "Outside"
+        ],
+        [
+          38,
+          5,
+          "ArtisanCave_1F",
+          6,
+          5
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "DesertRuins",
@@ -4088,7 +4442,45 @@
       "w": 272,
       "h": 528,
       "key": "2-37",
-      "site": true
+      "site": true,
+      "rooms": [
+        {
+          "label": "Inner chamber",
+          "top": 0,
+          "height": 15,
+          "doors": [
+            [
+              8,
+              11,
+              1
+            ]
+          ]
+        },
+        {
+          "label": "Entrance",
+          "top": 18,
+          "height": 15,
+          "doors": [
+            [
+              8,
+              2,
+              0
+            ]
+          ]
+        }
+      ],
+      "passages": [
+        [
+          8,
+          29,
+          "Outside"
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "IslandCave",
@@ -4098,7 +4490,45 @@
       "w": 272,
       "h": 528,
       "key": "2-37",
-      "site": true
+      "site": true,
+      "rooms": [
+        {
+          "label": "Inner chamber",
+          "top": 0,
+          "height": 15,
+          "doors": [
+            [
+              8,
+              11,
+              1
+            ]
+          ]
+        },
+        {
+          "label": "Entrance",
+          "top": 18,
+          "height": 15,
+          "doors": [
+            [
+              8,
+              2,
+              0
+            ]
+          ]
+        }
+      ],
+      "passages": [
+        [
+          8,
+          29,
+          "Outside"
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "AncientTomb",
@@ -4108,7 +4538,45 @@
       "w": 272,
       "h": 528,
       "key": "2-37",
-      "site": true
+      "site": true,
+      "rooms": [
+        {
+          "label": "Inner chamber",
+          "top": 0,
+          "height": 15,
+          "doors": [
+            [
+              8,
+              11,
+              1
+            ]
+          ]
+        },
+        {
+          "label": "Entrance",
+          "top": 18,
+          "height": 15,
+          "doors": [
+            [
+              8,
+              2,
+              0
+            ]
+          ]
+        }
+      ],
+      "passages": [
+        [
+          8,
+          29,
+          "Outside"
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "LilycoveCity_DepartmentStoreRooftop",
@@ -4118,7 +4586,27 @@
       "w": 288,
       "h": 192,
       "key": "2-07",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          13,
+          3
+        ]
+      ],
+      "passages": [
+        [
+          13,
+          3,
+          "LilycoveCity_DepartmentStore_5F",
+          16,
+          1
+        ]
+      ],
+      "border": [
+        256,
+        0,
+        16
+      ]
     },
     {
       "file": "TrainerHill_Roof",
@@ -4128,7 +4616,12 @@
       "w": 400,
       "h": 256,
       "key": "2-41",
-      "site": true
+      "site": true,
+      "border": [
+        0,
+        64,
+        16
+      ]
     },
     {
       "file": "NewMauville_Inside",
@@ -4138,7 +4631,26 @@
       "w": 656,
       "h": 656,
       "key": "2-15",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          32,
+          33
+        ]
+      ],
+      "passages": [
+        [
+          32,
+          33,
+          "Outside"
+        ]
+      ],
+      "border": [
+        416,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "TerraCave_End",
@@ -4148,7 +4660,21 @@
       "w": 432,
       "h": 480,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "passages": [
+        [
+          5,
+          4,
+          "TerraCave_Entrance",
+          14,
+          1
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "TerraCave_Entrance",
@@ -4158,7 +4684,32 @@
       "w": 320,
       "h": 320,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          14,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          8,
+          18,
+          "Outside"
+        ],
+        [
+          14,
+          1,
+          "TerraCave_End",
+          5,
+          4
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "MarineCave_End",
@@ -4168,7 +4719,21 @@
       "w": 432,
       "h": 480,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "passages": [
+        [
+          20,
+          4,
+          "MarineCave_Entrance",
+          14,
+          1
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "MarineCave_Entrance",
@@ -4178,7 +4743,36 @@
       "w": 320,
       "h": 320,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "pool": {
+        "runs": "16,8,11;17,7,12;18,7,12",
+        "target": [
+          "Underwater_MarineCave",
+          9,
+          6
+        ],
+        "surface": false
+      },
+      "openings": [
+        [
+          14,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          14,
+          1,
+          "MarineCave_End",
+          20,
+          4
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "Underwater_MarineCave",
@@ -4188,7 +4782,28 @@
       "w": 320,
       "h": 160,
       "key": "1-23",
-      "site": true
+      "site": true,
+      "pool": {
+        "runs": "6,8,10;7,8,10;8,8,8;8,10,10",
+        "target": [
+          "MarineCave_Entrance",
+          10,
+          17
+        ],
+        "surface": true
+      },
+      "passages": [
+        [
+          9,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        96,
+        16
+      ]
     },
     {
       "file": "AquaHideout_1F",
@@ -4198,7 +4813,38 @@
       "w": 448,
       "h": 480,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          22,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          13,
+          27,
+          "Outside"
+        ],
+        [
+          14,
+          27,
+          "Outside"
+        ],
+        [
+          22,
+          1,
+          "AquaHideout_B1F",
+          29,
+          1
+        ]
+      ],
+      "border": [
+        144,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "AquaHideout_B1F",
@@ -4208,7 +4854,208 @@
       "w": 816,
       "h": 384,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          29,
+          1
+        ],
+        [
+          18,
+          1
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "passages": [
+        [
+          29,
+          1,
+          "AquaHideout_1F",
+          22,
+          1
+        ],
+        [
+          18,
+          1,
+          "AquaHideout_B2F",
+          18,
+          1
+        ],
+        [
+          12,
+          1,
+          "AquaHideout_B2F",
+          12,
+          1
+        ],
+        [
+          3,
+          3,
+          "AquaHideout_B2F",
+          3,
+          3
+        ],
+        [
+          31,
+          4,
+          "AquaHideout_B1F",
+          27,
+          12
+        ],
+        [
+          27,
+          4,
+          "AquaHideout_B1F",
+          3,
+          15
+        ],
+        [
+          20,
+          4,
+          "AquaHideout_B1F",
+          32,
+          19
+        ],
+        [
+          27,
+          12,
+          "AquaHideout_B1F",
+          31,
+          4
+        ],
+        [
+          3,
+          15,
+          "AquaHideout_B1F",
+          27,
+          4
+        ],
+        [
+          3,
+          20,
+          "AquaHideout_B1F",
+          45,
+          3
+        ],
+        [
+          32,
+          19,
+          "AquaHideout_B1F",
+          20,
+          4
+        ],
+        [
+          23,
+          10,
+          "AquaHideout_B1F",
+          42,
+          17
+        ],
+        [
+          45,
+          3,
+          "AquaHideout_B1F",
+          3,
+          20
+        ],
+        [
+          42,
+          5,
+          "AquaHideout_B1F",
+          48,
+          9
+        ],
+        [
+          45,
+          5,
+          "AquaHideout_B1F",
+          45,
+          3
+        ],
+        [
+          48,
+          5,
+          "AquaHideout_B1F",
+          42,
+          9
+        ],
+        [
+          42,
+          9,
+          "AquaHideout_B1F",
+          48,
+          5
+        ],
+        [
+          45,
+          9,
+          "AquaHideout_B1F",
+          45,
+          13
+        ],
+        [
+          48,
+          9,
+          "AquaHideout_B1F",
+          42,
+          5
+        ],
+        [
+          42,
+          13,
+          "AquaHideout_B1F",
+          48,
+          17
+        ],
+        [
+          45,
+          13,
+          "AquaHideout_B1F",
+          45,
+          9
+        ],
+        [
+          48,
+          13,
+          "AquaHideout_B1F",
+          45,
+          3
+        ],
+        [
+          42,
+          17,
+          "AquaHideout_B1F",
+          23,
+          10
+        ],
+        [
+          45,
+          17,
+          "AquaHideout_B1F",
+          45,
+          9
+        ],
+        [
+          48,
+          17,
+          "AquaHideout_B1F",
+          42,
+          13
+        ]
+      ],
+      "border": [
+        144,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "AquaHideout_B2F",
@@ -4218,7 +5065,99 @@
       "w": 544,
       "h": 384,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          18,
+          1
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "passages": [
+        [
+          18,
+          1,
+          "AquaHideout_B1F",
+          18,
+          1
+        ],
+        [
+          12,
+          1,
+          "AquaHideout_B1F",
+          12,
+          1
+        ],
+        [
+          3,
+          3,
+          "AquaHideout_B1F",
+          3,
+          3
+        ],
+        [
+          31,
+          8,
+          "AquaHideout_B2F",
+          5,
+          8
+        ],
+        [
+          8,
+          8,
+          "AquaHideout_B2F",
+          31,
+          17
+        ],
+        [
+          5,
+          8,
+          "AquaHideout_B2F",
+          31,
+          8
+        ],
+        [
+          18,
+          13,
+          "AquaHideout_B2F",
+          12,
+          13
+        ],
+        [
+          12,
+          13,
+          "AquaHideout_B2F",
+          18,
+          13
+        ],
+        [
+          31,
+          17,
+          "AquaHideout_B2F",
+          8,
+          8
+        ],
+        [
+          32,
+          20,
+          "AquaHideout_B1F",
+          31,
+          4
+        ]
+      ],
+      "border": [
+        160,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MagmaHideout_1F",
@@ -4228,7 +5167,50 @@
       "w": 592,
       "h": 608,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          31,
+          3
+        ],
+        [
+          20,
+          22
+        ]
+      ],
+      "passages": [
+        [
+          10,
+          34,
+          "Outside"
+        ],
+        [
+          25,
+          34,
+          "MagmaHideout_2F_1R",
+          8,
+          2
+        ],
+        [
+          31,
+          3,
+          "MagmaHideout_2F_2R",
+          36,
+          4
+        ],
+        [
+          20,
+          22,
+          "MagmaHideout_2F_3R",
+          16,
+          1
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "MagmaHideout_2F_1R",
@@ -4238,7 +5220,45 @@
       "w": 528,
       "h": 624,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          11,
+          23
+        ],
+        [
+          8,
+          2
+        ]
+      ],
+      "passages": [
+        [
+          11,
+          23,
+          "MagmaHideout_2F_2R",
+          10,
+          22
+        ],
+        [
+          8,
+          2,
+          "MagmaHideout_1F",
+          25,
+          34
+        ],
+        [
+          17,
+          33,
+          "MagmaHideout_3F_1R",
+          23,
+          3
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "MagmaHideout_2F_2R",
@@ -4248,7 +5268,28 @@
       "w": 784,
       "h": 448,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "passages": [
+        [
+          10,
+          22,
+          "MagmaHideout_2F_1R",
+          11,
+          23
+        ],
+        [
+          36,
+          4,
+          "MagmaHideout_1F",
+          31,
+          3
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "MagmaHideout_2F_3R",
@@ -4258,7 +5299,34 @@
       "w": 960,
       "h": 304,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          16,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          16,
+          1,
+          "MagmaHideout_1F",
+          20,
+          22
+        ],
+        [
+          16,
+          13,
+          "MagmaHideout_3F_3R",
+          16,
+          1
+        ]
+      ],
+      "border": [
+        528,
+        224,
+        16
+      ]
     },
     {
       "file": "MagmaHideout_3F_1R",
@@ -4268,7 +5336,45 @@
       "w": 448,
       "h": 384,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          21,
+          9
+        ],
+        [
+          23,
+          3
+        ]
+      ],
+      "passages": [
+        [
+          7,
+          21,
+          "MagmaHideout_4F",
+          46,
+          7
+        ],
+        [
+          21,
+          9,
+          "MagmaHideout_3F_2R",
+          12,
+          15
+        ],
+        [
+          23,
+          3,
+          "MagmaHideout_2F_1R",
+          17,
+          33
+        ]
+      ],
+      "border": [
+        16,
+        0,
+        16
+      ]
     },
     {
       "file": "MagmaHideout_3F_2R",
@@ -4278,7 +5384,21 @@
       "w": 384,
       "h": 272,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "passages": [
+        [
+          12,
+          15,
+          "MagmaHideout_3F_1R",
+          21,
+          9
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "MagmaHideout_3F_3R",
@@ -4288,7 +5408,34 @@
       "w": 528,
       "h": 384,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          16,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          16,
+          1,
+          "MagmaHideout_2F_3R",
+          16,
+          13
+        ],
+        [
+          16,
+          21,
+          "MagmaHideout_4F",
+          20,
+          21
+        ]
+      ],
+      "border": [
+        240,
+        272,
+        16
+      ]
     },
     {
       "file": "MagmaHideout_4F",
@@ -4298,7 +5445,34 @@
       "w": 944,
       "h": 448,
       "key": "2-19",
-      "site": true
+      "site": true,
+      "openings": [
+        [
+          46,
+          7
+        ]
+      ],
+      "passages": [
+        [
+          46,
+          7,
+          "MagmaHideout_3F_1R",
+          7,
+          21
+        ],
+        [
+          20,
+          21,
+          "MagmaHideout_3F_3R",
+          16,
+          21
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "MeteorFalls_1F_2R",
@@ -4309,7 +5483,42 @@
       "h": 512,
       "key": "2-28",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          10,
+          29,
+          "MeteorFalls_1F_1R",
+          10,
+          3
+        ],
+        [
+          4,
+          14,
+          "MeteorFalls_B1F_1R",
+          5,
+          6
+        ],
+        [
+          7,
+          20,
+          "MeteorFalls_B1F_1R",
+          7,
+          11
+        ],
+        [
+          21,
+          23,
+          "MeteorFalls_B1F_1R",
+          18,
+          15
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "MeteorFalls_B1F_1R",
@@ -4320,7 +5529,62 @@
       "h": 608,
       "key": "2-28",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          17,
+          3
+        ]
+      ],
+      "passages": [
+        [
+          5,
+          6,
+          "MeteorFalls_1F_2R",
+          4,
+          14
+        ],
+        [
+          7,
+          11,
+          "MeteorFalls_1F_2R",
+          7,
+          20
+        ],
+        [
+          18,
+          15,
+          "MeteorFalls_1F_2R",
+          21,
+          23
+        ],
+        [
+          17,
+          3,
+          "MeteorFalls_B1F_2R",
+          5,
+          15
+        ],
+        [
+          3,
+          23,
+          "MeteorFalls_1F_1R",
+          5,
+          4
+        ],
+        [
+          20,
+          36,
+          "MeteorFalls_1F_1R",
+          26,
+          28
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "MeteorFalls_B1F_2R",
@@ -4331,7 +5595,21 @@
       "h": 288,
       "key": "2-28",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          5,
+          15,
+          "MeteorFalls_B1F_1R",
+          17,
+          3
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "MeteorFalls_StevensCave",
@@ -4342,7 +5620,21 @@
       "h": 512,
       "key": "2-28",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          10,
+          29,
+          "MeteorFalls_1F_1R",
+          4,
+          2
+        ]
+      ],
+      "border": [
+        400,
+        32,
+        16
+      ]
     },
     {
       "file": "GraniteCave_B1F",
@@ -4353,7 +5645,63 @@
       "h": 416,
       "key": "1-23",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          25,
+          13,
+          "GraniteCave_1F",
+          35,
+          3
+        ],
+        [
+          4,
+          21,
+          "GraniteCave_1F",
+          17,
+          11
+        ],
+        [
+          29,
+          13,
+          "GraniteCave_B2F",
+          29,
+          13
+        ],
+        [
+          28,
+          21,
+          "GraniteCave_B2F",
+          28,
+          21
+        ],
+        [
+          8,
+          5,
+          "GraniteCave_B2F",
+          8,
+          5
+        ],
+        [
+          12,
+          3,
+          "GraniteCave_B2F",
+          12,
+          3
+        ],
+        [
+          29,
+          2,
+          "GraniteCave_B2F",
+          29,
+          2
+        ]
+      ],
+      "border": [
+        384,
+        32,
+        16
+      ]
     },
     {
       "file": "GraniteCave_B2F",
@@ -4364,7 +5712,49 @@
       "h": 416,
       "key": "1-23",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          29,
+          13,
+          "GraniteCave_B1F",
+          29,
+          13
+        ],
+        [
+          28,
+          21,
+          "GraniteCave_B1F",
+          28,
+          21
+        ],
+        [
+          8,
+          5,
+          "GraniteCave_B1F",
+          8,
+          5
+        ],
+        [
+          12,
+          3,
+          "GraniteCave_B1F",
+          12,
+          3
+        ],
+        [
+          29,
+          2,
+          "GraniteCave_B1F",
+          29,
+          2
+        ]
+      ],
+      "border": [
+        144,
+        0,
+        16
+      ]
     },
     {
       "file": "GraniteCave_StevensRoom",
@@ -4375,7 +5765,27 @@
       "h": 224,
       "key": "1-23",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          7,
+          3
+        ]
+      ],
+      "passages": [
+        [
+          7,
+          3,
+          "GraniteCave_1F",
+          5,
+          10
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "ShoalCave_HighTideInnerRoom",
@@ -4386,7 +5796,29 @@
       "h": 608,
       "key": "2-15",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          34,
+          29,
+          "ShoalCave_HighTideEntranceRoom"
+        ],
+        [
+          14,
+          33,
+          "ShoalCave_HighTideEntranceRoom"
+        ],
+        [
+          40,
+          33,
+          "ShoalCave_HighTideEntranceRoom"
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "ShoalCave_LowTideInnerRoom",
@@ -4397,7 +5829,80 @@
       "h": 608,
       "key": "2-15",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          15,
+          19
+        ],
+        [
+          30,
+          25
+        ]
+      ],
+      "passages": [
+        [
+          34,
+          29,
+          "ShoalCave_LowTideEntranceRoom",
+          19,
+          5
+        ],
+        [
+          38,
+          15,
+          "ShoalCave_LowTideStairsRoom",
+          3,
+          12
+        ],
+        [
+          42,
+          4,
+          "ShoalCave_LowTideStairsRoom",
+          7,
+          4
+        ],
+        [
+          19,
+          14,
+          "ShoalCave_LowTideLowerRoom",
+          7,
+          2
+        ],
+        [
+          15,
+          19,
+          "ShoalCave_LowTideLowerRoom",
+          2,
+          6
+        ],
+        [
+          30,
+          25,
+          "ShoalCave_LowTideLowerRoom",
+          19,
+          11
+        ],
+        [
+          14,
+          33,
+          "ShoalCave_LowTideEntranceRoom",
+          6,
+          2
+        ],
+        [
+          40,
+          33,
+          "ShoalCave_LowTideEntranceRoom",
+          27,
+          2
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "ShoalCave_LowTideStairsRoom",
@@ -4408,7 +5913,28 @@
       "h": 240,
       "key": "2-15",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          3,
+          12,
+          "ShoalCave_LowTideInnerRoom",
+          38,
+          15
+        ],
+        [
+          7,
+          4,
+          "ShoalCave_LowTideInnerRoom",
+          42,
+          4
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "ShoalCave_LowTideLowerRoom",
@@ -4419,7 +5945,42 @@
       "h": 224,
       "key": "2-15",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          7,
+          2,
+          "ShoalCave_LowTideInnerRoom",
+          19,
+          14
+        ],
+        [
+          2,
+          6,
+          "ShoalCave_LowTideInnerRoom",
+          15,
+          19
+        ],
+        [
+          19,
+          11,
+          "ShoalCave_LowTideInnerRoom",
+          30,
+          25
+        ],
+        [
+          28,
+          11,
+          "ShoalCave_LowTideIceRoom",
+          17,
+          10
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "ShoalCave_LowTideIceRoom",
@@ -4430,7 +5991,21 @@
       "h": 480,
       "key": "2-15",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          17,
+          10,
+          "ShoalCave_LowTideLowerRoom",
+          28,
+          11
+        ]
+      ],
+      "border": [
+        272,
+        0,
+        16
+      ]
     },
     {
       "file": "SeafloorCavern_Entrance",
@@ -4441,7 +6016,36 @@
       "h": 320,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "pool": {
+        "runs": "16,8,11;17,7,12;18,7,12",
+        "target": [
+          "Underwater_SeafloorCavern",
+          6,
+          5
+        ],
+        "surface": false
+      },
+      "openings": [
+        [
+          10,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          10,
+          1,
+          "SeafloorCavern_Room1",
+          5,
+          18
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "SeafloorCavern_Room1",
@@ -4452,7 +6056,41 @@
       "h": 336,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          6,
+          2
+        ]
+      ],
+      "passages": [
+        [
+          5,
+          18,
+          "SeafloorCavern_Entrance",
+          10,
+          1
+        ],
+        [
+          17,
+          13,
+          "SeafloorCavern_Room5",
+          4,
+          1
+        ],
+        [
+          6,
+          2,
+          "SeafloorCavern_Room2",
+          10,
+          7
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "SeafloorCavern_Room2",
@@ -4463,7 +6101,52 @@
       "h": 192,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          6,
+          1
+        ],
+        [
+          11,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          10,
+          7,
+          "SeafloorCavern_Room1",
+          6,
+          2
+        ],
+        [
+          4,
+          10,
+          "SeafloorCavern_Room4",
+          13,
+          1
+        ],
+        [
+          6,
+          1,
+          "SeafloorCavern_Room6",
+          11,
+          21
+        ],
+        [
+          11,
+          1,
+          "SeafloorCavern_Room7",
+          3,
+          23
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "SeafloorCavern_Room3",
@@ -4474,7 +6157,41 @@
       "h": 272,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          8,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          8,
+          1,
+          "SeafloorCavern_Room8",
+          5,
+          12
+        ],
+        [
+          9,
+          13,
+          "SeafloorCavern_Room7",
+          5,
+          1
+        ],
+        [
+          4,
+          15,
+          "SeafloorCavern_Room6",
+          4,
+          1
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "SeafloorCavern_Room4",
@@ -4485,7 +6202,56 @@
       "h": 304,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          13,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "passages": [
+        [
+          13,
+          1,
+          "SeafloorCavern_Room2",
+          4,
+          10
+        ],
+        [
+          4,
+          1,
+          "SeafloorCavern_Room5",
+          15,
+          12
+        ],
+        [
+          9,
+          10,
+          "SeafloorCavern_Room5",
+          7,
+          17
+        ],
+        [
+          10,
+          15,
+          "SeafloorCavern_Entrance",
+          10,
+          1
+        ]
+      ],
+      "border": [
+        112,
+        16,
+        16
+      ]
     },
     {
       "file": "SeafloorCavern_Room5",
@@ -4496,7 +6262,41 @@
       "h": 320,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          4,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          4,
+          1,
+          "SeafloorCavern_Room1",
+          17,
+          13
+        ],
+        [
+          15,
+          12,
+          "SeafloorCavern_Room4",
+          4,
+          1
+        ],
+        [
+          7,
+          17,
+          "SeafloorCavern_Room4",
+          9,
+          10
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "SeafloorCavern_Room6",
@@ -4507,7 +6307,45 @@
       "h": 368,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          4,
+          1
+        ],
+        [
+          14,
+          8
+        ]
+      ],
+      "passages": [
+        [
+          11,
+          21,
+          "SeafloorCavern_Room2",
+          6,
+          1
+        ],
+        [
+          4,
+          1,
+          "SeafloorCavern_Room3",
+          4,
+          15
+        ],
+        [
+          14,
+          8,
+          "SeafloorCavern_Entrance",
+          10,
+          1
+        ]
+      ],
+      "border": [
+        208,
+        96,
+        16
+      ]
     },
     {
       "file": "SeafloorCavern_Room7",
@@ -4518,7 +6356,34 @@
       "h": 400,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          5,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          3,
+          23,
+          "SeafloorCavern_Room2",
+          11,
+          1
+        ],
+        [
+          5,
+          1,
+          "SeafloorCavern_Room3",
+          9,
+          13
+        ]
+      ],
+      "border": [
+        208,
+        16,
+        16
+      ]
     },
     {
       "file": "SeafloorCavern_Room8",
@@ -4529,7 +6394,34 @@
       "h": 224,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          5,
+          2
+        ]
+      ],
+      "passages": [
+        [
+          5,
+          2,
+          "SeafloorCavern_Room9",
+          5,
+          4
+        ],
+        [
+          5,
+          12,
+          "SeafloorCavern_Room3",
+          8,
+          1
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "SeafloorCavern_Room9",
@@ -4540,7 +6432,21 @@
       "h": 736,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          5,
+          4,
+          "SeafloorCavern_Room8",
+          5,
+          2
+        ]
+      ],
+      "border": [
+        240,
+        0,
+        16
+      ]
     },
     {
       "file": "Underwater_SeafloorCavern",
@@ -4551,7 +6457,1368 @@
       "h": 144,
       "key": "2-26",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "pool": {
+        "runs": "5,4,9;6,3,9;7,4,5;7,7,9",
+        "target": [
+          "SeafloorCavern_Entrance",
+          10,
+          17
+        ],
+        "surface": true
+      },
+      "passages": [
+        [
+          6,
+          7,
+          "Underwater_Route128",
+          38,
+          26
+        ]
+      ],
+      "border": [
+        64,
+        80,
+        16
+      ]
+    },
+    {
+      "file": "AbandonedShip_Corridors_1F",
+      "name": "Abandoned Ship \u00b7 1F corridors",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 192,
+      "key": "2-40",
+      "site": true,
+      "indoor": "cave",
+      "openings": [
+        [
+          11,
+          9
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          14,
+          3
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "passages": [
+        [
+          9,
+          11,
+          "AbandonedShip_Deck",
+          13,
+          9
+        ],
+        [
+          8,
+          11,
+          "AbandonedShip_Deck",
+          13,
+          9
+        ],
+        [
+          0,
+          11,
+          "AbandonedShip_Deck",
+          8,
+          9
+        ],
+        [
+          1,
+          11,
+          "AbandonedShip_Deck",
+          8,
+          9
+        ],
+        [
+          11,
+          9,
+          "AbandonedShip_Rooms_1F",
+          4,
+          16
+        ],
+        [
+          14,
+          9,
+          "AbandonedShip_Rooms_1F",
+          13,
+          16
+        ],
+        [
+          11,
+          3,
+          "AbandonedShip_Rooms_1F",
+          4,
+          1
+        ],
+        [
+          14,
+          3,
+          "AbandonedShip_Rooms_1F",
+          13,
+          1
+        ],
+        [
+          3,
+          9,
+          "AbandonedShip_Rooms2_1F",
+          4,
+          16
+        ],
+        [
+          16,
+          2,
+          "AbandonedShip_Corridors_B1F",
+          8,
+          2
+        ],
+        [
+          5,
+          2,
+          "AbandonedShip_Corridors_B1F",
+          0,
+          2
+        ],
+        [
+          3,
+          3,
+          "AbandonedShip_Rooms2_1F",
+          4,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
+    },
+    {
+      "file": "AbandonedShip_Rooms_1F",
+      "name": "Abandoned Ship \u00b7 1F cabins",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 272,
+      "key": "2-40",
+      "site": true,
+      "indoor": "cave",
+      "passages": [
+        [
+          4,
+          16,
+          "AbandonedShip_Corridors_1F",
+          11,
+          9
+        ],
+        [
+          5,
+          16,
+          "AbandonedShip_Corridors_1F",
+          11,
+          9
+        ],
+        [
+          4,
+          1,
+          "AbandonedShip_Corridors_1F",
+          11,
+          3
+        ],
+        [
+          13,
+          16,
+          "AbandonedShip_Corridors_1F",
+          14,
+          9
+        ],
+        [
+          13,
+          1,
+          "AbandonedShip_Corridors_1F",
+          14,
+          3
+        ],
+        [
+          14,
+          16,
+          "AbandonedShip_Corridors_1F",
+          14,
+          9
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
+    },
+    {
+      "file": "AbandonedShip_Rooms2_1F",
+      "name": "Abandoned Ship \u00b7 1F west cabins",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 272,
+      "key": "2-40",
+      "site": true,
+      "indoor": "cave",
+      "passages": [
+        [
+          4,
+          16,
+          "AbandonedShip_Corridors_1F",
+          3,
+          9
+        ],
+        [
+          5,
+          16,
+          "AbandonedShip_Corridors_1F",
+          3,
+          9
+        ],
+        [
+          4,
+          1,
+          "AbandonedShip_Corridors_1F",
+          3,
+          3
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
+    },
+    {
+      "file": "AbandonedShip_CaptainsOffice",
+      "name": "Abandoned Ship \u00b7 Captain\u2019s office",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 112,
+      "key": "2-40",
+      "site": true,
+      "indoor": "cave",
+      "passages": [
+        [
+          7,
+          6,
+          "AbandonedShip_Deck",
+          12,
+          5
+        ],
+        [
+          8,
+          6,
+          "AbandonedShip_Deck",
+          12,
+          5
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
+    },
+    {
+      "file": "AbandonedShip_Corridors_B1F",
+      "name": "Abandoned Ship \u00b7 B1F corridors",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 160,
+      "key": "2-40",
+      "site": true,
+      "indoor": "cave",
+      "openings": [
+        [
+          6,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          8,
+          7
+        ],
+        [
+          11,
+          7
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "passages": [
+        [
+          6,
+          4,
+          "AbandonedShip_Rooms2_B1F",
+          13,
+          7
+        ],
+        [
+          3,
+          4,
+          "AbandonedShip_Rooms2_B1F",
+          4,
+          7
+        ],
+        [
+          5,
+          7,
+          "AbandonedShip_Rooms_B1F",
+          4,
+          1
+        ],
+        [
+          8,
+          7,
+          "AbandonedShip_Rooms_B1F",
+          13,
+          1
+        ],
+        [
+          11,
+          7,
+          "AbandonedShip_Rooms_B1F",
+          22,
+          1
+        ],
+        [
+          11,
+          4,
+          "AbandonedShip_Room_B1F",
+          4,
+          7
+        ],
+        [
+          0,
+          2,
+          "AbandonedShip_Corridors_1F",
+          5,
+          2
+        ],
+        [
+          8,
+          2,
+          "AbandonedShip_Corridors_1F",
+          16,
+          2
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
+    },
+    {
+      "file": "AbandonedShip_Room_B1F",
+      "name": "Abandoned Ship \u00b7 Storage room",
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 128,
+      "key": "2-40",
+      "site": true,
+      "indoor": "cave",
+      "passages": [
+        [
+          4,
+          7,
+          "AbandonedShip_Corridors_B1F",
+          11,
+          4
+        ],
+        [
+          5,
+          7,
+          "AbandonedShip_Corridors_B1F",
+          11,
+          4
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
+    },
+    {
+      "file": "AbandonedShip_Rooms_B1F",
+      "name": "Abandoned Ship \u00b7 B1F cabins",
+      "x": 0,
+      "y": 0,
+      "w": 432,
+      "h": 128,
+      "key": "2-40",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "6,13,13;7,12,14",
+        "target": [
+          "AbandonedShip_Underwater2",
+          17,
+          4
+        ],
+        "surface": false
+      },
+      "openings": [
+        [
+          4,
+          1
+        ],
+        [
+          22,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          4,
+          1,
+          "AbandonedShip_Corridors_B1F",
+          5,
+          7
+        ],
+        [
+          13,
+          1,
+          "AbandonedShip_Corridors_B1F",
+          8,
+          7
+        ],
+        [
+          22,
+          1,
+          "AbandonedShip_Corridors_B1F",
+          11,
+          7
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
+    },
+    {
+      "file": "AbandonedShip_Rooms2_B1F",
+      "name": "Abandoned Ship \u00b7 B1F west cabins",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 128,
+      "key": "2-40",
+      "site": true,
+      "indoor": "cave",
+      "passages": [
+        [
+          4,
+          7,
+          "AbandonedShip_Corridors_B1F",
+          3,
+          4
+        ],
+        [
+          5,
+          7,
+          "AbandonedShip_Corridors_B1F",
+          3,
+          4
+        ],
+        [
+          13,
+          7,
+          "AbandonedShip_Corridors_B1F",
+          6,
+          4
+        ],
+        [
+          14,
+          7,
+          "AbandonedShip_Corridors_B1F",
+          6,
+          4
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
+    },
+    {
+      "file": "AbandonedShip_Underwater2",
+      "name": "Abandoned Ship \u00b7 Submerged cabins",
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 112,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "2,17,20;3,16,20;4,15,20;5,16,20;6,17,20",
+        "target": [
+          "AbandonedShip_Rooms_B1F",
+          13,
+          7
+        ],
+        "surface": true
+      },
+      "passages": [
+        [
+          3,
+          1,
+          "AbandonedShip_Underwater1",
+          3,
+          7
+        ]
+      ],
+      "border": [
+        0,
+        32,
+        16
+      ]
+    },
+    {
+      "file": "AbandonedShip_Underwater1",
+      "name": "Abandoned Ship \u00b7 Submerged passage",
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "3,2,5;4,1,6;5,1,6;6,1,6;7,2,2;7,5,5",
+        "target": [
+          "AbandonedShip_HiddenFloorCorridors",
+          0,
+          10
+        ],
+        "surface": true
+      },
+      "passages": [
+        [
+          3,
+          7,
+          "AbandonedShip_Underwater2",
+          3,
+          1
+        ],
+        [
+          4,
+          7,
+          "AbandonedShip_Underwater2",
+          3,
+          1
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ]
+    },
+    {
+      "file": "AbandonedShip_HiddenFloorCorridors",
+      "name": "Abandoned Ship \u00b7 Hidden corridor",
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 176,
+      "key": "2-40",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "9,0,0;10,0,1",
+        "target": [
+          "AbandonedShip_Underwater1",
+          5,
+          4
+        ],
+        "surface": false
+      },
+      "openings": [
+        [
+          3,
+          8
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          9,
+          8
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          9,
+          3
+        ]
+      ],
+      "passages": [
+        [
+          3,
+          8,
+          "AbandonedShip_HiddenFloorRooms",
+          6,
+          14
+        ],
+        [
+          6,
+          8,
+          "AbandonedShip_HiddenFloorRooms",
+          21,
+          14
+        ],
+        [
+          9,
+          8,
+          "AbandonedShip_HiddenFloorRooms",
+          36,
+          14
+        ],
+        [
+          3,
+          3,
+          "AbandonedShip_HiddenFloorRooms",
+          6,
+          1
+        ],
+        [
+          6,
+          3,
+          "AbandonedShip_HiddenFloorRooms",
+          21,
+          1
+        ],
+        [
+          9,
+          3,
+          "AbandonedShip_HiddenFloorRooms",
+          36,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
+    },
+    {
+      "file": "AbandonedShip_HiddenFloorRooms",
+      "name": "Abandoned Ship \u00b7 Hidden cabins",
+      "x": 0,
+      "y": 0,
+      "w": 704,
+      "h": 240,
+      "key": "2-40",
+      "site": true,
+      "indoor": "cave",
+      "openings": [
+        [
+          21,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          6,
+          14,
+          "AbandonedShip_HiddenFloorCorridors",
+          3,
+          8
+        ],
+        [
+          7,
+          14,
+          "AbandonedShip_HiddenFloorCorridors",
+          3,
+          8
+        ],
+        [
+          21,
+          14,
+          "AbandonedShip_HiddenFloorCorridors",
+          6,
+          8
+        ],
+        [
+          22,
+          14,
+          "AbandonedShip_HiddenFloorCorridors",
+          6,
+          8
+        ],
+        [
+          36,
+          14,
+          "AbandonedShip_HiddenFloorCorridors",
+          9,
+          8
+        ],
+        [
+          37,
+          14,
+          "AbandonedShip_HiddenFloorCorridors",
+          9,
+          8
+        ],
+        [
+          6,
+          1,
+          "AbandonedShip_HiddenFloorCorridors",
+          3,
+          3
+        ],
+        [
+          21,
+          1,
+          "AbandonedShip_HiddenFloorCorridors",
+          6,
+          3
+        ],
+        [
+          36,
+          1,
+          "AbandonedShip_HiddenFloorCorridors",
+          9,
+          3
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
+    },
+    {
+      "file": "Underwater_Route105",
+      "name": "Underwater \u00b7 Route 105",
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 1280,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "28,10,11;29,9,12;30,9,12;31,10,11;53,20,21;54,19,22;55,19,22;56,20,21",
+        "target": [
+          "Route105"
+        ],
+        "surface": true
+      },
+      "openings": [
+        [
+          13,
+          4
+        ],
+        [
+          17,
+          66
+        ]
+      ],
+      "passages": [
+        [
+          13,
+          4,
+          "Underwater_MarineCave",
+          9,
+          8
+        ],
+        [
+          17,
+          66,
+          "Underwater_MarineCave",
+          9,
+          8
+        ]
+      ],
+      "border": [
+        176,
+        80,
+        16
+      ]
+    },
+    {
+      "file": "Underwater_Route124",
+      "name": "Underwater \u00b7 Route 124",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1280,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "3,10,11;4,9,12;4,42,43;5,9,12;5,41,44;6,10,11;6,41,44;7,42,43;9,68,69;10,67,70;11,67,70;12,68,69;19,65,66;20,64,67;21,64,67;22,65,66;30,30,31;31,29,32;32,29,32;32,65,66;33,13,14;33,30,31;33,64,67;34,13,14;34,64,67;35,44,45;35,65,66;36,43,46;37,43,46;37,69,70;38,44,45;38,68,71;39,68,71;40,69,70;47,52,53;48,51,54;49,51,54;50,52,53;51,63,64;52,62,65;53,62,65;54,62,65;55,63,64;57,55,56;58,54,57;59,54,57;60,10,11;60,55,56;61,9,12;62,9,12;63,10,11;63,70,71;64,30,31;64,69,72;65,29,32;65,69,72;66,29,32;66,70,71;67,30,31;71,52,53;72,51,54;73,51,54;74,52,53",
+        "target": [
+          "Route124"
+        ],
+        "surface": true
+      },
+      "border": [
+        256,
+        64,
+        16
+      ]
+    },
+    {
+      "file": "Underwater_Route125",
+      "name": "Underwater \u00b7 Route 125",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 640,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "0,69,79;1,69,79;2,69,79;3,69,79;4,69,79;5,69,79;6,69,79;7,69,79;8,69,79;9,69,79;10,69,79;11,69,79;12,69,79;13,69,79;14,69,79;15,69,79;16,8,9;16,69,79;17,7,10;17,69,79;18,7,10;18,53,54;18,69,79;19,8,9;19,52,55;19,69,79;20,52,55;20,69,79;21,53,54;21,69,79;22,69,79;23,69,79;24,69,79;25,69,79;26,69,79;27,69,79;28,69,79;29,69,79;30,69,79;31,69,79;32,69,79;33,69,79;34,69,79;35,69,79;36,69,79;37,69,79;38,69,79;39,69,79",
+        "target": [
+          "Route125"
+        ],
+        "surface": true
+      },
+      "openings": [
+        [
+          22,
+          10
+        ],
+        [
+          45,
+          30
+        ]
+      ],
+      "passages": [
+        [
+          22,
+          10,
+          "Underwater_MarineCave",
+          9,
+          8
+        ],
+        [
+          45,
+          30,
+          "Underwater_MarineCave",
+          9,
+          8
+        ]
+      ],
+      "border": [
+        1168,
+        0,
+        16
+      ]
+    },
+    {
+      "file": "Underwater_Route126",
+      "name": "Underwater \u00b7 Route 126",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1280,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "1,26,27;2,25,28;3,10,11;3,25,28;4,10,11;4,26,27;9,32,41;10,30,44;11,36,46;12,37,51;13,37,39;13,45,53;14,20,28;14,37,39;14,47,54;15,19,30;15,37,39;15,48,56;16,18,31;16,37,39;16,49,60;17,18,31;17,37,42;17,49,61;18,18,21;18,27,31;18,37,43;18,49,65;19,18,20;19,29,31;19,37,43;19,49,66;20,38,42;20,49,66;21,49,67;22,49,54;22,58,67;23,49,53;23,60,67;24,48,53;24,61,67;25,18,20;25,31,35;25,46,53;25,63,67;26,19,20;26,31,37;26,44,54;26,63,66;27,19,20;27,30,57;27,62,66;28,19,20;28,29,66;29,19,22;29,28,65;30,10,10;30,19,65;31,10,10;31,20,36;31,41,65;32,10,11;32,20,32;32,46,65;33,9,12;33,20,30;33,57,66;34,9,12;34,20,29;34,59,66;35,9,13;35,20,27;35,60,66;36,9,13;36,19,25;36,61,67;37,9,13;37,18,24;37,62,67;38,9,12;38,18,23;38,63,67;39,10,12;39,17,23;39,64,68;40,10,12;40,17,22;40,64,68;41,10,12;41,17,22;41,65,68;42,10,12;42,17,22;42,66,69;43,11,11;43,17,21;43,66,69;44,16,21;44,66,69;45,16,21;45,66,70;46,15,21;46,67,70;47,15,21;47,67,71;48,15,20;48,67,71;49,15,20;49,67,71;50,15,20;50,66,71;51,15,20;51,66,71;52,15,20;52,65,71;53,15,21;53,65,70;54,15,21;54,65,70;55,15,21;55,64,70;56,16,22;56,64,70;57,16,22;57,63,69;58,17,23;58,63,68;59,17,24;59,63,68;60,17,25;60,62,67;61,18,26;61,62,67;62,18,28;62,61,67;63,18,29;63,60,66;64,19,32;64,57,66;65,22,39;65,52,66;66,24,65;67,9,10;67,26,64;68,8,11;68,30,61;69,8,11;69,31,60;70,9,10;70,33,57;71,36,55;72,39,53;73,41,47",
+        "target": [
+          "Route126"
+        ],
+        "surface": true
+      },
+      "passages": [
+        [
+          45,
+          65,
+          "Underwater_SootopolisCity",
+          9,
+          8
+        ]
+      ],
+      "border": [
+        416,
+        16,
+        16
+      ]
+    },
+    {
+      "file": "Underwater_Route127",
+      "name": "Underwater \u00b7 Route 127",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 1280,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "6,71,72;7,70,73;8,70,73;9,57,58;9,70,73;10,56,59;10,70,73;11,56,59;11,70,73;12,57,58;12,69,73;13,24,25;13,68,74;14,23,26;14,68,74;15,23,27;15,68,75;16,23,27;16,68,75;17,23,27;17,69,75;18,23,27;18,69,75;19,23,28;19,70,75;20,23,28;20,70,75;21,24,28;21,71,75;22,24,28;22,71,75;23,24,29;23,72,75;24,25,29;24,72,75;25,25,29;25,72,74;26,25,30;26,72,74;27,25,30;27,72,74;28,25,30;28,49,49;28,72,74;29,26,30;29,48,50;30,26,30;30,48,50;30,61,62;31,26,31;31,48,50;31,60,63;32,26,31;32,48,51;32,60,63;33,26,31;33,48,51;33,61,62;34,26,31;34,37,38;34,49,52;35,26,31;35,37,39;35,49,52;36,26,31;36,37,39;36,49,52;37,26,31;37,37,39;37,49,52;38,12,13;38,26,31;38,37,40;38,49,52;39,12,13;39,26,31;39,36,40;39,49,52;40,11,14;40,26,31;40,36,40;40,48,52;41,10,14;41,26,31;41,36,40;41,48,52;42,10,15;42,26,32;42,36,40;42,48,51;43,10,15;43,25,32;43,36,41;43,48,51;44,10,15;44,25,32;44,36,41;44,47,51;45,11,16;45,25,32;45,36,41;45,47,51;45,79,79;46,11,16;46,25,32;46,36,41;46,47,51;46,79,79;47,12,16;47,25,32;47,37,41;47,47,50;47,79,79;48,12,16;48,25,33;48,37,40;48,47,50;48,72,73;49,13,17;49,25,33;49,37,40;49,46,49;49,71,74;50,13,17;50,25,33;50,37,40;50,46,49;50,71,74;50,79,79;51,13,17;51,25,33;51,37,40;51,45,49;51,72,73;51,79,79;52,13,18;52,24,33;52,36,40;52,45,48;52,79,79;53,14,18;53,24,40;53,44,48;53,79,79;54,14,18;54,24,40;54,44,48;54,68,69;55,14,18;55,24,40;55,44,47;55,67,70;56,14,18;56,24,40;56,44,47;56,67,70;57,14,18;57,24,39;57,44,46;57,68,69;58,14,18;58,24,39;58,44,46;59,15,18;59,25,39;59,44,45;60,15,17;60,25,39;61,16,17;61,25,39;62,16,17;62,25,38;63,16,17;63,26,38;64,16,17;64,26,37;65,16,17;65,26,37;66,16,17;66,27,37;67,28,37;68,28,36;69,29,36;70,29,36;71,29,36;72,29,36;73,29,36;74,29,36;75,29,36;76,29,36;77,29,36;78,29,36;79,29,36",
+        "target": [
+          "Route127"
+        ],
+        "surface": true
+      },
+      "openings": [
+        [
+          57,
+          5
+        ],
+        [
+          67,
+          38
+        ]
+      ],
+      "passages": [
+        [
+          57,
+          5,
+          "Underwater_MarineCave",
+          9,
+          8
+        ],
+        [
+          67,
+          38,
+          "Underwater_MarineCave",
+          9,
+          8
+        ],
+        [
+          29,
+          79,
+          "Underwater_Route128",
+          29,
+          0
+        ],
+        [
+          30,
+          79,
+          "Underwater_Route128",
+          30,
+          0
+        ],
+        [
+          31,
+          79,
+          "Underwater_Route128",
+          31,
+          0
+        ],
+        [
+          32,
+          79,
+          "Underwater_Route128",
+          32,
+          0
+        ],
+        [
+          33,
+          79,
+          "Underwater_Route128",
+          33,
+          0
+        ],
+        [
+          34,
+          79,
+          "Underwater_Route128",
+          34,
+          0
+        ],
+        [
+          35,
+          79,
+          "Underwater_Route128",
+          35,
+          0
+        ],
+        [
+          36,
+          79,
+          "Underwater_Route128",
+          36,
+          0
+        ]
+      ],
+      "border": [
+        1168,
+        144,
+        16
+      ]
+    },
+    {
+      "file": "Underwater_Route128",
+      "name": "Underwater \u00b7 Route 128",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 640,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "0,29,36;1,29,36;2,29,36;3,30,36;4,30,36;5,31,36;6,31,36;7,31,37;8,31,41;9,31,45;10,33,45;10,56,58;11,34,46;11,56,65;12,41,48;12,53,65;13,45,64;14,46,62;15,47,57;16,48,55;17,48,53;17,68,70;18,36,39;18,48,52;18,67,72;19,36,39;19,48,52;19,67,78;20,26,27;20,38,39;20,47,51;20,68,80;21,25,28;21,47,51;21,69,81;22,25,28;22,47,51;22,70,80;23,25,28;23,47,51;23,72,75;24,26,29;24,46,51;25,27,31;25,44,51;26,28,33;26,43,49;27,29,47;28,31,46;29,34,45;30,35,45;31,37,45;32,37,45;33,36,46;34,36,55;35,36,40;35,46,55;36,35,37;36,49,52;37,32,36",
+        "target": [
+          "Route128"
+        ],
+        "surface": true
+      },
+      "passages": [
+        [
+          38,
+          26,
+          "Underwater_SeafloorCavern",
+          6,
+          7
+        ],
+        [
+          29,
+          0,
+          "Underwater_Route127",
+          29,
+          79
+        ],
+        [
+          30,
+          0,
+          "Underwater_Route127",
+          30,
+          79
+        ],
+        [
+          31,
+          0,
+          "Underwater_Route127",
+          31,
+          79
+        ],
+        [
+          32,
+          0,
+          "Underwater_Route127",
+          32,
+          79
+        ],
+        [
+          33,
+          0,
+          "Underwater_Route127",
+          33,
+          79
+        ],
+        [
+          34,
+          0,
+          "Underwater_Route127",
+          34,
+          79
+        ],
+        [
+          35,
+          0,
+          "Underwater_Route127",
+          35,
+          79
+        ],
+        [
+          36,
+          0,
+          "Underwater_Route127",
+          36,
+          79
+        ]
+      ],
+      "border": [
+        592,
+        144,
+        16
+      ]
+    },
+    {
+      "file": "Underwater_Route129",
+      "name": "Underwater \u00b7 Route 129",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 640,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "14,16,17;15,15,18;16,15,18;17,16,17;19,42,43;20,41,44;21,41,44;22,42,43",
+        "target": [
+          "Route129"
+        ],
+        "surface": true
+      },
+      "openings": [
+        [
+          26,
+          3
+        ],
+        [
+          32,
+          21
+        ]
+      ],
+      "passages": [
+        [
+          26,
+          3,
+          "Underwater_MarineCave",
+          9,
+          8
+        ],
+        [
+          32,
+          21,
+          "Underwater_MarineCave",
+          9,
+          8
+        ]
+      ],
+      "border": [
+        368,
+        64,
+        16
+      ]
+    },
+    {
+      "file": "Underwater_Route134",
+      "name": "Underwater \u00b7 Route 134",
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 160,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "5,7,9;6,5,10;7,5,11;8,6,7;8,9,11",
+        "target": [
+          "Route134",
+          60,
+          31
+        ],
+        "surface": true
+      },
+      "passages": [
+        [
+          8,
+          8,
+          "Underwater_SealedChamber",
+          7,
+          1
+        ]
+      ],
+      "border": [
+        112,
+        80,
+        16
+      ]
+    },
+    {
+      "file": "Underwater_SootopolisCity",
+      "name": "Sootopolis \u00b7 Underwater",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 160,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "5,7,11;6,5,13;7,5,14;8,6,8;8,10,14",
+        "target": [
+          "SootopolisCity",
+          29,
+          53
+        ],
+        "surface": true
+      },
+      "passages": [
+        [
+          9,
+          8,
+          "Underwater_Route126",
+          45,
+          65
+        ],
+        [
+          10,
+          8,
+          "Underwater_Route126",
+          45,
+          65
+        ]
+      ],
+      "border": [
+        112,
+        80,
+        16
+      ]
+    },
+    {
+      "file": "Underwater_SealedChamber",
+      "name": "Sealed Chamber \u00b7 Underwater",
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 768,
+      "key": "2-26",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "2,6,9;3,5,9;4,5,9;5,5,9;6,5,9;7,5,9;8,4,9;9,4,9;10,4,10;11,4,10;12,4,10;13,4,10;14,4,10;15,4,10;16,4,10;17,4,11;18,5,11;19,5,11;20,5,11;21,5,11;22,6,11;23,6,11;24,6,12;25,7,12;26,7,12;27,7,13;28,8,13;29,8,13;30,8,13;31,8,13;32,8,13;33,9,13;34,9,13;35,9,13;36,9,13;37,9,16;38,7,18;39,5,8;39,16,18;40,5,8;40,16,19;41,5,8;41,16,19;42,5,8;42,16,19;43,5,8;43,16,19;44,5,19;45,5,19;46,6,17",
+        "target": [
+          "Route134",
+          60,
+          31
+        ],
+        "surface": true,
+        "special": [
+          12,
+          44,
+          "SealedChamber_OuterRoom",
+          10,
+          19
+        ]
+      },
+      "passages": [
+        [
+          7,
+          1,
+          "Underwater_Route134",
+          8,
+          8
+        ]
+      ],
+      "border": [
+        80,
+        176,
+        16
+      ]
+    },
+    {
+      "file": "SealedChamber_OuterRoom",
+      "name": "Sealed Chamber",
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 368,
+      "key": "2-37",
+      "site": true,
+      "indoor": "cave",
+      "pool": {
+        "runs": "18,9,11;19,9,11",
+        "target": [
+          "Underwater_SealedChamber",
+          12,
+          44
+        ],
+        "surface": false
+      },
+      "openings": [
+        [
+          10,
+          2
+        ]
+      ],
+      "passages": [
+        [
+          10,
+          2,
+          "SealedChamber_InnerRoom",
+          10,
+          19
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ]
+    },
+    {
+      "file": "SealedChamber_InnerRoom",
+      "name": "Sealed Chamber \u00b7 Inner room",
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 368,
+      "key": "2-37",
+      "site": true,
+      "indoor": "cave",
+      "passages": [
+        [
+          10,
+          19,
+          "SealedChamber_OuterRoom",
+          10,
+          2
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ]
     },
     {
       "file": "LittlerootTown_MaysHouse_1F",
@@ -4562,7 +7829,38 @@
       "h": 144,
       "key": "1-05",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          2,
+          2
+        ]
+      ],
+      "passages": [
+        [
+          1,
+          8,
+          "Outside"
+        ],
+        [
+          2,
+          8,
+          "Outside"
+        ],
+        [
+          2,
+          2,
+          "LittlerootTown_MaysHouse_2F",
+          1,
+          1
+        ]
+      ],
+      "border": [
+        80,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LittlerootTown_MaysHouse_2F",
@@ -4573,7 +7871,28 @@
       "h": 128,
       "key": "1-05",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          1,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          1,
+          1,
+          "LittlerootTown_MaysHouse_1F",
+          2,
+          2
+        ]
+      ],
+      "border": [
+        80,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LittlerootTown_BrendansHouse_1F",
@@ -4584,7 +7903,38 @@
       "h": 144,
       "key": "1-05",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          8,
+          2
+        ]
+      ],
+      "passages": [
+        [
+          9,
+          8,
+          "Outside"
+        ],
+        [
+          8,
+          8,
+          "Outside"
+        ],
+        [
+          8,
+          2,
+          "LittlerootTown_BrendansHouse_2F",
+          7,
+          1
+        ]
+      ],
+      "border": [
+        80,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LittlerootTown_BrendansHouse_2F",
@@ -4595,7 +7945,28 @@
       "h": 128,
       "key": "1-05",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          7,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          7,
+          1,
+          "LittlerootTown_BrendansHouse_1F",
+          8,
+          2
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LittlerootTown_ProfessorBirchsLab",
@@ -4606,7 +7977,25 @@
       "h": 208,
       "key": "1-06",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          6,
+          12,
+          "Outside"
+        ],
+        [
+          7,
+          12,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "OldaleTown_House1",
@@ -4617,7 +8006,25 @@
       "h": 144,
       "key": "1-12",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "OldaleTown_House2",
@@ -4628,7 +8035,25 @@
       "h": 128,
       "key": "1-12",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "OldaleTown_PokemonCenter_1F",
@@ -4639,7 +8064,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "OldaleTown_Mart",
@@ -4650,7 +8093,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "AlteringCave",
@@ -4661,7 +8122,19 @@
       "h": 384,
       "key": "FRLG-1-30",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          18,
+          22,
+          "Outside"
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "Route110_TrickHouseEntrance",
@@ -4672,7 +8145,25 @@
       "h": 128,
       "key": "2-39",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          7,
+          "Outside"
+        ],
+        [
+          6,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route110_SeasideCyclingRoadNorthEntrance",
@@ -4683,7 +8174,35 @@
       "h": 96,
       "key": "1-32",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          1,
+          5,
+          "Outside"
+        ],
+        [
+          2,
+          5,
+          "Outside"
+        ],
+        [
+          12,
+          5,
+          "Outside"
+        ],
+        [
+          13,
+          5,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route110_SeasideCyclingRoadSouthEntrance",
@@ -4694,7 +8213,35 @@
       "h": 96,
       "key": "1-32",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          1,
+          5,
+          "Outside"
+        ],
+        [
+          2,
+          5,
+          "Outside"
+        ],
+        [
+          12,
+          5,
+          "Outside"
+        ],
+        [
+          13,
+          5,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PetalburgCity_House1",
@@ -4705,7 +8252,25 @@
       "h": 144,
       "key": "1-20",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PetalburgCity_WallysHouse",
@@ -4716,7 +8281,25 @@
       "h": 128,
       "key": "1-20",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PetalburgCity_Gym",
@@ -4954,7 +8537,25 @@
             ]
           ]
         }
-      ]
+      ],
+      "passages": [
+        [
+          4,
+          111,
+          "Outside"
+        ],
+        [
+          5,
+          111,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PetalburgCity_PokemonCenter_1F",
@@ -4965,7 +8566,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PetalburgCity_House2",
@@ -4976,7 +8595,25 @@
       "h": 128,
       "key": "1-20",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PetalburgCity_Mart",
@@ -4987,7 +8624,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MauvilleCity_Gym",
@@ -4998,7 +8653,25 @@
       "h": 336,
       "key": "1-49",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          20,
+          "Outside"
+        ],
+        [
+          5,
+          20,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        64,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MauvilleCity_PokemonCenter_1F",
@@ -5009,7 +8682,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MauvilleCity_BikeShop",
@@ -5020,7 +8711,25 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        144,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MauvilleCity_Mart",
@@ -5031,7 +8740,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MauvilleCity_House1",
@@ -5042,7 +8769,25 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MauvilleCity_GameCorner",
@@ -5053,7 +8798,25 @@
       "h": 176,
       "key": "1-36",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          11,
+          10,
+          "Outside"
+        ],
+        [
+          12,
+          10,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MauvilleCity_House2",
@@ -5064,7 +8827,25 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_PokemonCenter_1F",
@@ -5075,7 +8856,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_Mart",
@@ -5086,7 +8885,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_SternsShipyard_1F",
@@ -5097,7 +8914,38 @@
       "h": 240,
       "key": "1-32",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          3,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          2,
+          14,
+          "Outside"
+        ],
+        [
+          3,
+          14,
+          "Outside"
+        ],
+        [
+          3,
+          1,
+          "SlateportCity_SternsShipyard_2F",
+          3,
+          1
+        ]
+      ],
+      "border": [
+        112,
+        32,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_SternsShipyard_2F",
@@ -5108,7 +8956,28 @@
       "h": 240,
       "key": "1-32",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          3,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          3,
+          1,
+          "SlateportCity_SternsShipyard_1F",
+          3,
+          1
+        ]
+      ],
+      "border": [
+        0,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_BattleTentLobby",
@@ -5119,7 +8988,25 @@
       "h": 160,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          6,
+          9,
+          "Outside"
+        ],
+        [
+          7,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_PokemonFanClub",
@@ -5130,7 +9017,25 @@
       "h": 176,
       "key": "1-32",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          6,
+          10,
+          "Outside"
+        ],
+        [
+          7,
+          10,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_OceanicMuseum_1F",
@@ -5141,7 +9046,38 @@
       "h": 144,
       "key": "1-33",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          6,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          9,
+          8,
+          "Outside"
+        ],
+        [
+          10,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          1,
+          "SlateportCity_OceanicMuseum_2F",
+          6,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_OceanicMuseum_2F",
@@ -5152,7 +9088,28 @@
       "h": 144,
       "key": "1-33",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          6,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          6,
+          1,
+          "SlateportCity_OceanicMuseum_1F",
+          6,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_NameRatersHouse",
@@ -5163,7 +9120,25 @@
       "h": 128,
       "key": "1-32",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_Harbor",
@@ -5174,7 +9149,25 @@
       "h": 240,
       "key": "1-32",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          11,
+          14,
+          "Outside"
+        ],
+        [
+          12,
+          14,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        80,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SlateportCity_House",
@@ -5185,7 +9178,25 @@
       "h": 128,
       "key": "1-32",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route104_MrBrineysHouse",
@@ -5196,7 +9207,25 @@
       "h": 144,
       "key": "1-20",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route104_PrettyPetalFlowerShop",
@@ -5207,7 +9236,25 @@
       "h": 144,
       "key": "1-20",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          2,
+          8,
+          "Outside"
+        ],
+        [
+          3,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route111_WinstrateFamilysHouse",
@@ -5218,7 +9265,25 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route111_OldLadysRestStop",
@@ -5229,7 +9294,25 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MirageTower_1F",
@@ -5240,7 +9323,27 @@
       "h": 272,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          10,
+          14,
+          "Outside"
+        ],
+        [
+          15,
+          2,
+          "MirageTower_2F",
+          15,
+          2
+        ]
+      ],
+      "border": [
+        64,
+        32,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MirageTower_2F",
@@ -5251,7 +9354,29 @@
       "h": 272,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          18,
+          12,
+          "MirageTower_3F",
+          18,
+          12
+        ],
+        [
+          15,
+          2,
+          "MirageTower_1F",
+          15,
+          2
+        ]
+      ],
+      "border": [
+        64,
+        32,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MirageTower_3F",
@@ -5262,7 +9387,29 @@
       "h": 272,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          18,
+          12,
+          "MirageTower_2F",
+          18,
+          12
+        ],
+        [
+          2,
+          4,
+          "MirageTower_4F",
+          1,
+          4
+        ]
+      ],
+      "border": [
+        176,
+        32,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MirageTower_4F",
@@ -5273,7 +9420,22 @@
       "h": 160,
       "key": "1-46",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          1,
+          4,
+          "MirageTower_3F",
+          2,
+          4
+        ]
+      ],
+      "border": [
+        48,
+        16,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route117_PokemonDayCare",
@@ -5284,7 +9446,25 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          2,
+          8,
+          "Outside"
+        ],
+        [
+          3,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route109_SeashoreHouse",
@@ -5295,7 +9475,25 @@
       "h": 160,
       "key": "1-30",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          6,
+          9,
+          "Outside"
+        ],
+        [
+          7,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        64,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_Gym",
@@ -5306,7 +9504,25 @@
       "h": 320,
       "key": "1-49",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          19,
+          "Outside"
+        ],
+        [
+          6,
+          19,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_Flat1_1F",
@@ -5317,7 +9533,38 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          2,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          6,
+          7,
+          "Outside"
+        ],
+        [
+          7,
+          7,
+          "Outside"
+        ],
+        [
+          2,
+          1,
+          "RustboroCity_Flat1_2F",
+          2,
+          1
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_Flat1_2F",
@@ -5328,7 +9575,28 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          2,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          2,
+          1,
+          "RustboroCity_Flat1_1F",
+          2,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_Mart",
@@ -5339,7 +9607,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_PokemonCenter_1F",
@@ -5350,7 +9636,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_PokemonSchool",
@@ -5361,7 +9665,25 @@
       "h": 176,
       "key": "1-28",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          10,
+          "Outside"
+        ],
+        [
+          6,
+          10,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        64,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_DevonCorp_1F",
@@ -5372,7 +9694,38 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          14,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          5,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ],
+        [
+          14,
+          1,
+          "RustboroCity_DevonCorp_2F",
+          14,
+          1
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_DevonCorp_2F",
@@ -5383,7 +9736,39 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          14,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          14,
+          1,
+          "RustboroCity_DevonCorp_1F",
+          14,
+          1
+        ],
+        [
+          2,
+          1,
+          "RustboroCity_DevonCorp_3F",
+          2,
+          1
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_DevonCorp_3F",
@@ -5394,7 +9779,28 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          2,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          2,
+          1,
+          "RustboroCity_DevonCorp_2F",
+          2,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_House1",
@@ -5405,7 +9811,25 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          7,
+          "Outside"
+        ],
+        [
+          6,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_CuttersHouse",
@@ -5416,7 +9840,25 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        80,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_House2",
@@ -5427,7 +9869,25 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_Flat2_1F",
@@ -5438,7 +9898,38 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          3,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          2,
+          8,
+          "Outside"
+        ],
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          3,
+          1,
+          "RustboroCity_Flat2_2F",
+          3,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_Flat2_2F",
@@ -5449,7 +9940,39 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          3,
+          1,
+          "RustboroCity_Flat2_1F",
+          3,
+          1
+        ],
+        [
+          1,
+          1,
+          "RustboroCity_Flat2_3F",
+          1,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_Flat2_3F",
@@ -5460,7 +9983,28 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          1,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          1,
+          1,
+          "RustboroCity_Flat2_2F",
+          1,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "RustboroCity_House3",
@@ -5471,7 +10015,25 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route113_GlassWorkshop",
@@ -5482,7 +10044,25 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route112_CableCarStation",
@@ -5493,7 +10073,25 @@
       "h": 192,
       "key": "1-34",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          6,
+          11,
+          "Outside"
+        ],
+        [
+          7,
+          11,
+          "Outside"
+        ]
+      ],
+      "border": [
+        96,
+        80,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "VerdanturfTown_BattleTentLobby",
@@ -5504,7 +10102,25 @@
       "h": 160,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          6,
+          9,
+          "Outside"
+        ],
+        [
+          7,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "VerdanturfTown_Mart",
@@ -5515,7 +10131,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "VerdanturfTown_PokemonCenter_1F",
@@ -5526,7 +10160,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "VerdanturfTown_WandasHouse",
@@ -5537,7 +10189,25 @@
       "h": 128,
       "key": "1-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          7,
+          "Outside"
+        ],
+        [
+          8,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        112,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "VerdanturfTown_FriendshipRatersHouse",
@@ -5548,7 +10218,25 @@
       "h": 128,
       "key": "1-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "VerdanturfTown_House",
@@ -5559,7 +10247,25 @@
       "h": 144,
       "key": "1-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route119_WeatherInstitute_1F",
@@ -5570,7 +10276,38 @@
       "h": 208,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          17,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          9,
+          12,
+          "Outside"
+        ],
+        [
+          10,
+          12,
+          "Outside"
+        ],
+        [
+          17,
+          1,
+          "Route119_WeatherInstitute_2F",
+          17,
+          1
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route119_WeatherInstitute_2F",
@@ -5581,7 +10318,28 @@
       "h": 176,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          17,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          17,
+          1,
+          "Route119_WeatherInstitute_1F",
+          17,
+          1
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route119_House",
@@ -5592,7 +10350,25 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route123_BerryMastersHouse",
@@ -5603,7 +10379,25 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route116_TunnelersRestHouse",
@@ -5614,7 +10408,25 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          8,
+          "Outside"
+        ],
+        [
+          5,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FallarborTown_Mart",
@@ -5625,7 +10437,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FallarborTown_BattleTentLobby",
@@ -5636,7 +10466,25 @@
       "h": 160,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          6,
+          9,
+          "Outside"
+        ],
+        [
+          7,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FallarborTown_PokemonCenter_1F",
@@ -5647,7 +10495,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FallarborTown_CozmosHouse",
@@ -5658,7 +10524,25 @@
       "h": 144,
       "key": "1-44",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FallarborTown_MoveRelearnersHouse",
@@ -5669,7 +10553,25 @@
       "h": 128,
       "key": "1-44",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LavaridgeTown_HerbShop",
@@ -5680,7 +10582,25 @@
       "h": 128,
       "key": "1-12",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        112,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LavaridgeTown_Gym_1F",
@@ -5691,7 +10611,193 @@
       "h": 304,
       "key": "1-49",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          13,
+          18,
+          "Outside"
+        ],
+        [
+          14,
+          18,
+          "Outside"
+        ],
+        [
+          10,
+          18,
+          "LavaridgeTown_Gym_B1F",
+          10,
+          18
+        ],
+        [
+          8,
+          9,
+          "LavaridgeTown_Gym_B1F",
+          8,
+          9
+        ],
+        [
+          4,
+          18,
+          "LavaridgeTown_Gym_B1F",
+          4,
+          18
+        ],
+        [
+          5,
+          14,
+          "LavaridgeTown_Gym_B1F",
+          5,
+          14
+        ],
+        [
+          0,
+          17,
+          "LavaridgeTown_Gym_B1F",
+          0,
+          17
+        ],
+        [
+          5,
+          9,
+          "LavaridgeTown_Gym_B1F",
+          5,
+          9
+        ],
+        [
+          2,
+          15,
+          "LavaridgeTown_Gym_B1F",
+          2,
+          15
+        ],
+        [
+          3,
+          14,
+          "LavaridgeTown_Gym_B1F",
+          3,
+          14
+        ],
+        [
+          1,
+          14,
+          "LavaridgeTown_Gym_B1F",
+          1,
+          14
+        ],
+        [
+          0,
+          10,
+          "LavaridgeTown_Gym_B1F",
+          0,
+          10
+        ],
+        [
+          3,
+          10,
+          "LavaridgeTown_Gym_B1F",
+          3,
+          10
+        ],
+        [
+          0,
+          6,
+          "LavaridgeTown_Gym_B1F",
+          0,
+          6
+        ],
+        [
+          3,
+          6,
+          "LavaridgeTown_Gym_B1F",
+          3,
+          6
+        ],
+        [
+          5,
+          6,
+          "LavaridgeTown_Gym_B1F",
+          5,
+          6
+        ],
+        [
+          2,
+          3,
+          "LavaridgeTown_Gym_B1F",
+          2,
+          3
+        ],
+        [
+          5,
+          2,
+          "LavaridgeTown_Gym_B1F",
+          5,
+          2
+        ],
+        [
+          7,
+          2,
+          "LavaridgeTown_Gym_B1F",
+          7,
+          2
+        ],
+        [
+          8,
+          6,
+          "LavaridgeTown_Gym_B1F",
+          8,
+          6
+        ],
+        [
+          10,
+          6,
+          "LavaridgeTown_Gym_B1F",
+          10,
+          6
+        ],
+        [
+          4,
+          16,
+          "LavaridgeTown_Gym_B1F",
+          4,
+          16
+        ],
+        [
+          12,
+          3,
+          "LavaridgeTown_Gym_B1F",
+          12,
+          3
+        ],
+        [
+          14,
+          6,
+          "LavaridgeTown_Gym_B1F",
+          14,
+          6
+        ],
+        [
+          13,
+          17,
+          "LavaridgeTown_Gym_B1F",
+          13,
+          17
+        ],
+        [
+          12,
+          12,
+          "LavaridgeTown_Gym_B1F",
+          12,
+          12
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LavaridgeTown_Gym_B1F",
@@ -5702,7 +10808,183 @@
       "h": 304,
       "key": "1-49",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          10,
+          18,
+          "LavaridgeTown_Gym_1F",
+          10,
+          18
+        ],
+        [
+          0,
+          17,
+          "LavaridgeTown_Gym_1F",
+          0,
+          17
+        ],
+        [
+          8,
+          9,
+          "LavaridgeTown_Gym_1F",
+          8,
+          9
+        ],
+        [
+          5,
+          14,
+          "LavaridgeTown_Gym_1F",
+          5,
+          14
+        ],
+        [
+          4,
+          18,
+          "LavaridgeTown_Gym_1F",
+          4,
+          18
+        ],
+        [
+          5,
+          9,
+          "LavaridgeTown_Gym_1F",
+          5,
+          9
+        ],
+        [
+          2,
+          15,
+          "LavaridgeTown_Gym_1F",
+          2,
+          15
+        ],
+        [
+          3,
+          14,
+          "LavaridgeTown_Gym_1F",
+          3,
+          14
+        ],
+        [
+          1,
+          14,
+          "LavaridgeTown_Gym_1F",
+          1,
+          14
+        ],
+        [
+          0,
+          10,
+          "LavaridgeTown_Gym_1F",
+          0,
+          10
+        ],
+        [
+          3,
+          10,
+          "LavaridgeTown_Gym_1F",
+          3,
+          10
+        ],
+        [
+          0,
+          6,
+          "LavaridgeTown_Gym_1F",
+          0,
+          6
+        ],
+        [
+          3,
+          6,
+          "LavaridgeTown_Gym_1F",
+          3,
+          6
+        ],
+        [
+          5,
+          6,
+          "LavaridgeTown_Gym_1F",
+          5,
+          6
+        ],
+        [
+          2,
+          3,
+          "LavaridgeTown_Gym_1F",
+          2,
+          3
+        ],
+        [
+          5,
+          2,
+          "LavaridgeTown_Gym_1F",
+          5,
+          2
+        ],
+        [
+          7,
+          2,
+          "LavaridgeTown_Gym_1F",
+          7,
+          2
+        ],
+        [
+          8,
+          6,
+          "LavaridgeTown_Gym_1F",
+          8,
+          6
+        ],
+        [
+          10,
+          6,
+          "LavaridgeTown_Gym_1F",
+          10,
+          6
+        ],
+        [
+          12,
+          3,
+          "LavaridgeTown_Gym_1F",
+          12,
+          3
+        ],
+        [
+          4,
+          16,
+          "LavaridgeTown_Gym_1F",
+          4,
+          16
+        ],
+        [
+          14,
+          6,
+          "LavaridgeTown_Gym_1F",
+          14,
+          6
+        ],
+        [
+          13,
+          17,
+          "LavaridgeTown_Gym_1F",
+          13,
+          17
+        ],
+        [
+          12,
+          12,
+          "LavaridgeTown_Gym_1F",
+          12,
+          12
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LavaridgeTown_Mart",
@@ -5713,7 +10995,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LavaridgeTown_PokemonCenter_1F",
@@ -5724,7 +11024,36 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          2,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ],
+        [
+          2,
+          1,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LavaridgeTown_House",
@@ -5735,7 +11064,25 @@
       "h": 128,
       "key": "1-12",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FortreeCity_PokemonCenter_1F",
@@ -5746,7 +11093,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FortreeCity_House1",
@@ -5757,7 +11122,25 @@
       "h": 96,
       "key": "2-02",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          5,
+          "Outside"
+        ],
+        [
+          4,
+          5,
+          "Outside"
+        ]
+      ],
+      "border": [
+        96,
+        32,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FortreeCity_Gym",
@@ -5768,7 +11151,25 @@
       "h": 400,
       "key": "1-49",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          15,
+          24,
+          "Outside"
+        ],
+        [
+          16,
+          24,
+          "Outside"
+        ]
+      ],
+      "border": [
+        80,
+        16,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FortreeCity_Mart",
@@ -5779,7 +11180,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FortreeCity_House2",
@@ -5790,7 +11209,25 @@
       "h": 96,
       "key": "2-02",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          5,
+          "Outside"
+        ],
+        [
+          4,
+          5,
+          "Outside"
+        ]
+      ],
+      "border": [
+        0,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FortreeCity_House3",
@@ -5801,7 +11238,25 @@
       "h": 96,
       "key": "2-02",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          5,
+          "Outside"
+        ],
+        [
+          4,
+          5,
+          "Outside"
+        ]
+      ],
+      "border": [
+        96,
+        32,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FortreeCity_House4",
@@ -5812,7 +11267,25 @@
       "h": 96,
       "key": "2-02",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          5,
+          "Outside"
+        ],
+        [
+          4,
+          5,
+          "Outside"
+        ]
+      ],
+      "border": [
+        0,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FortreeCity_House5",
@@ -5823,7 +11296,25 @@
       "h": 96,
       "key": "2-02",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          5,
+          "Outside"
+        ],
+        [
+          4,
+          5,
+          "Outside"
+        ]
+      ],
+      "border": [
+        96,
+        32,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "FortreeCity_DecorationShop",
@@ -5834,7 +11325,25 @@
       "h": 96,
       "key": "2-02",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          5,
+          "Outside"
+        ],
+        [
+          4,
+          5,
+          "Outside"
+        ]
+      ],
+      "border": [
+        0,
+        64,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route114_FossilManiacsHouse",
@@ -5845,7 +11354,38 @@
       "h": 128,
       "key": "1-44",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          4,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          4,
+          7,
+          "Outside"
+        ],
+        [
+          5,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          1,
+          "Route114_FossilManiacsTunnel",
+          6,
+          25
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route114_FossilManiacsTunnel",
@@ -5856,7 +11396,42 @@
       "h": 416,
       "key": "1-44",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          6,
+          2
+        ]
+      ],
+      "passages": [
+        [
+          6,
+          25,
+          "Route114_FossilManiacsHouse",
+          4,
+          1
+        ],
+        [
+          7,
+          25,
+          "Route114_FossilManiacsHouse",
+          4,
+          1
+        ],
+        [
+          6,
+          2,
+          "DesertUnderpass",
+          10,
+          12
+        ]
+      ],
+      "border": [
+        96,
+        64,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "DesertUnderpass",
@@ -5867,7 +11442,22 @@
       "h": 368,
       "key": "1-46",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          10,
+          12,
+          "Route114_FossilManiacsTunnel",
+          6,
+          2
+        ]
+      ],
+      "border": [
+        1632,
+        64,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route114_LanettesHouse",
@@ -5878,7 +11468,25 @@
       "h": 128,
       "key": "1-44",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          7,
+          "Outside"
+        ],
+        [
+          6,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "DewfordTown_Hall",
@@ -5889,7 +11497,25 @@
       "h": 144,
       "key": "1-30",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "DewfordTown_PokemonCenter_1F",
@@ -5900,7 +11526,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "DewfordTown_Gym",
@@ -5911,7 +11555,25 @@
       "h": 448,
       "key": "1-49",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          27,
+          "Outside"
+        ],
+        [
+          6,
+          27,
+          "Outside"
+        ]
+      ],
+      "border": [
+        160,
+        64,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "DewfordTown_House1",
@@ -5922,7 +11584,25 @@
       "h": 128,
       "key": "1-30",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "DewfordTown_House2",
@@ -5933,7 +11613,25 @@
       "h": 144,
       "key": "1-30",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route121_SafariZoneEntrance",
@@ -5944,7 +11642,35 @@
       "h": 224,
       "key": "2-02",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          2,
+          5,
+          "Outside"
+        ],
+        [
+          3,
+          5,
+          "Outside"
+        ],
+        [
+          14,
+          13,
+          "Outside"
+        ],
+        [
+          15,
+          13,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PacifidlogTown_PokemonCenter_1F",
@@ -5955,7 +11681,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PacifidlogTown_House1",
@@ -5966,7 +11710,25 @@
       "h": 144,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          8,
+          "Outside"
+        ],
+        [
+          5,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        144,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PacifidlogTown_House2",
@@ -5977,7 +11739,25 @@
       "h": 144,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          8,
+          "Outside"
+        ],
+        [
+          5,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        144,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PacifidlogTown_House3",
@@ -5988,7 +11768,25 @@
       "h": 144,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          8,
+          "Outside"
+        ],
+        [
+          5,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        144,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PacifidlogTown_House4",
@@ -5999,7 +11797,25 @@
       "h": 144,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          8,
+          "Outside"
+        ],
+        [
+          5,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        144,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "PacifidlogTown_House5",
@@ -6010,7 +11826,25 @@
       "h": 144,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          8,
+          "Outside"
+        ],
+        [
+          5,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        144,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_DepartmentStore_1F",
@@ -6021,7 +11855,38 @@
       "h": 128,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          16,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          8,
+          7,
+          "Outside"
+        ],
+        [
+          9,
+          7,
+          "Outside"
+        ],
+        [
+          16,
+          1,
+          "LilycoveCity_DepartmentStore_2F",
+          16,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_DepartmentStore_2F",
@@ -6032,7 +11897,39 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          16,
+          1
+        ],
+        [
+          13,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          16,
+          1,
+          "LilycoveCity_DepartmentStore_1F",
+          16,
+          1
+        ],
+        [
+          13,
+          1,
+          "LilycoveCity_DepartmentStore_3F",
+          13,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_DepartmentStore_3F",
@@ -6043,7 +11940,39 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          13,
+          1
+        ],
+        [
+          16,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          13,
+          1,
+          "LilycoveCity_DepartmentStore_2F",
+          13,
+          1
+        ],
+        [
+          16,
+          1,
+          "LilycoveCity_DepartmentStore_4F",
+          16,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_DepartmentStore_4F",
@@ -6054,7 +11983,39 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          16,
+          1
+        ],
+        [
+          13,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          16,
+          1,
+          "LilycoveCity_DepartmentStore_3F",
+          16,
+          1
+        ],
+        [
+          13,
+          1,
+          "LilycoveCity_DepartmentStore_5F",
+          13,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_DepartmentStore_5F",
@@ -6065,7 +12026,39 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          13,
+          1
+        ],
+        [
+          16,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          13,
+          1,
+          "LilycoveCity_DepartmentStore_4F",
+          13,
+          1
+        ],
+        [
+          16,
+          1,
+          "LilycoveCity_DepartmentStoreRooftop",
+          13,
+          3
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_CoveLilyMotel_1F",
@@ -6076,7 +12069,38 @@
       "h": 144,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          2,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          5,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ],
+        [
+          2,
+          1,
+          "LilycoveCity_CoveLilyMotel_2F",
+          2,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_CoveLilyMotel_2F",
@@ -6087,7 +12111,28 @@
       "h": 144,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          2,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          2,
+          1,
+          "LilycoveCity_CoveLilyMotel_1F",
+          2,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_PokemonCenter_1F",
@@ -6098,7 +12143,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_LilycoveMuseum_1F",
@@ -6109,7 +12172,38 @@
       "h": 224,
       "key": "2-08",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          16,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          9,
+          13,
+          "Outside"
+        ],
+        [
+          10,
+          13,
+          "Outside"
+        ],
+        [
+          16,
+          1,
+          "LilycoveCity_LilycoveMuseum_2F",
+          13,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_LilycoveMuseum_2F",
@@ -6120,7 +12214,28 @@
       "h": 208,
       "key": "2-08",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          13,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          13,
+          1,
+          "LilycoveCity_LilycoveMuseum_1F",
+          16,
+          1
+        ]
+      ],
+      "border": [
+        96,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_ContestLobby",
@@ -6131,7 +12246,25 @@
       "h": 192,
       "key": "2-33",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          14,
+          11,
+          "Outside"
+        ],
+        [
+          15,
+          11,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_PokemonTrainerFanClub",
@@ -6142,7 +12275,25 @@
       "h": 224,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          6,
+          13,
+          "Outside"
+        ],
+        [
+          5,
+          13,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_MoveDeletersHouse",
@@ -6153,7 +12304,25 @@
       "h": 128,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_House1",
@@ -6164,7 +12333,25 @@
       "h": 144,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_House2",
@@ -6175,7 +12362,25 @@
       "h": 128,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          2,
+          7,
+          "Outside"
+        ],
+        [
+          3,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_House3",
@@ -6186,7 +12391,25 @@
       "h": 128,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_House4",
@@ -6197,7 +12420,25 @@
       "h": 144,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "LilycoveCity_Harbor",
@@ -6208,7 +12449,25 @@
       "h": 240,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          11,
+          14,
+          "Outside"
+        ],
+        [
+          12,
+          14,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        80,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "Route124_DivingTreasureHuntersHouse",
@@ -6219,7 +12478,25 @@
       "h": 144,
       "key": "2-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_House1",
@@ -6230,7 +12507,25 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_Gym",
@@ -6241,7 +12536,109 @@
       "h": 576,
       "key": "1-49",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          6,
+          35,
+          "Outside"
+        ],
+        [
+          7,
+          35,
+          "Outside"
+        ],
+        [
+          3,
+          28,
+          "MossdeepCity_Gym",
+          1,
+          23
+        ],
+        [
+          1,
+          23,
+          "MossdeepCity_Gym",
+          3,
+          28
+        ],
+        [
+          7,
+          18,
+          "MossdeepCity_Gym",
+          8,
+          12
+        ],
+        [
+          8,
+          12,
+          "MossdeepCity_Gym",
+          7,
+          18
+        ],
+        [
+          9,
+          18,
+          "MossdeepCity_Gym",
+          23,
+          20
+        ],
+        [
+          23,
+          20,
+          "MossdeepCity_Gym",
+          9,
+          18
+        ],
+        [
+          1,
+          33,
+          "MossdeepCity_Gym",
+          20,
+          24
+        ],
+        [
+          20,
+          24,
+          "MossdeepCity_Gym",
+          1,
+          33
+        ],
+        [
+          11,
+          3,
+          "MossdeepCity_Gym",
+          11,
+          35
+        ],
+        [
+          11,
+          35,
+          "MossdeepCity_Gym",
+          11,
+          3
+        ],
+        [
+          13,
+          32,
+          "MossdeepCity_Gym",
+          21,
+          10
+        ],
+        [
+          21,
+          10,
+          "MossdeepCity_Gym",
+          13,
+          32
+        ]
+      ],
+      "border": [
+        80,
+        80,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_PokemonCenter_1F",
@@ -6252,7 +12649,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_House2",
@@ -6263,7 +12678,25 @@
       "h": 144,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          8,
+          "Outside"
+        ],
+        [
+          4,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        128,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_Mart",
@@ -6274,7 +12707,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_House3",
@@ -6285,7 +12736,25 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_StevensHouse",
@@ -6296,7 +12765,25 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_House4",
@@ -6307,7 +12794,25 @@
       "h": 128,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          7,
+          "Outside"
+        ],
+        [
+          3,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_SpaceCenter_1F",
@@ -6318,7 +12823,38 @@
       "h": 160,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          13,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          7,
+          9,
+          "Outside"
+        ],
+        [
+          8,
+          9,
+          "Outside"
+        ],
+        [
+          13,
+          1,
+          "MossdeepCity_SpaceCenter_2F",
+          13,
+          1
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_SpaceCenter_2F",
@@ -6329,7 +12865,28 @@
       "h": 160,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          13,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          13,
+          1,
+          "MossdeepCity_SpaceCenter_1F",
+          13,
+          1
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "MossdeepCity_GameCorner_1F",
@@ -6340,7 +12897,25 @@
       "h": 160,
       "key": "1-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          9,
+          "Outside"
+        ],
+        [
+          6,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "EverGrandeCity_PokemonLeague_1F",
@@ -6351,7 +12926,25 @@
       "h": 192,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          9,
+          11,
+          "Outside"
+        ],
+        [
+          10,
+          11,
+          "Outside"
+        ]
+      ],
+      "border": [
+        112,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "EverGrandeCity_PokemonCenter_1F",
@@ -6362,7 +12955,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "VictoryRoad_1F",
@@ -6373,7 +12984,45 @@
       "h": 720,
       "key": "2-42",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          15,
+          40,
+          "Outside"
+        ],
+        [
+          39,
+          5,
+          "Outside"
+        ],
+        [
+          21,
+          32,
+          "VictoryRoad_B1F",
+          20,
+          21
+        ],
+        [
+          42,
+          38,
+          "VictoryRoad_B1F",
+          42,
+          25
+        ],
+        [
+          9,
+          14,
+          "VictoryRoad_B1F",
+          8,
+          3
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "VictoryRoad_B1F",
@@ -6384,7 +13033,63 @@
       "h": 496,
       "key": "2-42",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          30,
+          25,
+          "VictoryRoad_B2F",
+          30,
+          25
+        ],
+        [
+          17,
+          16,
+          "VictoryRoad_B2F",
+          19,
+          12
+        ],
+        [
+          42,
+          25,
+          "VictoryRoad_1F",
+          42,
+          38
+        ],
+        [
+          42,
+          2,
+          "VictoryRoad_B2F",
+          43,
+          2
+        ],
+        [
+          8,
+          3,
+          "VictoryRoad_1F",
+          9,
+          14
+        ],
+        [
+          20,
+          21,
+          "VictoryRoad_1F",
+          21,
+          32
+        ],
+        [
+          5,
+          26,
+          "VictoryRoad_B2F",
+          5,
+          26
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "VictoryRoad_B2F",
@@ -6395,7 +13100,42 @@
       "h": 496,
       "key": "2-42",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          30,
+          25,
+          "VictoryRoad_B1F",
+          30,
+          25
+        ],
+        [
+          43,
+          2,
+          "VictoryRoad_B1F",
+          42,
+          2
+        ],
+        [
+          19,
+          12,
+          "VictoryRoad_B1F",
+          17,
+          16
+        ],
+        [
+          5,
+          26,
+          "VictoryRoad_B1F",
+          5,
+          26
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "SootopolisCity_PokemonCenter_1F",
@@ -6406,7 +13146,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_Mart",
@@ -6417,7 +13175,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_Gym_1F",
@@ -6428,7 +13204,32 @@
       "h": 416,
       "key": "1-49",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          8,
+          25,
+          "Outside"
+        ],
+        [
+          9,
+          25,
+          "Outside"
+        ],
+        [
+          11,
+          22,
+          "SootopolisCity_Gym_B1F",
+          11,
+          22
+        ]
+      ],
+      "border": [
+        128,
+        96,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_Gym_B1F",
@@ -6439,7 +13240,22 @@
       "h": 416,
       "key": "1-49",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          11,
+          22,
+          "SootopolisCity_Gym_1F",
+          11,
+          22
+        ]
+      ],
+      "border": [
+        32,
+        96,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "CaveOfOrigin_Entrance",
@@ -6450,7 +13266,32 @@
       "h": 416,
       "key": "2-28",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "openings": [
+        [
+          9,
+          5
+        ]
+      ],
+      "passages": [
+        [
+          9,
+          20,
+          "Outside"
+        ],
+        [
+          9,
+          5,
+          "CaveOfOrigin_1F",
+          11,
+          17
+        ]
+      ],
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "file": "CaveOfOrigin_1F",
@@ -6461,7 +13302,28 @@
       "h": 368,
       "key": "2-28",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          11,
+          17,
+          "CaveOfOrigin_Entrance",
+          9,
+          5
+        ],
+        [
+          14,
+          5,
+          "CaveOfOrigin_B1F",
+          9,
+          3
+        ]
+      ],
+      "border": [
+        16,
+        16,
+        16
+      ]
     },
     {
       "file": "CaveOfOrigin_B1F",
@@ -6472,7 +13334,21 @@
       "h": 304,
       "key": "",
       "site": true,
-      "indoor": "cave"
+      "indoor": "cave",
+      "passages": [
+        [
+          9,
+          3,
+          "CaveOfOrigin_1F",
+          14,
+          5
+        ]
+      ],
+      "border": [
+        16,
+        16,
+        16
+      ]
     },
     {
       "file": "SootopolisCity_House1",
@@ -6483,7 +13359,25 @@
       "h": 112,
       "key": "2-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          6,
+          "Outside"
+        ],
+        [
+          4,
+          6,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_House2",
@@ -6494,7 +13388,25 @@
       "h": 112,
       "key": "2-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          6,
+          "Outside"
+        ],
+        [
+          4,
+          6,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_House3",
@@ -6505,7 +13417,25 @@
       "h": 112,
       "key": "2-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          6,
+          "Outside"
+        ],
+        [
+          4,
+          6,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_House4",
@@ -6516,7 +13446,25 @@
       "h": 112,
       "key": "2-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          6,
+          "Outside"
+        ],
+        [
+          4,
+          6,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_House5",
@@ -6527,7 +13475,25 @@
       "h": 112,
       "key": "2-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          6,
+          "Outside"
+        ],
+        [
+          4,
+          6,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_House6",
@@ -6538,7 +13504,25 @@
       "h": 112,
       "key": "2-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          6,
+          "Outside"
+        ],
+        [
+          4,
+          6,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_House7",
@@ -6549,7 +13533,25 @@
       "h": 112,
       "key": "2-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          6,
+          "Outside"
+        ],
+        [
+          4,
+          6,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_LotadAndSeedotHouse",
@@ -6560,7 +13562,25 @@
       "h": 112,
       "key": "2-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          6,
+          "Outside"
+        ],
+        [
+          4,
+          6,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "SootopolisCity_MysteryEventsHouse_1F",
@@ -6571,7 +13591,25 @@
       "h": 128,
       "key": "2-27",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_BattlePikeLobby",
@@ -6582,7 +13620,30 @@
       "h": 208,
       "key": "3-10",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          5,
+          12,
+          "Outside"
+        ],
+        [
+          4,
+          12,
+          "Outside"
+        ],
+        [
+          6,
+          12,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        80,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_BattleDomeLobby",
@@ -6593,7 +13654,25 @@
       "h": 272,
       "key": "3-08",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          11,
+          16,
+          "Outside"
+        ],
+        [
+          12,
+          16,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        96,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_BattleFactoryLobby",
@@ -6604,7 +13683,25 @@
       "h": 192,
       "key": "3-06",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          9,
+          11,
+          "Outside"
+        ],
+        [
+          10,
+          11,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        96,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_Lounge2",
@@ -6615,7 +13712,25 @@
       "h": 128,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          1,
+          7,
+          "Outside"
+        ],
+        [
+          2,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_Mart",
@@ -6626,7 +13741,25 @@
       "h": 128,
       "key": "2-14",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          3,
+          7,
+          "Outside"
+        ],
+        [
+          4,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        64,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_ScottsHouse",
@@ -6637,7 +13770,25 @@
       "h": 128,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          2,
+          7,
+          "Outside"
+        ],
+        [
+          3,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_Lounge4",
@@ -6648,7 +13799,20 @@
       "h": 160,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_Lounge7",
@@ -6659,7 +13823,20 @@
       "h": 160,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_ReceptionGate",
@@ -6670,7 +13847,31 @@
       "h": 224,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "openings": [
+        [
+          4,
+          1
+        ]
+      ],
+      "passages": [
+        [
+          4,
+          13,
+          "Outside"
+        ],
+        [
+          4,
+          1,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_BattleTowerLobby",
@@ -6681,7 +13882,25 @@
       "h": 160,
       "key": "3-05",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          12,
+          9,
+          "Outside"
+        ],
+        [
+          13,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_BattleArenaLobby",
@@ -6692,7 +13911,20 @@
       "h": 208,
       "key": "3-07",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          12,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        128,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_BattlePalaceLobby",
@@ -6703,7 +13935,25 @@
       "h": 192,
       "key": "3-11",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          12,
+          11,
+          "Outside"
+        ],
+        [
+          13,
+          11,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        96,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_BattlePyramidLobby",
@@ -6714,7 +13964,20 @@
       "h": 288,
       "key": "3-12",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          17,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        80,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_RankingHall",
@@ -6725,7 +13988,25 @@
       "h": 240,
       "key": "2-08",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          26,
+          14,
+          "Outside"
+        ],
+        [
+          27,
+          14,
+          "Outside"
+        ]
+      ],
+      "border": [
+        368,
+        64,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_Lounge1",
@@ -6736,7 +14017,20 @@
       "h": 160,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_ExchangeServiceCorner",
@@ -6747,7 +14041,30 @@
       "h": 176,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          10,
+          "Outside"
+        ],
+        [
+          6,
+          10,
+          "Outside"
+        ],
+        [
+          8,
+          10,
+          "Outside"
+        ]
+      ],
+      "border": [
+        32,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_Lounge5",
@@ -6758,7 +14075,25 @@
       "h": 128,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          1,
+          7,
+          "Outside"
+        ],
+        [
+          2,
+          7,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_Lounge6",
@@ -6769,7 +14104,20 @@
       "h": 160,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_Lounge3",
@@ -6780,7 +14128,20 @@
       "h": 160,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_Lounge8",
@@ -6791,7 +14152,20 @@
       "h": 160,
       "key": "2-41",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          4,
+          9,
+          "Outside"
+        ]
+      ],
+      "border": [
+        16,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "file": "BattleFrontier_PokemonCenter_1F",
@@ -6802,7 +14176,25 @@
       "h": 144,
       "key": "1-13",
       "site": true,
-      "indoor": "building"
+      "indoor": "building",
+      "passages": [
+        [
+          7,
+          8,
+          "Outside"
+        ],
+        [
+          6,
+          8,
+          "Outside"
+        ]
+      ],
+      "border": [
+        48,
+        48,
+        16
+      ],
+      "shadeBorder": true
     },
     {
       "x": 0,
@@ -6816,7 +14208,8 @@
         734,
         59
       ],
-      "encounter": "Deoxys"
+      "encounter": "Deoxys",
+      "border": "sea"
     },
     {
       "x": 0,
@@ -6829,7 +14222,8 @@
       "position": [
         596,
         4
-      ]
+      ],
+      "border": "sea"
     },
     {
       "x": 0,
@@ -6840,7 +14234,12 @@
       "h": 416,
       "key": "2-40",
       "parent": "FarawayIsland_Entrance",
-      "encounter": "Mew"
+      "encounter": "Mew",
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "x": 0,
@@ -6853,7 +14252,8 @@
       "position": [
         749,
         302
-      ]
+      ],
+      "border": "sea"
     },
     {
       "x": 0,
@@ -6864,7 +14264,12 @@
       "h": 448,
       "key": "FRLG-1-30",
       "parent": "NavelRock_Exterior",
-      "encounter": "Ho-Oh"
+      "encounter": "Ho-Oh",
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "x": 0,
@@ -6875,7 +14280,12 @@
       "h": 352,
       "key": "FRLG-1-30",
       "parent": "NavelRock_Exterior",
-      "encounter": "Lugia"
+      "encounter": "Lugia",
+      "border": [
+        160,
+        208,
+        16
+      ]
     },
     {
       "x": 0,
@@ -6885,7 +14295,12 @@
       "w": 432,
       "h": 384,
       "key": "1-46",
-      "sourceOnly": true
+      "sourceOnly": true,
+      "border": [
+        0,
+        0,
+        16
+      ]
     },
     {
       "x": 0,
@@ -6895,7 +14310,56 @@
       "w": 368,
       "h": 336,
       "key": "2-40",
-      "regionalOnly": true
+      "site": true,
+      "indoor": "cave",
+      "openings": [
+        [
+          13,
+          9
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          12,
+          5
+        ]
+      ],
+      "passages": [
+        [
+          13,
+          15,
+          "Outside"
+        ],
+        [
+          14,
+          15,
+          "Outside"
+        ],
+        [
+          13,
+          9,
+          "AbandonedShip_Corridors_1F",
+          8,
+          11
+        ],
+        [
+          8,
+          9,
+          "AbandonedShip_Corridors_1F",
+          0,
+          11
+        ],
+        [
+          12,
+          5,
+          "AbandonedShip_CaptainsOffice",
+          7,
+          6
+        ]
+      ],
+      "border": "sea"
     }
   ],
   "east": "2-01",

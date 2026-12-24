@@ -3891,6 +3891,132 @@
  "SeafloorCavern_Room8": {},
  "SeafloorCavern_Room9": {},
  "Underwater_SeafloorCavern": {},
+ "AbandonedShip_Corridors_1F": {
+  "17,7": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "UDL",
+    "0,-1": "DL",
+    "0,1": "UL",
+    "-1,0": "URD",
+    "-1,-1": "RD",
+    "-1,1": "UR"
+   }
+  },
+  "5,10": {
+   "mode": "sequence",
+   "dirs": "ULDR",
+   "move": "WALK_SEQUENCE_UP_LEFT_DOWN_RIGHT",
+   "graph": {
+    "0,0": "UL",
+    "0,-1": "UD",
+    "-1,0": "LR",
+    "0,-2": "UD",
+    "-2,0": "LR",
+    "0,-3": "UD",
+    "-3,0": "LR",
+    "0,-4": "UD",
+    "-4,0": "UR",
+    "0,-5": "UD",
+    "-4,-1": "UD",
+    "0,-6": "UD",
+    "-4,-2": "UD",
+    "0,-7": "D",
+    "-4,-3": "UD",
+    "-4,-4": "UD",
+    "-4,-5": "UD",
+    "-4,-6": "UD",
+    "-4,-7": "D"
+   }
+  }
+ },
+ "AbandonedShip_Rooms_1F": {
+  "12,5": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "10,16": {
+   "mode": "turn",
+   "dirs": "UR",
+   "move": "FACE_UP_AND_RIGHT",
+   "graph": {}
+  }
+ },
+ "AbandonedShip_Rooms2_1F": {},
+ "AbandonedShip_CaptainsOffice": {},
+ "AbandonedShip_Corridors_B1F": {
+  "2,8": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RDL",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "URD",
+    "1,-1": "DL",
+    "-1,-1": "RD",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  },
+  "9,6": {
+   "mode": "turn",
+   "dirs": "LR",
+   "move": "FACE_LEFT_AND_RIGHT",
+   "graph": {}
+  }
+ },
+ "AbandonedShip_Room_B1F": {},
+ "AbandonedShip_Rooms_B1F": {},
+ "AbandonedShip_Rooms2_B1F": {
+  "3,4": {
+   "mode": "wander",
+   "dirs": "URDL",
+   "move": "WANDER_AROUND",
+   "graph": {
+    "0,0": "URDL",
+    "0,-1": "RD",
+    "1,0": "UDL",
+    "0,1": "URL",
+    "-1,0": "RD",
+    "1,-1": "DL",
+    "1,1": "UL",
+    "-1,1": "UR"
+   }
+  }
+ },
+ "AbandonedShip_Underwater2": {},
+ "AbandonedShip_Underwater1": {},
+ "AbandonedShip_HiddenFloorCorridors": {},
+ "AbandonedShip_HiddenFloorRooms": {},
+ "Underwater_Route105": {},
+ "Underwater_Route124": {},
+ "Underwater_Route125": {},
+ "Underwater_Route126": {},
+ "Underwater_Route127": {},
+ "Underwater_Route128": {},
+ "Underwater_Route129": {},
+ "Underwater_Route134": {},
+ "Underwater_SootopolisCity": {},
+ "Underwater_SealedChamber": {},
+ "SealedChamber_OuterRoom": {},
+ "SealedChamber_InnerRoom": {},
  "LittlerootTown_MaysHouse_1F": {},
  "LittlerootTown_MaysHouse_2F": {},
  "LittlerootTown_BrendansHouse_1F": {},

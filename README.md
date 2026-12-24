@@ -85,7 +85,7 @@ The fill covers 219,952 otherwise blank metatiles inside the 800 × 456 atlas an
 
 ### Buildings
 
-Zoom in and hover over a building to see its name. Click or tap the building to open its interior. Try the [Pretty Petal Flower Shop](http://127.0.0.1:8767/#Route104_PrettyPetalFlowerShop), [Game Corner](http://127.0.0.1:8767/#MauvilleCity_GameCorner) or [Petalburg Gym](http://127.0.0.1:8767/#PetalburgCity_Gym). The room buttons in Petalburg follow the branching doors to Norman. Outside takes you back to the same building. These rooms are for exploring the atlas. Battles, puzzles and story events are outside the scope of the viewer.
+Zoom in and hover over a building to see its name. Click or tap the building to open its interior. Try the [Pretty Petal Flower Shop](http://127.0.0.1:8767/#Route104_PrettyPetalFlowerShop), [Game Corner](http://127.0.0.1:8767/#MauvilleCity_GameCorner) or [Petalburg Gym](http://127.0.0.1:8767/#PetalburgCity_Gym). In Petalburg Gym, click the branching doors to reach Norman. Outside takes you back to the same building. These rooms are for exploring the atlas. Battles, puzzles and story events are outside the scope of the viewer.
 
 `scripts/buildings.py` combines Emerald’s door coordinates with the visible footprint of each building. Run `node scripts/test-buildings.cjs` with the preview open to check hover labels, room navigation, all eight Gyms and mobile return.
 
@@ -95,7 +95,7 @@ Rusturf Tunnel stays visible on the regional map. The other cave interiors and N
 
 [Terra Cave](http://127.0.0.1:8767/#TerraCave) starts on Route 116 and [Marine Cave](http://127.0.0.1:8767/#MarineCave) on Route 105. The atlas has no save clock, so it displays one of Emerald's scripted entrances for each cave at a time. Choose another route from Groudon's or Kyogre's special encounters, then use the direction button to switch between that route's two possible sites. Clicking the entrance opens the legendary chamber. The adjoining rooms are available through the buttons above the map.
 
-[Team Magma](http://127.0.0.1:8767/#MagmaHideout) has eight rooms on Jagged Pass and [Team Aqua](http://127.0.0.1:8767/#AquaHideout) has three in Lilycove. Use the room buttons to browse the layouts. [Shoal Cave](http://127.0.0.1:8767/#ShoalCave) has a manual tide switch and [Artisan Cave](http://127.0.0.1:8767/#ArtisanCave) has both floors. There are seven Shoal Cave layouts across both tides, five at Meteor Falls and four at Granite Cave. [Seafloor Cavern](http://127.0.0.1:8767/#SeafloorCavern) opens from the dive spot immediately south of the Route 128 reef. Run `node scripts/test-sites.cjs` with the map preview running to check doors, navigation and Pokémon links.
+[Team Magma](http://127.0.0.1:8767/#MagmaHideout) has eight rooms on Jagged Pass and [Team Aqua](http://127.0.0.1:8767/#AquaHideout) has three in Lilycove. Inside a room, scroll or drag to pan, use the arrow keys to move and pinch or use the zoom buttons to change scale. Emerald’s border tiles extend beyond the room. Enclosed buildings use a shaded copy of their floor where the source uses a blank backdrop. Run `node scripts/test-room-camera.cjs` to check the borders and scrolling. Click a cave mouth, ladder, warp pad or exit tile to follow its connection. Hover to see the destination. The header shows the current room and an Outside button. [Shoal Cave](http://127.0.0.1:8767/#ShoalCave) has a manual tide switch in the location picker and [Artisan Cave](http://127.0.0.1:8767/#ArtisanCave) has both floors. There are seven Shoal Cave layouts across both tides, five at Meteor Falls and four at Granite Cave. [Seafloor Cavern](http://127.0.0.1:8767/#SeafloorCavern) opens from the dive spot immediately south of the Route 128 reef. Run `node scripts/test-sites.cjs` with the map preview running to check doors, navigation and Pokémon links.
 
 ### Petalburg Woods
 
@@ -105,9 +105,9 @@ The 48 × 44 layout under Separate maps preserves Emerald’s original borders a
 
 ### Abandoned Ship
 
-[Open the Abandoned Ship](http://127.0.0.1:8767/#AbandonedShip) or choose it under Landmarks. The regional view replaces Route 108’s miniature wreck with the deck from Emerald. The right gangway stair is five tiles north of the boarding warp, keeping open water beside Carolina and Cory. The deck ends mid-ship on three sides, so the atlas extends its railings, hull and portholes around the exposed edges. The shallows use Route 108’s animated tiles.
+[Open the Abandoned Ship](http://127.0.0.1:8767/#AbandonedShip) and click the original Route 108 wreck to board. Click doors, stairways and the gangway to navigate. In the middle B1F cabin, dive through the flooded floor, take the underwater passage and surface in the hidden corridor. The atlas lets visitors explore without collecting keys.
 
-Selecting the hull or gangway plays Abandoned Ship. The surrounding water and the trainers’ islet keep Route 108’s music. Hide custom fill restores the miniature. Run `node scripts/test-ship.cjs` to check the artwork, music, animation and clearance.
+Click deep water on Routes 124, 126–128, 134, the eight Marine Cave weather pools and in Sootopolis. Use the underwater openings to explore, click a valid surfacing tile to rise, or use Outside to return to the entry point. The moved Route 126 trenches use the nearest valid underwater tile. Run `node scripts/test-ship.cjs` to check the round trips.
 
 ### Pokémon Day Care
 

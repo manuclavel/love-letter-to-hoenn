@@ -728,127 +728,6 @@ export function skyPillar(areas){
  return {island,model,actor,view,contains}
 }
 
-// Align the right gangway stair (14,15) with Route 108's boarding
-// tile (29,6), then move five tiles north to clear the trainers' islet.
-export function abandonedShip(sources){
- const route=sources.find(a=>a.file==='Route108')
- const deck=sources.find(a=>a.file==='AbandonedShip_Deck')
- const x0=route.x/16+29-14,y0=route.y/16+6-15-5
- const left=-6,top=-3,width=30,height=25
- // Columns taper towards the western bow. The forward rail and the
- // three rows of hull below it follow the same steps.
- const profile=x=>{
-  if(x<0)return [[5,7],[3,9],[2,10],[1,11],[0,11],[0,12]][x-left]
-  if(x===23)return [0,11]
-  return [x<2||x===22?-1:-2,12]
- }
- function paint({tile,g}){
-  const put=(u,v,x,y,w,h)=>tile(deck.file,u,v,x,y,w,h)
-  const reef=(u,v,x,y,w,h)=>tile(route.file,u,v,x,y,w,h)
-  // Replace only the miniature and its shoal. Retain the western
-  // boulders and close the shallow bank next to the eastern trainers.
-  for(let y=top;y<top+height;y++)for(let x=left;x<=23;x++)reef(2,0,x,y)
-  reef(9,2,-6,16,5,5)
-  reef(14,3,-1,18,2,2)
-  reef(20,0,23,16)
-  reef(43,14,23,17);reef(43,14,23,18)
-  reef(19,4,23,19)
-
-  // Follow the hull in shallow water. Use the same inner/outer steps,
-  // scattered stones and water animation as the original Route 108.
-  const shore=[[0,21],[0,21],[2,21],[6,19],[9,17]]
-  shore.forEach(([l,r],i)=>{
-   const y=i+16
-   for(let x=l;x<=r;x++){
-    const [belowL,belowR]=shore[i+1]??[r+1,l-1]
-    if(x===l&&x<belowL)reef(19,4,x,y)
-    else if(x===r&&x>belowR)reef(33,6,x,y)
-    else if(x<belowL||x>belowR)reef(20,4,x,y)
-    else if(x===l)reef(43,14,x,y)
-    else if(x===r)reef(33,3,x,y)
-    else if(x===belowL)reef(24,4,x,y)
-    else if(x===belowR)reef(31,6,x,y)
-    else reef(21,1,x,y)
-   }
-  })
-  for(const [x,y] of [[3,17],[4,17],[7,18],[10,17],[18,17],[19,17],[17,18]])reef(23,2,x,y)
-  reef(20,2,5,16,2,2)
-  put(0,0,0,0,23,16)
-  // Three pixels of each stair support extend into the water. Use
-  // Route 108's paused tide below them and the deck's live patches.
-  for(const x of [12,15]){
-   put(x,16,x,16)
-   g.drawImage(route.img,21*16,19,16,13,x*16,16*16+3,16,13)
-  }
-
-  // Extend the deck plates and close the cut railings with their
-  // original corners. Only the raised railing is reflected at the back.
-  function flip(u,v,x,y){
-   g.save()
-   g.translate(x*16,(y+1)*16)
-   g.scale(1,-1)
-   g.drawImage(deck.img,u*16,v*16,16,16,0,0,16,16)
-   g.restore()
-  }
-  for(let x=left;x<=23;x++){
-   const [start,end]=profile(x)
-   for(let y=start;y<=end;y++){
-    if(x>=0&&x<23&&y>=0)continue
-    put(0,0,x,y)
-   }
-   if(x<0||x===23){
-    put(1,12,x,end,1,4)
-   }
-   const west=x===left||profile(x-1)[0]>start
-   const east=x===23||profile(x+1)[0]>start
-   if(west||east)flip(west?3:13,west?7:3,x,start)
-   else flip(1,12,x,start)
-   const step=x===left||x===23?end-1:west?profile(x-1)[0]:east?profile(x+1)[0]:start
-   for(let y=start+1;y<=step;y++)put(west?3:13,1,x,y)
-  }
-  put(3,1,3,-1);put(7,1,7,-1);put(13,1,13,-1);put(14,1,14,-1)
-  for(let x=left;x<=-1;x++){
-   const end=profile(x)[1]
-   if(x===left||end>profile(x-1)[1]){
-    if(x!==left)for(let y=profile(x-1)[1];y<end;y++)put(3,1,x,y)
-    put(3,7,x,end)
-   }
-  }
-  put(13,3,23,11)
-  put(13,1,22,11);put(13,3,22,12)
-  // The rear wall ends just past the last porthole.
-  put(13,3,23,5)
-  put(3,8,23,6)
-  for(let y=7;y<=9;y++)put(3,9,23,y)
-  put(3,10,23,10)
-  // Carry the steel edge down each step and use the cabin windows
-  // for the portholes visible on the miniature's broadside.
-  const trim=(u,v,w,h,x,y)=>g.drawImage(deck.img,u,v,w,h,x,y,w,h)
-  for(let x=left;x<=23;x++){
-   const end=profile(x)[1]
-   const edge=x===left||x>=22||x<0&&end>profile(x-1)[1]
-   if(edge){
-    const l=x*16+(x>=22?12:0)
-    for(let i=0;i<3;i++)trim(x>=22?60:48,144,4,16,l,(end+i+1)*16)
-   }
-  }
-  for(const x of [1,3,5,8,10,16,18,20])trim(240,112,32,16,x*16,13*16+1)
- }
- const rectangle=[[left,top,width,height]]
- const layer=renderTerrain([deck,route],rectangle,left,top,width,height,{paint,contains:()=>true})
- layer.x+=x0*16;layer.y+=y0*16
- // Include the trainers' islet in the camera without extending the hit area.
- const view={x:layer.x-48,y:layer.y-16,w:layer.w+160,h:layer.h+32}
- const area={...deck,...layer,
-  contains(u,v){
-   const x=Math.floor(u/16)-x0,y=Math.floor(v/16)-y0
-   if(x<left||x>23)return false
-   const [a,b]=profile(x)
-   return y>=a&&(y<=b+3||y===16&&x>=12&&x<=15)
-  }}
- return {area,layer,route,view}
-}
-
 // The doors are fifty tiles apart. Keep the two short roofs and use a
 // fenced walk through the forest between them.
 function gate(x,y){
@@ -2165,24 +2044,40 @@ function sootopolis(route,city){
  const dx=-26,dy=14
  const left=route.x/16+dx,top=route.y/16+dy
  const extension=[]
+ // Preserve dive behavior while the crater is translated and repainted.
+ const diveTiles=new Set(),nativeDeep=new Set()
+ const key=(x,y)=>(y+64)*256+x+64
+ for(const run of route.pool.runs.split(';')){
+  const [y,l,r]=run.split(',').map(Number)
+  for(let x=l;x<=r;x++)nativeDeep.add(key(x,y))
+ }
+ function stamp(u,v,x,y,w=1,h=1){
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++){
+   const k=key(x+i,y+j)
+   if(nativeDeep.has(key(u+i,v+j)))diveTiles.add(k)
+   else diveTiles.delete(k)
+  }
+ }
  const native=(x,y)=>x>=0&&x<80&&y>=0&&y<80
  function paint({tile:draw}){
   // The same stamps cross both borders. The route and the neighbouring
   // ocean chunks each clip the pixels and 8px animation patches they own.
   function tile(file,u,v,x,y,w=1,h=1){
+   stamp(file===route.file?u:-64,v,x+dx,y+dy,w,h)
    if(x+dx+w>0&&y+dy<80)draw(file,u,v,x+dx,y+dy,w,h)
    if(x+dx<0||y+dy+h>80)extension.push([file,u,v,left+x,top+y,w,h])
   }
   const put=(x,y,u,v,w=1,h=1)=>tile(route.file,u,v,x,y,w,h)
   // Keep the headlands, sandbar and eastern reef where they meet
   // Routes 124 and 127. Open the old crater and its submerged ledges.
+  stamp(0,0,0,0,80,80)
   draw(route.file,0,0,0,0,80,80)
-  for(const x of [7,8])draw(route.file,7,0,x,18)
+  for(const x of [7,8]){stamp(7,0,x,18);draw(route.file,7,0,x,18)}
   const reef=[[23,43],[34,50],[36,53],[42,59],[60,61],[66,52],[74,54],[80,52]]
   for(let y=19;y<80;y++){
    // Follow the inner edge of the reef. Each step clears whole rocks.
    const [,end]=reef.find(([limit])=>y<limit)
-   for(let x=0;x<end;x++)if(!land(x-dx,y-dy))draw(route.file,7,0,x,y)
+   for(let x=0;x<end;x++)if(!land(x-dx,y-dy)){stamp(7,0,x,y);draw(route.file,7,0,x,y)}
   }
   // Complete the curve of the dive shelf outside the new rim.
   function trench(runs,vertical=true){
@@ -2263,7 +2158,7 @@ function sootopolis(route,city){
   const [x,y]=homes[o.x+','+o.y]??[o.x,o.y]
   return {file:route.file,x:route.x+(x-o.x)*16,y:route.y+(y-o.y)*16,objects:[o]}
  })
- return {view,swimmers,area,x:left+10,y:top+10,extension,city,shelf,route}
+ return {view,swimmers,diveTiles,area,x:left+10,y:top+10,extension,city,shelf,route}
 }
 
 // A mountain view owns only its painted metatiles. Preserve native

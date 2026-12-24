@@ -16,7 +16,7 @@ header a:hover{color:#ffee62}
 #scene{position:relative;touch-action:none;cursor:grab;overflow:hidden;background:#9cd5ff url('/interface/ocean.png') repeat;background-size:16px}
 #scene.enterable{cursor:pointer}
 #scene:active{cursor:grabbing}
-#scene.indoor{background:#000}
+#scene.indoor{background:#36364a;overflow:clip}
 #scene:has(#entrance:not([hidden])) #message,#scene.indoor #message{top:auto;bottom:16px;translate:-50% 0}
 #entrance{width:1px;height:1px;pointer-events:none}
 #world,#labels,#scene::after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -54,6 +54,10 @@ body.still #speech.more::after{animation:none}
 }
 #excursions,#inspect{position:absolute;top:18px;left:50%;translate:-50% 0;max-width:90%;z-index:1}
 #excursions{display:flex;flex-wrap:wrap;width:max-content;justify-content:center;gap:4px}
+#scene.indoor #sign{display:none}
+#passages button{position:absolute;background:transparent;border:none;padding:0;min-height:0}
+#passages button:focus-visible{outline:2px solid white;outline-offset:-2px}
+#excursions span{display:flex;align-items:center;font:32px/1 var(--small);padding:0 10px 1px;text-align:center}
 #inspect{left:auto;right:18px;translate:none;width:min(400px,60%)}
 footer{flex-direction:column;border-top:4px solid #52524a}
 .row,.tools{width:100%;padding-inline:22px;gap:20px;justify-content:space-between}
@@ -119,7 +123,9 @@ footer{flex-direction:column;border-top:4px solid #52524a}
  .location{min-width:0;grid-column:1;grid-row:2}
  .tag{font-size:20px}
  #sign{left:10px;top:10px;scale:.85;transform-origin:top left}
- #excursions button{font-size:26px}
+ #excursions :is(button,span){font-size:24px;padding-inline:4px}
+ #excursions span{min-width:0;flex:1}
+ #excursions{flex-wrap:nowrap}
  #excursions{max-width:calc(100% - 20px)}
  #scene::after{border-width:8px}
 }
@@ -183,6 +189,7 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
    <span id="speech-text" aria-live="polite" aria-atomic="true"></span>
   </button>
  </div>
+ <div id="passages"></div>
  <nav id="excursions" aria-label="Nearby destinations"></nav>
  <select hidden id="inspect" aria-label="Inspect connection"><option value="">Inspect a join</option></select>
  <div id="message" class="window" role="status"></div>
@@ -219,11 +226,11 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
  </div>
 </footer></main>
 <script type="module">
-import {fieldSites,caveEntrances} from '/sites.js'
+import {fieldSites,caveEntrances,waterActions} from '/sites.js'
 import {placeLabel} from "/emerald.js"
 import {createPokedex} from "/pokedex.js"
 import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon} from '/motion.js'
-import {southwestPilots,farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,abandonedShip,southernIsland,petalburgWoods} from '/southwest.js'
+import {southwestPilots,farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,southernIsland,petalburgWoods} from '/southwest.js'
 const el=id=>document.getElementById(id)
 const dex=createPokedex(el('open-dex'))
 const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
@@ -375,14 +382,147 @@ function focusedActors(){
 }
 // The nine Petalburg rooms occupy one tall source image, with
 // five rows of black padding between them. Preserve their native doors.
-const gymRoom=()=>arrival&&detail?.rooms?.[arrival.room??8]
-function gymDoor(px,py){
- const u=Math.floor((px-x)/(z*16)),v=Math.floor((py-y)/(z*16))
- return gymRoom()?.doors.find(([dx,dy])=>dx===u&&dy===v)?.[2]
+// Emerald stores disconnected ship cabins in shared layouts. Each box
+// is [left, top, right, bottom) in source tiles. Keep holes in walls
+// between connected cabins visible, including the L-shaped 1F suite.
+const suites={
+ AbandonedShip_Rooms_1F:[[[0,0,9,8]],[[9,0,18,17],[0,9,9,17]]],
+ AbandonedShip_Rooms_B1F:[[[0,0,18,8]],[[18,0,27,8]]],
+ AbandonedShip_HiddenFloorRooms:[[[0,0,14,7]],[[14,0,44,7]],
+  [[0,8,14,15]],[[14,8,29,15]],[[29,8,44,15]]]
 }
-function visitRoom(index){
- arrival.room=index
- focusLocation(selected)
+const within=(boxes,x,y)=>boxes.some(([l,t,r,b])=>x>=l&&x<r&&y>=t&&y<b)
+function cabinAt(a,landing){
+ const rooms=suites[a.file]
+ if(!rooms)return null
+ const boxes=rooms.find(s=>landing&&within(s,...landing))??rooms[0]
+ const extent=(fn,i)=>fn(...boxes.map(b=>b[i]))*16
+ return {boxes,left:extent(Math.min,0),top:extent(Math.min,1),right:extent(Math.max,2),bottom:extent(Math.max,3)}
+}
+let cabin=null
+const roomIndex=a=>arrival?.room??(a.rooms.length-1)
+const splitRoom=()=>detail?.rooms?.[roomIndex(detail)]
+const roomHeight=a=>a.rooms?(a.rooms[roomIndex(a)].height??8)*16:a.h
+const roomTop=a=>a.rooms?(a.rooms[roomIndex(a)].top??roomIndex(a)*13):0
+function roomTitle(a){
+ if(a.file==='AbandonedShip_Deck')return 'Deck'
+ if(a.file.startsWith('Underwater_Route'))return placeLabel(a.name)
+ if(a===detail&&splitRoom())return splitRoom().label
+ const group=caves.byRoom.get(a)
+ if(group?.tides){
+  const high=a.file.includes('HighTide')
+  return (a.file.includes('Entrance')?'Entrance':a.name.split(' · ')[1].split(' (')[0])+' · '+(high?'High tide':'Low tide')
+ }
+ const name=a.name.split(' · ')[1]
+ if(name)return name
+ if(a.file==='ArtisanCave_B1F')return 'B1F'
+ if(a.file.endsWith('_End'))return a.file.startsWith('Marine')?'Kyogre’s chamber':'Groudon’s chamber'
+ if(a.file.startsWith('MeteorFalls'))return '1F room 1'
+ if(a.file.endsWith('_Entrance'))return 'Entrance'
+ if(group?.rooms.length>1&&a.file.endsWith('_1F'))return '1F'
+ return placeLabel(a.name)
+}
+function leaveRoom(a,door=arrival?.door){
+ if(arrival?.diveOrigin)return surfaceAt(...arrival.diveOrigin)
+ const group=caves.byRoom.get(a)
+ // Re-enter at the mouth, even if Outside was pressed on a deeper floor.
+ const entry=group.tides?.find(list=>list.includes(a))?.[0]??group.rooms[door?.floor||0]
+ approach(entry,door)
+}
+function surfaceAt(a,u,v){
+ if(detail)fit()
+ arrival=null
+ if(a===city&&!filled)toggleFill(true)
+ selected=areas.indexOf(a)
+ const previous=trackKey
+ trackKey=a.key
+ info()
+ if(playing&&previous!==trackKey)music(true)
+ move(W/2-u*48,H/2-v*48,3)
+}
+function changeRoom(a,landing){
+ const previous=trackKey,wasPlaying=playing
+ focusLocation(areas.indexOf(a),false,a.key,landing)
+ if(wasPlaying&&previous!==trackKey)music(true)
+}
+const passages=el('passages')
+let passageMap,passageRoom
+function placePassages(){
+ const a=caves.byRoom.has(detail)&&detail.ready?detail:null
+ const section=splitRoom()
+ if(a!==passageMap||section!==passageRoom){
+  passageMap=a;passageRoom=section
+  passages.replaceChildren()
+  tip.textContent='';hoverPoint=null
+  if(!a)return
+  const group=caves.byRoom.get(a)
+  function add(u,v,label,target,go,wall=false){
+   const b=document.createElement('button')
+   b.type='button'
+   b.setAttribute('aria-label',label)
+   b.dataset.target=target
+   b.tile=[u,v,wall]
+   b.onfocus=()=>{
+    const px=x+(u+.5)*16*z,py=y+(v+.5)*16*z
+    if(px<20||px>W-20||py<85||py>H-25)adjust(0,0,1,W/2-px,H/2+30-py)
+   }
+   b.onclick=()=>{
+    if(!talk.hidden)return closeTalk()
+    tip.textContent=''
+    go()
+   }
+   passages.append(b)
+  }
+  // Expose an accessible target in each indoor pool as well as the
+  // whole clickable water mask. Large route trenches stay on the canvas.
+  if(a.pool&&!a.file.startsWith('Underwater_Route')){
+   const [v,u]=a.pool.runs.split(';')[0].split(',').map(Number)
+   const points=a.pool.special?[[u,v],a.pool.special.slice(0,2)]:[[u,v]]
+   for(const [i,j] of points){
+    if(cabin&&!within(cabin.boxes,i,j))continue
+    const action=water.action(a,i,j,arrival,filled)
+    if(action)add(i,j,action.label,action.to.file,()=>followPool(action))
+   }
+  }
+  for(const [u,v,index] of section?.doors??[]){
+   const label=a.rooms[index].label
+   add(u,v,label,label,()=>{arrival.room=index;focusLocation(selected)},v<=2)
+  }
+  for(const [u,v,file,tx,ty] of a.passages??[]){
+   if(cabin&&!within(cabin.boxes,u,v))continue
+   if(section&&(v<roomTop(a)||v>=roomTop(a)+roomHeight(a)/16))continue
+   if(file==='Outside'&&a.file==='Underwater_MarineCave'&&arrival?.marineReturn){
+    add(u,v,'Return to trench',arrival.marineReturn[0].file,()=>changeRoom(...arrival.marineReturn))
+   }else if(file==='Outside'){
+    const side={MeteorFalls_1F_1R:u<15?0:1,FieryPath:v>20?0:1,VictoryRoad_1F:v>20?0:1,
+     ArtisanCave_1F:0,ArtisanCave_B1F:1}[a.file]
+    add(u,v-roomTop(a),'Outside',file,()=>leaveRoom(a,group.doors[side]))
+   }else if(file===rooftop.file){
+    add(u,v,'Rooftop',file,()=>{
+     if(!filled)toggleFill(true)
+     changeRoom(rooftop)
+    },true)
+   }else if(file===a.file){
+    add(u,v,'Warp pad',file,()=>{
+     const scale=Math.max(min,Math.min(3,W/240,H/160))
+     move(W/2-(tx+.5)*16*scale,H/2-(ty+.5)*16*scale,scale)
+    })
+   }else{
+    const next=areas.find(room=>room.file===file)
+    if(next)add(u,v,roomTitle(next),file,()=>{
+     if(file==='Underwater_MarineCave')arrival.marineReturn=[a,[u,v]]
+     changeRoom(next,tx===undefined?null:[tx,ty])
+    },(a.file.startsWith('AbandonedShip_')&&v===1)||a.openings?.some(([i,j])=>i===u&&j===v))
+   }
+  }
+ }
+ if(!a)return
+ const size=16*z
+ for(const b of passages.children){
+  const [u,v,wall]=b.tile
+  const hit=a.pool?size:Math.max(size,Math.min(24,size*1.8))
+  b.style.cssText='left:'+(x+(u+.5)*size-hit/2)+'px;top:'+(y+(v+.5)*size-hit/2-(wall?size:0))+'px;width:'+hit+'px;height:'+(hit+(wall?size:0))+'px'
+ }
 }
 const visible=[]
 function drawObjects(){
@@ -400,7 +540,8 @@ function drawObjects(){
  const base=small??(z<.42?[]:actorsOnMap)
  for(const a of pilotVisible?[...base,pilots.orchard,pilots.actors]:base){
   for(const o of mode==='all'?combined(a.objects):a.objects){
-   if(a===detail&&gymRoom()&&Math.floor(o.y/13)!==(arrival.room??8))continue
+   if(a===detail&&cabin&&!within(cabin.boxes,o.x,o.y))continue
+   if(a===detail&&splitRoom()&&(o.y<roomTop(a)||o.y>=roomTop(a)+roomHeight(a)/16))continue
    if(a===route130&&!island&&o.kind==='berry_trees')continue
    if(mode!=='all'&&!o[mode])continue
    const motion=moving?walker(a.motionSource??a,o,clock):null
@@ -410,7 +551,7 @@ function drawObjects(){
    // The stitched peak capture is cropped by eight pixels at the
    // crater and nine at the station. Preserve actor coordinates for motion.
    const crop=a.file==='MtChimney-Peak'?(o.y<20?8:9):0
-   const t=Math.round(y+(a.y+16*(o.y-(a===detail&&gymRoom()?(arrival.room??8)*13:0))+16+(motion?.dy??0)-o.h-crop)*z)
+   const t=Math.round(y+(a.y+16*(o.y-(a===detail?roomTop(a):0))+16+(motion?.dy??0)-o.h-crop)*z)
    const w=Math.round(o.w*z),h=Math.round(o.h*z)
    if(l+w<0||l>W||t+h<0||t>H)continue
    if(motion)active=true
@@ -451,6 +592,8 @@ function badgeFor(a,name){
  const section=building?.section??(a.file==='DayCare'?'Route117':
   a.file.startsWith('Underwater_')?a.file:a.file.split(/[_(-]/)[0])
  const key=section.toLowerCase().replace(/[^a-z0-9]/g,'')
+  .replace('underwaterroute134','underwatersealedchamber')
+  .replace('underwaterroute','underwater').replace('underwatersootopoliscity','underwatersootopolis')
  return {title:a.file==='DesertUnderpass'?'Desert Underpass':building?.title??name,theme:themes[key]}
 }
 let hover=-1
@@ -461,7 +604,7 @@ function updateSign(){
  const inView=detail?detail===a:(view||world.areas.includes(a)||filled&&landmarkRoutes.has(a))&&x+b.x*z<W&&x+(b.x+b.w)*z>0&&y+b.y*z<H&&y+(b.y+b.h)*z>0
  sign.hidden=hover<0&&(!(inView||arrival&&caves.byRoom.has(a))||!detail&&z<=min*1.3)
  if(sign.hidden)return
- const name=gymRoom()?'Petalburg Gym, '+gymRoom().label:view?regionalName(a):views.has(a)||landmarkRoutes.has(a)?placeLabel(a.name):
+ const name=splitRoom()?placeLabel(a.name)+', '+splitRoom().label:view?regionalName(a):views.has(a)||landmarkRoutes.has(a)?placeLabel(a.name):
   detail&&caves.byRoom.has(a)?a.tag.textContent:a.tag.textContent.split(', ')[0]
  const {title,theme}=badgeFor(a,name)
  if(sign.textContent===title&&sign.dataset.theme===theme)return
@@ -473,7 +616,7 @@ function updateSign(){
 }
 const ocean=oceanTile(world.areas)
 const tower=skyPillar(sourceMaps)
-const bounds=a=>filled&&a===faraway.entrance?faraway.whole:filled&&a===tower.island?tower.view:filled&&a===ship.area?ship.view:a
+const bounds=a=>filled&&a===faraway.entrance?faraway.whole:filled&&a===tower.island?tower.view:a
 const focusedTower=()=>filled&&!detail&&areas[selected]===tower.island&&z>=.16
 const {views,surface,actors,pass,caldera,swimmers}=mountains(areas)
 const forest=petalburgWoods(sourceMaps)
@@ -485,9 +628,8 @@ const faraway=farawayIsland(areas,surface)
 views.set(faraway.forest,faraway.view)
 actors.push(faraway.actor)
 const yard=dayCare(areas,surface)
-const ship=abandonedShip(sourceMaps)
 const nursery=yard.area
-const landmarkRoutes=new Map([[ship.area,ship.route],[nursery,yard.route]])
+const landmarkRoutes=new Map([[nursery,yard.route]])
 const yardActors=[yard.route,...yard.actors]
 const focusedSouthern=()=>filled&&!detail&&areas[selected]===southern.exterior&&z>=.16
 const focusedYard=()=>filled&&!detail&&areas[selected]===nursery&&z>=.25
@@ -502,19 +644,42 @@ for(const a of landmarkRoutes.keys()){
 landmarks.append(new Option(forest.woods.name,forest.woods.file))
 const pilots=southwestPilots(world.areas,wildlife,sheets)
 const terrain=hoennTerrain(world.areas,world.extra.find(a=>a.file==='MtChimney-Peak').img,pass,caldera,faraway,
- pilots,[ship.layer,tower.model,southern.layer,yard.area])
+ pilots,[tower.model,southern.layer,yard.area])
 pilots.woods=petalburgWoods(sourceMaps,pilots).layer
 const habitatLayers=new Map([...pilots.layers,[terrain[0],pilots.layer],[forest.layer,pilots.woods]])
 let habitats=true
 const {byArea:sites,aliases:siteFiles}=fieldSites(sourceMaps)
 const caves=caveEntrances(sourceMaps,world.fronts,caldera)
-const gateAt=(u,v)=>caves.find(u,v,z>=.32||!!arrival)
+// The department store roof stays stitched into Lilycove. Its stairwell
+// was moved seven tiles west when the nine-tile terrace was assembled.
+const rooftop=areas.find(a=>a.file==='LilycoveCity_DepartmentStoreRooftop')
+const store=caves.byRoom.get(areas.find(a=>a.file==='LilycoveCity_DepartmentStore_5F'))
+const terrace=sites.get(rooftop)
+const water=waterActions(sourceMaps,caldera,caves)
+const stairs={x:terrace.x+6.5,y:terrace.y+3.5,floor:store.rooms.length-1}
+function gateAt(u,v){
+ if(z>=.32&&Math.abs(u/16-stairs.x)<1.5&&Math.abs(v/16-stairs.y+.5)<1)
+  return {group:store,door:stairs,label:'Department Store · 5F'}
+ const dive=water.dive(u,v,filled)
+ // A direct link to a named cave still opens the requested floor at
+ // its marker. Free exploration of the same pool starts underwater.
+ if(dive&&arrival&&!arrival.diveOrigin&&arrival.door.contains?.(u/16,v/16)&&
+    (arrival.group.choices||arrival.group.rooms[0].file==='SeafloorCavern_Entrance'))
+  return arrival
+ if(dive){
+  const group=caves.byRoom.get(dive.to)
+  const door={x:Math.floor(u/16)+.5,y:Math.floor(v/16)+.5,route:dive.patch?.route??dive.to.file.slice(11)}
+  return {...dive,door,group,label:'Dive · '+dive.to.name}
+ }
+ const gate=caves.find(u,v,z>=.32||!!arrival)
+ if(filled||gate?.group.rooms[0].file==='AbandonedShip_Deck')return gate
+}
 let arrival=null
 const permanent=[...sites.values()].filter(s=>s.fixed)
 for(const s of sites.values())views.set(s.area,s.view)
 let revealed
 const openSite=()=>filled&&!detail&&z>min*1.3?revealed:null
-const regionLayers=[...terrain,...world.areas,forest.layer,southern.layer,ship.layer,tower.model,...permanent.map(s=>s.layer)]
+const regionLayers=[...terrain,...world.areas,forest.layer,southern.layer,tower.model,...permanent.map(s=>s.layer)]
 const regionalFiles={...siteFiles,...caves.aliases,PetalburgWoods:forest.woods.file,MewForest:faraway.forest.file,SouthernIsland:southern.exterior.file,Sootopolis:city.file,SootopolisCity:city.file,MtChimney:'MtChimney-Peak',ChimneyCrater:'MtChimney-Peak',MtPyre:'MtPyre-Peak(2)',JaggedPass:'JaggedPass'}
 const comparisons=document.createElement('optgroup')
 comparisons.label='Hoenn habitats'
@@ -566,6 +731,108 @@ let liveWaves,waveTick
 const oceanEdge=Math.max(...world.areas.map(a=>a.x+a.w))
 const west=Math.min(...terrain.map(a=>a.x)),east=Math.max(...terrain.map(a=>a.x+a.w))
 const MW=east-west,MH=Math.max(...terrain.map(a=>a.y+a.h),...world.areas.map(a=>a.y+a.h))
+// The same transform drives the border, artwork, actors and door targets.
+// Keep just one small pattern per visited layout, never a padded full map.
+// Blank 8px background tiles are also used between wings of a building.
+// Cache their shape once, excluding dark pixels within actual artwork.
+function blankTiles(a){
+ const layer=document.createElement('canvas')
+ layer.width=a.w;layer.height=a.h
+ const ctx=layer.getContext('2d')
+ ctx.drawImage(a.img,0,0)
+ const pixels=new Uint32Array(ctx.getImageData(0,0,a.w,a.h).data.buffer)
+ const path=new Path2D()
+ let empty=true
+ for(let v=0;v<a.h;v+=8){
+  tiles:for(let u=0;u<a.w;u+=8){
+   for(let j=0;j<8;j++)for(let i=0;i<8;i++){
+    const pixel=pixels[(v+j)*a.w+u+i]
+    if(pixel!==0xff000000&&!(a.file.startsWith('AbandonedShip_')&&pixel===0xfff8f8f8))continue tiles
+   }
+   path.rect(u,v,8,8)
+   empty=false
+  }
+ }
+ return empty?null:path
+}
+// The boarding layout ends mid-deck. Continue its three cut edges in
+// source pixels, keeping the native origin for doors and the gangway.
+function extendDeck(source,l,t,r,b){
+ const sx=(r-l)/368,sy=(b-t)/336
+ const left=Math.max(0,Math.ceil(l/sx/32)),right=Math.max(0,Math.ceil((W-r)/sx/32))
+ const top=Math.max(0,Math.ceil(t/sy/16))
+ pen.save()
+ pen.translate(l,t)
+ pen.scale(sx,sy)
+ function copy(u,v,w,h,x,y){pen.drawImage(source,u,v,w,h,x,y,w,h)}
+ // Carry the steel uprights up past the roof, ending the red planks
+ // in the first additional row. Keep the deck surface behind them.
+ for(let j=1;j<=top;j++){
+  const y=-16*j
+  copy(0,0,80,16,0,y)
+  copy(0,0,32,16,80,y)
+  copy(112,0,256,16,112,y)
+ }
+ for(let i=0;i<left+right;i++){
+  const west=i<left
+  const x=west?-32*(i+1):368+32*(i-left)
+  for(let j=1;j<=top;j++)copy(0,0,32,16,x,-16*j)
+  if(west){
+   copy(0,0,32,192,x,0)
+   for(const y of [48,112]){
+    copy(16,192,32,16,x,y)
+    if(x===-32)copy(16,192,16,16,0,y)
+   }
+   copy(16,192,32,64,x,192)
+  }else{
+   // Repeat one complete porthole bay and the railing above it.
+   copy(0,0,32,48,x,0)
+   copy(0,0,32,32,x,48)
+   copy(336,80,32,176,x,80)
+  }
+  // Sample the current tide frame so the shallows move with the hull.
+  copy(32,256,32,32,x,256)
+ }
+ // Complete the shallow-water boundary across the whole viewport.
+ for(let x=-32*left;x<368+32*right;x+=32){
+  copy(32,288,32,32,x,288)
+  copy(32,320,32,16,x,320)
+ }
+ pen.restore()
+}
+function drawBorder(a){
+ if(a.border==='sea'){
+  let pattern=waves
+  if(moving&&z>=.14){
+   const phase=Math.floor(clock/frameMs-1/16)
+   if(waveTick!==phase){
+    liveWaves=pen.createPattern(landscape(ocean,clock),'repeat')
+    waveTick=phase
+   }
+   pattern=liveWaves
+   active=true
+  }
+  pattern.setTransform(new DOMMatrix().translate(x,y).scale(z))
+  pen.fillStyle=pattern
+ }else{
+  if(!a.edgePattern){
+   const [u,v,n]=a.border
+   const tile=document.createElement('canvas')
+   tile.width=tile.height=n
+   const brush=tile.getContext('2d')
+   brush.drawImage(a.img,u,v,n,n,0,0,n,n)
+   if(a.shadeBorder){
+    a.blanks=blankTiles(a)
+    brush.fillStyle='rgba(16,16,36,.74)'
+    brush.fillRect(0,0,n,n)
+   }
+   a.edgePattern=pen.createPattern(tile,'repeat')
+  }
+  a.edgePattern.setTransform(new DOMMatrix().translate(x,y).scale(z))
+  pen.fillStyle=a.edgePattern
+ }
+ pen.fillRect(0,0,W,H)
+}
 function draw(){
  active=false
  const ratio=canvas.width/W,vertical=canvas.height/H
@@ -573,6 +840,7 @@ function draw(){
  pen.clearRect(0,0,W,H)
  if(detail?.indoor&&!detail.ready){visible.length=0;return}
  pen.imageSmoothingEnabled=z<.5
+ if(detail?.border)drawBorder(detail)
  const cut=openSite()
  const layers=detail?[detail]:filled?[...regionLayers,...caves.layers()]:world.areas
  if(cut)layers.push(cut.layer)
@@ -585,8 +853,29 @@ function draw(){
    const layer=moving&&z>=.14&&landscape(sourceMap,clock)
    if(layer)active=true
    const source=layer||sourceMap.img
-   if(a===detail&&gymRoom())pen.drawImage(source,0,13*16*(arrival.room??8),a.w,128,l,t,r-l,128*z)
+   if(a===detail&&cabin){
+    pen.save()
+    pen.beginPath()
+    for(const [u,v,right,bottom] of cabin.boxes)
+     pen.rect(l+u*16*z,t+v*16*z,(right-u)*16*z,(bottom-v)*16*z)
+    pen.clip()
+   }
+   if(a===detail&&splitRoom())pen.drawImage(source,0,16*roomTop(a),a.w,roomHeight(a),l,t,r-l,roomHeight(a)*z)
    else pen.drawImage(source,l,t,r-l,b-t)
+   if(a===detail&&a.file==='AbandonedShip_Deck')extendDeck(source,l,t,r,b)
+   if(a===detail&&a.blanks){
+    pen.save()
+    pen.beginPath()
+    pen.rect(l,t,r-l,roomHeight(a)*z)
+    pen.clip()
+    pen.translate(l,t-roomTop(a)*16*z)
+    pen.scale(z,z)
+    a.edgePattern.setTransform(new DOMMatrix())
+    pen.fillStyle=a.edgePattern
+    pen.fill(a.blanks)
+    pen.restore()
+   }
+   if(a===detail&&cabin)pen.restore()
    // A resampled hole in a chunk can round a pixel wider than the map
    // inside it. Extend only the four edge pixels behind transparent gaps.
    if(filled&&!detail&&a.file&&z%1){
@@ -631,10 +920,12 @@ let x,y,z,min,W,H,selected=0,animation
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
 const labelHits=[]
 const entrance=el('entrance')
+const tideOption=new Option('','switch-tide')
 const insideName=new Option('','current-room')
 insideName.disabled=true
 function render(){
  scene.classList.toggle('indoor',caves.byRoom.has(detail))
+ placePassages()
  entrance.hidden=!!detail||!arrival||z<=min*1.3
  if(!entrance.hidden){
   entrance.style.left=Math.round(x+arrival.door.x*16*z)+'px'
@@ -695,12 +986,14 @@ function move(X,Y,Z){
  animation=requestAnimationFrame(tick)
 }
 function fit(){
+ tideOption.remove()
  insideName.remove()
  arrival=null
  revealed=null
  el('excursions').replaceChildren()
  cancelAnimationFrame(animation)
  detail=null
+ cabin=null
  el('lines').disabled=false;inspect.hidden=!seams;inspect.value=''
  el('tooltip').textContent=''
  W=scene.clientWidth;H=scene.clientHeight
@@ -711,19 +1004,50 @@ function fit(){
  if(onMap(areas[selected]))el("place").value=mappedValue(areas[selected])
  render()
 }
+function roomCamera(a,landing){
+ const h=roomHeight(a)
+ min=focusScale(a)
+ // Keep small rooms intact. For long maps open at the door, with a
+ // little more context than the handheld's fifteen-tile-wide viewport.
+ const scale=Math.min(5,Math.max(1.5,Math.round(Math.min(W/336,H/192))))
+ z=Math.max(min,scale)
+ const exits=a.passages?.filter(p=>p[2]==='Outside')
+ const side=arrival?.group.doors.indexOf(arrival.door)
+ const door=exits?.[a.file==='MeteorFalls_1F_1R'&&side>=0?1-side:Math.max(0,side)]
+ // Direct Pokédex links to the weather caves should frame their resident.
+ const resident=a.file.endsWith('Cave_End')&&a.objects.find(o=>o.kind==='pokemon')
+ const start=landing??(resident?[resident.x,resident.y]:a.rooms?null:door)
+ x=W/2-(start?(start[0]+.5)*16:a.w/2)*z
+ y=H/2+30-(start?(start[1]+.5)*16:h/2)*z
+ constrainRoom()
+}
+function constrainRoom(){
+ const w=detail.w*z,h=roomHeight(detail)*z
+ const pad=Math.min(48,16*z)
+ if(cabin){
+  const {left,top,right,bottom}=cabin
+  x=(right-left)*z<=W-32?(W-(left+right)*z)/2:clamp(x,W-right*z-pad,pad-left*z)
+  y=(bottom-top)*z<=H-98?(H-(top+bottom)*z)/2+30:clamp(y,H-bottom*z-pad,60+pad-top*z)
+  return
+ }
+ x=w<=W-32?(W-w)/2:clamp(x,W-w-pad,pad)
+ y=h<=H-98?(H-h)/2+30:clamp(y,H-h-pad,60+pad)
+}
 function adjust(cx,cy,f,dx=0,dy=0){
  cancelAnimationFrame(animation)
  hover=-1
  const next=clamp(z*f,min,8)
  if(!detail&&f<1&&next===min){fit();return}
  x=clamp(cx-(cx-x)*next/z+dx,40-(detail?.w??east)*next,W-40-(detail?0:west*next))
- y=clamp(cy-(cy-y)*next/z+dy,40-(gymRoom()?128:detail?.h??MH)*next,H-40-(detail?0:north*next))
- z=next;render()
+ y=clamp(cy-(cy-y)*next/z+dy,40-(detail?roomHeight(detail):MH)*next,H-40-(detail?0:north*next))
+ z=next
+ if(detail)constrainRoom()
+ render()
 }
 function focusScale(a){
- if(caves.byRoom.has(a))return Math.min((W-32)/a.w,Math.max(60,H-98)/(a.rooms?128:a.h))
+ if(caves.byRoom.has(a))return Math.min((W-32)/a.w,Math.max(60,H-98)/roomHeight(a))
  if(a===nursery)return Math.min(W/a.w,H/a.h)*.82
- if(a===tower.view||a===ship.view)return Math.min(W/a.w,H/a.h)*.92
+ if(a===tower.view)return Math.min(W/a.w,H/a.h)*.92
  return Math.min(W/a.w,(H-55)/a.h)*.9
 }
 function centerOn(a,s){
@@ -754,7 +1078,7 @@ function approach(a,door){
  door=door||group.doors[0]
  if(group.choices)group.doors[0]=door
  if(detail)fit()
- if(!filled)toggleFill(true)
+ if(!filled&&door.route!=='Route108')toggleFill(true)
  selected=areas.indexOf(a)
  arrival={group,door}
  revealed=null
@@ -770,7 +1094,7 @@ function approach(a,door){
  const scale=Math.min(3,Math.max(1.45,Math.min(W/320,(H-55)/208)))
  move(W/2-u*scale,H/2-v*scale,scale)
 }
-function focusLocation(i,mapped=false,key=areas[i].key){
+function focusLocation(i,mapped=false,key=areas[i].key,landing){
  if(!caves.byRoom.has(areas[i]))arrival=null
  selected=i
  hover=-1
@@ -779,13 +1103,14 @@ function focusLocation(i,mapped=false,key=areas[i].key){
  el('tooltip').textContent=''
  if(!view&&world.extra.includes(a)){
   cancelAnimationFrame(animation)
+  if(detail!==a||landing)cabin=cabinAt(a,landing)
   detail=a
-  // Prefetch only adjacent floors of the indoor group. A short room
+  // Prefetch only connected floors of the indoor group. A short room
   // switch should not flash a black canvas while a PNG is in flight.
   const neighbors=caves.byRoom.get(a)?.rooms
   if(neighbors?.length>1){
-   const index=neighbors.indexOf(a)
-   for(const room of [neighbors[index-1],neighbors[index+1]]){
+   const linked=new Set(a.passages?.map(p=>p[2]))
+   for(const room of neighbors.filter(r=>linked.has(r.file))){
     if(room?.indoor&&!room.ready)loadMap(room).catch(()=>{})
    }
   }
@@ -794,7 +1119,7 @@ function focusLocation(i,mapped=false,key=areas[i].key){
     if(detail===a)el('message').textContent='Could not load this room. Go outside and try again.'
    })
   }
-  z=min=s;x=(W-a.w*s)/2;y=(H-(a.rooms?128:a.h)*s)/2+(caves.byRoom.has(a)?30:0)
+  roomCamera(a,landing)
   el('lines').disabled=true;inspect.hidden=true
   render()
  }else{
@@ -819,38 +1144,12 @@ function excursions(a){
  if(group){
   const door=arrival?.door
   if(detail===a){
-   link('← Outside',()=>approach(a,door))
-   if(gymRoom()){
-    const doors=gymRoom().doors
-    const next=new Set(doors.filter(([,v])=>v===1).map(d=>d[2]))
-    if(arrival.back?.length)link('‹ Back',()=>visitRoom(arrival.back.pop()))
-    for(const target of next)link(a.rooms[target].label+' ›',()=>{
-     (arrival.back??=[]).push(arrival.room??8)
-     visitRoom(target)
-    })
-    return
-   }
-   const rooms=group.tides?.find(list=>list.includes(a))||group.rooms,index=rooms.indexOf(a)
-   const change=room=>{
-    const previous=trackKey,wasPlaying=playing
-    focusLocation(areas.indexOf(room))
-    if(wasPlaying&&previous!==trackKey)music(true)
-   }
-   if(group.tides){
-    const high=rooms===group.tides[1]
-    const other=group.tides[high?0:1]
-    link(high?'Low tide':'High tide',()=>change(other[index]||other[0]))
-   }
-   if(rooms.length===2&&!a.indoor&&!group.tides){
-    const labels=
-     group.rooms[0].file.startsWith('ArtisanCave')?['B1F','1F']:['Entrance','Groudon']
-    link(labels[index],()=>change(rooms[1-index]))
-   }else if(rooms.length>1){
-    const label=room=>room.name.split(' · ')[1]?.replace(' (High Tide)','')||
-     (room.file==='MarineCave_End'?'Kyogre':room.file.endsWith('_Entrance')||group.tides?'Entrance':'1F')
-    if(index)link('‹ '+label(rooms[index-1]),()=>change(rooms[index-1]))
-    if(index<rooms.length-1)link(label(rooms[index+1])+' ›',()=>change(rooms[index+1]))
-   }
+   link('← Outside',()=>leaveRoom(a))
+   const title=document.createElement('span')
+   title.className='window'
+   title.setAttribute('aria-live','polite')
+   title.textContent=roomTitle(a)
+   nav.append(title)
   }else if(door&&group.choices){
    const other=group.choices.find(d=>d.route===door.route&&d!==door)
    link('Use '+other.side.toLowerCase()+' entrance',()=>approach(a,other))
@@ -877,6 +1176,7 @@ function excursions(a){
 function info(){
  const a=areas[selected],t=tracks[trackKey]
  const group=caves.byRoom.get(a)
+ tideOption.remove()
  insideName.remove()
  const parent=group?.rooms[0]
  const menuArea=parent?.indoor==='building'&&!parent.name.endsWith(' Gym')
@@ -886,7 +1186,11 @@ function info(){
  // The sign is hidden on phones while room controls are present.
  // Keep the current room name in the location picker at every width.
  if(group&&detail===a){
-  insideName.textContent=gymRoom()?'Petalburg Gym, '+gymRoom().label:placeLabel(a.name)
+  insideName.textContent=splitRoom()?placeLabel(a.name)+', '+splitRoom().label:placeLabel(a.name)
+  if(group.tides){
+   tideOption.textContent=group.tides[0].includes(a)?'Switch to high tide':'Switch to low tide'
+   el('place').prepend(tideOption)
+  }
   el('place').prepend(insideName)
   insideName.selected=true
  }
@@ -911,10 +1215,20 @@ function hit(px,py){
  if(filled&&caldera.shelf(u/16,v/16))return areas.indexOf(caldera.route)
  return world.areas.findIndex(a=>u>=a.x&&u<a.x+a.w&&v>=a.y&&v<a.y+a.h)
 }
+function followPool(pool){
+ if(pool.point)return surfaceAt(pool.to,...pool.point)
+ changeRoom(pool.to,pool.landing)
+}
+function poolAt(px,py){
+ if(!detail?.ready)return
+ const u=Math.floor((px-x)/(16*z)),v=Math.floor((py-y)/(16*z))
+ if(cabin&&!within(cabin.boxes,u,v))return
+ return water.action(detail,u,v,arrival,filled)
+}
 function pointerHit(px,py){
  // A structure can open a room without changing the geographic
  // footprint used by the underlying city, route or landmark.
- const gate=!detail&&filled&&gateAt((px-x)/z,(py-y)/z)
+ const gate=!detail&&gateAt((px-x)/z,(py-y)/z)
  if(gate)return areas.indexOf(gate.group.rooms[gate.door.floor||0])
  const label=labelHits.find(t=>Math.abs(t.left-px)<t.half&&Math.abs(t.top-py)<12)
  return label?.i??hit(px,py)
@@ -947,9 +1261,10 @@ function updateTooltip([px,py],moved=false){
  const actor=items.some(o=>o.person)
   ?items.findLast(o=>onPixel(o,px,py))?.title??''
   :items.map(o=>o.title).join(' / ')
- const gate=!detail&&filled&&gateAt((px-x)/z,(py-y)/z)
- const label=actor||detail?.rooms?.[gymDoor(px,py)]?.label||gate?.group.label||gate?.group.rooms[0].name||''
- scene.classList.toggle('enterable',!!gate)
+ const gate=!detail?gateAt((px-x)/z,(py-y)/z):null
+ const pool=poolAt(px,py)
+ const label=actor||pool?.label||gate?.label||gate?.group.label||gate?.group.rooms[0].name||''
+ scene.classList.toggle('enterable',!!gate||!!pool)
  if(!moved&&tip.textContent===label)return
  tip.textContent=label
  if(!label)return
@@ -1036,6 +1351,14 @@ scene.onpointerdown=e=>{
 scene.onpointermove=e=>{
  const p=pos(e)
  if(!pts.has(e.pointerId)){
+  if(e.target.closest('#passages button')){
+   hoverPoint=null
+   scene.style.cursor='pointer'
+   tip.textContent=e.target.getAttribute('aria-label')
+   tip.style.left=clamp(p[0]+14,4,W-tip.offsetWidth-6)+'px'
+   tip.style.top=Math.max(0,p[1]-tip.offsetHeight-8)+'px'
+   return
+  }
   hoverPoint=e.target.closest('button,select,#excursions,#trainer-box')?null:p
   const i=hoverPoint?pointerHit(...p):-1
   if(i!==hover){hover=i;updateSign()}
@@ -1059,18 +1382,18 @@ scene.onpointerup=e=>{
  // Silent cutscene actors still occupy their tile. Don't play the location.
  if(pressedActor?.person||!talk.hidden)return closeTalk()
  const [px,py]=pos(e),i=pointerHit(px,py)
+ const pool=poolAt(px,py)
+ if(pool)return followPool(pool)
  if(caves.byRoom.has(areas[i])){
-  if(detail){
-   const target=gymDoor(px,py)
-   if(target!==undefined){
-    if(arrival.back?.at(-1)===target)arrival.back.pop()
-    else (arrival.back??=[]).push(arrival.room??8)
-    visitRoom(target)
-   }
-   return
-  }
+  if(detail)return
   const gate=gateAt((px-x)/z,(py-y)/z)
   if(!gate)return
+  if(gate.to){
+   const route=gate.to.file==='Underwater_SootopolisCity'?city:areas.find(a=>a.file===gate.door.route)
+   arrival={...gate,diveOrigin:[route,gate.door.x,gate.door.y]}
+   focusLocation(i,false,gate.to.key,gate.landing)
+   return music(true)
+  }
   const room=arrival?.door===gate.door&&arrival.group===gate.group?selected:i
   arrival=gate
   return choose(room)
@@ -1080,10 +1403,22 @@ scene.onpointerup=e=>{
 scene.addEventListener('wheel',e=>{
  e.preventDefault()
  closeTalk()
+ if(detail&&!e.ctrlKey&&!e.metaKey){
+  const unit=e.deltaMode===1?16:e.deltaMode===2?H:1
+  const horizontal=e.shiftKey||roomHeight(detail)*z<=H-60&&detail.w*z>W
+  const dx=horizontal&&!e.deltaX?e.deltaY:e.deltaX
+  hoverPoint=null;tip.textContent=''
+  return adjust(0,0,1,-dx*unit,horizontal?0:-e.deltaY*unit)
+ }
  adjust(...pos(e),Math.exp(-e.deltaY*(e.ctrlKey?.012:.002)))
 },{passive:false})
 el('place').onchange=e=>{
  const value=e.target.value
+ if(value==='switch-tide'){
+  const [low,high]=caves.byRoom.get(detail).tides
+  const [from,to]=low.includes(detail)?[low,high]:[high,low]
+  return changeRoom(to[from.indexOf(detail)]||to[0])
+ }
  if(destinationsByHabitat.has(value))return focusPilot(value)
  if(caves.byRoom.has(areas[value]))return approach(areas[value])
  if(value==='Route111Desert')return choose(areas.indexOf(route111),false,world.desert)
@@ -1118,6 +1453,13 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target===document.body&&!e.repeat){el('library').click();return}
  if(e.key!=='Escape'&&e.target.matches('select,input'))return
  if(e.key==='Escape'&&settings.getAttribute('aria-expanded')==='true'){closeOptions();return}
+ if(detail&&e.key.startsWith('Arrow')){
+  e.preventDefault()
+  const step=Math.max(24,16*z)
+  const [dx,dy]={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[1,0],ArrowRight:[-1,0]}[e.key]
+  hoverPoint=null;tip.textContent=''
+  return adjust(0,0,1,dx*step,dy*step)
+ }
  const id={h:'pilots',d:'open-dex',a:'play',b:'fit',escape:'fit',r:'plus',l:'minus','+':'plus','-':'minus'}[e.key.toLowerCase()]
  if(id&&!e.repeat){e.preventDefault();el(id).click()}
 })
@@ -1202,12 +1544,12 @@ function animate(){
 requestAnimationFrame(animate)
 new ResizeObserver(()=>{
  // Keep an open floor and its controls together through a phone rotation.
- const keep=areas[selected].site&&(detail||z>min*1.3)
- const outside=arrival,inside=detail
+ const keep=detail||areas[selected].site&&z>min*1.3
+ const outside=arrival,inside=detail,suite=cabin
  fit()
  if(keep&&outside){
   arrival=outside
-  if(inside)focusLocation(selected)
+  if(inside){detail=inside;cabin=suite;focusLocation(selected)}
   else approach(areas[selected],outside.door)
  }else if(keep&&!caves.byRoom.has(areas[selected]))focusLocation(selected)
 }).observe(scene)
@@ -1219,7 +1561,7 @@ function showLocation(){
  const [hash,route]=decodeURIComponent(location.hash.slice(1)).split('@')
  if(destinationsByHabitat.has(hash))return focusPilot(hash)
  const regional=Object.hasOwn(regionalFiles,hash)&&regionalFiles[hash]
- const file=regional||({FallarborCoast:'FallarborTown',NorthRiver:'Route119',SouthRiver:'Route119',AbandonedShip:ship.area.file,SkyPillar:tower.island.file,SkyPillar_Top:tower.island.file,BirthIsland:'BirthIsland_Exterior',FarawayIsland:'FarawayIsland_Entrance',NavelRock:'NavelRock_Exterior'})[hash]||hash
+ const file=regional||({FallarborCoast:'FallarborTown',NorthRiver:'Route119',SouthRiver:'Route119',SkyPillar:tower.island.file,SkyPillar_Top:tower.island.file,BirthIsland:'BirthIsland_Exterior',FarawayIsland:'FarawayIsland_Entrance',NavelRock:'NavelRock_Exterior'})[hash]||hash
  const target=file==='Route111Desert'?route111:areas.find(a=>a.file===(file==='MirageIsland'?'Route130':file))
  if(!target)return
  const group=caves.byRoom.get(target)

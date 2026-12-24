@@ -85,22 +85,25 @@ const assert=require('node:assert/strict')
    }
    await p.mouse.click(x,y)
    await p.waitForFunction(f=>buildings.detail()===f,file)
-   if(!phone)await badge(front)
+   assert.equal(await p.locator('#excursions button').count(),1)
+   assert(await p.locator('#excursions span').innerText())
    if(file==='PetalburgCity_Gym'){
     const visit=async label=>{
-     await p.getByRole('button',{name:label+' ›',exact:true}).click()
+     await p.locator('#passages').getByRole('button',{name:label,exact:true}).first().click()
      assert.equal(await p.locator('#place option:checked').textContent(),'Petalburg Gym, '+label)
     }
-    const back=()=>p.getByRole('button',{name:'‹ Back'}).click()
+
     await visit('Speed');await visit('Confusion');await visit('Strength');await visit('Norman')
     assert(await p.evaluate(()=>buildings.visible.some(o=>o.title==='Leader Norman')))
-    for(let i=0;i<4;i++)await back()
+    for(const room of ['Strength','Confusion','Speed','Entrance'])await visit(room)
     await visit('Accuracy');await visit('Recovery');await visit('One-Hit KO')
-    await back();await back();await visit('Defense')
+    await visit('Recovery');await visit('Accuracy');await visit('Defense')
    }
    if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+file+'.png'})
    for(const room of front.rooms.slice(1)){
-    await p.locator('#excursions button').filter({hasText:'›'}).click()
+    const stairs=p.locator('#passages [data-target="'+room+'"]').first()
+    await stairs.focus()
+    await stairs.click()
     await p.waitForFunction(f=>buildings.detail()===f,room)
    }
    await p.getByRole('button',{name:'← Outside'}).click()

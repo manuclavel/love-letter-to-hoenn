@@ -23,7 +23,7 @@ const expected=require('../data/wildlife.json')
      return rows
     }}`
    const body=(await res.text()).replace('visible.push({l,t,w,h,title:o.title,',
-    'window.inspectAnchor?.(a,o,l+w/2-8-x,t+h-16-y);$&').replace('</script>',hook+'</script>')
+    'window.inspectAnchor?.(a,o,l+w/2-8-x,t+h-16-y+(detail===a?16*roomTop(a):0));$&').replace('</script>',hook+'</script>')
    await r.fulfill({response:res,body})
   })
   await p.goto(url)
