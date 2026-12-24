@@ -144,8 +144,9 @@ const assert=require('node:assert/strict')
     // Fallarbor's plateau, the western return above Route 114's river,
     // the two red cliff ends and Route 113's transition to pale ash.
     [46,-2,'Route114',0,0],[64,-1,'Route114',22,0],
-    [28,22,'Route114',19,1],[36,20,'FallarborTown',13,1],[37,22,'Route114',37,26],
-    [39,14,'Route114',19,0],[39,15,'Route114',19,1],
+    [25,12,'Route114',18,1],[28,12,'Route114',18,1],
+    [39,12,'Route114',18,1],[39,15,'Route114',22,0],
+    [27,11,'Route114',4,7],[36,9,'Route114',4,8],
     [59,-3,'Route114',17,0],[60,-1,'Route114',19,0],
     [108,-6,'Route114',18,1],[114,-1,'Route114',19,0],
     [126,-10,'Route113',55,3],[127,-7,'Route113',48,4],
@@ -261,9 +262,34 @@ const assert=require('node:assert/strict')
     const v=60+j+Number(j>=2)
     samples.push([282+i,-14+j,'EverGrandeCity',u,v])
    }
-   // The wider landing has no side walls immediately under the spray.
-   for(let j=0;j<3;j++)for(let i=0;i<4;i++)samples.push([30+i,20+j,'Route114',9+i,10+j])
-   for(let x=28;x<36;x++)samples.push([x,23,'Route114',x<30||x>=34?0:10,x<30||x>=34?16:13])
+   // Check both halves of each tree beside the revised ledges and riverbank.
+   for(const [x,y] of [[23,6],[22,9],[24,9],[23,13],[25,14],[27,-5],[34,-11],[36,-11],[38,-12],[40,-12],[42,-13],[45,-13],[29,-2],[31,2],[27,5],[30,5],[33,6]]){
+    for(let i=0;i<2;i++)samples.push([x+i,y,'Route113',i,14],[x+i,y+1,'Route114',6+i,1])
+   }
+   // The staggered grove straddles the original Route 114 boundary.
+   // Each row records crown, interior and trunk halves on the upper shelf.
+   const groveRows=[' CI',' TI',' CI','CII','TII',' TI','  T']
+   for(const [y,row] of groveRows.entries())for(const [i,part] of [...row].entries()){
+    const x=37+i
+    if(part==='C')samples.push([x,y,'Route113',0,14])
+    if(part==='T')samples.push([x,y,'Route114',6,1])
+    if(part==='I')samples.push([x,y,'Route114',x&1,y&1])
+   }
+   // Keep one clear tile between successive rear ledges, including turns.
+   const {ridgeHeight}=await import('/southwest.js')
+   for(let x=21;x<40;x++)for(let y=-10;y<=12;y++){
+    if(ridgeHeight(x,y)-ridgeHeight(x-2,y-2)>1)
+     throw Error('Crossing Route 114 ledges at '+[x,y])
+   }
+   // All five shelves end at the same valley floor.
+   for(const [x,rise] of [[25,1],[28,2],[32,3],[35,4],[39,5]]){
+    samples.push([x,12-rise,'Route114',17,0])
+    for(let y=13-rise;y<=12;y++)samples.push([x,y,'Route114',18,1])
+   }
+   // The river meets the unchanged western edge of Route 114,
+   // then widens into the same flat water as the receiving bay.
+   for(let x=36;x<40;x++)samples.push([x,16,'Route114',0,16],[x,17,'Route114',0,17])
+   for(let y=26;y<=27;y++)for(let x=16;x<=25;x++)samples.push([x,y,'Route114',0,17])
    for(let x=460;x<=463;x++){
     samples.push([x,146,'Route123',139,6],[x,147,'Route103',51,6],[x,148,'Route103',51,6])
    }
@@ -284,6 +310,15 @@ const assert=require('node:assert/strict')
    function terrainPixels(x,y,time,height,width){
     const a=terrain.find(a=>a.x<=x*16&&x*16<a.x+a.w&&a.y<=y*16&&y*16<a.y+a.h)
     return pixels(a,x-a.x/16,y-a.y/16,time,height,width)
+   }
+   const route114=areas.get('Route114')
+   for(let x=0;x<3;x++){
+    if(!same(pixels(window.audit.surface.get(route114),x,15,null),pixels(route114,7,15,null)))
+     throw Error('Route 114 riverbank seam at '+x)
+   }
+   for(const [x,y] of [[30,2],[32,5],[34,2],[36,2]]){
+    if(terrainPixels(x,y,null,16,16).some(p=>(p&0xffffff)===0x80c8d8))
+     throw Error('Sand on inland ash ledge '+[x,y])
    }
    // The pixels shared by an isolated and a stacked crown are the
    // leaves. Their background may be grass, another tree or a cliff.
@@ -307,6 +342,15 @@ const assert=require('node:assert/strict')
    for(const time of [null,...Array.from({length:8},(_,i)=>(i+.5)*frameMs)]){
     for(const [x,y] of [[93.5,307.5],[172.5,265.5],[269,138]]){
      if(!same(terrainPixels(x,y,time,8,8),dry))throw Error('Surf on dry rock '+[x,y,time])
+    }
+    // Both halves of the diagonal must keep their Fallarbor stone as the surf moves.
+    for(const [x,y] of [[21,-3],[34,-12]]){
+     const bank=terrainPixels(x,y,time,16,16)
+     const stone=pixels(route114,4,25+6/16,null)
+     for(let j=0;j<16;j++)for(let i=0;i<16;i++){
+      if(i+j>=15&&i+j<23&&bank[16*j+i]!==stone[16*j+i])
+       throw Error('Broken rock strip '+[x,y,i,j,time])
+     }
     }
     for(const [x,y,n] of [[120,162,1],[400,60,1],[146,394,3],[70,240,25],[120,220,13],[40,120,20],[406,80,10],
        [427,80,4],[440,80,1],[446,80,17],[404,-20,2],[482,70,1],[514,70,1],

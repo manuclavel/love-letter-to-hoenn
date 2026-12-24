@@ -72,10 +72,10 @@ export function west({clear,ashFloor,tile,guest,berry}){
  view(153,-8,42,24,'Ash near Fallarbor','Route113')
 
  // Sheltered coastal ledge above Route 115.
- glade(28,[[16,20],[14,24],[12,20],[10,18],[8,14]])
- grass(31,[[15,3],[14,4],[13,3],[13,2]])
- bloom([[12,35],[16,34],[18,31],[20,30],[11,36]])
- guest('Jigglypuff',15,32)
+ glade(34,[[8,16],[8,16]])
+ grass(34,[[11,3],[10,4],[9,3],[9,2]])
+ bloom([[9,34],[13,36],[14,35]])
+ guest('Jigglypuff',11,35)
 
  // The foothills beneath the cable car retain two volcanic outcrops.
  // Broad swathes of scrub follow the jogs in the ledges.
