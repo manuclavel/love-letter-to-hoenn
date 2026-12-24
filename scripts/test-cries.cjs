@@ -35,6 +35,9 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   await p.click('#dex-tab-cry')
   await press()
   await p.keyboard.press('Escape')
+  // Back restores the preceding Dex entry when a second hash was opened.
+  await p.waitForSelector('[aria-label="Play Sentret cry"]')
+  await p.keyboard.press('Escape')
   await p.waitForSelector('.pokedex',{state:'hidden'})
   await p.waitForFunction(()=>document.querySelector('#dex-listen').getAttribute('aria-pressed')==='false')
   const count=await p.evaluate(async()=>{

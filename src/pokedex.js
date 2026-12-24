@@ -2,6 +2,7 @@
 import {placeLabel,trail,menuSwipe,selectSound} from '/emerald.js'
 
 // An overlay keeps the map camera and the active Web Audio graph alive.
+import {createMoves} from '/moves.js'
 const pages=['info','area','cry','size']
 const pad=n=>String(n).padStart(3,'0')
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/♀/g,'f').replace(/♂/g,'m').replace(/[^a-z0-9]/g,'')
@@ -222,6 +223,7 @@ export function createPokedex(launcher,bagAccess){
  let ready,model,selected,results=[],tab='info',special=false,trainer='may'
  let opening=false
  const active=()=>dialog.open
+ const moveBook=createMoves(dialog)
  const number=mon=>$('region').value==='hoenn'?mon.hoenn:mon.id
  const buttons=new Map()
 
@@ -482,6 +484,9 @@ export function createPokedex(launcher,bagAccess){
    }else head.append(element('span','',move.type==='Mystery'?'???':move.type))
    const power=move.power===0?'—':move.power===1?'Varies':move.power
    details.append(head,element('p','','Power '+power+' · Accuracy '+(move.accuracy?move.accuracy+'%':'—')+' · PP '+move.pp),element('p','',move.text))
+   const inspect=element('button','mv-link','Open in Move Dex')
+   inspect.onclick=()=>moveBook(key)
+   details.append(inspect)
    row.append(method==='machines'?itemLink(label):element('span','',method==='level'?'Lv. '+label:label),details)
    panel.append(row)
   }
@@ -808,6 +813,7 @@ export function createPokedex(launcher,bagAccess){
   if(restore)$('places').scrollTop=where
   $('tab-'+tab).focus({preventScroll:true})
  }
+ document.getElementById('open-moves').onclick=()=>moveBook()
  launcher.onclick=()=>open()
  return {open,get active(){return active()},sync(){
 

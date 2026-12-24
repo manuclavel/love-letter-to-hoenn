@@ -106,3 +106,5 @@ def main(root):
 
 if __name__ == '__main__':
     main(Path(sys.argv[1]).expanduser().resolve())
+    import subprocess
+    subprocess.run([sys.executable,Path(__file__).with_name('move_catalog.py'),sys.argv[1]],check=True)

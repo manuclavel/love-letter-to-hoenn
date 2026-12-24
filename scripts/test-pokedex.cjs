@@ -18,28 +18,32 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   })
   const checkLogo=async page=>{
    const logo=await page.locator('.dex-caption img').boundingBox()
-   const neighbor=await page.locator(await page.isVisible('#dex-count')?'#dex-count':'#dex-search').boundingBox()
-   assert.ok(logo.width>=120&&logo.height>=24&&logo.width/logo.height<=6,'Pokédex lettering is too shallow')
-   assert.ok(logo.x+logo.width<neighbor.x,'Pokédex title overlaps the count or search')
+   const title=page.locator('.dex-caption img')
+   assert(await title.evaluate(img=>img.naturalWidth===120&&img.naturalHeight===8&&getComputedStyle(img).objectFit==='contain'))
+   assert.ok(logo.width>=120&&logo.height>=24,'Pokédex lettering is too shallow')
+   const neighbors=await page.locator('.dex-caption :is(button,#dex-count):visible').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()))
+   for(const n of neighbors)assert(n.right<=logo.x+1||n.left>=logo.x+logo.width-1,'Overlapping Pokédex title')
   }
   const checkFrame=async page=>{
    const layout=await page.evaluate(()=>{
-    const dialog=document.querySelector('dialog'),root=document.scrollingElement
+    const dialog=document.querySelector('dialog.pokedex'),root=document.scrollingElement
     const box=s=>dialog.querySelector(s).getBoundingClientRect()
     const mid=r=>r.y+r.height/2
     const list=box('#dex-list'),entry=box('.dex-entry'),tab=box('.dex-tabs'),panel=box('[role=tabpanel]:not([hidden])')
     const row=box('[aria-selected=true].dex-row')
+    const stacked=dialog.querySelector('#dex-area:not([hidden])')&&dialog.querySelector('#dex-picker').offsetWidth>0
+    const contentHeight=stacked?Math.min(entry.width*1.02,innerHeight-242):entry.width*.6
     return {
      fixed:dialog.scrollHeight<=dialog.clientHeight+1&&!dialog.scrollTop&&!root.scrollTop&&
        root.scrollHeight<=innerHeight+1&&dialog.getBoundingClientRect().bottom<=innerHeight,
      singleBackground:getComputedStyle(dialog).backgroundImage==='none',
      ratio:Math.abs(tab.height-Math.min(40,entry.width/15))<1&&
-       Math.abs(entry.height-tab.height-entry.width*.6-parseFloat(getComputedStyle(dialog).getPropertyValue('--step')))<1&&
+       Math.abs(entry.height-tab.height-contentHeight-parseFloat(getComputedStyle(dialog).getPropertyValue('--step')))<1&&
        Math.abs(panel.width-entry.width)<1,
-     centered:Math.abs(mid(list)-mid(row))<1&&row.top>=list.top-1&&row.bottom<=list.bottom+1
+     centered:(!list.width&&dialog.querySelector("#dex-picker").offsetWidth>0)||Math.abs(mid(list)-mid(row))<1&&row.top>=list.top-1&&row.bottom<=list.bottom+1
     }
    })
-   assert.deepEqual(layout,{fixed:true,singleBackground:true,ratio:true,centered:true})
+   assert.deepEqual(layout,{fixed:true,singleBackground:true,ratio:true,centered:true},JSON.stringify([page.viewportSize(),layout]))
   }
   const hit=async name=>{
    await p.waitForFunction(title=>testAtlas.visible().some(o=>o.title===title),name)
@@ -71,19 +75,24 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   await p.mouse.up()
   assert.equal(await p.locator('dialog[open]').count(),0)
   const camera=await p.evaluate(()=>testAtlas.view())
-  await p.click('#open-dex')
+  await p.keyboard.press('d')
   await p.click('#dex-close')
   await p.waitForURL('**/#SouthernIsland')
   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
   assert.deepEqual(await p.evaluate(()=>testAtlas.view()),camera)
   console.log('Sprite clicks, drag suppression and preserved camera passed')
-  await p.click('#open-dex')
-  const search=async term=>p.fill('#dex-search',term)
+  await p.keyboard.press('d')
+  const search=async (term,page=p)=>{
+   if(!await page.isVisible('#dex-search'))await page.click('#dex-find-toggle')
+   await page.fill('#dex-search',term)
+   if(await page.isVisible('#dex-picker'))
+    await page.locator('#dex-search').press('Enter')
+  }
   await search('ralts')
   await p.click('#dex-clear')
   const picked=()=>p.locator('.dex-row[aria-selected=true] .dex-n').textContent()
   await p.locator('.dex-row[aria-selected=true]').focus()
-  for(const [key,num] of [['ArrowDown','281'],['ArrowLeft','274'],['ArrowRight','281'],['ArrowUp','280'],
+  for(const [key,num] of [['ArrowDown','281'],['PageUp','274'],['PageDown','281'],['ArrowUp','280'],
                          ['End','386'],['ArrowDown','386'],['Home','001'],['ArrowUp','001']]){
    await p.keyboard.press(key)
    assert.equal(await picked(),num)
@@ -139,7 +148,7 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   await p.click('#play')
   await p.waitForFunction(()=>testAtlas.play())
   const track=await p.evaluate(()=>testAtlas.play())
-  await p.click('#open-dex')
+  await p.keyboard.press('d')
   await p.click('#dex-tab-info')
   await search('280')
   assert.equal(track,await p.evaluate(()=>testAtlas.play()))
@@ -149,7 +158,7 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   await p.waitForFunction(k=>testAtlas.play()!==k,track)
   assert.equal(await p.getAttribute('#play','aria-label'),'Pause')
   await p.click('#play')
-  await p.click('#open-dex')
+  await p.keyboard.press('d')
   await p.click('#dex-tab-info')
   await search('nidoran')
   assert.equal(await p.locator('.dex-row').count(),2)
@@ -165,6 +174,7 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
   await p.selectOption('#dex-sort','height')
   assert.match(await p.locator('.dex-row').first().textContent(),/Wailord/)
   await p.selectOption('#dex-sort','number')
+  await p.click('#dex-find-toggle')
   console.log('Audio continuity, sorting and searching passed')
   const audit=await p.evaluate(async()=>{
    await document.fonts.ready
@@ -205,11 +215,14 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
     await q.tap('#dex-tab-'+tab)
     await checkFrame(q)
     const current=await q.locator('.pokedex').boundingBox()
-    assert.ok(Math.abs(frame.height-current.height)<1,tab+' shifted the frame')
+    if(tab==='area'&&await q.isVisible('#dex-picker')){
+     const map=await q.locator('#dex-map').boundingBox(),places=await q.locator('#dex-places').boundingBox()
+     assert.ok(map.height>0&&places.height>0&&map.y+map.height<=places.y,'Stacked map must clear the encounter list')
+    }else assert.ok(Math.abs(frame.height-current.height)<1,tab+' shifted the frame')
     const result=await q.evaluate(()=>[...document.querySelectorAll('dialog,.dex-body,.dex-entry,#dex-places,.dex-tabs,.atlas-links,header,body')].filter(el=>el.scrollWidth>el.clientWidth+1).map(e=>[e.className,e.id,e.scrollWidth,e.clientWidth]))
     assert.deepEqual(result,[],width+'px '+tab+' overflow: '+JSON.stringify(result))
    }
-   await q.fill('#dex-search','129')
+   await search('129',q)
    const encounters=q.locator('.dex-encounters')
    assert.deepEqual(await encounters.locator('thead th').allTextContents(),['Method','Level','Chance'])
    const route=encounters.locator('tbody').filter({has:q.locator('a[href="#Route102"]')})
@@ -217,13 +230,13 @@ const origin=process.env.MAP_ORIGIN||'http://127.0.0.1:8767'
    assert.deepEqual(await route.locator('tr').evaluateAll(rows=>rows.slice(1).map(r=>[...r.cells].map(c=>c.textContent))),
     [['Old Rod','Lv. 5–10','70%'],['Good Rod','Lv. 10–30','60%']])
    assert.ok(await encounters.evaluate(t=>t.parentElement.scrollWidth<=t.parentElement.clientWidth+1))
-   await q.fill('#dex-search','360')
+   await search('360',q)
    await q.tap('#dex-special')
    assert.doesNotMatch(await q.textContent('#dex-places'),/\u00b7/)
    assert.equal(await q.locator('.dex-place[href="#MirageIsland"]').textContent(),'Mirage Island, Route 130')
    await checkFrame(q)
    assert.ok(await q.locator('#dex-places').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
-   await q.fill('#dex-search','280')
+   await search('280',q)
    await q.tap('.dex-place[href="#Route102"]')
    await q.waitForURL('**/#Route102')
    await q.close()
