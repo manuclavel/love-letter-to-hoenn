@@ -76,6 +76,85 @@ for key,icon,pal in re.findall(r'\[(\w+_RIBBON\w*)\]\s*=\s*\{ RIBBONGFX_(\w+),\s
 assert all(r['text'] for r in ribbons[:25])
 assert len(ribbons)==32 and all(l['team'] for l in leaders)
 result = dict(bg=png(bg),buttons=list(map(png,buttons)),grid=grid,leaders=leaders,ribbons=ribbons)
+
+
+def contest_layer(name, width=32):
+    folder = root/'graphics/contest'
+    results = name.startswith('results_screen/')
+    tiles = Image.open(folder/('results_screen/tiles.png' if results else 'interface.png'))
+    crowd = Image.open(folder/'audience.png')
+    palette = tiles.getpalette()
+    words = list(struct.iter_unpack('<H',(folder/(name+'.bin')).read_bytes()))
+    image = Image.new('RGBA',(width*8,len(words)//width*8))
+    for n,(word,) in enumerate(words):
+        index = word & 1023
+        sheet = tiles
+        if not results and index >= 256:
+            sheet, index = crowd, index-256
+        y,x = divmod(index,sheet.width//8)
+        tile = sheet.crop((x*8,y*8,x*8+8,y*8+8)).point(lambda c:c&15)
+        base = (word>>12)*48
+        tile.putpalette(palette[base:base+48])
+        tile.info['transparency'] = 0
+        if word&1024: tile=tile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        if word&2048: tile=tile.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        image.paste(tile.convert('RGBA'),(n%width*8,n//width*8))
+    return image
+
+# Source rectangles are in the contest background's 32-tile map.
+from blender_audio import render
+import shutil, subprocess
+stage = dict(
+    header=png(strip(sprite('left_headers/ribbons','left_headers/palette'),32)),
+    summary=png(layer('ribbons/summary_bg')),
+    pattern=png(contest_layer('results_screen/bg').crop((0,0,240,160))),
+    curtain=png(contest_layer('curtain').crop((148,0,240,160))),
+    crowd=png(contest_layer('audience').crop((0,0,168,40))),
+    banner=png(contest_layer('results_screen/winner_banner').crop((0,32,240,128))),
+    labels={},
+    sounds={k:render(root/'sound',k) for k in ('contest_curtain_rise','applause')})
+# Fade the original long applause under the short winner excerpt.
+from array import array
+rate,encoded=stage['sounds']['applause']
+pcm=array('h',base64.b64decode(encoded))[:int(rate*1.6)]
+fade=int(rate*.35)
+for j in range(fade):
+    pcm[-1-j]=round(pcm[-1-j]*j/fade)
+stage['sounds']['applause']=[rate,base64.b64encode(pcm.tobytes()).decode()]
+for i,key in enumerate('cool beauty cute smart tough normal super hyper master'.split()):
+    stage['labels'][key]=png(contest_layer('results_screen/title_'+key,5 if i<5 else 10))
+# Keep the atlas usable even when the optional soundtrack cache is absent.
+for cue,track in [('contest_winner','2-36'),('league','2-50'),('tower','2-41'),
+                  ('victory','1-18'),('museum','2-08'),('market','1-32')]:
+    recording=cache/(track+'.flac')
+    if recording.exists() and shutil.which('ffmpeg'):
+        clip=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(recording),'-t','2.3',
+            '-af','afade=t=out:st=1.8:d=0.5','-ac','1','-ar','22050','-f','s16le','-'])
+        stage['sounds'][cue]=[22050,base64.b64encode(clip).decode()]
+# Achievement backdrops use the atlas maps, with separate Tower views for each format.
+stage['venues']={}
+for cue,file,x,y in [('league','EverGrandeCity_PokemonLeague_1F',32,0),
+                     ('tower','BattleFrontier_BattleTowerLobby',0,0),
+                     ('victory','BattleFrontier_BattleTowerLobby',160,0),
+                     ('museum','LilycoveCity_LilycoveMuseum_2F',56,0),
+                     ('market','SlateportCity',0,672)]:
+    path=cache/'maps'/(file+'.png')
+    if path.exists():
+        with Image.open(path) as scene:
+            stage['venues'][cue]=png(scene.crop((x,y,x+240,y+160)))
+stage['reaction']=png(sprite('../contest/judge_symbols').crop((0,32,16,48)))
+for cue in ('m_heal_bell','success','select'):
+    stage['sounds'][cue]=render(root/'sound',cue)
+# UpdateApplauseMeter writes two stacked tiles at columns 1 through 5.
+meter=sprite('../contest/applause')
+heart=sprite('../contest/applause_meter').crop((0,16,8,32))
+for i in range(5):
+    meter.paste(heart,(8+i*8,16))
+    if i==3: stage["hyper"]=png(meter)
+stage.update(applause=png(meter),judge=png(sprite('../contest/judge')),
+             star=png(sprite('../contest/judge_symbols').crop((0,96,16,112))))
+result['showcase']=stage
+
 # Emerald's 30x20 trainer card tilemaps use 4-bit pixels and three palette banks.
 card = root/'graphics/trainer_card'
 tiles = Image.open(card/'tiles.png').point(lambda i:i & 15)

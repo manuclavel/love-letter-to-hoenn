@@ -2505,7 +2505,21 @@ async function showNavigator(actor=null,ribbons=false){
  try{
   const {openMatchCall,openRibbons}=await import('/pokenav.js')
   const returnToMenu=actor?null:()=>toggleMenu(true)
-  if(ribbons)return await openRibbons({returnToMenu})
+  if(ribbons)return await openRibbons({
+   returnToMenu,
+   go:file=>{
+    const i=areas.findIndex(a=>a.file===file)
+    if(i<0)return
+    const old=trackKey
+    // SlateportCity_EventScript_EffortRibbonWoman stands at (4,47).
+    if(file==='SlateportCity'){
+     const a=areas[i],scale=Math.min(4,Math.max(2,Math.round(W/320)))
+     focusLocation(i)
+     move(W/2-(a.x+4.5*16)*scale,H/2-(a.y+47.5*16)*scale,scale)
+    }else focusLocation(i)
+    if(playing&&old!==trackKey)music(true)
+   }
+  })
   const opened=await openMatchCall({
    areas,actor,targets:trainerTargets(),visit:visitTrainer,returnToMenu,
    pokemon:name=>dex.open(name)

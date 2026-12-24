@@ -10,7 +10,7 @@ style.rel='stylesheet'
 style.href='/pokenav.css'
 const styled=new Promise((resolve,reject)=>{style.onload=resolve;style.onerror=reject})
 document.head.append(style)
-let data,api,section=0,leader=0,ribbon=0
+let data,api,section=0,leader=0,ribbon=1
 
 // Fit the native card independently of the menu controls and editable fields.
 const cardFit=new ResizeObserver(([entry])=>{
@@ -42,6 +42,7 @@ async function openDevice(bridge,trainer,part=0){
  else showSection(part)
 }
 dialog.onclose=()=>{
+ stopAward()
  if(dialog.open)return
  endCall?.()
  if(trail.kind?.startsWith('device:'))trail.closed(trail.kind)
@@ -88,6 +89,7 @@ function rememberDevice(){
  },{replace:true})
 }
 function showSection(i){
+ stopAward()
  endCall?.()
  section=i
  const name=titles[i]
@@ -111,11 +113,13 @@ dialog.onkeydown=e=>{
  if(k==='escape'||k==='p'){e.preventDefault();dialog.close();return}
  if(k==='a'){
   e.preventDefault()
-  if(!e.repeat)e.target.click()
+  // The Ribbons screen owns A, even when a tap left focus on the dialog.
+  // Enter and Space still activate focused map and Back buttons.
+  if(!e.repeat)(section===1?$('.aw-stage'):e.target).click()
   return
  }
  const step={arrowdown:1,arrowright:1,arrowup:-1,arrowleft:-1}[k]
- if(!step)return
+ if(!step||e.target.closest('.aw-archive'))return
  e.preventDefault()
  const vertical=k==='arrowdown'||k==='arrowup'
  if(section===0&&!vertical&&e.target.closest('.mc-groups')){
@@ -126,7 +130,7 @@ dialog.onkeydown=e=>{
   return
  }
  if(section===1){
-  dialog.querySelectorAll('.pn-ribbons button')[(ribbon+step*(vertical?getComputedStyle($('.pn-ribbons')).gridTemplateColumns.split(' ').length:1)+32)%32].focus()
+  moveAward(vertical,step)
  }else if(vertical){
   const rows=[...dialog.querySelectorAll('.pn-leaders button:not([hidden])')]
   const index=rows.findIndex(row=>row.getAttribute('aria-pressed')==='true')
@@ -434,23 +438,263 @@ function contacts(panel){
  filter(api.actor?groupOf(entries[leader]):'All')
  rows[leader].focus({preventScroll:true})
 }
-function awards(panel){
- panel.classList.add('pn-ribbons')
- data.ribbons.forEach((r,i)=>{
-  const b=document.createElement('button')
-  b.innerHTML='<img alt="" src="'+r.pic+'">'
-  b.setAttribute('aria-label',r.name)
-  b.onclick=b.onfocus=b.onpointermove=()=>{
-   ribbon=i
-   rememberDevice()
-   panel.querySelectorAll('button').forEach((other,j)=>other.setAttribute('aria-pressed',j===i))
-   $('output').textContent=r.name+'\n'+(r.text||'Special gift Ribbon')
-  }
-  panel.append(b)
- })
- panel.children[ribbon].focus()
+const categories=['Cool','Beauty','Cute','Smart','Tough']
+const ranks=['Normal','Super','Hyper','Master']
+const flavors=['Spicy','Dry','Sweet','Bitter','Sour']
+const awardsByRow=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20],[0,21,22,23,24],[25,26,27,28,29,30,31]]
+const hall=['LilycoveCity_ContestLobby','Contest Hall']
+const tower=['BattleFrontier_BattleTowerLobby','Battle Tower']
+const others={
+ 0:['Beat Wallace after the Elite Four. Enter the Hall of Fame with this Pokémon in your party.',['EverGrandeCity_PokemonLeague_1F','Pokémon League']],
+ 21:['Take this Pokémon into a Level 50 Battle Tower challenge. Complete a set with a streak of at least 56 wins.',tower],
+ 22:['Take this Pokémon into an Open Level Battle Tower challenge. Complete a set with a streak of at least 56 wins.',tower],
+ 23:['Speak to the Lilycove Museum curator, then win Master Rank with at least 800 points to meet the artist.',hall,['LilycoveCity_LilycoveMuseum_2F','Art Museum']],
+ 24:['Earn all 510 effort points. Put this Pokémon first and show it to the woman at Slateport Market.',['SlateportCity','Slateport Market']],
 }
-
+// English gift_ribbon_descriptions.h, in save ID order (1–64). Zero means blank.
+const giftText=[
+ ["2003 REGIONAL TOURNEY", "CHAMPION RIBBON"],
+ ["2003 NATIONAL TOURNEY", "CHAMPION RIBBON"],
+ ["2003 GLOBAL CUP", "CHAMPION RIBBON"],
+ ["2003 REGIONAL TOURNEY", "Runner-up RIBBON"],
+ ["2003 NATIONAL TOURNEY", "Runner-up RIBBON"],
+ ["2003 GLOBAL CUP", "Runner-up RIBBON"],
+ ["2003 REGIONAL TOURNEY", "Semifinalist RIBBON"],
+ ["2003 NATIONAL TOURNEY", "Semifinalist RIBBON"],
+ ["2003 GLOBAL CUP", "Semifinalist RIBBON"],
+ ["2004 REGIONAL TOURNEY", "CHAMPION RIBBON"],
+ ["2004 NATIONAL TOURNEY", "CHAMPION RIBBON"],
+ ["2004 GLOBAL CUP", "CHAMPION RIBBON"],
+ ["2004 REGIONAL TOURNEY", "Runner-up RIBBON"],
+ ["2004 NATIONAL TOURNEY", "Runner-up RIBBON"],
+ ["2004 GLOBAL CUP", "Runner-up RIBBON"],
+ ["2004 REGIONAL TOURNEY", "Semifinalist RIBBON"],
+ ["2004 NATIONAL TOURNEY", "Semifinalist RIBBON"],
+ ["2004 GLOBAL CUP", "Semifinalist RIBBON"],
+ ["2005 REGIONAL TOURNEY", "CHAMPION RIBBON"],
+ ["2005 NATIONAL TOURNEY", "CHAMPION RIBBON"],
+ ["2005 GLOBAL CUP", "CHAMPION RIBBON"],
+ ["2005 REGIONAL TOURNEY", "Runner-up RIBBON"],
+ ["2005 NATIONAL TOURNEY", "Runner-up RIBBON"],
+ ["2005 GLOBAL CUP", "Runner-up RIBBON"],
+ ["2005 REGIONAL TOURNEY", "Semifinalist RIBBON"],
+ ["2005 NATIONAL TOURNEY", "Semifinalist RIBBON"],
+ ["2005 GLOBAL CUP", "Semifinalist RIBBON"],
+ ["POKéMON BATTLE CUP", "CHAMPION RIBBON"],
+ ["POKéMON BATTLE CUP", "Runner-up RIBBON"],
+ ["POKéMON BATTLE CUP", "Semifinalist RIBBON"],
+ ["POKéMON BATTLE CUP", "Participation RIBBON"],
+ ["POKéMON LEAGUE", "CHAMPION RIBBON"],
+ ["POKéMON LEAGUE", "Runner-up RIBBON"],
+ ["POKéMON LEAGUE", "Semifinalist RIBBON"],
+ ["POKéMON LEAGUE", "Participation RIBBON"],
+ ["ADVANCE CUP", "CHAMPION RIBBON"],
+ ["ADVANCE CUP", "Runner-up RIBBON"],
+ ["ADVANCE CUP", "Semifinalist RIBBON"],
+ ["ADVANCE CUP", "Participation RIBBON"],
+ ["POKéMON Tournament", "Participation RIBBON"],
+ ["POKéMON Event", "Participation RIBBON"],
+ ["POKéMON Festival", "Participation RIBBON"],
+ ["Difficulty-clearing", "Commemorative RIBBON"],
+ ["RIBBON awarded for", "clearing all challenges."],
+ ["100-straight Win", "Commemorative RIBBON"],
+ ["DARKNESS TOWER Clear", "Commemorative RIBBON"],
+ ["RED TOWER Clear", "Commemorative RIBBON"],
+ ["BLACKIRON TOWER Clear", "Commemorative RIBBON"],
+ ["FINAL TOWER Clear", "Commemorative RIBBON"],
+ ["Legend-making", "Commemorative RIBBON"],
+ ["POKéMON CENTER TOKYO", "Commemorative RIBBON"],
+ ["POKéMON CENTER OSAKA", "Commemorative RIBBON"],
+ ["POKéMON CENTER NAGOYA", "Commemorative RIBBON"],
+ ["POKéMON CENTER NY", "Commemorative RIBBON"],
+ ["Summer Holidays RIBBON", ""],
+ ["Winter Holidays RIBBON", ""],
+ ["Spring Holidays RIBBON", ""],
+ ["Evergreen RIBBON", ""],
+ ["Special Holiday RIBBON", ""],
+ ["Hard Worker RIBBON", ""],
+ ["Lots of Friends RIBBON", ""],
+ ["Full of Energy RIBBON", ""],
+ ["A commemorative RIBBON", "for a loved POKéMON."],
+ ["RIBBON that shows", "love for POKéMON."]
+]
+// Historical references: https://bulbapedia.bulbagarden.net/wiki/List_of_Ribbons_in_the_games#Gift_Ribbons
+// Later guide examples: https://www.psypokes.com/dp/ribbons.php
+const giftHistory={
+ 25:[23,'Later guides pair Marine with the 2005 national runner-up message. Its distribution in Emerald is unconfirmed.'],
+ 26:[8,'Later guides pair Land with a 2003 national semifinalist finish. No Emerald distribution is confirmed.'],
+ 27:[0,'Sky has its own icon in Emerald. No confirmed event tells us which message it carried.'],
+ 28:[32,'Pokémon Festa awarded Country to Pokémon League winners in 2004 and 2005. World shares its championship message.'],
+ 29:[44,'In Pokémon Colosseum and XD, purifying a Shadow Pokémon earned it this ribbon. A GameCube trade brought the message to Emerald.'],
+ 30:[45,'A team that won 100 battles in a row at Mt. Battle in Pokémon Colosseum or XD could bring Earth to Hoenn by trade.'],
+ 31:[32,'World marked a Pokémon League victory at Pokémon Festa in 2004 or 2005. Its icon differs from Country even though the text matches.']
+}
+function giftCopy(i){
+ const [id,history]=giftHistory[i]
+ const message=id?giftText[id-1].join('<br>'):'Message unknown'
+ const groups=[[1,9,'2003'],[10,18,'2004'],[19,27,'2005'],[28,42,'Cups and events'],[43,50,'Challenges'],[51,54,'Pokémon Centers'],[55,64,'Holidays and keepsakes']]
+ return '<strong>'+(i<27?'Guide example<br>':'')+message+'</strong><p>'+history+'</p>'+
+  '<details class="aw-archive"><summary>All 64 gift messages</summary>'+
+  '<p>Emerald saves a message number for each of the seven Special ribbons. These messages are shared across slots. Some may never have been awarded.</p>'+
+  groups.map(([start,end,title])=>'<details><summary>'+title+'</summary><ol start="'+start+'">'+
+   giftText.slice(start-1,end).map(lines=>'<li>'+lines.filter(Boolean).join('<br>')+'</li>').join('')+'</ol></details>').join('')+'</details>'
+}
+function moveAward(vertical,step){
+ const row=awardsByRow.findIndex(r=>r.includes(ribbon))
+ const col=awardsByRow[row].indexOf(ribbon)
+ const next=awardsByRow[vertical?(row+step+7)%7:row]
+ const i=next[vertical?Math.min(col,next.length-1):(col+step+next.length)%next.length]
+ $('.pn-ribbons [data-award="'+i+'"]').focus()
+}
+let stopAward=()=>{}
+const venues={0:'league',21:'tower',22:'victory',23:'museum',24:'market'}
+function awards(panel){
+ const art=data.showcase
+ const page=panel.parentNode
+ page.classList.add('awards-page')
+ page.querySelector('output').remove()
+ const title=document.createElement('img')
+ title.src=art.header
+ title.alt='Ribbons'
+ $('.pn-bar').firstChild.replaceWith(title)
+ page.style.setProperty('--aw-bg','url('+art.pattern+')')
+ page.style.setProperty('--aw-summary','url('+art.summary+')')
+ panel.className='award-layout'
+ const label=s=>'<img alt="'+s+'" src="'+art.labels[s.toLowerCase()]+'">'
+ const cell=i=>'<button data-award="'+i+'" aria-label="'+data.ribbons[i].name+'"><img alt="" src="'+data.ribbons[i].pic+'"></button>'
+ panel.innerHTML=`<div class="pn-ribbons">
+  <div class="aw-matrix"><b>CONTEST</b>${ranks.map(label).join('')}
+   ${categories.map((s,i)=>label(s)+awardsByRow[i].map(cell).join('')).join('')}</div>
+  <div class="aw-group">ACHIEVEMENTS</div><div class="aw-row">${awardsByRow[5].map(cell).join('')}</div>
+  <div class="aw-group">SPECIAL</div><div class="aw-row">${awardsByRow[6].map(cell).join('')}</div>
+ </div>
+ <div class="award-card">
+  <button class="aw-stage" aria-keyshortcuts="A" title="Press A or click the ribbon to celebrate" aria-label="Replay ribbon celebration">
+   <img class="aw-crowd" alt="" src="${art.crowd}"><img class="aw-big" alt=""><img class="aw-judge" alt="" src="${art.judge}"><img class="aw-star" alt="" src="${art.star}"><img class="aw-meter" alt="" src="${art.applause}"><span class="aw-hint"><i class="key key-a"></i> Celebrate</span><img class="aw-curtain" alt="" src="${art.curtain}">
+  </button>
+  <div class="aw-copy" aria-live="polite"></div><div class="aw-links"></div>
+ </div>`
+ const buttons=[...panel.querySelectorAll('[data-award]')]
+ const big=$('.aw-big'),curtain=$('.aw-curtain'),links=$('.aw-links')
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const stage=$('.aw-stage'),meter=$('.aw-meter'),star=$('.aw-star')
+ function link(name,action){
+  const button=document.createElement('button')
+  button.textContent=name
+  button.onclick=()=>{dialog.close();action()}
+  links.append(button)
+ }
+ function select(i){
+  if(ribbon===i&&big.hasAttribute('src'))return
+  stopAward()
+  ribbon=i
+  for(const b of buttons){
+   const active=+b.dataset.award===i
+   b.tabIndex=active?0:-1
+   b.setAttribute('aria-pressed',String(active))
+  }
+  const r=data.ribbons[i],row=Math.floor((i-1)/4),rank=(i-1)%4
+  const contest=i>0&&i<=20
+  const kind=contest?ranks[rank].toLowerCase():venues[i]||'gift'
+  stage.dataset.kind=kind
+  stage.style.backgroundImage='url('+(art.venues[kind]||(contest?art.banner:art.pattern))+')'
+  star.src=kind==='hyper'?art.reaction:art.star
+  meter.src=kind==='hyper'?art.hyper:art.applause
+  big.src=r.pic
+  big.getAnimations().forEach(a=>a.cancel())
+  enlarge()
+  const [hint,...places]=giftHistory[i]?[]:contest?[
+   rank?'Win '+ranks[rank-1]+' Rank first with the same Pokémon.':'Enter at the Lilycove reception desk. No previous ribbon needed.',hall]:others[i]
+  const short=contest?categories[row]+' Ribbon':r.name
+  $('.aw-copy').innerHTML='<h2>'+short+'</h2>'+
+   (giftHistory[i]?giftCopy(i):'<strong>'+r.text+'</strong><p>'+hint+'</p>')+
+   (contest?'<p class="aw-flavor">'+flavors[row]+' Pokéblocks raise '+categories[row]+'.</p>':'')
+  links.replaceChildren()
+  for(const [file,name] of places)link(name,()=>api.go(file))
+  $('.award-card').scrollTop=0
+  rememberDevice()
+ }
+ function enlarge(delay=0){
+  if(!reduce.matches)big.animate([{transform:'scale(.5)'},{transform:'scale(1)'}],
+    {duration:4*frameMs,delay:delay*frameMs,easing:'steps(4)'})
+ }
+ // Use the contest turn pulse after the four-frame PokéNav zoom. Each leg
+ // advances 3/256 per frame for 15 frames (sAffineAnim_ContestantsTurnBlinkEffect_1).
+ const pulse=[0,45,0,45,0].map(delta=>({transform:'scale('+(1+delta/256)+')',easing:'steps(15)'}))
+ function celebrate(){
+  stopAward()
+  big.getAnimations().forEach(a=>a.cancel())
+  const hint=$('.aw-hint')
+  const resting=hint.innerHTML
+  hint.textContent='★'
+  stage.classList.add('celebrating')
+  const controller=new AbortController()
+  const {signal}=controller
+  const sound=(name,gain=1)=>selectSound(name,art.sounds,{signal,gain})
+  const timer=(frames,fn)=>{
+   const id=setTimeout(fn,frames*frameMs)
+   signal.addEventListener('abort',()=>clearTimeout(id),{once:true})
+  }
+  function reset(){
+   hint.innerHTML=resting
+   stage.classList.remove('celebrating')
+  }
+  stopAward=()=>{
+   controller.abort()
+   reset()
+   for(const node of [big,curtain,meter,star])node.getAnimations().forEach(a=>a.cancel())
+  }
+  const rank=stage.dataset.kind
+  const lift=['super','master','league','museum'].includes(rank)
+  const delay=lift&&!reduce.matches?23:0
+  if(lift){
+   sound('contest_curtain_rise')
+   // Task_UpdateRaiseCurtainAtRoundEnd moves seven pixels per frame.
+   if(delay)curtain.animate([{transform:'translateY(0)'},{transform:'translateY(-100.625%)'}],
+    {duration:delay*frameMs,easing:'steps(23)'})
+  }
+  // Finish the curtain lift before revealing the enlarged icon. Keep
+  // browsing fast, but hold a visible response for every explicit replay.
+  const brief=['normal','gift','tower','victory','market'].includes(rank)
+  if(!reduce.matches){
+   enlarge(delay)
+   if(brief)big.animate(pulse,{delay:(delay+4)*frameMs,duration:60*frameMs})
+  }
+  timer(delay+(brief?64:88),reset)
+  function reveal(){
+   if(rank==='normal')return sound('select')
+   if(rank==='gift')return sound('m_heal_bell',.45)
+   if(rank==='super')return sound('applause',.38)
+   if(rank==='hyper'||rank==='master'){
+    const master=rank==='master'
+    sound(master?'m_heal_bell':'success',.7)
+    if(!reduce.matches){
+     // SpriteCB_JudgeSpeechBubble and Task_SlideApplauseMeterIn/Out.
+     const slide=Array.from({length:12},(_,i)=>({transform:'translateX('+Math.min(0,Math.floor(i*6.5)-70)*100/64+'%)'}))
+     meter.animate([...slide,...Array(64).fill(slide[11]),...slide.reverse()],{duration:88*frameMs,easing:'steps(88)'})
+     star.animate([{opacity:1},{opacity:1}],{duration:86*frameMs})
+    }
+    if(!master)return
+    sound('applause',.7)
+    if(art.sounds.contest_winner)sound('contest_winner')
+    return
+   }
+   sound(art.sounds[rank]?rank:'success')
+  }
+  if(delay)timer(delay,reveal)
+  else reveal()
+ }
+ stage.onclick=e=>{
+  if(!e.detail||e.target===big||e.target.closest('.aw-hint'))celebrate()
+ }
+ for(const b of buttons){
+  const i=+b.dataset.award
+  b.onfocus=()=>select(i)
+  b.onclick=()=>{b.focus({preventScroll:true});select(i)}
+ }
+ select(ribbon)
+ panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+}
 // The card is a local keepsake. Numbers are supplied by the visitor, not a save file.
 const badgeNames=['Stone','Knuckle','Dynamo','Heat','Balance','Feather','Mind','Rain']
 const cardKey='hoenn.trainer.v1'

@@ -193,7 +193,7 @@ export const trail=(()=>{
 // Shared menu pass. Keep audio lazy and independent of the map soundtrack.
 let sound,pack,lastCue=-Infinity
 const clips=new Map()
-export function selectSound(cue='select',samples=null){
+export function selectSound(cue='select',samples=null,options={}){
  if(document.body.classList.contains('library')){
   if(parent!==window)parent.postMessage({action:'cue'},new URL('http://127.0.0.1:8767/',location.href).origin)
   return
@@ -213,11 +213,16 @@ export function selectSound(cue='select',samples=null){
   return buffer
  }))
  clips.get(cue).then(buffer=>{
+  if(options.signal?.aborted)return
   const node=sound.createBufferSource(),gain=sound.createGain()
-  gain.gain.value=level*.24
+  gain.gain.value=level*.24*(options.gain??1)
   node.buffer=buffer
   node.connect(gain).connect(sound.destination)
   node.start()
+  options.signal?.addEventListener('abort',()=>{
+   gain.gain.setTargetAtTime(0,sound.currentTime,.008)
+   node.stop(sound.currentTime+.04)
+  },{once:true})
  }).catch(()=>{clips.delete(cue)})
 }
 
@@ -237,6 +242,6 @@ export function menuSwipe(node,change){
  })
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-call]'))return
+ if(e.target.closest('[data-call],.aw-stage'))return
  if(e.isTrusted&&e.target.closest('#atlas-menu button,#menu-trigger,.pokedex button:not(.dex-row,[role=tab],#dex-next,#dex-prev),#pokenav button,.music-tabs button,#music-back,body.library nav button'))selectSound(e.target.closest('#menu-trigger')?'win_open':'select')
 },true)
