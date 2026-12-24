@@ -125,6 +125,11 @@ const assert=require('node:assert/strict')
     // The olive cliffs have their own four bends and straight front face.
     [84,54,'Route114',36,27],[87,58,'Route114',0,22],
     [84,61,'Route114',31,51],[89,66,'Route114',1,41],[83,61,'Route114',4,44],
+    // South of Fallarbor, paired ash roots meet the hollow between
+    // Route 114's two upper ledges and Mt. Chimney's western rim.
+    [85,28,'Route113',20,1],[86,28,'Route113',19,1],[88,29,'Route113',21,5],
+    [89,31,'Route113',43,2],[80,28,'Route114',0,25],[80,35,'Route114',0,22],
+    [83,40,'Route114',1,41],[80,46,'Route114',0,26],[81,54,'Route114',0,22],
     // Fallarbor's plateau, the western return above Route 114's river,
     // the two red cliff ends and Route 113's transition to pale ash.
     [46,-2,'Route114',0,0],[64,-1,'Route114',22,0],
@@ -152,7 +157,12 @@ const assert=require('node:assert/strict')
     // Route 120 lake slopes need the matching foot on both banks.
     [380,103,'Route120',20,20],[380,104,'Route120',20,21],
     [390,103,'Route120',18,20],[390,104,'Route120',18,21],
-    [197,-6,'Route103',49,6],[202,-6,'Route110',35,18],[77,107,'Route110',33,24],
+    // Route 113's ash shelf ends at the beach, with a matching crown
+    // across the route boundary and a side ledge before Route 111.
+    [148,-22,'Route113',21,5],[149,-18,'Route113',17,0],[150,-18,'Route113',18,0],
+    [147,-13,'Route113',43,2],[137,-11,'Route113',87,0],[157,-1,'Route113',16,0],
+    [197,-6,'Route113',51,8],[199,-1,'Route113',55,3],
+    [202,-6,'Route110',35,18],[77,107,'Route110',33,24],
     [88,72,'Route114',23,39],[410,-27,'Route110',35,18],
     [fx+1,fy-1,'Route103',38,0],[fx+32,fy-1,'Route103',79,0],
     [fx+34,fy+31,'FarawayIsland_Entrance',33,31],
@@ -282,6 +292,9 @@ const assert=require('node:assert/strict')
     const lip=pixels(areas.get('MossdeepCity'),52,4,time,2,8)
     const ash=pixels(areas.get('Route114'),22,0,time,8,8)
     if(!rim.every((v,i)=>v===(i<lip.length?lip[i]:ash[i])))throw Error('Fallarbor rim mismatch at '+time)
+    const northRim=terrainPixels(149,-22.5,time,8,8)
+    const dust=pixels(areas.get('Route113'),21,5,time,8,8)
+    if(!northRim.every((v,i)=>v===(i<lip.length?lip[i]:dust[i])))throw Error('Route 113 ash rim mismatch at '+time)
     // The east cap at the Route 103 bend keeps every rock pixel of
     // Route 118's grass-backed cap and replaces only the green ground.
     const cap=terrainPixels(145,247.5,time,8,8)

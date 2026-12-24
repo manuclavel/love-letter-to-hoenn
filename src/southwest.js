@@ -139,7 +139,7 @@ function renderTerrain(areas,regions,left,top,width,height,part){
    if(!side&&!end&&!diagonal)continue
    const west=dx<0,l=west?x:x+.5,t=dy<0?y:y+.5
    function bank(u,v,name='Route118'){
-    if(fallarbor(x,y))ashBank(name,u,v,l,t,x>=115)
+    if(fallarbor(x,y)||ashCoast(x,y))ashBank(name,u,v,l,t,x>=115)
     // A donor with the correct rock may also have an animated shore.
     else tile(name,u,v,l,t,.5,.5,false)
    }
@@ -850,11 +850,16 @@ export function dayCare(areas,surface){
 // on the east so the ash trees meet the field above the glass workshop.
 const fallarbor=(x,y)=>y>=0?x>=22&&x<40&&y<24:x>=30&&x<(y<-4?127:129)&&y>=-16
 
-function fallarborPlateau(at){
+// The gray soil continues from the plateau to the east end of Route 113.
+// Only the dry land changes. Keep the route's pink ridge and the surf.
+const ashCoast=(x,y)=>y<0&&x>=127&&x<200
+const plateau=(x,y,z)=>fallarbor(x,y)||(ashCoast(x,y)&&!z)
+
+function fallarborPlateau(at,altitude,north){
  const ground=new Map(),trees=new Set()
  const key=(x,y)=>256*y+x
  const put=(x,y,u,v,name='Route114')=>ground.set(key(x,y),[name,u,v])
- const field=(x,y)=>fallarbor(x,y)&&at(x,y)>2
+ const field=(x,y)=>at(x,y)>2&&plateau(x,y,altitude(x,y))
 
  // Continue the red cliffs where Route 114 and the town meet the atlas.
  // Each row follows the original crest, lit edges, wall and bottom trim.
@@ -905,6 +910,14 @@ function fallarborPlateau(at){
 
  // Route 113's narrow side ledge runs from the beach to its pale ridge.
  for(let y=-12;y<=-7;y++)put(126,y,55,y===-12?2:3,'Route113')
+ // Repeat the same side ledge where the ash meets Route 111's evergreens.
+ for(let y=-6;y<0;y++)put(199,y,55,y===-6?2:3,'Route113')
+ // Single rocks and pebbles among the drifts. Reserve them before the
+ // groves so both halves of a crown always have room.
+ for(const [x,y,u,v] of [[137,-11,87,0],[138,-11,57,2],[151,-11,71,2],
+  [146,-21,57,2],[167,-14,71,2],[180,-11,57,2],[194,-8,87,0],
+  [158,-6,57,2],[159,-6,87,0],[187,-3,71,2],[197,-5,57,2]])
+  put(x,y,u,v,'Route113')
  // Tree origins alternate by one tile each row. Overlapping crowns use
  // Emerald's interior pieces, while exposed halves include their shadows.
  function plant(x,y){
@@ -917,7 +930,13 @@ function fallarborPlateau(at){
   [31,12,4,2],[28,14,2,2],[39,3,4,4],[42,-2,6,4],[47,-7,4,5],[50,-2,6,4],
   [53,-5,6,3],[63,-6,4,3],[68,-7,6,4],[74,-8,4,2],
   [78,-5,5,4],[83,-4,5,3],[92,-2,5,2],[99,-3,4,4],
-  [108,-10,5,3],[114,-11,6,4],[118,-6,5,5],[122,-2,7,4],[120,-10,6,5]
+  [108,-10,5,3],[114,-11,6,4],[118,-6,5,5],[122,-2,7,4],[120,-10,6,5],
+  // Stagger the groves around the high ridge. Leave open pockets of ash
+  // grass like those on the way to the glass workshop.
+  [131,-11,5,3],[138,-14,5,3],[144,-18,4,3],[150,-18,3,4],
+  [156,-16,5,3],[164,-12,4,3],[173,-12,5,2],[184,-11,6,4],
+  [192,-7,4,3],[196,-4,3,3],[133,-3,6,2],[147,-2,6,2],
+  [153,-4,4,3],[164,-2,6,2],[181,-3,5,2],[190,-2,5,2]
  ]){
   for(let y=cy-h;y<=cy+h;y++)for(let x=cx-w;x<=cx+w;x++)
    if(((x-cx)/w)**2+((y-cy)/h)**2<=1)plant(x,y)
@@ -926,15 +945,18 @@ function fallarborPlateau(at){
   [57,-3],[72,-4],[76,-2],[90,-2],[101,-1],[108,-2],[106,-2],[107,-1]])plant(x,y)
  for(let x=39;x<=53;x+=2)trees.add(key(x,-1))
  for(let y=1;y<=5;y+=2)trees.add(key(39,y))
- for(let x=117;x<128;x+=2)plant(x,-1)
+ // The source's top row includes the bottoms of trees rooted one row north.
+ for(let x=117;x<=185;x+=2)trees.add(key(x,-1))
  // The original forests continue on the other side of the map boundary.
  for(let x=40;x<=54;x+=2)trees.add(key(x,0))
  for(let y=0;y<6;y+=2)trees.add(key(40,y))
- for(let x=116;x<=126;x+=2)trees.add(key(x,0))
  // Small sprouts in the open dust, using the same sparse cover as town.
  for(const [x,y] of [[35,12],[36,14],[58,-5],[68,-2],[69,-2],[71,-1],[101,-6],[104,-1],[110,-1]])
   put(x,y,23,8)
- for(let y=-16;y<24;y++)for(let x=22;x<129;x++){
+ // Ash-covered grass on the open ground, clear of the ledges and tree roots.
+ const drifts=[[145,-13,5,2],[149,-14,4,2],[160,-12,3,2],[169,-11,3,2],
+  [178,-12,3,2],[158,-4,3,1.5],[193,-4,2,1.5]]
+ for(let y=north;y<24;y++)for(let x=22;x<200;x++){
   if(!field(x,y))continue
   const p=key(x,y)
   const gray=x>=115
@@ -950,8 +972,11 @@ function fallarborPlateau(at){
    if(gray)put(x,y,trees.has(p-256)?16:76,trees.has(p-256)?1:0,'Route113')
    else put(x,y,trees.has(p-256)?6:7,1)
   }else if(!ground.has(p)){
-   if(gray)put(x,y,21,5,'Route113')
-   else put(x,y,22,0)
+   if(gray){
+    const tall=drifts.some(([u,v,w,h])=>((x-u)/w)**2+((y-v)/h)**2<=1)
+    if(tall)put(x,y,43,2,'Route113')
+    else put(x,y,21,5,'Route113')
+   }else put(x,y,22,0)
   }
  }
  return (tile,x,y)=>{
@@ -1600,7 +1625,7 @@ function paintCrater(peak,g,tile,ashBank,x,y){
   return
  }
  if(y===26&&x<=94){
-  if(x===92)tile('Route112',...exposedRim['('],x,y)
+  if(x===92)ashBank('Route112',...exposedRim['('],x,y,true,16)
   else mt(u,2-7/16)
   return
  }
@@ -2142,9 +2167,16 @@ function alignLedges(heights,index){
   const [,reach]=wall.find(([end])=>y<end)
   for(let x=239;x<=reach;x++)heights[index(x,y)]=y<46?4:y<128?3:y<131?2:1
  }
+ // Carry Route 114's outer terrace around the ash hollow below Fallarbor.
+ // Include the last native column so its eastern edge stays open.
+ for(let y=26;y<47;y++){
+  const end=y<28?81:y<31?83:y<34?85:87
+  for(let x=79;x<=end;x++)heights[index(x,y)]=1
+  if(y>=32&&y<=33)for(let x=90;x<=92;x++)heights[index(x,y)]=1
+ }
  // Taper the eastern flank of Route 114 into its two rear ledges.
  for(let y=47;y<80;y++){
-  heights[index(79,y)]=y<49?0:y<54?1:2
+  heights[index(79,y)]=y<54?1:2
   if(y>=54)heights[index(80,y)]=heights[index(81,y)]=2
  }
  for(let y=31;y<35;y++)heights[index(40,y)]=1
@@ -2358,7 +2390,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
    if(y>=-7&&y<=-2&&x<=287)return false
   }
   if(x>=170&&x<200&&y>=122&&y<140&&(x<=197||y>=137))return false
-  if(at(x,y)<3||altitude(x,y)||fallarbor(x,y)||gate(x,y)||gate(x,y-1)||gate(x,y-2))return false
+  if(at(x,y)<3||altitude(x,y)||fallarbor(x,y)||ashCoast(x,y)||gate(x,y)||gate(x,y-1)||gate(x,y-2))return false
   if(x>=400&&x<=528&&y>=58&&y<=80&&Math.abs(wave(x,y))<1.6)return true
   if(x>=fx+1&&x<=fx+33&&y>=fy-29&&y<=fy)return true
   if(x>=96&&x<120&&y>=224&&y<238&&Math.hypot((x-108)*.7,y-231)<4.8+.8*wave(x,y))return false
@@ -2397,8 +2429,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
   ' A(<<+++>>R...bB'
  ]
  const hideout=(x,y)=>x>=544&&x<560&&y>=65&&y<70
- const volcanic=(x,y)=>x>=129&&x<200&&y<0&&y>=-4+Math.round(wave(x,y))&&at(x,y)>2
- const terrainTile=(x,y)=>pass.contains(x,y)||crater(x,y)||summit(x,y)||eastSeam(x,y)||centralSeam(x,y)||shop(x,y)||hideout(x,y)||volcanic(x,y)||outcrop(x,y)||shoal(x,y)
+ const terrainTile=(x,y)=>pass.contains(x,y)||crater(x,y)||summit(x,y)||eastSeam(x,y)||centralSeam(x,y)||shop(x,y)||hideout(x,y)||outcrop(x,y)||shoal(x,y)
  // A generated cliff shows one tier per tile. Taper high faces toward
  // their lower neighbours. Keep enough room for both sides of each turn.
  // Each pass can only lower a tier, so even nested corners settle.
@@ -2447,7 +2478,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  // grass-backed crowns (0x25) continue into the same foliage as 0x0F.
  join(159,120,199);join(159,298,459)
  const conifer=(x,y)=>coniferEdges.has(index(x,y))||
-  vacant(x,y)&&!big(x,y)&&!ash(x,y)&&!volcanic(x,y)&&grove(x,y)
+  vacant(x,y)&&!big(x,y)&&!ash(x,y)&&grove(x,y)
  const openSea=(x,y)=>!(x>=258&&x<=315&&y>=-34&&y<0)&&vacant(x,y)&&!at(x,y)&&!terrainTile(x,y)&&!caldera.shelf(x,y)
  // Collect cross-chunk features once. Apply them after the forest pass
  // so neither canopies nor surf patches can overwrite a bank.
@@ -2469,6 +2500,26 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
    stamp(...src,x+(down?0:i),y+(down?i:0))
   }
  }
+ // Return both upper terraces into Route 114's southern ridge.
+ contour(80,28,'B!',true,true)
+ contour(80,30,'q-B',true)
+ contour(82,31,'!!',true,true)
+ contour(82,33,'q-B',true)
+ contour(84,34,'!!!',true,true)
+ contour(84,37,'qB',true)
+ contour(85,38,'!!',true,true)
+ contour(83,40,'s=J',true)
+ contour(83,41,'!!!!',true,true)
+ contour(82,45,'sJ',true)
+ contour(82,46,'!!!',true,true)
+ contour(80,49,'-B',true)
+ contour(81,50,'!!!!q',true,true)
+ contour(80,54,'.',true)
+ contour(80,32,'B!!',true,true)
+ contour(80,35,'q-B',true)
+ contour(82,36,'!!!',true,true)
+ contour(80,39,'s=J',true)
+ contour(80,40,'!!!!!!!!!',true,true)
  // Short turns on Routes 111, 112, 114 and the Route 103 riverbank.
  contour(240,0,'q')
  contour(240,1,'AB')
@@ -2517,7 +2568,9 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  // Cap the upper Route 132 shelf above the sea.
  contour(470,259,'|.A--p')
  contour(473,258,'--p')
- const paintFallarbor=fallarborPlateau(at)
+ const paintFallarbor=fallarborPlateau(at,altitude,north)
+ // Route 113's ash-backed cliff corners, edges and center in row order.
+ const ashCliffs=[[88,0],[49,4],[51,4],[85,4],[89,1],[51,5],[85,5],[91,6],[51,8]]
  addWestWater(stamp)
  addRiver(stamp,index)
  addEastWater(stamp)
@@ -2696,13 +2749,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
      else water(x,y)
      continue
     }
-    if(fallarbor(x,y)&&h>2){paintFallarbor(tile,x,y);continue}
-    if(volcanic(x,y)){
-     // Route 113's ash field begins east of the town's last red cliff.
-     if(!volcanic(x,y-1)&&dice(x,y)<.4)tile('Route113',24,4,x,y)
-     else tile('Route113',2+x%2,16+(y&1),x,y)
-     continue
-    }
+    if(h>2&&plateau(x,y,z)){paintFallarbor(tile,x,y);continue}
     if(shoal(x,y)){
      // Close the cropped rock faces off Sky Pillar's southern shore.
      if(x<533)tile('FarawayIsland_Entrance',x===526?0:x===532?33:2,x===532?19:38,x,y)
@@ -2739,7 +2786,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
      const interior=at(x-1,y)>2&&at(x+1,y)>2&&at(x,y-1)>2&&at(x,y+1)>2&&
       (u===1||altitude(x+u-1,y)>0)&&(v===1||altitude(x,y+v-1)>0)
      // Follow the lower shelf around Mt. Chimney's west face.
-     const westShelf=z===1&&x>=80&&x<94&&y>=34&&y<=47
+     const westShelf=z===1&&x>=80&&x<94&&y>=26&&y<=47
      const isOlive=meteor(x,y)||westShelf
      // A corner can have all four sides at the same elevation.
      // The missing diagonal joins the two faces on either side.
@@ -2750,18 +2797,27 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
      }
      if(isOlive){
       if(interior)tile('Route114',...oliveInside[j],x,y)
+      else if(westShelf&&y<=34)ashBank(...olive[j],x,y,true,16)
       else tile(...olive[j],x,y)
-     }else if(!interior&&j===0&&fallarbor(x-1,y)){
-      // The first bend beyond the plateau uses Route 113’s ash backing.
-      tile('Route113',48,4,x,y)
+     }else if(!interior&&ashCoast(x,y)){
+      tile('Route113',...ashCliffs[j],x,y)
      }else tile(...(interior?cliffInside:cliff)[j],x,y)
      continue
     }
     const trees=coniferEdges.has(index(x,y))||grove(x,y)
-    if(ash(x,y)){
+    if(x>=80&&x<94&&y>=22&&y<34){
+     // Stagger the last pairs of tree roots above the ash grass.
+     const foot=[25,25,25,26,27,28,28,27,26,25,25,25,24,23][x-80]
+     if(y<foot)tile('Route113',18-(x&1),y&1,x,y)
+     else if(y===foot)tile('Route113',19+((x+y)&1),1,x,y)
+     else if(y===30&&x===85||x===90&&y===27)tile('Route113',57,2,x,y)
+     else if(y===32&&x===86)tile('Route113',87,0,x,y)
+     else if(y===29&&x===90||y===30&&x>=89||y===31&&x>=87&&x<=90||y===32&&x>=88)
+      tile('Route113',43,2,x,y)
+     else tile('Route113',21,5,x,y)
+    }else if(ash(x,y)){
      // The forest also ends where the mountain steps into the ash field.
-     if(x===93&&y===24)tile('Route113',21,5,x,y)
-     else if(!ash(x,y+1)||crater(x,y+1)||x===93&&y===23)
+     if(!ash(x,y+1)||crater(x,y+1))
       tile('Route113',19+((x+y)&1),1,x,y)
      else tile('Route113',2+x%2,16+(y%2),x,y)
     }else if(trees&&!big(x,y)){
