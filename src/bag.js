@@ -167,9 +167,7 @@ export function createBag(data,areas,berryDex,jump){
   trail.closed('bag')
  }
  input.oninput=()=>show(current,true)
- bindKeys(dialog,e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
-  const key=e.key.toLowerCase()
+ bindKeys(dialog,(e,key)=>{
   if(e.target===input){
    if(key==='escape'||key==='enter'||key==='arrowdown'){
     e.preventDefault()

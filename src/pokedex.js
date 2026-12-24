@@ -744,15 +744,14 @@ export function createPokedex(launcher,bagAccess){
   $('prev').onclick=()=>step(-1)
   $('next').onclick=()=>step(1)
   for(const page of [...pages,...guideTabs])$('tab-'+page).onclick=()=>{selectSound('dex_page');tab=page;updatePage()}
-  bindKeys(dialog,e=>{
-   if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select'))return
+  bindKeys(dialog,(e,key)=>{
+   if(e.target.matches('select'))return
    if(e.target.closest('#dex-places,.guide-panel')&&['ArrowUp','ArrowDown'].includes(e.key))return
    if(e.target===$('search')){
     if(e.key==='Escape'){e.preventDefault();$('clear').click();searchPanel(false);pick(false);return}
     if(e.key==='Enter'&&results.length){searchPanel(false);pick(false);($('picker').offsetWidth?$('picker'):buttons.get(selected.id)).focus();e.preventDefault()}
     return
    }
-   const key=e.key.toLowerCase()
    if(key==='s'||key==='select')searchPanel(tools.hidden)
    else if(key==='arrowleft'||key==='arrowright')cycle(key==='arrowright'?1:-1)
    else if(['pageup','pagedown','home','end'].includes(key)){

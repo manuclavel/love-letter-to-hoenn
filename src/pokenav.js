@@ -103,12 +103,9 @@ function showSection(i){
  else awards($('.pn-content'))
  rememberDevice()
 }
-bindKeys(dialog,e=>{
- e.stopPropagation()
- if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
+bindKeys(dialog,(e,k)=>{
  if(cardMode)return cardKeys(e)
  if(e.target.closest('.atlas-history'))return
- const k=e.key.toLowerCase()
  if(advanceCall&&['a','b','escape'].includes(k)){
   e.preventDefault()
   if(!e.repeat)(k==='a'?advanceCall:endCall)()

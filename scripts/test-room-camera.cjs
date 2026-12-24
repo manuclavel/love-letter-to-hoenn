@@ -29,7 +29,9 @@ const assert=require('node:assert/strict')
    sample.width=80;sample.height=50
    const g=sample.getContext('2d')
    for(const a of extras){
-    await loadMap(a)
+    // Trainer Hill variants are decoded by trainerHill, without standalone PNGs.
+    if(!a.ready)await loadMap(a)
+    if(!a.img?.naturalWidth)throw Error('Missing image '+a.file)
     if(!a.border)throw Error('Missing border '+a.file)
     open(a)
     if(cam.view()[0]!==a.file)continue
@@ -61,7 +63,8 @@ const assert=require('node:assert/strict')
    await p.keyboard.press('ArrowUp')
    const door=p.locator('#passages [data-target="MeteorFalls_1F_2R"]').first()
    await door.focus()
-   await door.click({timeout:3000})
+   if(width===1366)await p.keyboard.press('a')
+   else await door.click({timeout:3000})
    assert.equal(await p.evaluate(()=>cam.view()[0]),'MeteorFalls_1F_2R')
   }
   assert.deepEqual(errors,[])

@@ -222,15 +222,15 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
   const first=list.firstElementChild
   if(first&&!isCalc())chooseBerry(+first.dataset.index)
  }
- search.onkeydown=e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
+ bindKeys(search,(e,key)=>{
+  if(key==='escape')return false
   if(e.key==='ArrowDown'||e.key==='Enter'){
    e.preventDefault()
    const first=list.firstElementChild
    if(e.key==='Enter'&&first){first.click();toggleSearch(false)}
    else first?.focus()
   }
- }
+ })
  function paintPocket(){
   dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===page)))
   label.textContent=titles[page]
@@ -449,9 +449,8 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
  d.addEventListener('click',e=>{
   if(!d.classList.contains('in-round')&&e.target.closest('button,a'))selectSound()
  },true)
- bindKeys(d,e=>{
-  if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||!data)return
-  const key=e.key.toLowerCase()
+ bindKeys(d,(e,key)=>{
+  if(!data)return
   if(e.target.matches('input')&&key!=='escape')return
   if(key==='escape'||key==='b'){
    e.preventDefault()

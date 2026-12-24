@@ -526,6 +526,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
    <div><span>Focus next</span><span><kbd>Tab</kbd></span></div>
    <div><span>History back / forward</span><span><kbd>L</kbd><kbd>R</kbd></span></div>
    <div><span>Open passage</span><span><kbd>A</kbd><kbd>Enter</kbd></span></div>
+   <div><span>Confirm location</span><span><kbd>A</kbd><kbd>Enter</kbd></span></div>
    <div><span>Blender hit</span><span><kbd class="round key key-a">A</kbd></span></div>
   </section>
   <section><h3>DEXES &amp; BAG</h3>
@@ -539,6 +540,8 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
   </section>
   <section><h3>TRAINER CARD</h3>
    <div><span>Flip / save</span><span><kbd>A</kbd></span></div>
+   <div><span>Visit Gym in Badges</span><span><kbd>A</kbd></span></div>
+   <div><span>Collect / remove badge</span><span><kbd>S</kbd></span></div>
    <div><span>Badges / stats</span><span><kbd>S</kbd></span></div>
    <div><span>Edit card</span><span><kbd>M</kbd></span></div>
    <div><span>Save while typing</span><span><kbd>Enter</kbd></span></div>
@@ -2168,9 +2171,7 @@ if(coffeeLink.hasAttribute('href')||(location.protocol==='http:'&&location.port=
  coffeeButton.onclick=()=>coffee.showModal()
  coffee.querySelector('button').onclick=()=>coffee.close()
  coffee.onclose=()=>toggleMenu(true)
- bindKeys(coffee,e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey)return
-  const k=e.key.toLowerCase()
+ bindKeys(coffee,(e,k)=>{
   if(k==='b'||k==='m'||k==='a'){
    e.preventDefault()
    if(!e.repeat){
@@ -2235,7 +2236,6 @@ bindKeys(document,(e,key)=>{
   return guide.click()
  }
  if(!menu.hidden){
-  const key=e.key.toLowerCase()
   if(['arrowdown','arrowup','home','end'].includes(key)){
    e.preventDefault()
    const n=menuItems.length
@@ -2250,12 +2250,11 @@ bindKeys(document,(e,key)=>{
   }
   return
  }
- if(e.key.toLowerCase()==='m'&&!e.repeat&&!e.target.matches('input,select')&&talk.hidden){
+ if(key==='m'&&talk.hidden){
   e.preventDefault()
   return trigger.click()
  }
  if(!talk.hidden){
-  const key=e.key.toLowerCase()
   if(!preview.hidden&&speech.hidden&&e.target===talk&&['a','enter',' '].includes(key)){
    e.preventDefault()
    if(!e.repeat)preview.querySelector('.team-toggle').click()
@@ -2275,15 +2274,15 @@ bindKeys(document,(e,key)=>{
  }
  if(e.key==='Enter'&&(e.target===document.body||e.target===scene)&&!e.repeat){el('library').click();return}
  if(Object.hasOwn(quickAccess,key)){e.preventDefault();el(quickAccess[key]).click();return}
- if(e.key.toLowerCase()==='p'&&!e.repeat){el('open-nav').click();return}
+ if(key==='p'&&!e.repeat){el('open-nav').click();return}
  if(e.key==='Escape'&&settings.getAttribute('aria-expanded')==='true'){closeOptions();return}
  if(talk.hidden&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
   e.preventDefault()
   return panMap(e.key)
  }
- if(e.key.toLowerCase()==='h'&&!e.repeat&&talk.hidden&&!document.querySelector('.tools').hidden){e.preventDefault();el('fill').click();return}
- if(e.key.toLowerCase()==='v'&&!e.repeat&&talk.hidden&&mapWeather&&!scene.classList.contains('indoor')){e.preventDefault();mapWeather.open();return}
- const id={a:'play',b:'fit',escape:'fit','+':'plus','=':'plus','-':'minus'}[e.key.toLowerCase()]
+ if(key==='h'&&!e.repeat&&talk.hidden&&!document.querySelector('.tools').hidden){e.preventDefault();el('fill').click();return}
+ if(key==='v'&&!e.repeat&&talk.hidden&&mapWeather&&!scene.classList.contains('indoor')){e.preventDefault();mapWeather.open();return}
+ const id={a:'play',b:'fit',escape:'fit','+':'plus','=':'plus','-':'minus'}[key]
  if(id&&!e.repeat){e.preventDefault();el(id).click()}
 })
 function coast(){

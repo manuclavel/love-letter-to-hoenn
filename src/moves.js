@@ -202,9 +202,8 @@ export function createMoves(parent){
   if(button?.classList.contains('mv-clear')){search.value='';renderList();search.focus();return}
   if(button){selectSound();choose(moves[button.dataset.move],true)}
  }
- bindKeys(d,e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||!data)return
-  const k=e.key.toLowerCase()
+ bindKeys(d,(e,k)=>{
+  if(!data)return
   if(!types.hidden&&(k==='escape'||(k==='b'&&e.target!==search))){expand(false);filter.focus()}
   else if(types.contains(e.target)&&['arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
    const i=groups.indexOf(e.target.dataset.group)

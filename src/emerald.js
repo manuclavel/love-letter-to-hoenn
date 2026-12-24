@@ -86,6 +86,7 @@ document.addEventListener('pointerdown',e=>{
 },true)
 // Route one event to its nearest registered surface. Never fall through a
 // modal to the map, even during loading or when a handler closes the modal.
+// Only nested controls can explicitly return false to defer to the enclosing screen.
 const handlers=new WeakMap()
 export function bindKeys(surface,handle){
  handlers.set(surface,handle)
@@ -129,10 +130,14 @@ document.addEventListener('keydown',e=>{
    return
   }
  }
- if(detachedFocus){modal.focus({preventScroll:true});handlers.get(modal)?.(e,key);return}
+ if(detachedFocus){
+  modal.focus({preventScroll:true})
+  handlers.get(modal)?.(e,key)
+  return
+ }
  for(const surface of e.composedPath()){
   const handle=handlers.get(surface)
-  if(handle){handle(e,key);return}
+  if(handle&&handle(e,key)!==false)return
   if(surface===modal)return
  }
 })
@@ -292,8 +297,8 @@ export function pocketStrip(options,host){
   b.setAttribute('aria-label',(delta<0?'Previous ':'Next ')+name)
   b.onclick=()=>step(delta)
  }
- strip.addEventListener('keydown',e=>{
-  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||!['ArrowLeft','ArrowRight'].includes(e.key))return
+ bindKeys(strip,(e,key)=>{
+  if(key!=='arrowleft'&&key!=='arrowright')return false
   e.preventDefault()
   e.stopPropagation()
   step(e.key==='ArrowLeft'?-1:1)

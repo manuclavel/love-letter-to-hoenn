@@ -376,9 +376,7 @@ if(embedded){
  })
  volume.addEventListener('input',()=>notifyMap('volume',{volume:+volume.value}))
 }
-bindKeys(document,e=>{
- if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
- const k=e.key.toLowerCase()
+bindKeys(document,(e,k)=>{
  if(k==='escape'||(k==='b'&&!e.target.matches('input[type=search],select'))){
   e.preventDefault()
   if(e.target===search){search.value='';update();$('#locate').focus()}
