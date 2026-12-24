@@ -28,7 +28,8 @@ header a:hover{color:#ffee62}
 .tag.active::before{content:"";display:block;width:32px;height:32px;position:absolute;bottom:100%;left:50%;translate:-50% 2px;background:url('/interface/cursor.png') 0 0 / 32px 64px;animation:blink .6697s steps(2) infinite}
 @keyframes blink{to{background-position-y:-64px}}
 #sign{position:absolute;left:18px;top:14px;display:grid;place-items:center;width:192px;height:80px;text-align:center;padding:0 10px 6px;font:32px/1 var(--narrow);text-transform:uppercase;pointer-events:none;background-size:100% 100%}
-#sign.long{font-size:26px}
+#sign.long{font-size:26px;text-wrap:balance}
+#sign.compact{font-size:22px}
 #tooltip,#message{position:absolute;z-index:2;pointer-events:none;max-width:min(360px,92%);padding:2px 8px;font:32px/1 var(--small)}
 #tooltip:empty,#message:empty,#excursions:empty{display:none}
 #message{top:50%;left:50%;translate:-50% -50%}
@@ -424,6 +425,28 @@ el('objects').onchange=()=>{
 }
 // Map name signs follow sMapSectionToThemeId, including the sea routes.
 const sign=el('sign')
+// Generic doors keep their local tooltip and still open normally.
+// Use the actual entrance owner, even when the camera is in another town.
+const genericDoors=new Set(['House','Tree House','Floating House','Pokémon Center',
+ 'Poké Mart','Rustboro Apartments','Battle Frontier Lounge'])
+const buildingSigns=new Map()
+for(const {town,label,rooms,cave} of world.fronts){
+ if(cave)continue
+ const parent=sourceMaps.find(a=>a.file===town)
+ for(const file of rooms){
+  if(file==='DesertUnderpass')continue
+  buildingSigns.set(file,{section:town,title:genericDoors.has(label)?parent.name:label})
+ }
+}
+function badgeFor(a,name){
+ const building=buildingSigns.get(a.file)
+ // Layout suffixes distinguish floors, tides, summits and exterior captures.
+ // Underwater sections have a separate theme from their surface caves.
+ const section=building?.section??(a.file==='DayCare'?'Route117':
+  a.file.startsWith('Underwater_')?a.file:a.file.split(/[_(-]/)[0])
+ const key=section.toLowerCase().replace(/[^a-z0-9]/g,'')
+ return {title:a.file==='DesertUnderpass'?'Desert Underpass':building?.title??name,theme:themes[key]}
+}
 let hover=-1
 function updateSign(){
  const id=hover>=0?hover:selected
@@ -434,12 +457,13 @@ function updateSign(){
  if(sign.hidden)return
  const name=gymRoom()?'Petalburg Gym, '+gymRoom().label:view?regionalName(a):views.has(a)||landmarkRoutes.has(a)?placeLabel(a.name):
   detail&&caves.byRoom.has(a)?a.tag.textContent:a.tag.textContent.split(', ')[0]
- if(sign.textContent===name)return
- const section=name.toLowerCase().replace(/[^a-z0-9]/g,'')
- const theme=themes[section]||themes[a.file.toLowerCase().replace(/[^a-z0-9]/g,'')]||'wood'
+ const {title,theme}=badgeFor(a,name)
+ if(sign.textContent===title&&sign.dataset.theme===theme)return
+ sign.dataset.theme=theme
  sign.style.backgroundImage='url(/interface/sign-'+theme+'.png)'
- sign.textContent=name
- sign.classList.toggle('long',name.length>15)
+ sign.textContent=title
+ sign.classList.toggle('long',title.length>15)
+ sign.classList.toggle('compact',title.length>26)
 }
 const ocean=oceanTile(world.areas)
 const tower=skyPillar(sourceMaps)

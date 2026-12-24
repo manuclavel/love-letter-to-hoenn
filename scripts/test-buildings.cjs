@@ -10,7 +10,7 @@ const assert=require('node:assert/strict')
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   await p.route(url,async r=>{
    const res=await r.fetch()
-   const hook=`window.buildings={world,areas,caves,tracks,visible,
+   const hook=`window.buildings={world,areas,caves,tracks,visible,badgeFor,sourceMaps,themes,
     detail:()=>detail?.ready&&detail.file,arrival:()=>arrival?.group.rooms[0].file,
     point:(u,v)=>[x+u*16*z,y+v*16*z],door:()=>arrival?.door,
     check(){return world.fronts.flatMap(front=>{
@@ -29,6 +29,23 @@ const assert=require('node:assert/strict')
   })
   await p.goto(url)
   await p.waitForFunction(()=>window.buildings)
+  const audit=await p.evaluate(async()=>{
+   await document.fonts.ready
+   const {badgeFor,areas,sourceMaps,themes}=buildings
+   const results={}
+   for(const a of new Set([...sourceMaps,...areas])){
+    const {theme,title}=badgeFor(a,a.name)
+    if(!theme)throw Error('Missing badge material for '+a.file)
+    results[a.file]=[theme,title]
+   }
+   return {results,themes}
+  })
+  for(const [file,style] of Object.entries({
+   LilycoveCity_DepartmentStoreRooftop:'marble',TrainerHill_Roof:'marble',
+   'MtChimney-Peak':'stone',AquaHideout_B1F:'stone',MagmaHideout_4F:'stone',
+   Underwater_MarineCave:'stone2',ShoalCave_HighTideEntranceRoom:'stone',
+   DesertUnderpass:'stone',Route125:'underwater',NewMauville_Inside:'marble'
+  }))assert.equal(audit.results[file][0],style,file)
   const fronts=await p.evaluate(()=>buildings.world.fronts)
   assert.equal(fronts.length,156)
   assert.equal(fronts.flatMap(f=>f.rooms).length,184)
@@ -40,6 +57,13 @@ const assert=require('node:assert/strict')
   }),['Battle Tower','Battle Tower','Battle Tower',undefined,undefined,undefined])
   const issues=await p.evaluate(()=>buildings.check())
   if(issues.length)console.log('Overlaps',issues.slice(0,12))
+  const generic=['House','Tree House','Floating House','Pokémon Center','Poké Mart','Rustboro Apartments','Battle Frontier Lounge']
+  const badge=async front=>{
+   const expected=front.cave?'stone':audit.themes[front.town.toLowerCase()]
+   const title=generic.includes(front.label)?front.town.replace(/([a-z])([A-Z0-9])/g,'$1 $2'):front.label
+   const actual=await p.locator('#sign').evaluate(el=>[el.textContent,el.style.backgroundImage,!el.hidden,el.scrollHeight<=el.clientHeight&&el.scrollWidth<=el.clientWidth])
+   assert.deepEqual(actual,[title,'url("/interface/sign-'+expected+'.png")',true,true],front.rooms[0]+' '+JSON.stringify(actual))
+  }
   const gyms=fronts.filter(f=>f.label.endsWith(' Gym'))
   assert.equal(gyms.length,8)
   const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
@@ -57,9 +81,11 @@ const assert=require('node:assert/strict')
    if(!phone){
     await p.mouse.move(x,y)
     assert.equal(await p.textContent('#tooltip'),front.label,file)
+    await badge(front)
    }
    await p.mouse.click(x,y)
    await p.waitForFunction(f=>buildings.detail()===f,file)
+   if(!phone)await badge(front)
    if(file==='PetalburgCity_Gym'){
     const visit=async label=>{
      await p.getByRole('button',{name:label+' ›',exact:true}).click()
