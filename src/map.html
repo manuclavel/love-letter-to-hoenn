@@ -913,12 +913,17 @@ function drawBorder(a){
  }
  pen.fillRect(0,0,W,H)
 }
+let mapWeather,weatherActive=false
+function drawWeather(worldChanged){
+ weatherActive=!!mapWeather?.draw(pen,{W,H,x,y,z,detail,filled,worldChanged},clock)
+}
 function draw(){
  active=false
  const ratio=canvas.width/W,vertical=canvas.height/H
  pen.setTransform(ratio,0,0,vertical,0,0)
  pen.clearRect(0,0,W,H)
  if(detail?.indoor&&!detail.ready){
+  weatherActive=false;mapWeather?.clear()
   if(!scene.hasAttribute('aria-busy'))scene.setAttribute('aria-busy','true')
   visible.length=0;return
  }
@@ -993,6 +998,7 @@ function draw(){
   pen.globalCompositeOperation='source-over'
  }
  drawObjects()
+ drawWeather(true)
  if(seams&&!detail){
   pen.strokeStyle='#ff4933';pen.lineWidth=2
   for(const [u,v,w,h] of world.joins){
@@ -1544,6 +1550,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.key==='Enter'&&e.target===document.body&&!e.repeat){el('library').click();return}
  if(e.key!=='Escape'&&e.target.matches('select,input'))return
+ if(e.key.toLowerCase()==='v'&&!e.repeat&&talk.hidden&&mapWeather&&!scene.classList.contains('indoor')){e.preventDefault();mapWeather.open();return}
  if(e.key==='Escape'&&settings.getAttribute('aria-expanded')==='true'){closeOptions();return}
  if(detail&&e.key.startsWith('Arrow')){
   e.preventDefault()
@@ -1628,8 +1635,9 @@ function animate(){
  requestAnimationFrame(animate)
  const now=performance.now(),dt=now-last
  last=now
- if(!active||document.hidden||!moving||dex.active)return
+ if((!active&&!weatherActive)||document.hidden||!moving||dex.active)return
  clock+=Math.min(dt,100)
+ if(!active){drawWeather(false);return}
  draw()
  if(hoverPoint)updateTooltip(hoverPoint)
 }
@@ -1646,6 +1654,12 @@ new ResizeObserver(()=>{
  }else if(keep&&!caves.byRoom.has(areas[selected]))focusLocation(selected)
 }).observe(scene)
 fit();info();setMotion(moving)
+// Load independently so a missing optional pack cannot block the atlas.
+import('/layers.js').then(({createWeather})=>{
+ const style=document.createElement('link')
+ style.rel='stylesheet';style.href='/layers.css';document.head.append(style)
+ mapWeather=createWeather({scene,areas,views,redraw:render})
+}).catch(error=>console.warn('Weather unavailable',error))
 trail.start(()=>()=>{if(!location.hash.startsWith('#pokedex'))showLocation()})
 function showLocation(){
  if(trail.skipHash)return

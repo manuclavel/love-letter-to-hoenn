@@ -47,7 +47,7 @@ def export_catalogue(site, areas):
 def export_pages(site):
     # Both local servers become one origin. Keep links root-relative, including
     # the atlas URL that the music library uses to build location hashes.
-    pages = {'map.html': 'index.html', 'index.html': 'library/index.html',
+    pages = {'layers.js':'layers.js', 'layers.css':'layers.css', 'map.html': 'index.html', 'index.html': 'library/index.html',
              'player.js': 'player.js', 'motion.js': 'motion.js', 'southwest.js': 'southwest.js',
              'habitats-west.js':'habitats-west.js', 'habitats-east.js':'habitats-east.js',
              'habitats-ocean.js':'habitats-ocean.js',

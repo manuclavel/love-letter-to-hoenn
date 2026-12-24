@@ -158,8 +158,11 @@ python3 scripts/check_motion.py /path/to/pokeemerald
 python3 scripts/animation_cache.py /path/to/pokeemerald
 python3 scripts/pokedex.py /path/to/pokeemerald
 python3 scripts/berries.py /path/to/pokeemerald
+python3 scripts/weather.py /path/to/pokeemerald
 python3 scripts/map_server.py
 ```
+
+Open **Weather** with V. Use the arrow keys to choose a condition, A to apply it and B to cancel. Regional weather uses the local calendar day for Emerald’s four-day cycles on Routes 119 and 123. The atlas blends weather across map edges and reduces particle density when zoomed out. Weather Crisis alternates every 601 game ticks on the 13 maps with crisis scripts. Settings are per visit. Run `node scripts/test-layers.cjs` against the local server for the browser checks.
 
 Open /#Route104 and enable Motion if reduced motion is set. Sprite animation starts at zoom 0.42 and terrain at 0.14. Motion off uses a matching still frame on plain ocean tiles and open-water quadrants beside banks where the captured phases differ. Regenerate the local animation cache after updating the compiler. The regional fill reuses the animation assignments of each source tile, including the staggered shoreline updates. Motion off keeps the fill visible as a static layer.
 

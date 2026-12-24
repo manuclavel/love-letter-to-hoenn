@@ -3,6 +3,8 @@ from pathlib import Path
 from cache import cache
 
 def assets():
+    yield '/layers.js',('text/javascript',Path('src/layers.js'))
+    yield '/layers.css',('text/css; charset=utf-8',Path('src/layers.css'))
     yield '/emerald.css',('text/css; charset=utf-8',Path('src/emerald.css'))
     yield '/emerald.js',('text/javascript',Path('src/emerald.js'))
     for path in (cache/'interface').iterdir():
