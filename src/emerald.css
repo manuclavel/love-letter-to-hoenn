@@ -76,8 +76,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;background:u
  body dialog{cursor:var(--atlas-arrow)}
  body #scene{cursor:url('/interface/pointer-open.png') 23 18,grab}
  body #scene[data-pointer=point]{cursor:var(--atlas-point)}
- body #scene[data-pointer=ball]{cursor:url('/interface/pointer-ball.png') 16 16,pointer}
- body #scene[data-pointer=berry]{cursor:url('/interface/pointer-berry.png') 11 13,pointer}
  body #scene:active,body #scene[data-dragging]{cursor:url('/interface/pointer-closed.png') 18 17,grabbing}
  body #scene:is(:has(#startup meter:not([hidden])),[aria-busy=true]){cursor:url('/interface/pointer-wait0.png') 16 16,progress}
  @media (prefers-reduced-motion:no-preference){

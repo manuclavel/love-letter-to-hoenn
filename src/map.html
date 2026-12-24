@@ -52,10 +52,10 @@ header a:hover{color:#ffee62}
 #message{top:50%;left:50%;translate:-50% -50%}
 #trainer-box{position:absolute;z-index:5;left:50%;translate:-50% 0;bottom:14px;
  width:min(720px,100% - 32px);container-type:inline-size;cursor:default}
-#trainer-box.above{top:14px;bottom:auto}
+#trainer-box{max-height:calc(100% - 28px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
 #trainer-box:focus{outline:none}
 #trainer-box:has(#team-preview:not([hidden])){
- width:min(600px,100% - 24px);max-height:calc(100% - 28px);overflow:auto;
+ width:min(600px,100% - 24px);max-height:calc(100% - min(130px,28%));
  overscroll-behavior:contain;touch-action:pan-y;
  border:12px solid transparent;border-image:url(/interface/panel.png) 14 stretch;
  background:#fffbd5;background-clip:padding-box;image-rendering:pixelated
@@ -1379,8 +1379,15 @@ function render(){
   a.tag.style.top=Math.round(labelY)+'px'
  }
 }
-function move(X,Y,Z){
+// Dialogue borrows the camera without changing zoom or navigation history.
+let talkLift=0,talkSpeaker=null
+function stopCamera(){
  cancelAnimationFrame(animation)
+ talkLift=0
+ talkSpeaker=null
+}
+function move(X,Y,Z){
+ stopCamera()
  hover=-1
  const from=[x,y,z],t0=performance.now()
  function tick(t){
@@ -1399,7 +1406,7 @@ function fit(){
  arrival=null
  revealed=null
  el('excursions').replaceChildren()
- cancelAnimationFrame(animation)
+ stopCamera()
  detail=null
  cabin=null
  el('lines').disabled=false;inspect.hidden=!seams;inspect.value=''
@@ -1462,7 +1469,7 @@ function constrainRoom(){
  y=h<=H-98?(H-h)/2+30:clamp(y,H-h-pad,60+pad)
 }
 function adjust(cx,cy,f,dx=0,dy=0){
- cancelAnimationFrame(animation)
+ stopCamera()
  hover=-1
  const next=clamp(z*f,min,8)
  if(!detail&&f<1&&next===min){fit();return}
@@ -1532,7 +1539,7 @@ function focusLocation(i,mapped=false,key=areas[i].key,landing){
  const a=areas[i],view=!sites.get(a)?.separate&&(mapped||a.site||a===faraway.forest)&&filled&&views.get(a),b=view||musicBounds(a),s=focusScale(b)
  el('tooltip').textContent=''
  if(!view&&world.extra.includes(a)){
-  cancelAnimationFrame(animation)
+  stopCamera()
   if(detail!==a||landing)cabin=cabinAt(a,landing)
   detail=a
   // Prefetch only connected floors of the indoor group. A short room
@@ -1734,7 +1741,7 @@ function updateTooltip([px,py],moved=false){
  const label=actor||pool?.label||gate?.label||gate?.group.label||gate?.group.rooms[0].name||''
  scene.classList.toggle('enterable',!!gate||!!pool)
  const target=actorAt(px,py)
- const pointer=target?.berry?'berry':target?.pokemon||target?.item?'ball':target?.person||gate||pool?'point':'open'
+ const pointer=target?.berry||target?.pokemon||target?.item?'open':target?.person||gate||pool?'point':'open'
  if(scene.dataset.pointer!==pointer)scene.dataset.pointer=pointer
  if(!moved&&tip.textContent===label)return
  tip.textContent=label
@@ -1746,6 +1753,10 @@ const talk=el('trainer-box'),speech=el('speech'),words=el('speech-text')
 let screens=[],screenIndex=0
 function closeTalk(){
  if(talk.hidden)return
+ if(talkSpeaker){
+  talkSpeaker=null
+  glideTalk(0)
+ }
  talk.hidden=true
  encounter=null
  preview.hidden=true
@@ -1770,9 +1781,40 @@ function nextScreen(){
 }
 const preview=el('team-preview')
 let encounter=null
-function arrangeTalk(actor){
- talk.classList.toggle('above',actor.t+actor.h>H-talk.offsetHeight-16&&actor.t>H/2)
+function glideTalk(target){
+ cancelAnimationFrame(animation)
+ const origin=y+talkLift,start=talkLift
+ const duration=Math.min(480,220+Math.abs(target-start)*.65)
+ const begin=performance.now()
+ function tick(now){
+  const u=clamp((now-begin)/duration,0,1)
+  talkLift=start+(target-start)*u*u*(3-2*u)
+  if(u===1)talkLift=target
+  y=origin-talkLift
+  render()
+  if(u<1)animation=requestAnimationFrame(tick)
+ }
+ if(target===start)return
+ if(reducedMotion.matches||!moving)tick(begin+duration+1)
+ else animation=requestAnimationFrame(tick)
 }
+function arrangeTalk(){
+ if(!talkSpeaker||talk.hidden)return
+ const {left,right,top,bottom}=talkSpeaker
+ // The centered box uses CSS translate, so use its actual on-screen bounds.
+ const inset=(W-talk.offsetWidth)/2
+ const covered=right>inset-8&&left<W-inset+8
+ const needed=covered?Math.max(0,bottom+12-talk.offsetTop):0
+ const headroom=Math.max(0,top-(detail?64:12))
+ const limit=detail===hill.rooms.Roof?Math.max(0,y+talkLift+roomHeight(detail)*z-H):Infinity
+ const target=Math.min(needed,headroom,limit)
+ if(target!==talkSpeaker.target){
+  talkSpeaker.target=target
+  glideTalk(target)
+ }
+}
+new ResizeObserver(arrangeTalk).observe(talk)
+talk.addEventListener('wheel',e=>e.stopPropagation())
 async function previewTrainer(actor){
  encounter=actor
  try{
@@ -1849,7 +1891,7 @@ async function previewTrainer(actor){
     slots.append(row)
    }
    if(!hillBattle)actor.lineup=battle.mons.map(m=>m.species+' Lv.'+m.level)
-   arrangeTalk(actor)
+   arrangeTalk()
   }
   toggle.onclick=()=>{
    extra.hidden=!extra.hidden
@@ -1881,8 +1923,9 @@ function speak(actor){
  el('speaker').textContent=actor.title
  talk.hidden=false
  talk.scrollTop=0
- arrangeTalk(actor)
+ talkSpeaker={left:actor.l,right:actor.l+actor.w,top:actor.t+talkLift,bottom:actor.t+actor.h+talkLift}
  if(screens.length)nextScreen()
+ arrangeTalk()
  talk.focus({preventScroll:true})
 }
 speech.onclick=nextScreen
@@ -1924,7 +1967,8 @@ function gesture(){
 scene.onpointerdown=e=>{
  if(e.target.closest('button,select,#excursions,#trainer-box')||e.button!==0)return
  hoverPoint=null;tip.textContent=''
- cancelAnimationFrame(animation)
+ if(talk.hidden)stopCamera()
+ else cancelAnimationFrame(animation)
  scene.setPointerCapture(e.pointerId)
  pts.set(e.pointerId,pos(e));down=pos(e);drag=pts.size>1
  visiting=null
@@ -1954,7 +1998,7 @@ scene.onpointermove=e=>{
  pts.set(e.pointerId,p)
  const [c,h,k]=gesture()
  drag ||= Math.hypot(p[0]-down[0],p[1]-down[1])>4
- if(drag){scene.toggleAttribute('data-dragging',true);closeTalk();adjust(a,b,d?k/d:1,c-a,h-b)}
+ if(drag){scene.toggleAttribute('data-dragging',true);stopCamera();closeTalk();adjust(a,b,d?k/d:1,c-a,h-b)}
 }
 scene.onpointerleave=()=>{delete scene.dataset.pointer;scene.classList.remove('enterable');hoverPoint=null;tip.textContent='';hover=-1;updateSign()}
 scene.onpointercancel=e=>{pts.delete(e.pointerId);drag=true;if(!pts.size)scene.removeAttribute('data-dragging')}
@@ -1998,6 +2042,7 @@ scene.onpointerup=e=>{
 }
 scene.addEventListener('wheel',e=>{
  e.preventDefault()
+ stopCamera()
  closeTalk()
  if(detail&&!e.ctrlKey&&!e.metaKey){
   const unit=e.deltaMode===1?16:e.deltaMode===2?H:1
@@ -2332,7 +2377,7 @@ function showLocation(){
  }
  const b=view||musicBounds(a),s=focusScale(b)
  if(detail){
-  cancelAnimationFrame(animation)
+  stopCamera()
   roomCamera(a)
   el('lines').disabled=true;inspect.hidden=true
   return render()
@@ -2341,9 +2386,9 @@ function showLocation(){
 }
 // Preserve room, camera and audio selection without recording each pan or animation frame.
 function mapSnapshot(){
- const saved={x,y,z,min,W,H,selected,detail,cabin,filled,trackKey,revealed,course:hill.course,arrival:arrival&&{...arrival}}
+ const saved={x,y:y+talkLift,z,min,W,H,selected,detail,cabin,filled,trackKey,revealed,course:hill.course,arrival:arrival&&{...arrival}}
  return ()=>{
-  cancelAnimationFrame(animation)
+  stopCamera()
   closeTalk()
   visiting=null
   hoverPoint=null
