@@ -1,3 +1,8 @@
+import {west} from '/habitats-west.js'
+import {east} from '/habitats-east.js'
+import {oceans} from '/habitats-ocean.js'
+import {inland} from '/pilot-inland.js'
+import {marine} from '/pilot-sea.js'
 import {patchIndex} from '/motion.js'
 // All bounds are in Emerald metatiles. Original maps always take precedence.
 // The silhouettes follow the three lobes on the PokéNav near Littleroot.
@@ -64,7 +69,30 @@ function offshore(x,y,sea){
 }
 
 const sourceIndex={}
-function renderTerrain(areas,regions,left,top,width,height,part){
+// Keep both versions of this one chunk. Reusing the same tile recorder
+// means a new shore replaces the old wave patches even during playback.
+export function southwestPilots(areas,wildlife,sheets){
+ const actors={x:0,y:0,objects:[]}
+ const catalog=new Map(Object.values(wildlife.maps).flat().map(o=>[o.title,o]))
+ const berries=areas.find(a=>a.file==='Route123').objects.filter(o=>o.kind==='berry_trees')
+ const orchard={x:0,y:0,objects:[]}
+ const pilots={actors,orchard,berry(x,y,sourceIndex=0){
+  orchard.objects.push({...berries[sourceIndex],x,y})
+ },guest(title,x,y,radius=1,region='southwest'){
+  const species=catalog.get(title)
+  const sheet=sheets.get('wild:'+title)
+  if(!species||!sheet)throw Error('Missing habitat sprite '+title)
+  // Reuse the species' Emerald movement commands within a clear patch.
+  const graph={}
+  for(let i=-radius;i<=radius;i++)for(let j=-radius;j<=radius;j++){
+   graph[i+','+j]=(j>-radius?'U':'')+(i<radius?'R':'')+(j<radius?'D':'')+(i>-radius?'L':'')
+  }
+  actors.objects.push({...species,x,y,region,sheet,path:{...species.path,graph}})
+ }}
+ pilots.layer=renderTerrain(areas,southwestBounds,40,240,160,120,null,pilots)
+ return pilots
+}
+function renderTerrain(areas,regions,left,top,width,height,part,pilots){
  const img=document.createElement('canvas')
  img.width=width*16;img.height=height*16
  const g=img.getContext('2d')
@@ -270,6 +298,13 @@ function renderTerrain(areas,regions,left,top,width,height,part){
    else if(field<-1.65)tile('Route101',2,2,x,y,2,2)
    else if(noise(y,x)<.23)tile('LittlerootTown',0,8,x,y)
   }
+  if(pilots){
+   const vacant=(x,y)=>contains(x,y)&&at(x,y)>=3&&!forest.has(id(x,y))
+   pilots.forest=inland({areas,vacant,guest:pilots.guest,tile(file,u,v,x,y,w=1,h=1){
+    for(let i=0;i<w;i++)for(let j=0;j<h;j++)trees.delete(id((x+i)&~1,(y+j)&~1))
+    tile(file,u,v,x,y,w,h)
+   }})
+  }
   for(const key of trees)tree(key%256,Math.floor(key/256))
   // Keep the last trunk level with its neighbours above Slateport.
   tile('Route103',51,6,199,260)
@@ -285,6 +320,8 @@ function renderTerrain(areas,regions,left,top,width,height,part){
     if(offshore(x,y,sea))rock(x,y,noise(x,y)>.5)
    }
   }
+  if(pilots)pilots.sea=marine({areas,tile,beach,guest:pilots.guest,
+   vacant:(x,y)=>contains(x,y)&&!at(x,y)&&!palmIslet(x,y)})
  }
  function finish(){
  const patches={}
@@ -329,7 +366,7 @@ function shaded(x,y){
  if(y>=222)return x<96&&y<woodsSouth[column]
  return y<178||x<woodsEast[(y-178)>>1]
 }
-export function petalburgWoods(areas){
+export function petalburgWoods(areas,pilots){
  const woods=areas.find(a=>a.file==='PetalburgWoods')
  const route=areas.find(a=>a.file==='Route104')
  const X=48,Y=178
@@ -365,6 +402,22 @@ export function petalburgWoods(areas){
  open(64,222,8,4);open(70,222,8,2);open(76,220,6,4)
  open(80,218,6,4);open(84,216,2,4)
  tall(37,220,2,1);tall(40,221,2,3);tall(62,225,2,1);tall(67,222,3,2);tall(78,220,2,2)
+ // Widen three shaded pockets on the approach trails only. The original
+ // interior starts at (48,178) and ends before row 218.
+ if(pilots){
+  open(50,172,8,4);open(54,176,4,2)
+  tall(50,173,2,2);tall(55,172,3,1);tall(56,175,2,2)
+  open(42,198,4,8);open(40,200,2,4)
+  tall(40,200,2,2);tall(42,203,2,2)
+  open(54,218,8,4);open(60,220,4,2)
+  tall(54,219,2,2);tall(59,218,2,2)
+  for(const [name,x,y] of [['Silcoon',54,174],['Shroomish',44,202],['Slakoth',57,220]]){
+   for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++){
+    if(!shaded(i,j)||!path.has(key(i,j)))throw Error('Blocked forest path '+[i,j])
+   }
+   pilots.guest(name,x,y,1,'woods')
+  }
+ }
  const trail=(x,y)=>path.has(key(x,y))
  function floor(x,y){
   const high=grass.has(key(x,y))
@@ -2529,7 +2582,42 @@ function alignLedges(heights,index){
  }
 }
 
-export function hoennTerrain(areas,peak,pass,caldera,faraway){
+// Two full canvases per changed chunk would add nearly 300 MB. Keep
+// one canvas and save just the changed blocks for each comparison state.
+// Each layer still has its own animation plan and playback cache.
+function shareHabitatCanvas(base,rich,blocks,stride,origin){
+ const image=rich.img
+ const ctx=image.getContext('2d')
+ // Terrain painting used world coordinates. Copies use local canvas pixels.
+ ctx.resetTransform()
+ const sheet=document.createElement('canvas')
+ const unit=64,cols=Math.min(16,blocks.size),rows=Math.ceil(blocks.size/cols)
+ sheet.width=cols*unit
+ sheet.height=2*rows*unit
+ const atlas=sheet.getContext('2d')
+ const rects=[]
+ for(const key of blocks){
+  const x=key%stride*unit-base.x,y=(Math.floor(key/stride)+origin)*unit-base.y
+  const u=rects.length%cols*unit,v=Math.floor(rects.length/cols)*unit
+  atlas.drawImage(base.img,x,y,unit,unit,u,v,unit,unit)
+  atlas.drawImage(image,x,y,unit,unit,u,v+rows*unit,unit,unit)
+  rects.push([x,y,u,v])
+ }
+ base.img.width=0
+ let current=rich
+ for(const layer of [base,rich]){
+  Object.defineProperty(layer,'img',{get(){
+   if(current!==layer){
+    const shift=layer===rich?rows*unit:0
+    for(const [x,y,u,v] of rects)ctx.drawImage(sheet,u,v+shift,unit,unit,x,y,unit,unit)
+    current=layer
+   }
+   return image
+  }})
+ }
+ return sheet.width*sheet.height
+}
+export function hoennTerrain(areas,peak,pass,caldera,faraway,pilots,excluded){
  const width=800,height=416,north=-40
  const {ax:fx,ay:fy}=faraway
  const index=(x,y)=>(y-north)*width+x
@@ -3064,8 +3152,85 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  ]
  // A flower's animated 8px patch would overwrite the 4px leaves.
  const underTip=(x,y)=>tips.some(([l,t,n])=>y===t-1&&x>=l&&x<l+2*n)
- const terrain=[southwest(areas)]
+ // Reserve the entire footprint of hand-placed features, including partial tiles.
+ const protectedCells=new Set()
+ for(const [, , ,x,y,w=1,h=1] of stamps)
+  for(let j=Math.floor(y);j<y+h;j++)for(let i=Math.floor(x);i<x+w;i++)protectedCells.add(index(i,j))
+ function groundType(x,y){
+  if(!ridge(x,y)||protectedCells.has(index(x,y))||shaded(x,y)||gate(x,y)||underTip(x,y)||
+    coniferEdges.has(index(x,y))||excluded.some(a=>x*16<a.x+a.w&&(x+1)*16>a.x&&y*16<a.y+a.h&&(y+1)*16>a.y)||
+    x>=120&&x<161&&y>=20&&y<50||x>=40&&x<80&&y>=360&&y<386||
+    x>=146&&x<=157&&y>=212&&y<220||x>=80&&x<94&&y>=22&&y<34)return 0
+  if(!at(x,y))return openSea(x,y)?2:0
+  if(at(x,y)<=3||altitude(x,y))return 0
+  if(plateau(x,y,0)){
+   let plain=false
+   paintFallarbor((name,u,v)=>{plain=name==='Route113'&&((u===21&&v===5)||(u===43&&v===2))||name==='Route114'&&u===22&&v===0},x,y)
+   return plain?3:0
+  }
+  return ash(x,y)?0:1
+ }
+ // Plan before drawing, so every chunk sees the same tree edges and rock clearances.
+ const openings=new Set(),noRocks=new Set(),edits=[],dirty=new Map()
  const chunk=80
+ function mark(x,y,margin){
+  for(let u=(x-margin)&~3;u<=x+margin;u+=4)for(let v=(y-margin)&~3;v<=y+margin;v+=4){
+   if(u<0||u>=width||v<north||v>=height)continue
+   const k=Math.floor(u/chunk)+','+Math.floor(v/chunk)
+   if(!dirty.has(k))dirty.set(k,new Set())
+   dirty.get(k).add((v-north)/4*(width/4)+u/4)
+  }
+ }
+ function plan(build,kind){
+  const clear=(x,y,w=1,h=1)=>{
+   for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(groundType(i,j)!==kind)return false
+   return true
+  }
+  function keepOpen(x,y,pad){
+   for(let j=y-pad;j<=y+pad;j++)for(let i=x-pad;i<=x+pad;i++)noRocks.add(index(i,j))
+  }
+  function place(x,y,w,h,paint){
+   for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
+    const type=groundType(i,j)
+    if(type!==kind&&!(kind===1&&type===3))throw Error('Protected terrain at '+[i,j,build.name])
+    if(kind===1){openings.add(index(i,j));mark(i,j,1)}
+    else {keepOpen(i,j,1);mark(i,j,0)}
+   }
+   edits.push({x,y,w,h,paint})
+  }
+  const views=build({areas,clear,berry:pilots.berry,ashFloor:(x,y)=>groundType(x,y)===3,
+   tile(file,u,v,x,y,w=1,h=1){
+    place(x,y,w,h,({tile})=>tile(file,u,v,x,y,w,h))
+   },
+   beach(x,y,at){place(x,y,1,1,({beach})=>beach(x,y,at))},
+   guest(title,x,y,radius=1){
+    if(kind===2)keepOpen(x,y,radius+1)
+    pilots.guest(title,x,y,radius,kind===2?'ocean':'land')
+   }})
+  pilots.views.push(...views)
+ }
+ pilots.views=[]
+ plan(west,1)
+ plan(east,1)
+ plan(oceans,2)
+ const dice=(x,y)=>{const a=Math.sin(x*71.37+y*123.77)*42417;return a-Math.floor(a)}
+ // A rock occupies two tiles in each direction and checks a one-tile buffer.
+ // Save the whole rock even when only its buffer intersects a swimming path.
+ for(const p of noRocks){
+  const x=p%width,y=Math.floor(p/width)+north
+  for(let i=(x-1)&~1;i<=x+1;i+=2)for(let j=(y-1)&~1;j<=y+1;j+=2){
+   if(dice(i,j)<.035&&wave(i,j)>1.25&&offshore(i,j,openSea))mark(i,j,1)
+  }
+ }
+ const terrain=[southwest(areas)]
+ pilots.layers=new Map()
+ pilots.ground=(o,x,y)=>{
+  if(o.region==='southwest')return pilots.layer
+  if(o.region==='woods')return pilots.woods
+  const base=terrain.find(a=>a!==terrain[0]&&x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
+  return pilots.layers.get(base)??base
+ }
+ pilots.savedPixels=0
  for(let top=north;top<height;top=top<0?0:top+chunk)for(let left=0;left<width;left+=chunk){
   const right=left+chunk,bottom=top<0?0:Math.min(top+chunk,height)
   const regions=[]
@@ -3080,12 +3245,18 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
   }
   if(!regions.length)continue
   const contains=(x,y)=>x>=left&&x<right&&y>=top&&y<bottom&&vacant(Math.floor(x),Math.floor(y))
-  function paint({tile,water,grass,rock,beach,ledge,ashBank,g,atlas}){
+  const local=edits.filter(({x,y,w,h})=>x<right&&x+w>left&&y<bottom&&y+h>top)
+  function paint({tile,water,grass,rock,beach,ledge,ashBank,g,atlas},enriched=false){
+   const cleared=(x,y)=>enriched&&openings.has(index(x,y))
+   const crown=(x,y)=>!cleared(x,y)&&canopy(x,y)
+   const pine=(x,y)=>!cleared(x,y)&&conifer(x,y)
+   const sea=(x,y)=>(!enriched||!noRocks.has(index(x,y)))&&openSea(x,y)
    const cliff=[['Route110',35,18],['Route110',36,18],['Route110',38,18],
     ['Route110',35,19],['Route103',39,0],['Route103',49,5],
     ['Route110',33,24],['Route103',58,4],['Route103',49,6]]
-   const dice=(x,y)=>{const a=Math.sin(x*71.37+y*123.77)*42417;return a-Math.floor(a)}
+
    for(const [l,y,w] of regions)for(let x=l;x<l+w;x++){
+    if(cleared(x,y))continue
     if(pass.contains(x,y)){
      g.drawImage(pass.img,x*16-pass.x,y*16-pass.y,16,16,x*16,y*16,16,16)
      continue
@@ -3209,25 +3380,26 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
       tile('Route113',19+((x+y)&1),1,x,y)
      else tile('Route113',2+x%2,16+(y%2),x,y)
     }else if(trees&&!big(x,y)){
-     const above=conifer(x,y-1),below=conifer(x,y+1)
+     const above=pine(x,y-1),below=pine(x,y+1)
      if(!above&&!below){grass(x,y);continue}
      const [u,v]=!above?[51,5]:below?[51,6]:[63,5]
      tile('Route103',u,v,x,y)
-    }else if(!trees&&dice(x,y)<.066&&!(y%2&&canopy(x&~1,y+1))&&!underTip(x,y))tile('LittlerootTown',0,8,x,y)
+    }else if(!trees&&dice(x,y)<.066&&!(y%2&&crown(x&~1,y+1))&&!underTip(x,y))tile('LittlerootTown',0,8,x,y)
     else if(!trees&&wave(x*.77,y*.66)>1.05)tile('Route101',2,2,x,y)
     else grass(x,y)
    }
+   if(enriched)for(const edit of local)edit.paint({tile,beach})
    for(let y=top;y<=bottom;y+=2)for(let x=left;x<right;x+=2){
     if(y===bottom){
-     if(vacant(x,y)&&canopy(x,y))treeTips(g,atlas.LittlerootTown,x,y,1)
+     if(vacant(x,y)&&crown(x,y))treeTips(g,atlas.LittlerootTown,x,y,1)
      continue
     }
     if(!contains(x,y))continue
     if(!at(x,y)){
-     if(dice(x,y)<.035&&wave(x,y)>1.25&&offshore(x,y,openSea))rock(x,y,dice(y,x)>.4)
+     if(dice(x,y)<.035&&wave(x,y)>1.25&&offshore(x,y,sea))rock(x,y,dice(y,x)>.4)
      continue
     }
-    if(!canopy(x,y)||terrainTile(x,y))continue
+    if(!crown(x,y)||terrainTile(x,y))continue
     // Paint only the leaves over the preceding trunk, rock or grass.
     treeTips(g,atlas.LittlerootTown,x,y,1)
     g.drawImage(atlas.Route101,32,176,32,32,x*16,y*16,32,32)
@@ -3238,7 +3410,16 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
    for(const [x,y,n] of tips)if(y>top&&y<=bottom&&x<right&&x+2*n>left)
     treeTips(g,atlas.LittlerootTown,x,y,n)
   }
-  terrain.push(renderTerrain(donors,regions,left,top,right-left,bottom-top,{contains,paint}))
+  const build=enriched=>renderTerrain(donors,regions,left,top,right-left,bottom-top,
+   {contains,paint:brush=>paint(brush,enriched)})
+  const base=build(false)
+  terrain.push(base)
+  const blocks=dirty.get(left/chunk+','+Math.floor(top/chunk))
+  if(blocks){
+   const rich=build(true)
+   pilots.savedPixels+=shareHabitatCanvas(base,rich,blocks,width/4,north/4)
+   pilots.layers.set(base,rich)
+  }
  }
  // Only extend the atlas where a cropped coast meets the open ocean.
  function rim(x,y,w,h,paint){

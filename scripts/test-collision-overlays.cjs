@@ -11,7 +11,7 @@ const expected=require('../data/wildlife.json')
   p.on('pageerror',e=>errors.push(e.message))
   await p.route(url,async r=>{
    const res=await r.fetch()
-   const hook=`window.guard={world,regionLayers,surface,sourceMaps,route130,island,tower,yard,landscape,frameMs,walker,spriteSheet,
+   const hook=`window.guard={world,pilots,regionLayers:regionLayers.map(a=>habitatLayers.get(a)||a),surface,sourceMaps,route130,island,tower,yard,landscape,frameMs,walker,spriteSheet,
     draw(fill,extra=null){
      // Use the real sprite anchors at native scale, including crop offsets.
      const rows=[]
@@ -30,7 +30,7 @@ const expected=require('../data/wildlife.json')
   await p.waitForFunction(()=>window.guard)
   const result=await p.evaluate(async()=>{
    const paths=await(await fetch('/motion.json')).json()
-   const {world,regionLayers,surface,sourceMaps,route130,island,tower,yard,landscape,frameMs,walker,spriteSheet,draw}=guard
+   const {world,pilots,regionLayers,surface,sourceMaps,route130,island,tower,yard,landscape,frameMs,walker,spriteSheet,draw}=guard
    const byFile=new Map(sourceMaps.map(a=>[a.file,a]))
    const g=Object.assign(document.createElement('canvas'),{width:16,height:16}).getContext('2d',{willReadFrequently:true})
    const read=()=>new Uint32Array(g.getImageData(0,0,16,16).data.buffer)
@@ -136,11 +136,14 @@ const expected=require('../data/wildlife.json')
    const checks=[]
    function collect(rows,mode){
     for(const {a,o,l,t} of rows.filter(actor)){
-     const src=a===route130&&o.path?island:a.motionSource||byFile.get(a.file)
+     // Habitat actors use world coordinates and may cross chunk seams.
+     const habitat=a===pilots.actors
+     const home=habitat?pilots.ground(o,l,t):
+      a===route130&&o.path?island:a.motionSource||byFile.get(a.file)
      const crop=a.file==='MtChimney-Peak'?(o.y<20?8:9):0
      const key=o.x+','+o.y
-     const graph=o.path?.graph??paths[src.file]?.[key]?.graph??{}
-     const where=src.file+' '+key
+     const graph=o.path?.graph??paths[home.file]?.[key]?.graph??{}
+     const where=(home.file||'Habitat '+o.title)+' '+key
      if(l!==a.x+16*o.x||t!==a.y+16*o.y-crop)throw Error('Displaced anchor '+where)
      counts[mode]++
      if(mode!=='regional')continue
@@ -148,10 +151,22 @@ const expected=require('../data/wildlife.json')
      for(const pos of offsets){
       const [i,j]=pos.split(',').map(Number)
       // The 64px summit sprite is centered on the tower roof.
-      const x=l+16*i,y=t+16*j-(a===tower.actor?16:0),u=16*(o.x+i),v=16*(o.y+j)-crop
+      const x=l+16*i,y=t+16*j-(a===tower.actor?16:0)
+      const src=habitat?pilots.ground(o,x,y):home
+      let u=habitat?x-src.x:16*(o.x+i)
+      const v=habitat?y-src.y:16*(o.y+j)-crop
+      // Lilycove's compact terrace keeps the walker's original path key.
+      // Compare the actual floor donors for each occupied column.
+      if(src.file==='LilycoveCity_DepartmentStoreRooftop'){
+       const column=x/16-503
+       const donor={2:2,3:4,5:3,6:4,7:3}[column]
+       if(donor===undefined)throw Error('Outside terrace patrol '+where)
+       u=16*donor
+      }
       // Compare both 8px margins of wide walkers too. Two adjacent
       // 16px samples cover each margin and the center of the sprite.
-      const margin=offsets.size>1?(o.w-16)/2:0
+      // At a chunk seam only the center tile belongs to this donor.
+      const margin=offsets.size>1&&(!habitat||u>=8&&u+24<=src.w)?(o.w-16)/2:0
       for(const shift of margin?[-margin,margin]:[0]){
        const layers=regionLayers.filter(r=>r.x<x+shift+16&&r.y<y+16&&r.x+r.w>x+shift&&r.y+r.h>y).map(r=>r===route130&&island?island:surface.get(r)||r)
        if(!layers.length)throw Error('Missing ground '+where)

@@ -9,6 +9,8 @@ from dex_assets import dex_assets
 paths.update(assets())
 paths.update(dex_assets())
 paths['/southwest.js']=('text/javascript',Path('src/southwest.js'))
+for module in ('pilot-inland.js','pilot-sea.js','habitats-west.js','habitats-east.js','habitats-ocean.js'):
+    paths['/'+module]=('text/javascript',Path('src')/module)
 paths['/sites.js']=('text/javascript',Path('src/sites.js'))
 paths['/motion.js']=('text/javascript',Path('src/motion.js'))
 paths['/motion.json']=('application/json',Path('data/motion.json'))

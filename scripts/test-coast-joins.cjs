@@ -10,7 +10,7 @@ const assert=require('node:assert/strict')
   p.on('pageerror',err=>errors.push(err.message))
   await p.route(url,async r=>{
    const res=await r.fetch()
-   const hook='window.shore={world,regionLayers,surface,ocean,frameMs,landscape}'
+   const hook='window.shore={world,regionLayers:regionLayers.map(a=>habitatLayers.get(a)||a),surface,ocean,frameMs,landscape}'
    await r.fulfill({response:res,body:(await res.text()).replace('</script>',hook+'</script>')})
   })
   await p.goto(url)

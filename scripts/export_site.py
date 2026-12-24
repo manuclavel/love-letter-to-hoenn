@@ -49,7 +49,9 @@ def export_pages(site):
     # the atlas URL that the music library uses to build location hashes.
     pages = {'map.html': 'index.html', 'index.html': 'library/index.html',
              'player.js': 'player.js', 'motion.js': 'motion.js', 'southwest.js': 'southwest.js',
-             'sites.js': 'sites.js',
+             'habitats-west.js':'habitats-west.js', 'habitats-east.js':'habitats-east.js',
+             'habitats-ocean.js':'habitats-ocean.js',
+             'sites.js': 'sites.js', 'pilot-inland.js': 'pilot-inland.js', 'pilot-sea.js': 'pilot-sea.js',
              'emerald.css': 'emerald.css', 'emerald.js': 'emerald.js'}
     (site / 'pokedex').mkdir()
     for url, (_, source) in dex_assets():

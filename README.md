@@ -165,9 +165,15 @@ Lavaridge’s four pool vents and two sand vents use Emerald’s original steam 
 
 Run `node scripts/test-motion.cjs` with Playwright and Chrome against the running preview to verify frame bounds, directions, land and water updates and the motion switch. Run `node scripts/test-collision-overlays.cjs` to check Boy 2, foreground masks and the ground under the regional routes against the original maps.
 
+### Hoenn habitats
+
+Choose one of 23 views under **Hoenn habitats** in the location picker. Try [the Fallarbor ash fields](http://127.0.0.1:8767/#Habitat-AshnearFallarbor), [Fortree palms](http://127.0.0.1:8767/#Habitat-PalmsbelowFortree), [Mossdeep shelf](http://127.0.0.1:8767/#Habitat-Mossdeepshelf) or [Pacifidlog currents](http://127.0.0.1:8767/#Habitat-Pacifidlogcurrents). The original [forest](http://127.0.0.1:8767/#ForestPilot) and [sea](http://127.0.0.1:8767/#SeaPilot) links still work. Press **H** or use **Habitats** in the toolbar or Options to compare with the original fill while keeping the camera and music in place. **Hide custom fill** hides both versions.
+
+The new scenery uses Emerald’s tiles, animation tables and sprites. There are 24 extra berry trees and 135 additional Pokémon sightings. Click a Pokémon to open its Pokédex entry. These placements leave the recorded encounter locations and probabilities unchanged. Run `node scripts/test-pilots.cjs` to check animation phases and wildlife paths, and `node scripts/test-habitats.cjs` to compare terrain pixels and camera views.
+
 ### Wild Pokémon
 
-The atlas has 125 wild sightings across 94 species. Look for Plusle and Minun on Route 110, Skitty on Route 116 and Whismur inside Rusturf Tunnel. Each sighting has a fixed starting point. Rare species appear on every visit, regardless of encounter odds or levels.
+The base atlas has 125 wild sightings across 94 species. Look for Plusle and Minun on Route 110, Skitty on Route 116 and Whismur inside Rusturf Tunnel. Each sighting has a fixed starting point. Rare species appear on every visit, regardless of encounter odds or levels.
 
 Each entry in `data/wildlife.json` records a species and its starting tile in local Emerald coordinates. The animation compiler checks the species against `src/data/wild_encounters.json` in the supplied Emerald checkout. It checks land, Surf and fishing encounters separately and uses each Safari Zone section’s own table. Land Pokémon stay in encounter grass, ash, deep sand or designated cave and indoor encounter tiles. Water Pokémon stay on open water. The Mirage Island group can also step onto the grass beside its encounter patch.
 
