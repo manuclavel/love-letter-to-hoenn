@@ -384,6 +384,14 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
  #coffee-note :is(button,a){font-size:21px;padding-inline:5px;gap:4px}
 }
 
+#scene:not(.indoor):has(#map-weather) #mute-button{right:calc(var(--corner) + var(--size) + 8px)}
+#mute-button{--corner:18px;--size:48px;position:absolute;bottom:var(--corner);right:var(--corner);z-index:5;width:var(--size);height:var(--size);padding:0;filter:drop-shadow(0 3px #18314955)}
+#mute-button svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
+#mute-button[aria-pressed=false] .silent,#mute-button[aria-pressed=true] .waves{display:none}
+#mute-button .silent{fill:#b43118}
+@media(max-width:550px),(max-height:500px){
+ #mute-button{--corner:11px;--size:42px}
+}
 </style>
 <main>
 <header class="titlebar">
@@ -412,6 +420,13 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
  </div>
 </header>
 <div id="scene">
+ <button id="mute-button" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute sound">
+  <svg viewBox="0 0 12 12" aria-hidden="true">
+   <path d="M0 4h2V3h2V2h2v8H4V9H2V8H0z"/>
+   <path class="waves" d="M7 4h1v4H7zM9 2h1v2h1v4h-1v2H9V8h1V4H9z"/>
+   <path class="silent" d="M7 4h1v1H7zM11 4h1v1h-1zM8 5h1v1H8zM10 5h1v1h-1zM9 6h1v1H9zM8 7h1v1H8zM10 7h1v1h-1zM7 8h1v1H7zM11 8h1v1h-1z"/>
+  </svg>
+ </button>
  <canvas id="world" aria-label="Interactive Hoenn map"></canvas>
  <div id="labels" aria-hidden="true" hidden></div>
  <div id="startup">
@@ -2712,7 +2727,22 @@ let duck=false
 const adjustMusic=()=>master?.gain.setTargetAtTime(+el('volume').value*(duck ? .22 : 1),context.currentTime,.03)
 window.addEventListener('cry-start',()=>{duck=true;adjustMusic()})
 window.addEventListener('cry-end',()=>{duck=false;adjustMusic()})
-el('volume').oninput=adjustMusic
+const muteButton=el('mute-button'),volumeSlider=el('volume')
+let audibleVolume=Number(volumeSlider.defaultValue)
+function syncMute(){
+ const level=Number(volumeSlider.value)
+ if(level>0)audibleVolume=level
+ muteButton.setAttribute('aria-pressed',String(level===0))
+ muteButton.title=level===0?'Unmute sound':'Mute sound'
+}
+for(const type of ['pointerdown','pointermove','pointerup','wheel','click'])
+ muteButton.addEventListener(type,event=>event.stopPropagation())
+muteButton.onclick=()=>{
+ volumeSlider.value=Number(volumeSlider.value)>0?0:audibleVolume
+ volumeSlider.dispatchEvent(new Event('input',{bubbles:true}))
+}
+volumeSlider.oninput=()=>{syncMute();adjustMusic()}
+syncMute()
 
 
 </script>

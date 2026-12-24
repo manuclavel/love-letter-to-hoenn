@@ -15,12 +15,12 @@ export function createWeather({scene,areas,views,redraw}){
  let mode='regional',data,epoch=0,time=0
  const panel=document.createElement('div')
  panel.id='map-weather'
- panel.innerHTML=`<button id="weather-button" aria-expanded="false" aria-haspopup="menu" aria-controls="weather-menu" aria-keyshortcuts="V"><svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges">
+ panel.innerHTML=`<button id="weather-button" aria-label="Weather" aria-expanded="false" aria-haspopup="menu" aria-controls="weather-menu" aria-keyshortcuts="V"><svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges">
   <path fill="#cb6019" d="M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM6 3h4v1h2v2h1v4h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z"/>
   <path fill="#ffb521" d="M6 4h4v1h1v1h1v4h-1v1h-1v1H6v-1H5v-1H4V6h1V5h1z"/>
   <path fill="#ffdf39" d="M6 4h4v1h1v4h-1v1H5V9H4V6h1V5h1z"/>
   <path fill="#fffbd6" d="M6 5h2v1H6v2H5V6h1z"/>
- </svg>Weather</button>
+ </svg></button>
  <div id="weather-menu" role="menu" aria-label="Weather" class="panel" hidden></div>`
  scene.append(panel)
  const button=panel.firstElementChild,menu=panel.lastElementChild

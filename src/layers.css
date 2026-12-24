@@ -1,26 +1,25 @@
 #scene.indoor #map-weather{display:none}
 #map-weather{position:absolute;right:18px;bottom:18px;z-index:4;display:flex;flex-direction:column-reverse;align-items:end;gap:6px;max-width:calc(100% - 36px);max-height:calc(100% - 36px);cursor:default;touch-action:pan-y}
-#weather-button{height:48px;flex:none;padding:0 8px 0 3px;gap:5px;font:26px/1 var(--small);filter:drop-shadow(0 3px #18314955)}
+#weather-button{width:48px;height:48px;flex:none;padding:0;filter:drop-shadow(0 3px #18314955)}
 #weather-button svg{width:32px;height:32px;flex:none}
 #weather-menu{width:min(308px,100%);overflow:auto;overscroll-behavior:contain;padding:7px 0}
 #weather-menu button{position:relative;display:flex;justify-content:start;width:100%;height:52px;padding:0 12px 0 24px;border:0;background:none;color:#626262;font:32px/1 var(--font);font-palette:--start-text;outline:none;translate:none}
-#weather-menu button span{width:54px;height:48px;flex:none;pointer-events:none;background:no-repeat center/auto;image-rendering:pixelated}
+#weather-menu button span{width:64px;height:26px;flex:none;pointer-events:none;background:no-repeat center/auto 100%;image-rendering:pixelated}
 #weather-menu button:focus::before,#weather-menu:not(:focus-within) [aria-checked=true]::before{content:'';position:absolute;left:4px;width:16px;height:16px;background:url('/interface/arrow.png') no-repeat center/auto;image-rendering:pixelated}
 @media(forced-colors:active){#weather-menu button:focus{outline:2px solid Highlight;outline-offset:-2px}}
 @media(max-width:550px),(max-height:500px){
  #map-weather{right:11px;bottom:11px;max-width:calc(100% - 22px);max-height:calc(100% - 22px)}
- #weather-button{height:42px;font-size:24px}
- #weather-button svg{width:32px;height:32px}
+ #weather-button{width:42px;height:42px}
+ #weather-button svg{width:24px;height:24px}
  #weather-menu button{height:48px;font-size:28px}
  #weather-menu{width:min(272px,100%)}
 }
 @media(max-height:500px){
  #weather-menu{padding-block:0}
+ #weather-menu button span{width:54px;height:22px}
  #weather-menu button{height:30px;min-height:30px;font-size:24px}
 }
 @media(max-height:420px) and (orientation:landscape){
  #weather-menu button{height:24px;min-height:24px}
  #map-weather{gap:3px}
- #weather-button{height:36px;font-size:22px}
- #weather-button svg{width:20px;height:20px}
 }
