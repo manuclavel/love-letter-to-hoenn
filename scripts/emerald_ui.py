@@ -154,3 +154,22 @@ for name in ['gold','green']:
                 frame.putpixel((x,y),(*mapping.get((r,g,b),(r,g,b)),a))
     border(name,frame)
 
+
+# Native pointer images. Preserve the exact Storage hand indices and normal palette.
+def pointer(name, image, size=None):
+    if size:
+        image=image.resize((size,size),Image.Resampling.NEAREST)
+    image.save(out/('pointer-'+name+'.png'))
+
+pointer('arrow',asset('frontier_pass/cursor').crop((0,0,16,16)).transpose(Image.Transpose.FLIP_TOP_BOTTOM),32)
+hands=asset('pokemon_storage/hand_cursor',Image.open(graphics/'pokemon_storage/waveform.png').getpalette()[:48])
+for name,frame in [('point',0),('open',2),('closed',3)]:
+    hand=hands.crop((0,32*frame,32,32*frame+32))
+    hand=hand.crop(hand.getbbox())
+    if name=='point':hand=hand.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    pointer(name,hand.resize(tuple(v*2 for v in hand.size),Image.Resampling.NEAREST))
+pointer('ball',asset('balls/poke').crop((0,0,16,16)),32)
+pointer('berry',asset('items/icons/cheri_berry'))
+spinner=asset('bag/rotating_ball')
+for frame in range(8):
+    pointer('wait'+str(frame),spinner.rotate(45*frame,resample=Image.Resampling.NEAREST),32)

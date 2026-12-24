@@ -626,7 +626,7 @@ function drawObjects(){
    const sheet=spriteSheet(o,sprite)
    pen.drawImage(sheet,sprite.frame*o.w,0,o.w,o.h,0,0,w,h)
    pen.restore()
-   visible.push({l,t,w,h,title:o.title,pokemon:o.kind==='pokemon',person:o.kind==='people',dialogue:o.intro??o.dialogue,
+   visible.push({l,t,w,h,title:o.title,berry:o.kind==='berry_trees',pokemon:o.kind==='pokemon',person:o.kind==='people',dialogue:o.intro??o.dialogue,
     sheet,frame:sprite.frame,flip:sprite.flip,frameWidth:o.w,frameHeight:o.h})
   }
  }
@@ -903,7 +903,11 @@ function draw(){
  const ratio=canvas.width/W,vertical=canvas.height/H
  pen.setTransform(ratio,0,0,vertical,0,0)
  pen.clearRect(0,0,W,H)
- if(detail?.indoor&&!detail.ready){visible.length=0;return}
+ if(detail?.indoor&&!detail.ready){
+  if(!scene.hasAttribute('aria-busy'))scene.setAttribute('aria-busy','true')
+  visible.length=0;return
+ }
+ if(scene.hasAttribute('aria-busy'))scene.removeAttribute('aria-busy')
  pen.imageSmoothingEnabled=z<.5
  if(detail?.border)drawBorder(detail)
  const cut=openSite()
@@ -1181,7 +1185,7 @@ function focusLocation(i,mapped=false,key=areas[i].key,landing){
   }
   if(a.indoor&&!a.ready){
    loadMap(a).then(()=>{if(detail===a)render()}).catch(()=>{
-    if(detail===a)el('message').textContent='Could not load this room. Go outside and try again.'
+    if(detail===a){scene.removeAttribute('aria-busy');el('message').textContent='Could not load this room. Go outside and try again.'}
    })
   }
   roomCamera(a,landing)
@@ -1330,6 +1334,9 @@ function updateTooltip([px,py],moved=false){
  const pool=poolAt(px,py)
  const label=actor||pool?.label||gate?.label||gate?.group.label||gate?.group.rooms[0].name||''
  scene.classList.toggle('enterable',!!gate||!!pool)
+ const target=actorAt(px,py)
+ const pointer=target?.berry?'berry':target?.pokemon?'ball':target?.person||gate||pool?'point':'open'
+ if(scene.dataset.pointer!==pointer)scene.dataset.pointer=pointer
  if(!moved&&tip.textContent===label)return
  tip.textContent=label
  if(!label)return
@@ -1390,11 +1397,11 @@ function actorAt(px,py,pad=0){
   const o=visible[k]
   const dx=Math.abs(px-o.l-o.w/2),dy=Math.abs(py-o.t-o.h/2)
   if(px>=o.l&&px<o.l+o.w&&py>=o.t&&py<o.t+o.h){
-   if(onPixel(o,px,py))return o.pokemon||o.person?o:null
+   if(onPixel(o,px,py))return o.berry||o.pokemon||o.person?o:null
    // Preserve the full Pokémon tap area unless a visible person is behind it.
-   if(o.pokemon)pokemon??=o
+   if(o.berry||o.pokemon)pokemon??=o
   }
-  if(pad&&(o.pokemon||o.dialogue)&&dx<=Math.max(o.w/2,pad)&&dy<=Math.max(o.h/2,pad)&&dx*dx+dy*dy<dist){
+  if(pad&&(o.berry||o.pokemon||o.dialogue)&&dx<=Math.max(o.w/2,pad)&&dy<=Math.max(o.h/2,pad)&&dx*dx+dy*dy<dist){
    dist=dx*dx+dy*dy;nearest=o
   }
  }
@@ -1418,7 +1425,7 @@ scene.onpointermove=e=>{
  if(!pts.has(e.pointerId)){
   if(e.target.closest('#passages button')){
    hoverPoint=null
-   scene.style.cursor='pointer'
+   scene.dataset.pointer='point'
    tip.textContent=e.target.getAttribute('aria-label')
    tip.style.left=clamp(p[0]+14,4,W-tip.offsetWidth-6)+'px'
    tip.style.top=Math.max(0,p[1]-tip.offsetHeight-8)+'px'
@@ -1427,7 +1434,7 @@ scene.onpointermove=e=>{
   hoverPoint=e.target.closest('button,select,#excursions,#trainer-box')?null:p
   const i=hoverPoint?pointerHit(...p):-1
   if(i!==hover){hover=i;updateSign()}
-  scene.style.cursor=i>=0||actorAt(...p)?'pointer':'grab'
+  if(!hoverPoint)delete scene.dataset.pointer
   if(hoverPoint)updateTooltip(p,true)
   else tip.textContent=''
   return
@@ -1436,12 +1443,17 @@ scene.onpointermove=e=>{
  pts.set(e.pointerId,p)
  const [c,h,k]=gesture()
  drag ||= Math.hypot(p[0]-down[0],p[1]-down[1])>4
- if(drag){closeTalk();adjust(a,b,d?k/d:1,c-a,h-b)}
+ if(drag){scene.toggleAttribute('data-dragging',true);closeTalk();adjust(a,b,d?k/d:1,c-a,h-b)}
 }
-scene.onpointerleave=()=>{scene.classList.remove('enterable');hoverPoint=null;tip.textContent='';hover=-1;updateSign()}
-scene.onpointercancel=e=>{pts.delete(e.pointerId);drag=true}
+scene.onpointerleave=()=>{delete scene.dataset.pointer;scene.classList.remove('enterable');hoverPoint=null;tip.textContent='';hover=-1;updateSign()}
+scene.onpointercancel=e=>{pts.delete(e.pointerId);drag=true;if(!pts.size)scene.removeAttribute('data-dragging')}
 scene.onpointerup=e=>{
- if(!pts.delete(e.pointerId)||drag)return
+ if(!pts.delete(e.pointerId))return
+ if(!pts.size)scene.removeAttribute('data-dragging')
+ if(drag){
+  if(!pts.size&&e.pointerType==='mouse'){hoverPoint=pos(e);updateTooltip(hoverPoint,true)}
+  return
+ }
  if(pressedActor?.dialogue)return speak(pressedActor)
  if(pressedActor?.pokemon){closeTalk();return dex.open(pressedActor.title)}
  // Silent cutscene actors still occupy their tile. Don't play the location.

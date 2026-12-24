@@ -60,3 +60,33 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;background:u
 .picker .cursor{background:#ffed9c}
 .picker strong{display:block;color:#526a6a;background:#defff6;padding:2px 8px;position:sticky;top:0;z-index:1}
 
+
+/* Native cursors keep the pointer responsive even between canvas frames. */
+@media (any-pointer:fine) and (forced-colors:none){
+ :root{
+  --atlas-arrow:url('/interface/pointer-arrow.png') 6 6,auto;
+  --atlas-point:url('/interface/pointer-point.png') 6 1,pointer;
+  cursor:var(--atlas-arrow)
+ }
+ body :is(button:enabled,a[href],select:enabled,.button,[role=option]){cursor:var(--atlas-point)!important}
+ body dialog{cursor:var(--atlas-arrow)}
+ body #scene{cursor:url('/interface/pointer-open.png') 23 18,grab}
+ body #scene[data-pointer=point]{cursor:var(--atlas-point)}
+ body #scene[data-pointer=ball]{cursor:url('/interface/pointer-ball.png') 16 16,pointer}
+ body #scene[data-pointer=berry]{cursor:url('/interface/pointer-berry.png') 11 13,pointer}
+ body #scene:active,body #scene[data-dragging]{cursor:url('/interface/pointer-closed.png') 18 17,grabbing}
+ body #scene:is(:has(#startup meter:not([hidden])),[aria-busy=true]){cursor:url('/interface/pointer-wait0.png') 16 16,progress}
+ @media (prefers-reduced-motion:no-preference){
+  body #scene:is(:has(#startup meter:not([hidden])),[aria-busy=true]){animation:atlas-loading .64s steps(1) infinite}
+ }
+ @keyframes atlas-loading{
+  0%{cursor:url('/interface/pointer-wait0.png') 16 16,progress}
+  12.5%{cursor:url('/interface/pointer-wait1.png') 16 16,progress}
+  25%{cursor:url('/interface/pointer-wait2.png') 16 16,progress}
+  37.5%{cursor:url('/interface/pointer-wait3.png') 16 16,progress}
+  50%{cursor:url('/interface/pointer-wait4.png') 16 16,progress}
+  62.5%{cursor:url('/interface/pointer-wait5.png') 16 16,progress}
+  75%{cursor:url('/interface/pointer-wait6.png') 16 16,progress}
+  87.5%{cursor:url('/interface/pointer-wait7.png') 16 16,progress}
+ }
+}
