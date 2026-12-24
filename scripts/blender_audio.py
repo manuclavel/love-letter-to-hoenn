@@ -1,4 +1,4 @@
-"""Render the Pokédex and Bag cues from the supplied Emerald checkout.
+"""Render the nine local Berry Blender SE sequences from the supplied Emerald checkout.
 
 This small renderer supports the MIDI events and voices used by these cues only.
 It models square/noise channels and sample envelopes, not a full m4a emulator.
@@ -139,6 +139,7 @@ def render(root, name):
 
 
 def build(root, out):
-    names = 'itemfinder select dex_scroll dex_page win_open'
+    names = 'itemfinder select dex_scroll dex_page win_open ball_tray_exit fall truck_door ball_bounce_1 pin berry_blender ice_stairs success failure'
     cues = {name:render(root/'sound',name) for name in names.split()}
+    cues['cycling'] = json.loads(open('data/joins.json').read())['1-35']
     (out/'sounds.json').write_text(json.dumps(cues))

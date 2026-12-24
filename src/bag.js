@@ -6,20 +6,29 @@ const frame=1000/59.7275
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')
 const icon=item=>'<i class="bag-icon" aria-hidden="true" style="background-position:'+item.i%20*100/19+'% '+Math.floor(item.i/20)*100/19+'%"></i>'
 
-export function createBag(data,areas,jump){
- const items=new Map(data.items.flatMap((v,i)=>[[v.id,{...v,i,pocket:v.pocket===4?3:v.pocket===3?0:v.pocket,places:[]}]]))
+export function createBag(data,areas,berryDex,jump,repaint){
+ // Keep source icon indices intact. Berry links from the Pokédex go to Berry Tags.
+ const berries=new Map(data.items.filter(v=>v.pocket===3).map(v=>[v.id,v.name[0]+v.name.slice(1,-6).toLowerCase()+' Berry']))
+ const items=new Map(data.items.flatMap((v,i)=>v.pocket===3?[]:[[v.id,{...v,i,pocket:v.pocket===4?3:v.pocket,places:[]}]]))
  const rendered=new Map(areas.map(a=>[a.file,a]))
+ const hidden=[]
  for(const [file,x,y,id,secret] of data.sites){
   const area=rendered.get(file),item=items.get(id)
   if(!area)continue
   const site={area,x,y,item,secret}
   item.places.push(site)
+  if(secret)hidden.push(site)
+  else{
+   const obj=area.objects.find(o=>o.asset==='misc-item_ball.png'&&o.x===x&&o.y===y)
+   if(obj){obj.item=id;obj.title=item.name+(item.move?' · '+item.move:'')}
+  }
  }
  const dialog=document.createElement('dialog')
  dialog.id='bag'
  dialog.setAttribute('aria-label','Bag')
  dialog.innerHTML=`
  <div class="bag-head"><strong>BAG</strong>
+ <button class="finder" aria-keyshortcuts="I" aria-pressed="false">${icon(items.get('ITEMFINDER'))}Itemfinder</button>
  <button class="bag-close"><i class="key key-b"></i>Close</button></div>
  <div class="bag-tabs" aria-label="Pockets">${pockets.map(p=>'<button><i aria-hidden="true"></i>'+p+'</button>').join('')}</div>
  <div class="bag-body">
@@ -35,9 +44,39 @@ export function createBag(data,areas,jump){
  </div>`
  document.body.append(dialog)
  const q=s=>dialog.querySelector(s),list=q('.bag-list'),input=q('input'),tabs=[...dialog.querySelectorAll('.bag-tabs button')]
- let current=data.items.find(r=>!r.pocket).id,results=[]
+ const status=document.createElement('button')
+ status.id='finder-status'
+ status.hidden=true
+ status.title='Turn off Itemfinder (I)'
+ document.querySelector('#scene').append(status)
+ const finder=q('.finder')
+ let current=data.items.find(r=>!r.pocket).id,results=[],lastSignal='',timer
  const memory=pockets.map((_,i)=>[...items.values()].find(r=>r.pocket===i).id)
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+ function scan(label=''){
+  if(status.hidden||label===lastSignal)return
+  lastSignal=label
+  clearInterval(timer)
+  status.innerHTML=icon(items.get('ITEMFINDER'))+(label?'Item nearby':'Itemfinder')+' ×'
+  if(label){
+   let count=0
+   timer=setInterval(()=>{
+    if(++count===4)clearInterval(timer)
+    selectSound('itemfinder')
+   },32*frame)
+  }
+ }
+ function toggle(on){
+  clearInterval(timer)
+  lastSignal=null
+  status.hidden=!on
+  finder.setAttribute('aria-pressed',String(on))
+  scan()
+  repaint()
+ }
+ status.onclick=()=>toggle(false)
+ for(const evt of ['pointerdown','pointermove','pointerup'])status.addEventListener(evt,e=>e.stopPropagation())
+ finder.onclick=()=>{returnToDex=false;dialog.close();toggle(status.hidden)}
  function pocket(n){
   input.value=''
   show(memory[(n+pockets.length)%pockets.length])
@@ -96,6 +135,8 @@ export function createBag(data,areas,jump){
    b.textContent=label;b.onclick=()=>{returnToDex=false;dialog.close();fn()}
    places.append(b)
   }
+  if(id==='POKEBLOCK_CASE')action('Open Pokéblock Case',()=>berryDex.open(null,true))
+  if(id==='ITEMFINDER')action(status.hidden?'Use Itemfinder':'Turn off Itemfinder',()=>toggle(status.hidden))
   const tally=new Map()
   for(const site of item.places){
    const label=(site.secret?'Hidden · ':'')+placeLabel(site.area.name)
@@ -107,7 +148,7 @@ export function createBag(data,areas,jump){
    const label=site.label
    sequence.set(label,(sequence.get(label)||0)+1)
    action(label+(tally.get(label)>1?' ('+sequence.get(label)+')':''),()=>{
-
+    if(site.secret)toggle(true)
     jump(site)
    })
   }
@@ -142,6 +183,7 @@ export function createBag(data,areas,jump){
  }
  let returnToDex=false
  function open(id=current,fromDex=false){
+  if(berries.has(id))return berryDex.open(berries.get(id))
   returnToDex=fromDex
   input.value=''
   if(!dialog.open)dialog.showModal()
@@ -163,7 +205,7 @@ export function createBag(data,areas,jump){
    if(key==='escape'||key==='enter'||key==='arrowdown'){
     e.preventDefault()
     if(key==='escape'){input.value='';show(current,true)}
-    ;(list.querySelector('[aria-pressed=true]')||input).focus()
+    ;(list.querySelector('[aria-pressed=true]')||finder).focus()
    }
    return
   }
@@ -185,6 +227,7 @@ export function createBag(data,areas,jump){
    if(row)show(row.id)
   }else if(key==='/'||key==='select')input.focus()
   else if(key==='b'){if(e.target.closest('.bag-places'))list.querySelector('[aria-pressed=true]')?.focus();else dialog.close()}
+  else if(key==='i'&&!e.repeat)finder.click()
   else if(key==='a'&&!e.repeat){
    const buttons=q('.bag-places').children
    if(e.target.closest('.bag-places button'))e.target.click()
@@ -208,5 +251,5 @@ export function createBag(data,areas,jump){
   }
  }
  trail.mount(q('.bag-head'))
- return {open,get active(){return dialog.open}}
+ return {open,hidden,scan,toggle:()=>toggle(status.hidden),get searching(){return !status.hidden},get active(){return dialog.open}}
 }

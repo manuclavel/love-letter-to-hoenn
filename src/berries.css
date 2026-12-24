@@ -1,0 +1,218 @@
+/* Emerald Bag and Berry Tag. Keep each artwork on its native aspect ratio. */
+#berry-dex{margin:auto;padding:0;width:var(--directory-width);height:var(--directory-height);max-width:100%;max-height:100%;background:#6088ef url(/berries/pocket-bg.png) 0 0/16px 16px;border:5px solid #394858;box-shadow:0 0 0 2px white;font:26px/1.04 var(--small);color:var(--ink);image-rendering:pixelated;overflow:hidden}
+#berry-dex[open]{display:flex;flex-direction:column}
+#berry-dex::backdrop{background:#102038aa}
+#berry-dex :is(button,input){font:inherit;padding-inline:6px}
+#berry-dex .action{border-image-source:url('/interface/green.png')}
+#berry-dex button:focus-visible{outline-offset:-3px}
+.berry-body{display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px;min-height:0;flex:1;padding:0 8px 8px}
+.berry-body aside{display:flex;flex-direction:column;min-height:0;min-width:0;border:solid transparent;border-width:16px 8px;border-image:url(/berries/inventory.png) 12 4 fill stretch;padding:0 10px}
+.berry-body section,.berry-list,.case-list{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.berry-list,.case-list{position:relative;scrollbar-width:none;flex:1}
+#berry-dex :is(.berry-list,.case-list) button{position:relative;display:flex;justify-content:flex-start;gap:6px;background:none;border:0;width:100%;padding:0 0 0 18px;font:26px/1 var(--font);min-height:40px}
+/* Fit whole inventory rows between the two scroll arrows. */
+.berry-list{container-type:size;scroll-snap-type:y mandatory}
+#berry-dex .berry-list button{
+ height:calc(100cqh / max(1, round(down, 100cqh / 40px, 1)));
+ scroll-snap-align:start;
+}
+#berry-dex .berry-list button span{font:23px/1 var(--small);color:#556879}
+#berry-dex :is(.berry-list,.case-list) [aria-pressed=true]::before{content:'';position:absolute;left:0;width:16px;height:16px;background:url('/interface/arrow.png') no-repeat center/contain}
+#berry-dex .roll{height:22px;border:none;background:url('/berries/scroll.png') no-repeat center/24px 24px;flex:none}
+.roll.down{transform:rotate(180deg)}
+#berry-dex .open-list{display:none}
+.fruit{display:block;width:48px;height:48px;flex:none;background:url(/berries/berries.png) no-repeat 0 0/4300% 100%}
+:is(.berry-list,.open-list) .fruit{width:34px;height:34px;background-image:url(/berries/items.png)}
+.berry-body section{position:relative;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:stretch;min-height:0;min-width:0;background:#91c9ef url(/interface/ocean.png) repeat 0 0/16px 16px;border:4px solid #394858;box-shadow:inset 0 0 0 2px white;touch-action:pan-y pinch-zoom}
+.berry-body section>*{flex-shrink:0}
+.berry-body :is(.window,.panel){padding:6px}
+.berry-body :is(.controls,.berry-name,.roster,.profile,.notes,.radar,.game-score,.game-tip){display:flex;align-items:center;justify-content:center;gap:8px}
+.berry-body .controls{flex-wrap:wrap}
+.berry-body .say,.berry-tip,.game-tip,.game-score{background:transparent url('/interface/message.png') center/100% 100%;padding:12px 20px;font:26px/1.06 var(--font)}
+.berry-body .say{margin-top:auto}
+.tag-window{overflow:hidden;position:relative;width:min(100%,550px);aspect-ratio:3/2;margin-inline:auto;touch-action:pinch-zoom}
+.tag-art,.case-art,.machine{position:relative;container-type:inline-size;aspect-ratio:3/2;background:var(--berry-tag,none) center/100% 100%}
+.tag-art{position:absolute;inset:0}
+.tag-art>*{position:absolute;margin:0;font:6.66667cqw/1 var(--font);white-space:nowrap}
+.tag-art span{top:0;left:7%}
+.tag-art .fruit{width:20%;height:30%;top:25%;left:13.33%}
+.tag-art strong{left:36.67%;top:20.625%}
+.tag-art div{left:36.67%;top:35.625%}
+.tag-art p{left:13.333%;top:70.625%;white-space:pre}
+.tag-art .flavor-circle{top:52.5%;width:26.66667%;height:40%;background:url('/berries/circle.png') center/contain no-repeat}
+.profile,.roster,.berry-routes,.result,.berry-body .berry-name{background:#fffbd5;border:8px solid transparent;border-image:url('/interface/dialog.png') 8 fill stretch}
+.berry-body .profile{justify-content:space-evenly;padding:4px;flex-wrap:wrap}
+.berry-body .notes{flex:1;flex-direction:column;align-items:stretch;text-align:center;min-width:128px}
+.notes b{color:#ae3a21}
+.notes span{font-size:.92em}
+.radar{flex:1.35;min-width:230px}
+.radar>div{flex:1;min-width:88px}
+.radar>div>div{display:flex;justify-content:space-between}
+.radar b{color:#395a73}
+.radar svg{width:56%;max-width:166px;background:var(--berry-graph,none) 79.0323% 57.1429%/206.897% 153.846% no-repeat;image-rendering:pixelated}
+.radar polygon{fill:#20c5b7a8;stroke:#137071;stroke-width:1.5}
+.berry-name{font-family:var(--font)}
+.grow-top,.grow-map,.hall,.blend-details{display:flex;flex-direction:column;gap:8px}
+.stages{position:relative;display:flex;justify-content:space-around;text-align:center;background:#fffbd5;border:4px solid #526273}
+.stages>div{flex:1;position:relative;padding-top:8px;overflow:hidden}
+.stages::before{content:'';position:absolute;inset:0 0 26px;background:var(--berry-garden,none) center bottom/auto 100% repeat-x}
+.stages>div+div:after{content:'';position:absolute;left:0;top:36%;width:16px;height:16px;background:url('/interface/arrow.png') center/contain}
+.stages i{display:block;position:relative;width:clamp(28px,5vw,40px);aspect-ratio:1/2;background:url(/berries/growth.png) var(--col) var(--row)/1000% 4300%;margin:auto}
+.stages span{display:block;height:26px}
+@keyframes grow-frame{50%{background-position:calc(var(--col) + 55.555556%) var(--row)}}
+@media(prefers-reduced-motion:no-preference){
+ .stages>div:not(:first-child) i{animation:grow-frame 1.07154s steps(1,end) infinite}
+ .stages>div:nth-child(3) i{animation-duration:1.60731s}
+ .stages>div:nth-child(4) i{animation-duration:2.14308s}
+ .stages>div:nth-child(5) i{animation-duration:3.21462s}
+ .berry-map canvas{animation:dex-glow .53577s ease-in-out infinite alternate}
+ .berry-body .roll{animation:berry-arrow .53577s steps(1,end) infinite}
+}
+.berry-map{position:relative;width:min(100%,390px);aspect-ratio:5/3;margin:4px auto;outline:3px solid white;box-shadow:0 0 0 6px #395269;background:#9cd5ff url('/pokedex/region.png') center/100% 100%}
+.berry-map canvas,.berry-map>div{position:absolute;inset:0;width:100%;height:100%}
+.berry-routes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}
+.berry-routes a{padding:3px 0;text-decoration:underline;text-underline-offset:3px}
+.berry-routes a:hover{color:#b43118}
+.party{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#berry-dex .party button{min-width:0;flex-direction:column;gap:0;padding:0}
+.party i{display:block;aspect-ratio:3/2;width:min(100%,132px);background:var(--berry-tables,none) 0 0/400% 100% no-repeat}
+.party [aria-pressed=true]{border-image-source:url('/interface/green.png');font-palette:--dark;color:white}
+.berry-body .roster{justify-content:space-evenly;text-align:center}
+.roster .fruit{margin:auto}
+.roster span{display:block;color:#536b84}
+.roster div:first-child span{color:#d63021}
+#berry-dex:is(.in-round,.in-results,[data-page=case]) aside,#berry-dex.in-round .berry-tabs{display:none}
+#berry-dex:is(.in-round,.in-results,[data-page=case]) .berry-body{grid-template-columns:minmax(0,1fr)}
+#berry-dex.in-round .berry-body{padding:0}
+#berry-dex.in-round section{background:#484178;justify-content:safe center;padding:5px;gap:4px}
+.blend-game{width:min(100%,780px,calc(150dvh - 270px));margin-inline:auto;touch-action:none;cursor:pointer}
+.in-round .controls button{min-height:42px}
+.in-round .controls .action{min-width:34%}
+.berry-body :is(.game-tip,.game-score){font:24px/1 var(--small);padding:9px 10px;text-align:center}
+.berry-body .rank-frame{width:min(100%,500px);margin:auto;text-align:center;font-family:var(--font);padding:12px}
+.rank{width:100%;margin:12px 0;border-spacing:0 6px}
+.rank th{font-weight:normal;color:#395a73}
+.rank tbody tr:first-child{color:#c53921}
+.rank th:nth-child(n+3)::before{content:'';display:block;width:24px;height:24px;margin:auto;background:url('/berries/game.png') 72.727% 0/1200% 800%}
+.rank th:nth-child(3)::before{background-position-y:28.5714%}
+.rank th:nth-child(5)::before{background-position-y:14.2857%}
+.berry-body .rank-frame .berry-name{border:0;background:none}
+.case-art{width:min(100%,472px);margin-inline:auto;background-image:var(--berry-case,none)}
+.case-art h2,.case-stats{position:absolute;font:6cqw/1 var(--font);left:3%;width:37%;text-align:center;top:5%}
+.case-stats{top:66%;width:42%;line-height:1.45}
+.device{position:absolute;width:26.6667%;height:40%;left:10%;top:20%;background:url('/berries/device.png') center/contain no-repeat}
+.case-list{position:absolute;inset:5% 3.333% 5% 50%}
+#berry-dex .case-list button{font-size:6.25cqw;min-height:9cqw;padding-left:7cqw;gap:1cqw}
+.cube{display:inline-block;width:24px;height:24px;vertical-align:middle;background:url('/berries/blocks.png') 0 0/1400% 100%}
+.case-art .cube{width:5cqw;height:5cqw}
+.machine{width:min(100%,400px);background:#484178 url(/berries/outer.png) center/100% 100%;margin-inline:auto}
+.machine img{position:absolute;width:40%;left:30%;top:20%}
+#berry-dex .machine button{position:absolute;left:1%;width:26%;top:28%;height:14%;border:0;font-size:5.25cqw;gap:0;padding:0}
+#berry-dex .machine button:nth-of-type(even){left:73%}
+#berry-dex .machine button:nth-of-type(n+3){top:57%}
+.machine .fruit{width:7cqw;height:7cqw}
+.machine output{position:absolute;left:40%;top:84.5%;width:20%;height:6%;background:white;text-align:center;font:6cqw/0.7 var(--small)}
+.controls input{width:90px;border:2px solid #647089}
+.result{text-align:center}
+.result .berry-name{border:0;background:none}
+.result .radar{max-width:340px;margin:auto}
+
+#berry-dex .pocket-dots{left:80px}
+@media(max-width:680px){
+ #berry-dex{font-size:22px}
+ #berry-dex :is(button,input){padding-inline:3px}
+ .berry-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:4px;padding:0 3px 4px}
+ #berry-dex:not(.in-round,.in-results,[data-page=case]) .open-list{display:flex;justify-self:stretch}
+ .berry-body aside,.choosing .berry-body section{display:none}
+ .choosing .berry-body aside{display:flex}
+ #berry-dex:is(.in-round,.in-results,[data-page=case]) .berry-body{grid-template-rows:minmax(0,1fr)}
+ .berry-body section{padding:6px;gap:6px}
+ .berry-body :is(.say,.berry-tip){font-size:22px;padding:10px 12px}
+ .berry-body .profile{gap:4px;padding:1px}
+ .radar{min-width:210px}
+ .berry-body .notes{display:grid;grid-template-columns:1fr 1fr;gap:2px;min-width:100%}
+ .notes span{grid-row:2;font-size:18px}
+ .notes button{grid-area:1/2/3/3}
+ .party i{max-width:136px}
+ .roster .fruit,.berry-name .fruit{width:32px;height:32px}
+ .berry-body .roster{gap:1px;font-size:19px}
+ .controls input{width:74px}
+ .case-art{max-width:400px}
+ .berry-body .rank-frame{padding:1px;font-size:21px}
+ .stages>div+div:after{width:10px}
+}
+@media(max-height:680px) and (min-width:681px){
+ #berry-dex{font-size:21px;height:99dvh;width:99vw}
+ .berry-body{grid-template-columns:186px 1fr}
+ .berry-body section{display:grid;gap:6px;grid-template-columns:1fr 1fr;grid-template-rows:min-content auto;align-content:safe center;padding:5px}
+ .berry-body :is(.say,.berry-tip){font-size:21px;padding:8px 10px}
+ #berry-dex[data-page=tag] .say{grid-column:1/-1}
+ #berry-dex .profile{gap:2px;align-content:center}
+ .radar{min-width:176px}
+ .berry-body .notes{min-width:100%;gap:3px}
+ .notes span{display:none}
+ .berry-body .party i{max-width:108px}
+ .berry-body .fruit{width:30px;height:30px}
+ .berry-body .tag-art .fruit{width:20%;height:30%}
+ .berry-body .stages i{width:24px}
+ .berry-body .roster{font-size:17px;gap:2px}
+ .berry-body .blend-details{justify-content:center}
+ .berry-body .controls{gap:3px}
+ #berry-dex[data-page=calc] .machine{grid-column:1;grid-row:1/4}
+ #berry-dex[data-page=calc] .radar{max-width:230px}
+ .case-art{grid-row:1/3;align-self:center}
+ #berry-dex.in-round section{grid-template-columns:minmax(0,1fr) 200px;grid-template-rows:1fr auto 1fr;align-items:center}
+ .blend-game{grid-column:1;grid-row:1/4;width:min(100%,calc(150dvh - 54px))}
+ #berry-dex.in-results section{display:flex}
+}
+
+.berry-tabs{display:flex;align-items:center;justify-content:space-between;flex:none;padding:0 10px 0 0;background:#638cff url('/berries/pocket-bg.png') 0 0/16px 16px}
+.pocket{position:relative;width:216px;height:64px;flex:none;background:url('/berries/pocket.png') no-repeat 0 0/216px 64px;user-select:none;touch-action:pan-y;cursor:grab}
+.pocket:active{cursor:grabbing}
+#berry-dex .pocket button{position:absolute;top:10px;width:40px;height:44px;border:0;padding:0;background:transparent;touch-action:pan-y}
+.pocket>button:first-child{left:36px}
+.pocket>button:nth-child(3){left:180px}
+.pocket>button::before{content:'';width:32px;height:32px;background:url('/berries/pocket-arrow.png') center/contain no-repeat}
+.pocket>button:nth-child(3)::before{transform:scaleX(-1)}
+.pocket-label{pointer-events:none;position:absolute;left:64px;top:16px;width:128px;height:32px;overflow:hidden;text-align:center;white-space:nowrap;font:32px/32px var(--font);color:white;font-palette:--pocket}
+@font-palette-values --pocket{font-family:Emerald;base-palette:0;override-colors:0 #ce3918}
+.pocket-label span{position:absolute;inset:0}
+.pocket-dots{position:absolute;left:92px;top:46px;display:flex}
+#berry-dex .pocket-dots button{position:static;width:24px;height:18px;background:url('/berries/pocket-empty.png') center/16px 16px no-repeat}
+#berry-dex .pocket-dots button[aria-pressed=true]{background-image:url('/berries/pocket-active.png')}
+.pocket i{position:absolute;top:16px;left:16px;width:32px;height:32px;background:url('/berries/pocket-ball.png') center/contain no-repeat}
+.berry-body section{touch-action:pan-y pinch-zoom}
+#berry-dex.in-round .pocket{pointer-events:none}
+#berry-dex .pocket button:focus-visible{outline:2px solid white;outline-offset:-2px}
+@media(max-width:350px){.berry-tabs{padding-right:3px}.pocket{margin-left:-8px}}
+
+/* list_menu.c, vertical scroll arrows, 32 frames. The lower arrow is rotated. */
+@keyframes berry-arrow{
+ 0%,40.625%,90.625%{translate:0 0}
+ 9.375%,28.125%{translate:0 2px}
+ 25%{translate:0 4px}
+ 59.375%,78.125%{translate:0 -2px}
+ 75%{translate:0 -4px}
+}
+.berry-body .roll.down{animation-direction:reverse}
+.case-feel{position:absolute;left:34%;top:85%;font:6cqw/1 var(--font)}
+#berry-dex .case-list button{font:5.7cqw/1 var(--small);white-space:nowrap;padding-right:1cqw}
+.case-list small{margin-left:auto;font:inherit}
+@media(max-height:710px) and (max-width:680px){
+ .berry-body .party i{max-width:80px}
+ .berry-body .berry-map{max-width:39dvh}
+ .berry-body .say{font-size:20px;padding:8px 10px}
+ .berry-body .notes span{display:none}
+}
+
+/* Preserve Emerald's message corners at every width, including long Case notes. */
+#berry-dex .berry-body :is(.say,.berry-tip,.game-tip,.game-score){
+ background:none;border:solid transparent;border-width:9px 18px;
+ border-image:url('/interface/message.png') 6 10 fill stretch;
+ padding:4px 8px;overflow-wrap:anywhere;min-width:0
+}
+@media(max-height:680px),(max-width:680px){
+ #berry-dex .berry-body :is(.say,.berry-tip,.game-tip,.game-score){
+  border-width:6px 12px;padding:3px 6px
+ }
+}
