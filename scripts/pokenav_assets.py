@@ -269,6 +269,7 @@ result['match']=dict(ui=png(ui.crop((0,144,8,160))),panel=png(ui.crop((0,64,96,1
                     header=png(strip(sprite('left_headers/match_call','left_headers/palette'),32)))
 # Join by source map and actor label. Tile coordinates distinguish repeated NPCs.
 from npc_names import NpcNames
+from placements import position
 names=NpcNames(root)
 guests={}
 portrait_cache={}
@@ -286,7 +287,7 @@ for file,events in objects.items():
         except ValueError: continue
         candidates=[o for o in events if o['kind']=='people' and o['title']==title]
         if len(candidates)>1:
-            candidates=[o for o in candidates if (o['x'],o['y'])==(event['x'],event['y'])]
+            candidates=[o for o in candidates if (o['x'],o['y'])==position(source,event)]
         if len(candidates)!=1: continue
         o=candidates[0]
         if not o.get('intro'): continue

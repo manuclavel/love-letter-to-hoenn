@@ -32,7 +32,7 @@ const assert=require('node:assert/strict')
   const rows=await p.evaluate(()=>Object.values(npcTest.objects).flat().filter(o=>o.kind==='people'))
   assert.ok(rows.length>=1253,'Missing exported people')
   const trainers=rows.filter(o=>o.intro)
-  assert.equal(trainers.length,455)
+  assert.equal(trainers.length,471)
   const directory=await p.evaluate(()=>fetch('/interface/pokenav.json').then(res=>res.json()))
   for(const actor of trainers){
    const battle=directory.guests[actor.battleKey]
@@ -43,8 +43,8 @@ const assert=require('node:assert/strict')
   }
   assert.deepEqual(directory.guests['MauvilleCity:8:6'].team,['Ralts Lv.16'])
   assert.deepEqual(directory.guests['Route103:10:3'].variants.Mudkip,['Treecko Lv.5'])
-  assert.equal(rows.filter(o=>o.dialogue).length,717)
-  assert.equal(rows.filter(o=>!o.dialogue&&!o.intro).length,95)
+  assert.equal(rows.filter(o=>o.dialogue).length,736)
+  assert.equal(rows.filter(o=>!o.dialogue&&!o.intro).length,108)
   for(const o of rows.filter(o=>o.intro||o.dialogue)){
    assert(!(o.intro&&o.dialogue))
    const screens=o.intro??o.dialogue

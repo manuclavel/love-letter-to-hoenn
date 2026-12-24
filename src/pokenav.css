@@ -59,7 +59,6 @@
 }
 #pokenav .pn-page:has(.pn-calls) output{border-image:var(--mc-frame) 8 stretch;background:white;background-clip:padding-box;margin:0 6px 6px}
 #pokenav .pn-party button{width:min(360px,100%,max(260px,100cqh - 30px));aspect-ratio:6;background-size:100% 100%;border:0;box-shadow:none;font:28px/1 var(--small);color:white;font-palette:--dark;padding:0 5% 0 0;gap:2px}
-#pokenav .pn-party button:hover,#pokenav .pn-party button:focus-visible{outline:3px solid #ffca42;outline-offset:-3px}
 #pokenav .pn-party button span{margin-left:auto}
 #pokenav .pn-party img{width:var(--party-frame);height:auto;flex:none}
 @container (min-width:340px) and (min-height:375px){

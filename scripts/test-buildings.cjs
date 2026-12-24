@@ -85,7 +85,7 @@ const assert=require('node:assert/strict')
    }
    await p.mouse.click(x,y)
    await p.waitForFunction(f=>buildings.detail()===f,file)
-   assert.equal(await p.locator('#excursions button').count(),1)
+   assert.equal(await p.locator('#excursions button').count(),file==='FallarborTown_MoveRelearnersHouse'?2:1)
    assert(await p.locator('#excursions span').innerText())
    if(file==='PetalburgCity_Gym'){
     const visit=async label=>{

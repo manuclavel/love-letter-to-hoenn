@@ -67,6 +67,8 @@ header a:hover{color:#ffee62}
  color:white;font-palette:--dark;background:none;border:0;padding:0 3px;font-size:26px;min-height:32px;display:flex;align-items:center
 }
 #trainer-box:has(#team-preview:not([hidden])) #end-talk{font-size:23px}
+#gift-links:not([hidden]){display:flex;justify-content:center;gap:4px;padding:4px;flex-wrap:wrap}
+#gift-links button{font:clamp(18px,5vw,26px)/1 var(--small);padding:0 6px}
 #team-preview{font:24px/1 var(--small);padding:4px 8px 8px}
 .team-meta,#team-extra{display:flex;align-items:center;gap:8px}
 .opponent{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
@@ -87,7 +89,6 @@ header a:hover{color:#ffee62}
 }
 .team-slots button{aspect-ratio:6;width:100%;max-width:288px;border:0;background-size:100% 100%;font:clamp(20px,4.7cqw,26px)/1 var(--small);color:white;font-palette:--dark;padding:0 5% 0 0;gap:2px}
 .team-slots>div:only-child button{padding-right:12px}
-.team-slots button:is(:hover,:focus-visible){outline:3px solid #ffca42;outline-offset:-3px}
 .team-slots img{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
 .team-slots span{margin-left:auto}
 .team-slots p{margin:4px 0;color:#236050}
@@ -122,7 +123,6 @@ body.still #speech.more::after{animation:none}
 #excursions{display:flex;flex-wrap:wrap;width:max-content;justify-content:center;gap:4px}
 #scene.indoor #sign{display:none}
 #passages button{position:absolute;background:transparent;border:none;padding:0;min-height:0}
-#passages button:focus-visible{outline:2px solid white;outline-offset:-2px}
 #excursions span{display:flex;align-items:center;font:32px/1 var(--small);padding:0 10px 1px;text-align:center}
 #inspect{left:auto;right:18px;translate:none;width:min(400px,60%)}
 footer{flex-direction:column;border-top:4px solid #52524a}
@@ -295,7 +295,6 @@ footer .volume{gap:6px}
 #open-match .menu-icon{background-image:url('/interface/nav.png')}
 #library .menu-icon{color:#3868b0}
 #menu-exit .menu-icon{background-image:url('/interface/b.png');background-size:24px}
-#atlas-menu>:focus::before{content:"▶";position:absolute;left:0;top:50%;transform:translateY(-50%)}
 @media(forced-colors:active){#atlas-menu>:focus{outline:2px solid Highlight}}
 @media(max-width:540px){#menu-trigger{font-size:24px}#open-nav{font-size:24px}}
 @media(max-width:350px){#menu-trigger .key-start{display:none}}
@@ -318,7 +317,6 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
 #controls section{border:8px solid transparent;border-image:url('/interface/dialog.png') 8 fill stretch}
 #controls .guide-grid section>:is(button,div){position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:40px;padding:2px 8px 2px 22px;border:none;background:none;font:inherit;color:inherit;text-align:left;white-space:normal}
 #controls .guide-grid section>button:enabled:is(:hover,:focus-visible){background:#ffe890;outline:none}
-#controls .guide-grid section>button:enabled:is(:hover,:focus-visible)::before{content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);width:16px;height:16px;background:url('/interface/arrow.png') no-repeat center/contain}
 #controls .guide-grid span{display:flex;align-items:center;gap:6px}
 #controls kbd{display:inline-grid;place-items:center;min-width:32px;height:30px;padding:0 4px;border:3px solid #426363;color:#314252;background-color:#f8fff8;box-shadow:inset 0 -3px #adc6bd,0 2px #84948c;font:26px/1 var(--small)}
 #controls kbd.round{background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;box-shadow:none;border:0;color:transparent;font-size:0;width:32px;height:32px}
@@ -392,6 +390,30 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
 @media(max-width:550px),(max-height:500px){
  #mute-button{--corner:11px;--size:42px}
 }
+#open-bug .menu-icon{background-image:url('/interface/mail.png');background-size:contain}
+#bug-report{margin:auto;padding:0;width:min(520px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;background:var(--paper);color:var(--ink);border:4px solid var(--menu-edge);outline:2px solid white;font:24px/1.1 var(--small);overscroll-behavior:contain}
+#bug-report::backdrop{background:var(--menu-shade)}
+#bug-report :is(fieldset,#bug-edit,#bug-review,label){display:grid;min-width:0;gap:7px}
+#bug-report fieldset{margin:0;border:0;padding:10px 14px}
+#bug-report :is(button,select,textarea),#bug-marking button{font:23px/1.1 var(--small);padding:2px 6px;min-width:0}
+#bug-report select{width:100%;padding-right:26px}
+#bug-report textarea{resize:vertical;min-height:84px;border:3px solid var(--menu-edge);width:100%;color:inherit;background:white}
+#bug-report .bug-head,#bug-pin,#bug-photo,.bug-tools,#bug-marking{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+#bug-report .bug-head,#bug-marking{padding:7px 12px;background:#237866;color:white}
+#bug-report .bug-notice{background:#ffdf88;padding:9px 14px}
+#bug-report .bug-tools button{flex:auto}
+#bug-pin canvas{image-rendering:pixelated;border:2px solid #394858}
+#bug-pin span{flex:1;min-width:130px}
+#bug-photo img{width:55%;max-height:150px;object-fit:contain}
+#bug-preview{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:white}
+#bug-status{color:#8e391d}
+#bug-status:empty{display:none}
+#bug-report #bug-review label{display:flex;align-items:center}
+#bug-consent{flex:none;width:20px;height:20px}
+#bug-link{display:block;color:#175d51;text-align:center;padding:0 6px 12px}
+#bug-marking{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:10;width:max-content;max-width:96%;font:24px/1 var(--small);font-palette:--dark}
+#scene.marking{cursor:crosshair}
+#scene.marking #excursions{visibility:hidden}
 </style>
 <main>
 <header class="titlebar">
@@ -408,6 +430,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
    <button id="open-ribbons" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon">★</span>RIBBONS</button>
    <button id="open-card" aria-haspopup="dialog" aria-keyshortcuts="T"><span aria-hidden="true" class="menu-icon"></span>TRAINER CARD</button>
    <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" id="library" aria-label="Music Library" aria-keyshortcuts="Enter"><span aria-hidden="true" class="menu-icon">♪</span>MUSIC</a>
+   <button id="open-bug" aria-haspopup="dialog" aria-controls="bug-report"><span class="menu-icon" aria-hidden="true"></span>REPORT A BUG</button>
    <button id="open-coffee" aria-haspopup="dialog" aria-controls="coffee-note" hidden><svg class="menu-icon coffee-cup" aria-hidden="true" viewBox="0 0 16 16"><g id="coffee-art">
     <path fill="#94735a" d="M5 1h1v2H5zm1 2h1v1H6zm3-3h1v2H9zm-1 2h1v2H8z"/>
     <path fill="#493941" d="M1 5h11v1h3v1h1v3h-1v1h-4v1h-1v1H3v-1H2v-2H1zm11 3v1h2V8z" fill-rule="evenodd"/>
@@ -419,7 +442,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
   </nav>
  </div>
 </header>
-<div id="scene">
+<div id="scene"><div id="bug-marking" hidden>Tap a tile · Drag to pan <button type="button">Cancel</button></div>
  <button id="mute-button" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute sound">
   <svg viewBox="0 0 12 12" aria-hidden="true">
    <path d="M0 4h2V3h2V2h2v8H4V9H2V8H0z"/>
@@ -447,6 +470,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
    <span id="speaker" class="window"></span>
    <button id="end-talk" aria-keyshortcuts="B Escape"><i class="key key-b" aria-hidden="true"></i>Close</button>
   </div>
+  <div id="gift-links" hidden></div>
   <div id="team-preview" hidden></div>
   <button id="speech" aria-describedby="speech-text" aria-keyshortcuts="A Enter Space">
    <span id="speech-text" aria-live="polite" aria-atomic="true"></span>
@@ -486,6 +510,30 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
   </div>
  </div>
 </footer></main>
+<dialog id="bug-report" aria-labelledby="bug-heading">
+ <form id="bug-form">
+  <div class="bug-head"><strong id="bug-heading" class="app-title">REPORT A BUG</strong><button type="button" id="bug-close">Close</button></div>
+  <div class="bug-notice">Reports and screenshots are <b>public on GitHub</b>. Leave out personal details, passwords and security vulnerabilities.</div>
+  <fieldset>
+   <div id="bug-edit">
+    <label>Category<select id="bug-category" required><option value="">Choose a category</option><option>Map &amp; terrain</option><option>Pokémon &amp; NPCs</option><option>Music &amp; sound</option><option>Pokédex</option><option>Other menus</option><option>Performance</option><option>Other</option></select></label>
+    <label>What went wrong?<textarea id="bug-description" required minlength="5" maxlength="2000" rows="3" placeholder="What did you do, and what happened?"></textarea></label>
+    <div class="bug-tools"><button type="button" id="bug-mark">Mark on map</button><button type="button" id="bug-add">Add screenshot</button></div>
+    <input type="file" id="bug-file" accept="image/png,image/jpeg,image/webp" hidden>
+   </div>
+   <div id="bug-preview" hidden></div>
+   <div id="bug-pin" hidden><span></span><canvas width="112" height="80" aria-label="Marked tile preview, visible only to you"></canvas><button type="button">Remove pin</button></div>
+   <div id="bug-photo" hidden><img alt="Screenshot to be shared publicly"><button type="button">Remove image</button></div>
+   <div id="bug-review" hidden>
+    <label><input id="bug-consent" type="checkbox"> I understand that everything shown here will be public.</label>
+    <div id="bug-verify"></div>
+   </div>
+   <div id="bug-status" role="status"></div>
+   <div class="bug-tools"><button type="button" id="bug-edit-again" hidden>Edit</button><button type="submit" class="action" id="bug-send">Review report</button></div>
+  </fieldset>
+  <a id="bug-link" href="https://github.com/manuclavel/love-letter-to-hoenn/issues" target="_blank" rel="noopener noreferrer">View public reports ↗</a>
+ </form>
+</dialog>
 <dialog id="coffee-note" aria-labelledby="coffee-title">
  <h2 id="coffee-title" class="titlebar">A note from Manu</h2>
  <div class="letter panel">
@@ -558,7 +606,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
 </dialog>
 <script type="module">
 import {trainerHill,fieldSites,caveEntrances,waterActions} from '/sites.js'
-import {bindKeys,placeLabel,trail,selectSound,slidePocket} from "/emerald.js"
+import {bugReporter,bindKeys,placeLabel,trail,selectSound,slidePocket} from "/emerald.js"
 import {createBag} from '/bag.js'
 import {createBerryDex} from "/berries.js"
 import {createPokedex,drawAreas} from "/pokedex.js"
@@ -646,7 +694,7 @@ function cast(file,events){
  for(const o of events){
   const key=o.x+','+o.y
   const bridge=file==='Route120'&&o.title==='Kecleon'&&key==='12,16'
-  if(!(o.ordinary||o.opening||bridge||scenes[file]?.includes(o.title)))continue
+  if(!(o.ordinary||o.opening||o.story||bridge||scenes[file]?.includes(o.title)))continue
   if(file==='MtChimney-Peak'&&o.y===39&&o.title!=='Lava Cookie Lady'&&!o.ordinary)continue
   const previous=tiles.get(key)
   if(!previous||o.ordinary||previous.cover&&!o.cover||(file==='SootopolisCity'&&o.title==='Wallace'))tiles.set(key,o)
@@ -885,7 +933,7 @@ function placePassages(){
    b.tile=[u,v,wall]
    b.onfocus=()=>{
     const px=x+(u+.5)*16*z,py=y+(v+.5)*16*z
-    if(px<20||px>W-20||py<85||py>H-25)adjust(0,0,1,W/2-px,H/2+30-py)
+    if(px<20||px>W-20||py<85||py>H-25||(px>W-80&&py>H-80))adjust(0,0,1,W/2-px,H/2+30-py)
    }
    b.onclick=()=>{
     if(!talk.hidden)return closeTalk()
@@ -995,7 +1043,7 @@ function drawObjects(){
     tip.style.left=clamp(l+w/2-tip.offsetWidth/2,4,W-tip.offsetWidth-4)+'px'
     tip.style.top=Math.max(0,t-tip.offsetHeight-3)+'px'
    }
-   visible.push({object:o,l,t,w,h,item:o.item,title:o.title,berry:o.kind==='berry_trees',pokemon:o.kind==='pokemon',person:o.kind==='people',dialogue:o.intro??o.dialogue,
+   visible.push({object:o,l,t,w,h,item:o.item,title:o.title,berry:o.kind==='berry_trees',pokemon:o.kind==='pokemon'||!!o.dexSpecies,person:o.kind==='people'||!!o.gifts||!!o.dialogue,dialogue:o.intro??o.dialogue,
     sheet,frame:sprite.frame,flip:sprite.flip,frameWidth:o.w,frameHeight:o.h})
   }
  }
@@ -1950,6 +1998,16 @@ async function previewTrainer(actor){
  }
 }
 function speak(actor){
+ const links=el('gift-links')
+ links.replaceChildren()
+ links.hidden=!actor.object.gifts
+ for(const species of actor.object.gifts??[]){
+  const button=document.createElement('button')
+  button.textContent=species
+  button.title='Open '+species+' in the Pokédex'
+  button.onclick=()=>{closeTalk();dex.open(species)}
+  links.append(button)
+ }
  encounter=null
  preview.hidden=true
  if(actor.object.battleKey)previewTrainer(actor)
@@ -2010,6 +2068,10 @@ scene.onpointerdown=e=>{
  pts.set(e.pointerId,pos(e));down=pos(e);drag=pts.size>1
  visiting=null
  pressedActor=actorAt(...down,e.pointerType==='touch'?11:0)
+ if(!detail&&pressedActor?.object?.story&&pressedActor.person){
+  const gate=gateAt((down[0]-x)/z,(down[1]-y)/z)
+  if(gate?.door&&!gate.to)pressedActor=null
+ }
 }
 scene.onpointermove=e=>{
  const p=pos(e)
@@ -2046,16 +2108,18 @@ scene.onpointerup=e=>{
   if(!pts.size&&e.pointerType==='mouse'){hoverPoint=pos(e);updateTooltip(hoverPoint,true)}
   return
  }
+ if(reporter.marking)return reporter.pick(...pos(e))
+ if(pressedActor?.object?.gifts)return speak(pressedActor)
  if(pressedActor?.person&&pressedActor.object.battleKey)return speak(pressedActor)
  if(pressedActor?.person&&(pressedActor.dialogue?.[0]?.startsWith('MR. STONE:')||/^(Leader |Professor Birch|May$|Brendan$|Mom$|Scott$|Wallace$|Wally$|Steven$|Pokémon Trainer Steven)/.test(pressedActor.title))){
   closeTalk()
   return showNavigator(pressedActor)
  }
  if(pressedActor?.person&&detail===hill.rooms.Elevator)return hillTravel('Entrance')
- if(pressedActor?.dialogue)return speak(pressedActor)
+ if(pressedActor?.dialogue&&!pressedActor.object?.dexSpecies)return speak(pressedActor)
  if(pressedActor?.item){closeTalk();return bag.open(pressedActor.item)}
  if(pressedActor?.berry){closeTalk();return berryDex.open(pressedActor.title)}
- if(pressedActor?.pokemon){closeTalk();return dex.open(pressedActor.title)}
+ if(pressedActor?.pokemon){closeTalk();return dex.open(pressedActor.object?.dexSpecies??pressedActor.title)}
  // Silent cutscene actors still occupy their tile. Don't play the location.
  if(pressedActor?.person||!talk.hidden)return closeTalk()
  const [px,py]=pos(e),i=pointerHit(px,py)
@@ -2181,6 +2245,17 @@ if(coffeeLink.hasAttribute('href')||(location.protocol==='http:'&&location.port=
   }
  })
 }else coffeeButton.remove()
+const reporter=bugReporter(el('open-bug'),scene,()=>{
+ closeTalk()
+ toggleMenu(false)
+},(px,py)=>{
+ const a=areas[hit(px,py)]
+ const u=(px-x)/z,v=(py-y)/z
+ const tile=n=>Math.floor(n/16)
+ const location=detail?detail.name+' · '+detail.file+' · room tile '+tile(u)+', '+(tile(v)+roomTop(detail)):
+  (a?.name||'Hoenn')+' · world tile '+tile(u)+', '+tile(v)
+ return location+' · zoom '+z.toFixed(2)
+})
 const menuItems=[...menu.children]
 let lastMenuItem=menuItems[0]
 menu.addEventListener('focusin',e=>{lastMenuItem=e.target})

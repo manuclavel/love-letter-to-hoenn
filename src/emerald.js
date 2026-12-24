@@ -274,7 +274,7 @@ document.addEventListener('click',e=>{
  if(e.isTrusted&&e.target.closest('#atlas-menu button,#menu-trigger,.pokedex button:not(.dex-row,[role=tab],#dex-next,#dex-prev),#pokenav button,.music-tabs button,#music-back,body.library nav button'))selectSound(e.target.closest('#menu-trigger')?'win_open':'select')
 },true)
 
-// Keep the actual options as focusable dots. The original pocket label spans 8 tiles.
+// Keep the options as internal actions for shortcuts and history, out of the tab order.
 export function pocketStrip(options,host){
  const buttons=[...options.children]
  const strip=document.createElement('div')
@@ -283,7 +283,9 @@ export function pocketStrip(options,host){
  strip.innerHTML='<button type="button"></button><div class="pocket-label" aria-live="polite"></div><button type="button"></button><i hidden></i>'
  const [left,label,right,ball]=strip.children
  host.insertBefore(strip,host.querySelector(':scope > button:last-of-type'))
- options.classList.add('pocket-dots')
+ options.hidden=true
+ strip.setAttribute('role','group')
+ strip.setAttribute('aria-label',name)
  strip.append(options)
  buttons.forEach(b=>{b.title ||= b.textContent})
  let active=-1,dir=0
@@ -302,7 +304,6 @@ export function pocketStrip(options,host){
   e.preventDefault()
   e.stopPropagation()
   step(e.key==='ArrowLeft'?-1:1)
-  if(options.contains(e.target))buttons[active].focus()
  })
  swipeStrip(strip,step)
  return index=>{
@@ -351,3 +352,216 @@ export function slidePocket(label,ball,previous,current,dir){
   ball.hidden=false
   ball.animate([{transform:'rotate(0deg)'},{transform:'rotate('+dir*180+'deg)'}],{duration,easing:'steps(16)'}).onfinish=()=>ball.hidden=true
 }
+
+// Bug reports stay in memory until the visitor reviews and confirms them.
+export function bugReporter(trigger,scene,prepare,locate){
+ const get=id=>document.getElementById('bug-'+id)
+ const dialog=get('report'),form=get('form'),fields=form.querySelector('fieldset')
+ const send=get('send'),consent=get('consent'),status=get('status'),file=get('file')
+ const banner=get('marking'),photo=get('photo'),pin=get('pin'),link=get('link')
+ let marking=false,busy=false,reviewing=false,token='',widget,version=0
+ const say=message=>status.textContent=message
+ trigger.onclick=()=>{prepare();dialog.showModal()}
+ get('close').onclick=()=>dialog.close()
+ dialog.oncancel=e=>{if(busy)e.preventDefault()}
+ function clearChallenge(){
+  version++
+  if(widget!=null)window.turnstile.remove(widget)
+  widget=undefined
+  token=''
+ }
+ function edit(){
+  clearChallenge()
+  reviewing=false
+  get('edit').hidden=false
+  for(const id of ['preview','review','edit-again'])get(id).hidden=true
+  consent.checked=false
+  say('')
+  send.textContent='Review report'
+  send.disabled=false
+ }
+ get('edit-again').onclick=edit
+ function endMark(){
+  marking=false
+  scene.classList.remove('marking')
+  banner.hidden=true
+  dialog.showModal()
+  get('mark').focus()
+ }
+ get('mark').onclick=()=>{
+  dialog.close()
+  marking=true
+  banner.hidden=false
+  scene.classList.add('marking')
+  banner.querySelector('button').focus()
+ }
+ banner.querySelector('button').onclick=endMark
+ document.addEventListener('keydown',e=>{
+  if(!marking)return
+  if(e.key==='Escape'||e.key.toLowerCase()==='b'){e.preventDefault();endMark()}
+  if(e.key==='Enter'&&document.activeElement!==banner.querySelector('button'))e.preventDefault()
+  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','+','-','='].includes(e.key))e.stopImmediatePropagation()
+ },true)
+ pin.querySelector('button').onclick=()=>{pin.hidden=true;pin.firstElementChild.textContent=''}
+ get('add').onclick=()=>file.click()
+ photo.querySelector('button').onclick=()=>{
+  photo.hidden=true
+  photo.firstElementChild.removeAttribute('src')
+  file.value=''
+ }
+ file.onchange=async()=>{
+  const selected=file.files[0]
+  if(!selected)return
+  photo.querySelector('button').click()
+  send.disabled=true
+  say('Preparing screenshot…')
+  try{
+   if(!['image/png','image/webp','image/jpeg'].includes(selected.type)||selected.size>10000000)throw Error()
+   const bitmap=await createImageBitmap(selected)
+   const canvas=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height))
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale))
+   canvas.height=Math.max(1,Math.round(bitmap.height*scale))
+   const ctx=canvas.getContext('2d')
+   ctx.fillStyle='white'
+   ctx.fillRect(0,0,canvas.width,canvas.height)
+   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
+   bitmap.close()
+   const url=canvas.toDataURL('image/jpeg',.84)
+   if(url.length>1400000)throw Error()
+   photo.firstElementChild.src=url
+   photo.hidden=false
+   say('')
+  }catch{say('Choose a smaller PNG, JPEG or WebP under 10 MB.')}
+  finally{send.disabled=false}
+ }
+ function available(){send.disabled=!token||!consent.checked||busy}
+ consent.onchange=available
+ async function verify(){
+  clearChallenge()
+  const run=version
+  available()
+  try{
+   const response=await fetch('/api/bugs',{cache:'no-store'})
+   if(!response.ok)throw Error()
+   const {siteKey}=await response.json()
+   if(!siteKey)throw Error()
+   if(!window.turnstile)await new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    script.onload=resolve;script.onerror=reject
+    document.head.append(script)
+   })
+   if(run!==version)return
+   widget=window.turnstile.render(get('verify'),{sitekey:siteKey,action:'report_bug',size:'flexible',
+    callback:value=>{token=value;available()},
+    'expired-callback':()=>{token='';available()},
+    'error-callback':()=>{token='';available();say('Verification failed. Edit and review to retry.')}
+   })
+  }catch{if(run===version)say('Submission unavailable here. Nothing was sent. You can report directly on GitHub below.')}
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(busy||send.disabled)return
+  const category=get('category').value,description=get('description').value.trim(),location=pin.firstElementChild.textContent
+  if(description.length<5)return say('Please add a little more detail.')
+  if(!reviewing){
+   reviewing=true
+   say('')
+   get('preview').textContent=category+'\n\n'+description
+   get('edit').hidden=true
+   for(const id of ['preview','review','edit-again'])get(id).hidden=false
+   send.textContent='Publish report'
+   dialog.scrollTop=0
+   return verify()
+  }
+  if(!consent.checked||!token)return
+  fields.disabled=get('close').disabled=busy=true
+  say('Publishing…')
+  try{
+   const response=await fetch('/api/bugs',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({category,description,location,photo:photo.hidden?null:photo.firstElementChild.src.split(',')[1],publicReport:true,token})})
+   const result=await response.json()
+   if(!response.ok||!Number.isInteger(result.number))throw Error(result.error||'Unable to confirm publication.')
+   fields.disabled=false
+   form.reset()
+   pin.querySelector('button').click()
+   photo.querySelector('button').click()
+   edit()
+   say('Published as GitHub issue #'+result.number+'.')
+   link.href='https://github.com/manuclavel/love-letter-to-hoenn/issues/'+result.number
+   link.textContent='View public issue #'+result.number+' ↗'
+   link.focus()
+  }catch(error){
+   say(error.message+' Check GitHub before retrying.')
+   verify()
+  }finally{fields.disabled=get('close').disabled=busy=false}
+ }
+ return {get marking(){return marking},pick(px,py){
+  // This crop is just a local confirmation. Only the coordinates go to GitHub.
+  const source=document.getElementById('world')
+  const crop=pin.querySelector('canvas'),ctx=crop.getContext('2d')
+  const bounds=source.getBoundingClientRect()
+  const sx=source.width/bounds.width,sy=source.height/bounds.height
+  ctx.fillStyle='#394858'
+  ctx.fillRect(0,0,112,80)
+  ctx.imageSmoothingEnabled=false
+  ctx.drawImage(source,(px-56)*sx,(py-40)*sy,112*sx,80*sy,0,0,112,80)
+  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(50,34,12,12)
+  ctx.strokeStyle='#be3827';ctx.lineWidth=2;ctx.strokeRect(50,34,12,12)
+  pin.firstElementChild.textContent=locate(px,py)
+  pin.hidden=false
+  endMark()
+ }}
+}
+
+// One cursor per document. Put it in the active dialog so it can paint above the backdrop.
+const keyCursor=document.createElement('span')
+keyCursor.className='keyboard-pointer'
+keyCursor.setAttribute('aria-hidden','true')
+let keyboard=false,cursorFrame=0
+function positionCursor(){
+ cursorFrame=0
+ const target=document.activeElement
+ if(!keyboard||!target||target===document.body||target.matches('dialog,iframe,[aria-activedescendant],:disabled')){
+  keyCursor.remove()
+  return
+ }
+ // Lists with an existing selection sprite already indicate the active row.
+ if(target.matches('.dex-row[aria-selected=true],:is(.bag-list,.berry-list,.case-list,.mv-types,.pn-leaders) [aria-pressed=true],.mv-list [aria-current],.bag-places button')){
+  keyCursor.remove()
+  return
+ }
+ const box=target.getBoundingClientRect()
+ const y=box.top+box.height/2
+ if(!box.width||!box.height||y<0||y>innerHeight){
+  keyCursor.remove()
+  return
+ }
+ const host=target.closest('dialog')||document.body
+ if(keyCursor.parentNode!==host)host.append(keyCursor)
+ const inset=target.matches('#atlas-menu>*,#weather-menu button,.guide-grid section>button')?2:-15
+ // Keep the focus marker outside the text between the two pocket arrows.
+ const right=target.matches('.pocket>button:nth-child(3),.mv-switch [data-step="1"]')
+ keyCursor.style.transform=right?'scaleX(-1)':'none'
+ keyCursor.style.left=Math.max(0,Math.min(innerWidth-16,Math.round(right?box.right-5:box.left+inset)))+'px'
+ keyCursor.style.top=Math.round(y-8)+'px'
+}
+function queueCursor(){
+ if(keyboard&&!cursorFrame)cursorFrame=requestAnimationFrame(positionCursor)
+}
+function pointerMode(){
+ keyboard=false
+ document.documentElement.dataset.input='pointer'
+ keyCursor.remove()
+}
+window.addEventListener('pointerdown',pointerMode,true)
+window.addEventListener('blur',pointerMode)
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||['Shift','Control','Alt','Meta'].includes(e.key))return
+ keyboard=true
+ document.documentElement.dataset.input='keyboard'
+ queueCursor()
+},true)
+for(const name of ['focusin','focusout','scroll','transitionend','close'])
+ document.addEventListener(name,queueCursor,true)
+window.addEventListener('resize',queueCursor)

@@ -121,7 +121,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
  <div class="berry-tabs app-bar"><strong class="app-title">BERRY DEX</strong>
   <div class="pocket" role="group" aria-label="Berry Dex pockets">
    <button aria-label="Previous pocket"></button><div class="pocket-label" aria-live="polite"></div><button aria-label="Next pocket"></button>
-   <div class="pocket-dots"><button aria-label="Berry Tag"></button><button aria-label="Grow and Find"></button><button aria-label="Blender"></button><button aria-label="Pokéblock Case"></button></div><i hidden></i>
+   <i hidden></i>
   </div>
   <button class="berry-close" aria-label="Back from Berry Dex"><i class="key key-b"></i>Back</button>
  </div>
@@ -135,7 +135,7 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
  </div>`
  const q=s=>d.querySelector(s),list=q('.berry-list'),search=q('input'),panel=q('section')
  const pocket=q('.pocket'),label=q('.pocket-label'),picker=q('.open-list')
- const [prev,next,...dots]=pocket.querySelectorAll('button')
+ const [prev,next]=pocket.querySelectorAll('button')
  const titles=['BERRY TAG','GROW & FIND','BLENDER','BLOCK CASE']
  const collection=readCase()
  let layers
@@ -232,7 +232,6 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
   }
  })
  function paintPocket(){
-  dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===page)))
   label.textContent=titles[page]
  }
  function draw(){
@@ -435,7 +434,6 @@ export function createBerryDex(launcher,berryAreas,jump,drawAreas,worldAreas,tra
  function switchPocket(dir){navigate((page+dir+4)%4,false,dir)}
  prev.onclick=()=>switchPocket(-1)
  next.onclick=()=>switchPocket(1)
- dots.forEach((btn,i)=>btn.onclick=()=>navigate(i))
  function back(){
   if(d.classList.contains('in-round'))return q('.controls button:last-child').click()
   if(!search.hidden){toggleSearch(false);q('.find').focus();return}

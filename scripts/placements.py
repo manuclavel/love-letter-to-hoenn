@@ -53,9 +53,67 @@ VISIBLE_INTERIOR_FLAGS = {'FLAG_HIDE_GRANITE_CAVE_STEVEN','FLAG_HIDE_PETALBURG_G
                           'FLAG_HIDE_PETALBURG_GYM_GREETER','FLAG_HIDE_FALLARBOR_HOUSE_PROF_COZMO',
                           'FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH'}
 
+# Static snapshots of Emerald scenes. Several actors spawn on the same tile.
+# Use their scripts' entrance paths, before the departure movements.
+STORY_STOPS = {
+    'LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST': (1, 6),
+    "LOCALID_SPACE_CENTER_1F_OLD_MAN": (1, 6),
+    "LOCALID_SPACE_CENTER_1F_STAIR_GRUNT": (12, 2),
+    'LOCALID_METEOR_FALLS_MAGMA_GRUNT_1': (14, 20),
+    'LOCALID_OCEANIC_MUSEUM_2F_ARCHIE': (10, 6),
+    'LOCALID_OCEANIC_MUSEUM_2F_GRUNT_1': (10, 5),
+    'LOCALID_OCEANIC_MUSEUM_2F_GRUNT_2': (9, 7),
+    'LOCALID_METEOR_FALLS_ARCHIE': (12, 20),
+    'LOCALID_METEOR_FALLS_AQUA_GRUNT_1': (11, 20),
+    'LOCALID_METEOR_FALLS_AQUA_GRUNT_2': (11, 21),
+    'LOCALID_SEAFLOOR_CAVERN_ARCHIE': (15, 42),
+    'LOCALID_SEAFLOOR_CAVERN_MAXIE': (14, 42),
+    'LOCALID_SEAFLOOR_CAVERN_GRUNT_1': (12, 41),
+    'LOCALID_SEAFLOOR_CAVERN_GRUNT_2': (12, 42),
+    'LOCALID_BIRCHS_LAB_CYNDAQUIL_BALL': (8, 4),
+    'LOCALID_BIRCHS_LAB_TOTODILE_BALL': (9, 4),
+    'LOCALID_BIRCHS_LAB_CHIKORITA_BALL': (10, 4),
+}
+# Both fossils are choices in the game. The atlas shows one possible outcome.
+GIFTS = {
+    'LOCALID_MIRAGE_ROOT_FOSSIL': ('Root Fossil', 'Lileep'),
+    'LOCALID_UNDERPASS_FOSSIL': ('Claw Fossil', 'Anorith'),
+    'LOCALID_STEVENS_HOUSE_BALL': ('Beldum’s Poké Ball', 'Beldum'),
+    **{'LOCALID_BIRCHS_LAB_'+mon.upper()+'_BALL': (mon+'’s Poké Ball', mon)
+       for mon in ('Cyndaquil','Totodile','Chikorita')},
+}
+
+def story(name,event):
+    if name.startswith('MtPyre'):return False
+    k=event['graphics_id'][14:]
+    return (k.startswith(('AQUA_MEMBER_', 'MAGMA_MEMBER_')) or
+            k in ('ARCHIE','MAXIE','KECLEON','SUBMARINE_SHADOW') or
+            event.get('local_id') in GIFTS or event['script'].endswith('_RivalsPokeBall') or
+            event['flag'] in {
+                'FLAG_HIDE_MOSSDEEP_CITY_STEVENS_HOUSE_STEVEN',
+                'FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_STEVEN',
+                'FLAG_HIDE_SLATEPORT_CITY_OCEANIC_MUSEUM_2F_CAPTAIN_STERN',
+                'FLAG_HIDE_SLATEPORT_CITY_HARBOR_CAPTAIN_STERN',
+                'FLAG_HIDE_LILYCOVE_HARBOR_SSTIDAL',
+                'FLAG_HIDE_METEOR_FALLS_1F_1R_COZMO',
+                'FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY',
+                'FLAG_HIDE_RUSTBORO_CITY_DEVON_EMPLOYEE_1',
+                'FLAG_HIDE_ROUTE_116_DEVON_EMPLOYEE',
+                'FLAG_HIDE_ROUTE_128_STEVEN',
+                'FLAG_HIDE_SOOTOPOLIS_CITY_STEVEN',
+                'FLAG_HIDE_SOOTOPOLIS_CITY_GROUDON',
+                'FLAG_HIDE_SOOTOPOLIS_CITY_KYOGRE',
+                'FLAG_HIDE_SOOTOPOLIS_CITY_RAYQUAZA',
+                'FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP',
+                'FLAG_HIDE_WEATHER_INSTITUTE_1F_WORKERS',
+                'FLAG_HIDE_WEATHER_INSTITUTE_2F_WORKERS',
+            } or (k=='WINGULL' and name in ('RusturfTunnel','Route104_MrBrineysHouse','FortreeCity_House4','MossdeepCity_House2')) or
+            (name=='RusturfTunnel' and k in ('EXPERT_M','BLACK_BELT','WOMAN_2')))
+
 def position(name, event):
     flag = event['flag']
-    if name in INTERIORS:
+    if event.get('local_id') in STORY_STOPS:return STORY_STOPS[event['local_id']]
+    if name in INTERIORS and not story(name,event):
         # Use each building's normal public layout. Omit cutscene starts,
         # decoration slots, invisible script triggers and buried trainers.
         if flag.startswith('FLAG_HIDE_') and flag not in VISIBLE_INTERIOR_FLAGS:return None

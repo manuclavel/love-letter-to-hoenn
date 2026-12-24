@@ -3648,7 +3648,7 @@
  "SouthernIsland-2": {},
  "RusturfTunnel": {},
  "MeteorFalls_1F_1R": {
-  "6,21": {
+  "11,21": {
    "mode": "turn",
    "dirs": "URDL",
    "move": "LOOK_AROUND",
@@ -3881,10 +3881,30 @@
  },
  "ShoalCave_LowTideIceRoom": {},
  "SeafloorCavern_Entrance": {},
- "SeafloorCavern_Room1": {},
+ "SeafloorCavern_Room1": {
+  "8,6": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
+  "15,10": {
+   "mode": "turn",
+   "dirs": "UR",
+   "move": "FACE_UP_AND_RIGHT",
+   "graph": {}
+  }
+ },
  "SeafloorCavern_Room2": {},
  "SeafloorCavern_Room3": {},
- "SeafloorCavern_Room4": {},
+ "SeafloorCavern_Room4": {
+  "5,8": {
+   "mode": "turn",
+   "dirs": "DL",
+   "move": "FACE_DOWN_AND_LEFT",
+   "graph": {}
+  }
+ },
  "SeafloorCavern_Room5": {},
  "SeafloorCavern_Room6": {},
  "SeafloorCavern_Room7": {},
@@ -4276,12 +4296,50 @@
    "graph": {}
   }
  },
- "SlateportCity_OceanicMuseum_1F": {},
+ "SlateportCity_OceanicMuseum_1F": {
+  "9,4": {
+   "mode": "turn",
+   "dirs": "ULR",
+   "move": "FACE_UP_LEFT_AND_RIGHT",
+   "graph": {}
+  }
+ },
  "SlateportCity_OceanicMuseum_2F": {},
  "SlateportCity_NameRatersHouse": {},
- "SlateportCity_Harbor": {},
+ "SlateportCity_Harbor": {
+  "6,13": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  }
+ },
  "SlateportCity_House": {},
- "Route104_MrBrineysHouse": {},
+ "Route104_MrBrineysHouse": {
+  "5,3": {
+   "mode": "sequence",
+   "dirs": "DLUR",
+   "move": "WALK_SEQUENCE_DOWN_LEFT_UP_RIGHT",
+   "graph": {
+    "0,0": "DL",
+    "0,1": "DLU",
+    "-1,0": "DLR",
+    "0,2": "DLU",
+    "-1,1": "DLUR",
+    "-2,0": "DLR",
+    "0,3": "LU",
+    "-1,2": "DLUR",
+    "-2,1": "DLUR",
+    "-3,0": "DR",
+    "-1,3": "LUR",
+    "-2,2": "DLUR",
+    "-3,1": "DUR",
+    "-2,3": "LUR",
+    "-3,2": "DUR",
+    "-3,3": "UR"
+   }
+  }
+ },
  "Route104_PrettyPetalFlowerShop": {
   "7,3": {
    "mode": "wander",
@@ -4537,6 +4595,12 @@
  "VerdanturfTown_FriendshipRatersHouse": {},
  "VerdanturfTown_House": {},
  "Route119_WeatherInstitute_1F": {
+  "2,11": {
+   "mode": "turn",
+   "dirs": "URDL",
+   "move": "LOOK_AROUND",
+   "graph": {}
+  },
   "14,11": {
    "mode": "wander",
    "dirs": "URDL",
@@ -4555,7 +4619,13 @@
   }
  },
  "Route119_WeatherInstitute_2F": {
-  "18,6": {
+  "10,8": {
+   "mode": "turn",
+   "dirs": "DU",
+   "move": "FACE_DOWN_AND_UP",
+   "graph": {}
+  },
+  "1,6": {
    "mode": "turn",
    "dirs": "URDL",
    "move": "LOOK_AROUND",

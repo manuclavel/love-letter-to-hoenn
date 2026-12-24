@@ -82,6 +82,7 @@ LEADERS = {'ARCHIE': 'TRAINER_ARCHIE', 'MAXIE': 'TRAINER_MAXIE_MT_CHIMNEY',
 # These challenges branch through story scripts. The first text argument of
 # trainerbattle_no_intro is the *defeat* line, so follow the earlier msgbox.
 CHALLENGES = {
+    'MossdeepCity_SpaceCenter_1F_EventScript_Grunt2': 'MossdeepCity_SpaceCenter_1F_Text_Grunt2Intro',
     'Route111_EventScript_Victor': 'Route111_Text_BattleOurFamily',
     'MtChimney_EventScript_Maxie': 'MtChimney_Text_MaxieIntro',
     'JaggedPass_EventScript_MagmaHideoutGuard': 'JaggedPass_Text_GruntIntro',

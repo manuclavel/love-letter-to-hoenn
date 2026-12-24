@@ -3,10 +3,19 @@ from pathlib import Path
 import json,re,struct,zlib,collections,sys
 from PIL import Image
 from cache import cache
-from placements import position, fixed_stage_pose, INTERIORS
+from placements import position, fixed_stage_pose, INTERIORS, story, GIFTS
+
 from collision import Ground
 from field_graphics import FieldGraphics
 from npc_names import NpcNames
+
+GIFT_SPECIES = {
+    'LavaridgeTown_EventScript_EggWoman':['Wynaut'],
+    'Route119_WeatherInstitute_2F_EventScript_WeatherScientist':['Castform'],
+    'RustboroCity_DevonCorp_2F_EventScript_FossilScientist':['Lileep','Anorith'],
+    'Route101_EventScript_BirchsBag':['Treecko','Torchic','Mudkip'],
+}
+
 root=Path(sys.argv[1]) if len(sys.argv)>1 else cache/'maps'
 out=cache/'sprites'
 out.mkdir(exist_ok=True)
@@ -118,6 +127,22 @@ for file,parts in maps.items():
                 cover=ground.foreground(x,y,ground.elevation(x,y,o),w,16)
                 checked+=1
             data[file].append(dict(asset=asset,x=x+dx,y=y+dy,w=w,h=h,frame=frame,flip=flip,title=title,ordinary=ordinary,opening=opening,kind=category,anim=anim))
+            actor=data[file][-1]
+            if story(name,o):actor['story']=True
+            if k=='SS_TIDAL':actor['title']='S.S. Tidal'
+            if k=='KYOGRE_ASLEEP':actor['title']='Kyogre'
+            if k=='WINGULL' and o['flag'].endswith('_PEEKO'):actor.update(title='Peeko',dexSpecies='Wingull')
+            if k=='BIRCHS_BAG':actor['title']='Professor Birch’s Bag'
+            if o['script'].endswith('_RivalsPokeBall'):
+                rival='May' if 'MaysHouse' in name else 'Brendan'
+                actor['title']=rival+'’s Poké Ball'
+                actor['dialogue']=[line.replace('MAY',rival.upper()) for line in names.conversation(name,o)]
+            links=GIFT_SPECIES.get(o['script'])
+            if links:actor['gifts']=links
+            if o.get('local_id') in GIFTS:
+                actor['title'],actor['dexSpecies']=GIFTS[o['local_id']]
+            elif k=='ITEM_BALL' and title in ('Electrode','Voltorb'):
+                actor['dexSpecies']=title
             if category=='people':
                 intro=names.intro(name,o)
                 if intro:data[file][-1]['intro']=intro
@@ -132,7 +157,7 @@ for m in world['areas']+world['extra']:
     assert all(0<=i['x']*16<m['w'] and 0<=i['y']*16<m['h'] for i in items)
     for mode in ('opening','ordinary'):
         coords=[(i['x'],i['y']) for i in items if i[mode]]
-        assert len(coords)==len(set(coords)),m['file']
+        assert len(coords)==len(set(coords)),m["file"]
 print(f'{checked} actors checked across {len(maps)} maps, {omitted} story alternatives omitted')
 (out/'objects.json').write_text(json.dumps(data))
 print(stats,errors)

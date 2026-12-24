@@ -1,8 +1,8 @@
-"""Package the public map and music library for Cloudflare Pages Direct Upload."""
+"""Package the public map and music library for Cloudflare Pages via Wrangler."""
 import argparse
 from pathlib import Path
 import tempfile
-from zipfile import ZipFile, ZIP_STORED
+
 
 from cache import cache
 from export_site import export_site
@@ -16,6 +16,8 @@ def package():
     with tempfile.TemporaryDirectory(dir=DIST) as tmp:
         folder = Path(tmp)/'site'
         recordings = export_site(folder)
+        (folder/'_worker.js').write_bytes(Path('worker/bugs.mjs').read_bytes())
+        (folder/'_routes.json').write_text('{"version":1,"include":["/api/bugs*"],"exclude":[]}')
         for name in recordings:
             (folder/name).write_bytes(pages_audio(cache/name))
         (folder/'_headers').write_text(
@@ -24,14 +26,14 @@ def package():
         )
         (folder/'404.html').write_text('<!doctype html><title>Not found</title>Page not found.')
         files = sorted(f for f in folder.rglob('*') if f.is_file())
-        if len(files) > 1000 or any(f.stat().st_size > PAGES_LIMIT for f in files):
-            raise ValueError('Pages Direct Upload limits exceeded')
-        archive = Path(tmp)/'hoenn.zip'
-        with ZipFile(archive, 'w', compression=ZIP_STORED) as out:
-            for path in files:
-                out.write(path, path.relative_to(folder))
-        archive.replace(DIST/archive.name)
-        print(f'{DIST/archive.name} contains {len(files)} public files.')
+        largest = max(f.stat().st_size for f in files)
+        if len(files) > 20_000 or largest > PAGES_LIMIT:
+            raise ValueError('Wrangler Pages limit exceeded (20,000 files, 25 MiB per file)')
+        target = DIST/'site'
+        if target.exists():
+            target.rename(Path(tmp)/'previous')
+        folder.rename(target)
+        print(f'{target} contains {len(files)} files. Largest file: {largest:,} bytes.')
 
 
 if __name__ == '__main__':

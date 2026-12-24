@@ -271,17 +271,8 @@ body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar:has(.pocket){
 @media(max-width:680px){
  .app-name{gap:4px}
 }
-body :is(#bag,#pokenav,#move-dex,#berry-dex) .pocket .pocket-dots{
- position:absolute;display:flex;left:128px;transform:translateX(-50%);top:46px;background:none;border:0;padding:0;gap:0
-}
-body :is(#bag,#pokenav,#move-dex,#berry-dex) .pocket .pocket-dots button{
- position:static;min-width:24px;width:24px;height:18px;min-height:0;flex:none;font-size:0;
- background:none;box-shadow:none;display:grid;place-items:center
-}
-.pocket-dots button::before{content:'';width:12px;height:8px;background:url('/berries/pocket-empty.png') center/16px 16px no-repeat;box-shadow:0 0 0 2px var(--menu-edge)}
-.pocket-dots button[aria-pressed=true]::before{background-image:url('/berries/pocket-active.png')}
 body .pocket button:hover{filter:brightness(1.2)}
-body .pocket button:focus-visible{outline:2px solid white;outline-offset:-2px}
+
 @media(max-width:620px),(max-height:520px){
  body :is(#berry-dex,#move-dex,#bag,#pokenav) .app-bar,body.library header.music-tabs{height:48px;font-size:23px;padding:0 3px;gap:2px}
  body :is(#bag,#pokenav,#move-dex,#berry-dex) .app-bar .pocket{zoom:.75}
@@ -373,4 +364,19 @@ body #pokenav .tc-actions button.game-action{font:24px/1 var(--small);padding-in
 @media(max-width:620px){
  body #pokenav .tc-actions button.game-action{font-size:21px}
  body #pokenav .tc-actions button.game-action::before{display:none}
+}
+
+.keyboard-pointer{
+ position:fixed;z-index:2147483647;width:16px;height:16px;pointer-events:none;
+ background:url('/interface/arrow.png') center/contain no-repeat;image-rendering:pixelated
+}
+@media(forced-colors:none){
+ html[data-input] :focus:not(dialog),html[data-input] :focus::before{outline:none!important}
+ html[data-input] #weather-menu button:focus::before,
+ html[data-input] button.game-action::before,
+ html[data-input] .aw-stage .game-action::before{content:none!important}
+}
+@media(forced-colors:active){
+ .keyboard-pointer{display:none}
+ html[data-input=keyboard] :focus:not(dialog){outline:2px solid Highlight!important}
 }

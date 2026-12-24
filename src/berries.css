@@ -169,7 +169,6 @@
 .berry-tabs{display:flex;align-items:center;justify-content:space-between;flex:none;padding:0 10px 0 0;background:#638cff url('/berries/pocket-bg.png') 0 0/16px 16px}
 .berry-body section{touch-action:pan-y pinch-zoom}
 #berry-dex.in-round .pocket{pointer-events:none}
-#berry-dex .pocket button:focus-visible{outline:2px solid white;outline-offset:-2px}
 @media(max-width:350px){.berry-tabs{padding-right:3px}}
 
 /* list_menu.c, vertical scroll arrows, 32 frames. The lower arrow is rotated. */
