@@ -392,6 +392,30 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
 @media(max-width:550px),(max-height:500px){
  #mute-button{--corner:11px;--size:42px}
 }
+#open-about .menu-icon{background-image:url('/interface/nav.png');background-size:contain}
+#about{width:min(600px,94vw);max-width:94vw;max-height:92dvh;margin:auto;padding:0;border:4px solid #394858;outline:2px solid white;box-shadow:0 0 0 6px #394858;background:#a5d6bd url(/interface/ocean.png) 0 0/16px 16px;color:var(--ink);font:26px/1.1 var(--font);overflow:hidden;image-rendering:pixelated}
+#about[open]{display:flex;flex-direction:column}
+#about::backdrop{background:var(--menu-shade)}
+#about .about-head,#about .about-keys{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 16px}
+#about h2{display:flex;align-items:center;gap:8px;font:28px/1 var(--font)}
+#about h2::before{content:'';background:url(/interface/mail.png) center/contain no-repeat;width:40px;height:40px}
+#about button{font:24px/1 var(--small);padding:3px 8px}
+#about article{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#about .postcard{height:240px;background:url(/interface/region.png) center/360px 240px no-repeat,url(/interface/ocean.png) center top/12px 12px}
+#about section{margin:0 8px 8px;padding:4px 8px;min-height:228px;border:solid transparent;border-width:12px 28px;border-image:url(/interface/message.png) 6 14 fill stretch}
+#about h3{font:normal 28px/1.1 var(--font);text-transform:uppercase}
+#about p{margin:8px 0}
+#about a{text-decoration:underline;text-underline-offset:3px}
+#about .about-keys{background:#206858;color:white;font-palette:--dark;padding:6px 12px;font:24px/1 var(--small)}
+#about button:disabled{opacity:.55}
+@media(max-width:520px){
+ #about{font-size:22px}
+ #about section{padding:2px;border-width:10px 18px;min-height:260px}
+ #about h2{font-size:24px}
+ #about h3{font-size:24px}
+ #about .postcard{height:180px;background-size:270px 180px,9px 9px}
+}
+@media(max-height:550px){#about .postcard{display:none}}
 #open-bug .menu-icon{background-image:url('/interface/mail.png');background-size:contain}
 #bug-report{margin:auto;padding:0;width:min(520px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;background:var(--paper);color:var(--ink);border:4px solid var(--menu-edge);outline:2px solid white;font:24px/1.1 var(--small);overscroll-behavior:contain}
 #bug-report::backdrop{background:var(--menu-shade)}
@@ -432,6 +456,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
    <button id="open-ribbons" aria-haspopup="dialog"><span aria-hidden="true" class="menu-icon">★</span>RIBBONS</button>
    <button id="open-card" aria-haspopup="dialog" aria-keyshortcuts="T"><span aria-hidden="true" class="menu-icon"></span>TRAINER CARD</button>
    <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener" id="library" aria-label="Music Library" aria-keyshortcuts="Enter"><span aria-hidden="true" class="menu-icon">♪</span>MUSIC</a>
+   <button id="open-about" aria-haspopup="dialog" aria-controls="about"><span class="menu-icon" aria-hidden="true"></span>ABOUT</button>
    <button id="open-bug" aria-haspopup="dialog" aria-controls="bug-report"><span class="menu-icon" aria-hidden="true"></span>REPORT A BUG</button>
    <button id="open-coffee" aria-haspopup="dialog" aria-controls="coffee-note" hidden><svg class="menu-icon coffee-cup" aria-hidden="true" viewBox="0 0 16 16"><g id="coffee-art">
     <path fill="#94735a" d="M5 1h1v2H5zm1 2h1v1H6zm3-3h1v2H9zm-1 2h1v2H8z"/>
@@ -536,6 +561,42 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
   </fieldset>
   <a id="bug-link" href="https://github.com/manuclavel/love-letter-to-hoenn/issues" target="_blank" rel="noopener noreferrer">View public reports ↗</a>
  </form>
+</dialog>
+<dialog id="about" aria-labelledby="about-title">
+ <div class="about-head titlebar">
+  <h2 id="about-title">ABOUT</h2>
+  <button type="button" autofocus><i class="key key-b" aria-hidden="true"></i>Back</button>
+ </div>
+ <article tabindex="0" aria-label="Project story and credits">
+  <div class="postcard" aria-hidden="true"></div>
+  <section><h3>Love Letter to Hoenn</h3>
+  <p>I grew up playing Pokémon on the Game Boy Advance. I wanted to be able to pick a town on the map, hear its music and feel like I was back there.</p>
+  <p>It started with Littleroot Town. Then I wanted to follow Route 101 all the way to Oldale without leaving the map.</p>
+  </section>
+  <section hidden>
+   <h3>How the map fits together</h3>
+   <p>Emerald gives the map its shape. I filled in the gaps between routes, chose where to put some islands and brought moments from different parts of the story together.</p>
+   <p><a href="https://github.com/manuclavel/love-letter-to-hoenn" target="_blank" rel="noopener noreferrer">Explore the project on GitHub</a></p>
+  </section>
+  <section hidden>
+   <h3>Credits</h3>
+   <p>GAME FREAK created the original games. Thanks to the contributors to <a href="https://github.com/pret/pokeemerald" target="_blank" rel="noopener noreferrer">pret/pokeemerald</a> and <a href="https://github.com/pret/pokeruby" target="_blank" rel="noopener noreferrer">pret/pokeruby</a> for documenting how they work, and to the map makers at <a href="https://www.vgmaps.com/Atlas/GBA/index.htm#PokemonEmeraldVersion" target="_blank" rel="noopener noreferrer">VGMaps</a>.</p>
+  </section>
+  <section hidden>
+   <h3>Music</h3>
+   <p>Music by Go Ichinose, Junichi Masuda, Morikazu Aoki and other contributors. The Music Library lists credits for each track.</p>
+   <p>Recording sources on Internet Archive include <a href="https://archive.org/details/pkmn-rse-soundtrack" target="_blank" rel="noopener noreferrer">Ruby, Sapphire &amp; Emerald</a> and <a href="https://archive.org/details/pkmn-frlg-soundtrack" target="_blank" rel="noopener noreferrer">FireRed &amp; LeafGreen</a>.</p>
+  </section>
+  <section hidden>
+   <h3>Unofficial fan project</h3>
+   <p>This project is independent of Nintendo, GAME FREAK, Creatures Inc. and The Pokémon Company. None of them sponsors or endorses it. Pokémon names, characters, artwork, music and trademarks belong to their respective owners.</p>
+  </section>
+ </article>
+ <div class="about-keys">
+  <button type="button" disabled>Prev</button>
+  <span aria-live="polite"></span>
+  <button type="button"><i class="key key-a" aria-hidden="true"></i>Next</button>
+ </div>
 </dialog>
 <dialog id="coffee-note" aria-labelledby="coffee-title">
  <h2 id="coffee-title" class="titlebar">A note from Manu</h2>
@@ -2409,6 +2470,39 @@ const reporter=bugReporter(el('open-bug'),scene,()=>{
  const location=detail?detail.name+' · '+detail.file+' · room tile '+tile(u)+', '+(tile(v)+roomTop(detail)):
   (a?.name||'Hoenn')+' · world tile '+tile(u)+', '+tile(v)
  return location+' · zoom '+z.toFixed(2)
+})
+const about=el('about')
+const pagesAbout=[...about.querySelectorAll('section')]
+const [backAbout,prevAbout,nextAbout]=about.querySelectorAll('button')
+let aboutIndex=0
+function showAboutPage(i){
+ aboutIndex=i
+ pagesAbout.forEach((page,n)=>page.hidden=n!==i)
+ prevAbout.disabled=i===0
+ nextAbout.lastChild.textContent=i===pagesAbout.length-1?'Done':'Next'
+ about.querySelector('[aria-live]').textContent=(i+1)+' / '+pagesAbout.length
+ about.querySelector('article').scrollTop=0
+}
+el('open-about').onclick=()=>{
+ showAboutPage(0)
+ about.showModal()
+ nextAbout.focus({preventScroll:true})
+}
+backAbout.onclick=()=>about.close()
+prevAbout.onclick=()=>{
+ showAboutPage(aboutIndex-1)
+ if(prevAbout.disabled)nextAbout.focus({preventScroll:true})
+}
+nextAbout.onclick=()=>aboutIndex===pagesAbout.length-1?about.close():showAboutPage(aboutIndex+1)
+about.onclose=()=>toggleMenu(true)
+bindKeys(about,(e,k)=>{
+ if(!['a','b','m','arrowleft','arrowright'].includes(k))return
+ e.preventDefault()
+ if(e.repeat)return
+ if(k==='arrowleft')prevAbout.click()
+ else if(k==='arrowright'){if(aboutIndex<pagesAbout.length-1)nextAbout.click()}
+ else if(k==='a')(e.target.closest('a,button')||nextAbout).click()
+ else about.close()
 })
 const menuItems=[...menu.children]
 let lastMenuItem=menuItems[0]
