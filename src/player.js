@@ -221,7 +221,7 @@ const focus={LittlerootTown:[.5,.31],Route111:[.5,.45],Route119:[.5,.37]}
 let artwork
 function paintCover(){
   if(!artwork)return
-  const {map,place,sprites}=artwork
+  const {map,place,sprites,plate}=artwork
   const scale=window.devicePixelRatio||1
   const w=cover.width=Math.round(scene.clientWidth*scale)
   const h=cover.height=Math.round(scene.clientHeight*scale)
@@ -235,7 +235,9 @@ function paintCover(){
   ctx.fillStyle=ctx.createPattern(ocean,'repeat')
   ctx.fillRect(0,0,w/tile,h/tile)
   ctx.restore()
-  if(map){
+  if(plate){
+    ctx.drawImage(sheet,...plate,0,0,w,h)
+  }else if(map){
     ctx.fillStyle='rgba(16,45,54,.85)'
     ctx.fillRect(0,0,w,h)
     const [fx,fy]=focus[place]||[.5,.5]
@@ -249,20 +251,21 @@ function paintCover(){
     ctx.drawImage(map,x,y,map.width*zoom,map.height*zoom)
   }
   if(!sprites.length)return
-  ctx.fillStyle='rgba(16,41,65,.48)'
+  ctx.fillStyle=plate?'rgba(16,41,65,.18)':'rgba(16,41,65,.48)'
   ctx.fillRect(0,0,w,h)
   const spacing=Math.min(w*.34,w*.94/sprites.length)
   sprites.forEach(([sx,sy,sw,sh],i)=>{
-    const limit=Math.min(h*.70/sh,spacing*.91/sw,3*scale)
-    const z=Math.max(1,Math.floor(limit))
+    const results=chosen.id==='2-35'
+    const limit=Math.min(h*(results ? .6:.70)/sh,spacing*.91/sw,(Math.max(sw,sh)<=32?5:3)*scale)
+    const z=limit<1?limit:Math.floor(limit)
     const x=Math.round(w/2+(i-(sprites.length-1)/2)*spacing-sw*z/2)
-    ctx.drawImage(sheet,sx,sy,sw,sh,x,Math.round((h-sh*z)/2),sw*z,sh*z)
+    ctx.drawImage(sheet,sx,sy,sw,sh,x,Math.round(h*(results ? .61:.5)-sh*z/2),sw*z,sh*z)
   })
 }
 new ResizeObserver(paintCover).observe(scene)
 window.addEventListener('resize',paintCover)
 async function showMap(t){
-  const [place,sprites]=covers[t.id]
+  const [place,sprites,plate]=covers[t.id]
   const file=place==='SkyPillar_Top'?'SkyPillar(Exterior)':place
   const location=maps.find(a=>a.file===file)
   if(location)scene.href=atlas+'#'+encodeURIComponent(file)
@@ -272,11 +275,11 @@ async function showMap(t){
   artwork=null
   cover.hidden=true
   try{
-    const map=place==='-'?null:new Image()
+    const map=plate||place==='-'?null:new Image()
     if(map)map.src='/maps/'+encodeURIComponent(place)+'.png'
     await Promise.all([assets,map?.decode()])
     if(chosen!==t)return
-    artwork={map,place,sprites}
+    artwork={map,place,sprites,plate}
     cover.hidden=false
     paintCover()
   }catch{
