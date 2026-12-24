@@ -96,9 +96,11 @@ const assert=require('node:assert/strict')
    const frames=[null,...Array.from({length:8},(_,i)=>(i+.5)*frameMs)]
    // Both coasts must be at zero, even when the path is continuous.
    const river=[[273,-20,0],[270,-15,0],[275,-14,0],[274,-7,0],[280,-4,0],
-    [284,-6],[284,-10,4],[286,-14],[286,-16,8],[293,-20,8],[296,0,8],[297,0,8],
+    [286,-6,0],[286,-16,8],[293,-20,8],[296,0,8],[297,0,8],
     [298,24,8],[298,28],[298,38,4],[302,78,4],[302,81],[302,96,0],
     [287,110],[275,112],[268,124],[263,144],[263,158],[263,164,0]]
+   // Every column of the north waterfall must drop eight levels.
+   for(let j=0;j<8;j++)for(let i=0;i<9;i++)river.push([282+i,-14+j,8-j])
    return frames.map(time=>[
     trace('Fortree to Mauville',251,-28,69,197,river,time),
     trace('Route 114',16,4,43,27,[

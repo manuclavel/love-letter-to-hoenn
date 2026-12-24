@@ -154,6 +154,27 @@ const assert=require('node:assert/strict')
     // and banks where they cross the northern Route 119 boundary.
     [293,-34,'Route109',27,28,8],[274,-16,'Route118',24,3],
     [294,-22,'Route114',1,17],[274,-5,'Route119',16,0],
+    // Check both corners of the crest and the banks at the landing.
+    [290,-25,'Route119',16,31],[288,-24,'Route119',16,31],
+    [282,-15,'Route119',17,30],[290,-15,'Route119',19,30],
+    [281,-7,'Route119',15,0],[291,-7,'Route119',18,0],
+    [281,-6,'Route119',15,1],[291,-6,'Route119',18,14],
+    // The inside and outside corners must sit directly below the lake wall.
+    [297,-21,'Route119',19,30],[296,-20,'Route119',16,0],
+    [297,-20,'Route119',19,31],[298,-20,'Route119',20,31],
+    [297,-19,'Route119',16,0],[298,-19,'Route119',19,30],
+    [292,-18,'Route119',34,59],[293,-18,'Route119',7,16],[294,-18,'Route119',16,21],
+    // The beach curves below the entire sand-backed foot, not through it.
+    [272.5,-6.5,'Route109',30,35,8,8],[276,-7,'Route109',24.5,32],
+    [277,-7,'Route118',28,4],[277,-6,'Route118',28,5],[278,-6,'Route119',13,1],
+    [276,-5,'Route109',26.5,35,8],[277.5,-5,'Route109',30,35,8,8],
+    // The other foot ends on grass. Trace the low rim around the pool.
+    [292,-6,'Route119',13,1],[293,-6,'Route119',15,22],
+    [292,-5,'Route119',34,59],[293,-5,'Route119',7,16],[292,-4,'Route119',19,30],
+    [287,-3,'Route119',34,59],[288,-3,'Route119',7,16],
+    [276,-3,'Route119',17,21],[276,-2,'Route119',7,16],
+    [295,-14,'Route119',7,13],[298,-14,'Route109',2,13],
+    [295,-13,'Route119',15,0],[298,-13,'Route119',18,0],
     [295,-1,'Route119',15,0],[298,-1,'Route119',18,0],
     [296,-9,'Route119',16,0],[296,-1,'Route119',16,0],[275,112,'Route119',16,0],
     [270,117,'Route119',16,0],[38,17,'Route114',0,17],[528,44,'SafariZone',113,64],
@@ -224,9 +245,13 @@ const assert=require('node:assert/strict')
     [548,65,'Route128',22,4],[549,66,'Route128',24,5],[547,69,'Route128',13,1],
     [553,69,'Route128',15,0],[554,69,'Route128',27,6],[559,69,'Route128',28,4]
    ]
-   // Keep the new cascades and each landing shadow in sync with Route 119.
-   for(const [x,y,u,v] of [[285,-15,17,25],[283,-9,21,79]])
-    for(let j=0;j<5;j++)for(let i=0;i<3;i++)samples.push([x+i,y+j,'Route119',u+i,v+j])
+   // The north fall keeps Ever Grande's outside edges, lip and spray.
+   // Verify every tile from the crest through the landing in each phase.
+   for(let j=0;j<10;j++)for(let i=0;i<9;i++){
+    const u=15+i+(j<8&&i>=5?3:0)
+    const v=60+j+Number(j>=2)
+    samples.push([282+i,-14+j,'EverGrandeCity',u,v])
+   }
    // All three rows of the western drop and the pool shadow must
    // use the same animated tiles as the original falls upstream.
    for(let j=0;j<4;j++)for(let i=0;i<4;i++)samples.push([30+i,20+j,'Route114',9+i,10+j])

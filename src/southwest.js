@@ -1155,71 +1155,89 @@ function northMouth(levels,index){
  }
 }
 
-function addHeadwaters(stamp,index){
+function addHeadwaters(stamp){
  const put=(u,v,x,y,w=1,h=1)=>stamp('Route119',u,v,x,y,w,h)
- // Each span covers the wet tiles between the two banks.
- const rows=[
-  [-24,292,296],[-23,290,298],[-22,287,299],[-21,285,299],
-  [-20,285,300],[-19,285,300],[-18,285,299],
-  [-17,285,287],[-17,294,299],[-16,285,287],[-16,294,298],
-  [-11,283,287],[-10,283,287],
-  [-6,273,275],[-5,273,285],[-4,273,285],[-3,276,281]
- ]
- for(let y=-15;y<0;y++){
-  const left=y<-12?295:y<-7?296:y<-4?295:296
-  rows.push([y,left,y<-10?298:297])
+ // Route 119 cliff faces, banks and shallow turns. Spaces preserve the
+ // waterfall and the underlying coastline.
+ const tiles={
+  '=':[13,1],'(':[12,1],')':[19,14],
+  '#':[13,25],X:[14,26],_:[12,27],T:[18,81],C:[18,82],B:[19,4],
+  '<':[15,0],'>':[18,0],'~':[16,0],'[':[15,1],']':[18,14],
+  // J ends on grass. The low bank runs from h to m, with d straight
+  // across and l at the bend into the eastern channel.
+  J:[15,22],h:[34,59],d:[7,16],l:[16,21],m:[17,21],
+  a:[16,31],s:[17,31],v:[21,38],u:[17,30],w:[19,30],g:[7,3],b:[20,31],t:[19,31]
  }
- // Use Route 119's own cut banks around each bend. The south edge is
- // a short grassy lip, with the tall rock faces on the other three sides.
- const cells=new Set()
- for(const [y,l,r] of rows)for(let x=l;x<=r;x++)cells.add(index(x,y))
- const wet=(x,y)=>cells.has(index(x,y))
- for(let y=-25;y<0;y++)for(let x=272;x<=301;x++){
-  if(wet(x,y)){put(16,0,x,y);continue}
-  if(y<-6&&x<280)continue
-  const w=wet(x-1,y),e=wet(x+1,y),n=wet(x,y-1),s=wet(x,y+1)
-  if(s)put(w?24:e?16:14,97,x,y)
-  else if(w)put(18,0,x,y)
-  else if(e)put(15,0,x,y)
-  else if(n)put(20,110,x,y)
-  else if(wet(x+1,y+1))put(13,97,x,y)
-  else if(wet(x-1,y+1))put(25,97,x,y)
+ function rows(y,lines){
+  for(const [x,line] of lines){
+   for(let i=0;i<line.length;i++)if(line[i]!==' ')put(...tiles[line[i]],x+i,y)
+   y++
+  }
  }
- // Two native four-tier cascades. Keep the shadow in the water below
- // each drop. The second landing feeds the saltwater inlet to the west.
- put(12,25,280,-15,13,4)
- put(17,29,285,-11,3,1)
- put(17,79,279,-9,12,4)
- put(21,83,283,-5,3,1)
- // Return the walls into the slope either side of the spillways.
- const face=(x,y,n)=>{for(let i=0;i<n;i++)put(14,26,x+i,y)}
- face(281,-15,1)
- face(284,-12,1)
- face(280,-7,3)
- face(280,-6,3)
- for(let y=-9;y<=-7;y++)put(15,0,279,y)
- put(12,27,279,-6)
- put(12,27,280,-15)
- put(18,0,288,-11)
- put(18,0,286,-5)
- for(let y=-11;y<=-10;y++)put(21,29,289,y,3,1)
- for(let y=-7;y<=-6;y++)put(21,29,288,y,3,1)
- put(21,28,287,-6)
- for(const [x,y] of [[287,-5],[289,-6],[291,-10],[290,-9],[289,-8]])put(23,27,x,y,2,1)
- // Keep whole crowns and trunks on the narrow ledges.
- for(const [x,y,h] of [[280,-11,2],[281,-11,2],[290,-5,2],[291,-5,2],[292,-6,3],[293,-9,6]]){
+ rows(-25,[
+  [290,'avvvvb'],
+  [288,'avs~~~~tb'],
+  [288,'u~~~~~~~w'],
+  [286,'avs~~~~~~~tb'],
+  [286,'u~~~~~~~~~~w'],
+  [285,'as~~~~~~~~~~tb'],
+  [285,'u~~~~~~~~~~~~w'],
+  [283,'avs~~~~~~hdlu~~w'],
+  [283,'u~~~~~~hdgggu~~w'],
+  [282,'as~~~~~~wggggu~~w'],
+  [282,'u~~~~~~~wggggu~~w']
+ ])
+ // The eastern channel stays level with the upper lake into Route 119.
+ // Cap the exposed ends where the low banks become tall rock walls.
+ put(7,13,295,-14)
+ put(16,0,296,-14,2)
+ stamp('Route109',2,13,298,-14)
+ for(let y=-13;y<0;y++)rows(y,[[295,'<~~>']])
+ // Keep both outer edges, the crest and spray of Ever Grande. Skip
+ // three middle columns and one repeat row to match the eight-tile drop.
+ const falls=(u,v,x,y,w,h)=>stamp('EverGrandeCity',u,v,x,y,w,h)
+ for(const [v,y,h] of [[60,-14,2],[63,-12,6]]){
+  falls(15,v,282,y,5,h)
+  falls(23,v,287,y,4,h)
+ }
+ rows(-14,[
+  [279,'###         ####'],
+  [279,'XXX         XXXX'],
+  [279,'XXX         XXXX'],
+  [279,'XXX         XXXX'],
+  [279,'TXX         XXX_'],
+  [279,'CTX         XTTg'],
+  [279,'CC(         )CCg'],
+  [279,'BB<         >BBg'],
+  [272,'m~~~  ===[         ]=Jg'],
+  [272,'dm~~~~~~~~         ~hdg'],
+  [273,'dm~~~~~~~~~~~~~~~~~wgg'],
+  [274,'ddm~~~~~~~~~~hdddddg'],
+  [276,'dddddddddddgg']
+ ])
+ // Carry the sand-backed cliff to the same row as the rock below the
+ // trees. The two half-tile corners close the surf on either shore.
+ stamp('Route109',30,35,272.5,-6.5,.5,.5)
+ stamp('Route109',24.5,32,276,-7,1,2)
+ stamp('Route118',28,4,277,-7,1,2)
+ stamp('Route109',26.5,35,276,-5,1.5,.5)
+ stamp('Route109',30,35,277.5,-5,.5,.5)
+ falls(15,69,282,-6,9,2)
+ for(const [x,y,bottom] of [[291,-16,-15],[292,-16,-15],[293,-17,-15],[294,-17,-15],[278,-11,-7]]){
   stamp('Route103',51,5,x,y)
-  for(let i=1;i<h-1;i++)stamp('Route103',51,6,x,y+i)
-  stamp('Route103',63,5,x,y+h-1)
+  for(let i=y+1;i<bottom;i++)stamp('Route103',51,6,x,i)
+  stamp('Route103',63,5,x,bottom)
  }
+ for(const [x,y] of [[294,-26],[295,-27],[284,-21],[294,-8],[293,-3],[292,-2]])put(17,82,x,y)
+ put(23,98,286,-20,2,2)
  stamp('Route114',1,17,294,-22,2,2)
 }
 
-function addRiver(stamp,index){
+function addRiver(stamp){
  const bank=(u,v,x,y)=>stamp('Route119',u,v,x,y)
  const beach=(u,v,x,y)=>stamp('Route118',u,v,x,y)
  const sea=(x,y)=>bank(16,0,x,y)
- addHeadwaters(stamp,index)
+ addHeadwaters(stamp)
  for(const [x,y] of [[264,-20],[269,-18],[274,-16],[270,-24],[311,-26]])
   stamp('Route118',24,3,x,y,2,2)
  // Continue the western arm through forest, stepping down onto sand.
@@ -2455,11 +2473,6 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
    if(y<=-20&&y>=-26+wave(x,y)&&x>=410&&x<526)heights[i]=1+Number(y<-23+wave(x,y)&&x<518)
    if(x>=524&&y<6+wave(x,y)&&x<528)heights[i]=1
   }
-  if(y<0&&x>=278&&x<=308&&levels[i]>2){
-   const inland=Math.min(x-277,309-x,y+32)
-   const toe=x>=299?-10-Math.round(Math.abs(x-302)*.8):x<285?-12:-15
-   heights[i]=Math.max(0,Math.min(4,inland,toe-y))
-  }
   if(meteor(x,y))heights[i]=Math.max(1,heights[i])
   // Step the pink ridge back above Route 114 before the wooded ravine.
   if(x>=86&&x<=90&&y>=(x<88?45:47)&&y<50&&heights[i]>1)heights[i]=1
@@ -2533,12 +2546,15 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  }
  alignLedges(heights,index)
  const altitude=(x,y)=>at(x,y)>2?heights[index(x,y)]||0:0
+ // Last tree on each column of the north lake, from x=279 to 300.
+ const northTreeline=[-15,-15,-15,-17,-20,-22,-22,-24,-25,-25,-26,-26,-26,-27,-28,-29,-29,-27,-23,-21,-17,-16]
  const grove=(x,y)=>{
   // The volcanic shelf replaces the ground above the verge.
   // Never start a conifer there and leave its trunk below the cliff.
   if(y>=80&&y<=81&&x>=139&&x<=166)return false
   // Keep the banks clear and let the tree line follow the water.
-  if(y<0&&y>=-25&&x>=272&&x<=301){
+  if(y<0&&y>=-32&&x>=272&&x<=301){
+   if(x>=279&&x<=300&&y<=northTreeline[x-279]&&at(x,y)>2)return true
    if(y<-16&&x>=284)return false
    if(y>=-16&&x>=294&&x<=299)return false
    if(y>=-16&&y<=-3&&x>=278&&x<=293)return false
@@ -2778,7 +2794,7 @@ export function hoennTerrain(areas,peak,pass,caldera,faraway){
  // Route 113's ash-backed cliff corners, edges and center in row order.
  const ashCliffs=[[88,0],[49,4],[51,4],[85,4],[89,1],[51,5],[85,5],[91,6],[51,8]]
  addWestWater(stamp)
- addRiver(stamp,index)
+ addRiver(stamp)
  addEastWater(stamp)
  addLandmarkRoofs(stamp)
  // Below Lavaridge, turn the red summit into a stepped front
