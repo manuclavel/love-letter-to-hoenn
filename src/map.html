@@ -70,6 +70,11 @@ footer{flex-direction:column;border-top:4px solid #52524a}
 .song{min-width:0;line-height:.9}
 .volume,.location{gap:12px}
 #volume{width:min(12vw,158px)}
+/* Keep the middle eight pixels of the striped meter inside one closed rim. */
+#volume::-webkit-slider-runnable-track{box-sizing:border-box;height:12px;border:2px solid #526a5a;border-radius:6px;background-clip:padding-box}
+#volume::-webkit-slider-thumb{margin-top:-8px}
+#volume::-moz-range-track{box-sizing:border-box;height:12px;border:2px solid #526a5a;border-radius:6px;background-clip:padding-box}
+#volume::-moz-range-progress{height:8px;border-radius:4px}
 #place{width:min(27vw,350px)}
 .tools{background:var(--teal) url('/interface/help-stripe.png') repeat-x top / 16px 32px;
  color:white;font:32px/1 var(--small);font-palette:--dark;min-height:46px}
@@ -164,6 +169,58 @@ footer{flex-direction:column;border-top:4px solid #52524a}
 }
 @media(prefers-reduced-motion:reduce){.tag.active::before{animation:none}}
 body.still .nav-device,body.still .tag.active::before{animation-play-state:paused}
+/* Music deck */
+footer .row{max-width:100vw;align-self:start;gap:14px;padding:8px 14px;background:#a5d6bd;box-shadow:inset 0 4px #def7e7,inset 0 -4px #638c84}
+footer .music{gap:10px}
+.transport{display:flex;align-items:center;gap:4px}
+.transport button,.transport #play{min-width:0;width:44px;height:44px;padding:0;border:4px solid #394957;background:#e7f7ee;box-shadow:inset 0 4px white,inset 0 -5px #93b4b4;clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px))}
+.transport #play{width:56px;height:56px;background:#ffcf42;box-shadow:inset 0 5px #fff697,inset 0 -6px #e68729}
+.transport button:is(:hover,:focus-visible),.transport #play:is(:hover,:focus-visible){background:#fff69c;color:#b43118;box-shadow:inset 0 0 0 4px #ffa539}
+.transport svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
+#play svg{width:30px;height:30px}
+#play[aria-label=Play] .pause-icon,#play[aria-label=Pause] .play-icon,#verb{display:none}
+.deck-screen{position:relative;display:flex;flex:1;align-items:center;min-width:0;gap:12px;padding:7px 12px;background:#193941;border:4px solid #426363;box-shadow:inset 0 4px #102931,0 2px #deffef;color:#efffce;font-palette:--dark}
+.deck-screen .song{flex:1}
+.deck-screen #artist{color:#86e6bd;font-size:26px}
+#spectrum{width:clamp(84px,14vw,228px);height:46px;image-rendering:pixelated}
+footer .volume{gap:6px}
+.volume svg{width:22px;height:22px;fill:#394957;shape-rendering:crispEdges}
+@media(max-width:970px){
+ footer .row{gap:8px;padding-inline:8px}
+ footer .music{gap:6px}
+ .transport button{width:36px;height:40px}
+ .transport #play{width:46px;height:48px}
+ .deck-screen{gap:6px;padding-inline:6px}
+ #spectrum{width:76px}
+}
+@media(max-width:700px) and (min-height:521px),(max-width:470px){
+ footer .row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:6px}
+ .transport{gap:2px}
+ .transport button{width:32px}
+ .transport #play{width:40px}
+ .transport svg,#play svg{width:20px;height:20px}
+ .deck-screen .song,.deck-screen #artist{font-size:24px}
+ #spectrum{width:48px;height:32px}
+}
+@media(max-width:360px),(min-width:701px) and (max-width:800px){
+ .deck-screen .song{font:24px/1 var(--small)}
+ .deck-screen #artist{font-size:22px}
+ #spectrum{width:36px}
+}
+@media(max-height:520px){
+ footer .row{padding-block:4px}
+ .deck-screen{padding-block:5px}
+ .deck-screen #artist{display:block;font-size:20px}
+ #spectrum{height:28px;width:44px}
+}
+@media(max-height:520px) and (min-width:471px) and (max-width:650px){
+ .transport button,.transport #play{width:32px;height:36px}
+ .transport svg,#play svg{width:20px;height:20px}
+ footer #place{width:24vw}
+ footer #volume{width:12vw}
+ footer .volume svg{display:none}
+ #spectrum{width:32px}
+}
 </style>
 <main>
 <header class="titlebar">
@@ -197,10 +254,17 @@ body.still .nav-device,body.still .tag.active::before{animation-play-state:pause
 <footer>
  <div class="row">
   <div class="music">
-   <button id="play" class="action" aria-keyshortcuts="A" aria-label="Play"><i class="key key-a" aria-hidden="true"></i><span id="verb">Play</span></button>
-   <div class="song" aria-live="polite"><strong id="track"></strong><small id="artist"></small></div>
+   <div class="transport">
+    <button id="prev-theme" aria-label="Previous map theme" title="Previous map theme"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2h2v8H1zM9 2h2v8H9V9H7V8H5V7H3V5h2V4h2V3h2z"/></svg></button>
+    <button id="play" aria-keyshortcuts="A" aria-label="Play" title="Play or pause (A)"><span id="verb">Play</span><svg viewBox="0 0 12 12" aria-hidden="true"><path class="play-icon" d="M3 1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3z"/><path class="pause-icon" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
+    <button id="next-theme" aria-label="Next map theme" title="Next map theme"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9 2h2v8H9zM1 2h2v1h2v1h2v1h2v2H7v1H5v1H3v1H1z"/></svg></button>
+   </div>
+   <div class="deck-screen">
+    <div class="song" aria-live="polite"><strong id="track"></strong><small id="artist"></small></div>
+    <canvas id="spectrum" width="95" height="23" aria-hidden="true"></canvas>
+   </div>
   </div>
-  <label class="volume"><span>Volume</span><input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value=".45"></label>
+  <label class="volume"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 4h2V3h2V2h2v8H4V9H2V8H0zM7 4h1v4H7zM9 2h1v2h1v4h-1v2H9V8h1V4H9z"/></svg><input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value=".45"></label>
   <label class="location"><span>Location</span><select id="place" aria-label="Go to location"></select></label>
  </div>
  <div class="tools">
@@ -321,7 +385,8 @@ if(eon){
  }
 }
 await Promise.all([...sheets.values()].map(s=>s.decode()))
-let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let moving=!reducedMotion.matches
 let clock=0,active=false
 // Flattened map captures already contain the canopy. Reveal its pixels
 // through the sprite, keeping the mask in map space even when facing right.
@@ -1619,10 +1684,69 @@ async function decode(key){
  }
  return b
 }
+// Follow the atlas order, keeping a single stop for each shared theme.
+const stations=[...new Set(world.areas.map(a=>a.key).filter(key=>tracks[key]))]
+function skipTheme(step){
+ const i=stations.indexOf(trackKey)
+ const next=stations[((i<0&&step<0?0:i)+step+stations.length)%stations.length]
+ const target=world.areas.find(a=>a.key===next)
+ if(target)choose(areas.indexOf(target),true,next)
+}
+el('prev-theme').onclick=()=>skipTheme(-1)
+el('next-theme').onclick=()=>skipTheme(1)
+
+const meter=el('spectrum').getContext('2d')
+let analyser,meterFrame,lastMeter=-Infinity
+const levels=new Uint8Array(512)
+const bandAverage=new Float32Array(levels.length)
+new ResizeObserver(([entry])=>{
+ const {width,height}=entry.contentRect
+ bandAverage.fill(0)
+ meter.canvas.width=Math.round(width)
+ meter.canvas.height=Math.round(height)
+ lastMeter=-Infinity
+ drawMeter(performance.now())
+}).observe(meter.canvas)
+function drawMeter(now){
+ cancelAnimationFrame(meterFrame)
+ const live=playing&&current?.key===trackKey
+ if(live)meterFrame=requestAnimationFrame(drawMeter)
+ if(live&&now-lastMeter<(reducedMotion.matches?1000:65))return
+ lastMeter=now
+ const motion=live&&!reducedMotion.matches
+ // Each band is a tower of whole square pixels, with equal gaps on both axes.
+ const {width,height}=meter.canvas
+ meter.clearRect(0,0,width,height)
+ const size=width>=96?6:width>=60?4:3
+ const gap=size===6?2:1,step=size+gap
+ const columns=Math.floor((width+gap)/step),rows=Math.floor((height+gap)/step)
+ const left=Math.floor((width-columns*step+gap)/2)
+ const bottom=Math.floor((height+rows*step-gap)/2)
+ if(motion)analyser.getByteFrequencyData(levels)
+ meter.fillStyle='#c6ef9c'
+ let lo=1
+ for(let col=0;col<columns;col++){
+  const hi=Math.max(lo+1,Math.round(2**(8*(col+1)/columns)))
+  let peak=0
+  if(motion)for(let k=lo;k<hi;k++)peak=Math.max(peak,levels[k])
+  lo=hi
+  // Emphasize changes against each band's recent level so sustained
+  // bass doesn't pin the low towers and softer notes still register.
+  const baseline=bandAverage[col]||peak
+  bandAverage[col]=peak?baseline+.12*(peak-baseline):0
+  const strength=(peak+.75*(peak-baseline))/255
+  const blocks=Math.max(1,Math.min(rows,Math.round(rows*strength)))
+  for(let row=0;row<blocks;row++){
+   meter.fillRect(left+col*step,bottom-size-row*step,size,size)
+  }
+ }
+}
+drawMeter(0)
 async function music(on){
  const n=++request,key=trackKey
  playing=on&&Boolean(tracks[key])
  on=playing
+ drawMeter(performance.now())
  el('verb').textContent=on?'Pause':'Play'
  el('play').setAttribute('aria-label',on?'Pause':'Play')
  el('message').textContent=''
@@ -1633,6 +1757,11 @@ async function music(on){
    master=context.createGain()
    master.gain.value=+el('volume').value
    master.connect(context.destination)
+   analyser=context.createAnalyser()
+   analyser.fftSize=levels.length*2
+   analyser.minDecibels=-85
+   analyser.smoothingTimeConstant=.55
+   master.connect(analyser)
   }
   await context.resume()
   if(n!==request||current?.key===key)return
@@ -1654,6 +1783,7 @@ async function music(on){
   }
   source.start(now)
   current={source,gain,key}
+  drawMeter(performance.now())
   el('message').textContent=''
  }catch{
   buffers.delete(key)
