@@ -4,6 +4,7 @@
 <link rel="icon" href="/interface/nav.png">
 <link rel="stylesheet" href="/emerald.css">
 <link rel="stylesheet" href="/pokedex.css">
+<link rel="stylesheet" href="/bag.css">
 <style>
 main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 header,footer,.row,.tools,.instructions,.music,.location,.volume,.options{display:flex;align-items:center}
@@ -291,12 +292,13 @@ footer .volume{gap:6px}
 </footer></main>
 <script type="module">
 import {fieldSites,caveEntrances,waterActions} from '/sites.js'
-import {placeLabel} from "/emerald.js"
+import {placeLabel,trail} from "/emerald.js"
+import {createBag} from '/bag.js'
 import {createPokedex} from "/pokedex.js"
 import {walker,landscape,alternateLayout,oceanTile,frameMs,wildlife,eon} from '/motion.js'
 import {southwestPilots,farawayIsland,hoennTerrain,placeLandmarks,mountains,skyPillar,dayCare,southernIsland,petalburgWoods} from '/southwest.js'
 const el=id=>document.getElementById(id)
-const dex=createPokedex(el('open-dex'))
+const dex=createPokedex(el('open-dex'),()=>({items:bagData.items,open:bag.open}))
 const scene=el('scene'),canvas=el('world'),pen=canvas.getContext('2d')
 const themes=await (await fetch('/interface/themes.json')).json()
 const world=await (await fetch('/world')).json()
@@ -305,6 +307,19 @@ placeLandmarks(world)
 const sourceMaps=[...world.areas,...world.extra]
 const extras=world.extra.filter(a=>!a.sourceOnly&&!a.regionalOnly)
 const areas=[...world.areas,...extras]
+const bagData=await (await fetch('/berries/bag.json')).json()
+const bag=createBag(bagData,areas,visitItem)
+function visitItem({area,x:col,y:row}){
+ closeTalk()
+ const previous=trackKey
+ focusLocation(areas.indexOf(area),false,musicAt(area,area.x+16*col,area.y+16*row),[col,row])
+ if(!detail){
+  const layer=sites.get(area)?.actor??area
+  const scale=Math.max(min,Math.min(4,Math.max(1.5,Math.round(Math.min(W/320,H/240)))))
+  move(W/2-(layer.x+16*col+8)*scale,H/2-(layer.y+16*row+8)*scale,scale)
+ }
+ if(playing&&previous!==trackKey)music(true)
+}
 const destinations=areas.filter(a=>a.position||a.parent||a.file==='SkyPillar(Exterior)')
 const city=areas.find(a=>a.file==='SootopolisCity')
 const route111=areas.find(a=>a.file==='Route111')
@@ -1517,7 +1532,7 @@ const closeOptions=()=>settings.setAttribute('aria-expanded','false')
 settings.onclick=()=>settings.setAttribute('aria-expanded',settings.getAttribute('aria-expanded')!=='true')
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.tools,.picker'))closeOptions()})
 document.addEventListener('keydown',e=>{
- if(dex.active||e.ctrlKey||e.altKey||e.metaKey)return
+ if(bag.active||dex.active||e.ctrlKey||e.altKey||e.metaKey)return
  if(!talk.hidden){
   const key=e.key.toLowerCase()
   if(key==='escape'||key==='b'||key==='a'||(['enter',' '].includes(key)&&(e.target===speech||e.target===talk))){
@@ -1631,7 +1646,9 @@ new ResizeObserver(()=>{
  }else if(keep&&!caves.byRoom.has(areas[selected]))focusLocation(selected)
 }).observe(scene)
 fit();info();setMotion(moving)
+trail.start(()=>()=>{if(!location.hash.startsWith('#pokedex'))showLocation()})
 function showLocation(){
+ if(trail.skipHash)return
  closeTalk()
  if(dex.sync())return
  if(location.hash==='#southwest')return coast()

@@ -1,5 +1,7 @@
 """Offline checks after compiling the Pokédex and map. Run from the repository root."""
 from collections import Counter
+import base64
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -117,3 +119,22 @@ expect('RAYQUAZA', 'Static encounter', target='SkyPillar', special=True, level='
 expect('LATIOS', 'Roaming', target=None, special=True)
 expect('DEOXYS', 'Event', target='BirthIsland', special=True)
 print(f'Verified {len(dex)} species, {len(totals)} wild distributions and {links} map links.')
+
+
+# Summary pages use National IDs, including forms with Emerald-specific stats.
+guides = {e['id']: e['guide'] for e in entries}
+assert set(guides) == set(range(1, 387))
+assert len(data['moves']) == 354
+assert len(guides[133]['evolution']) == 5
+assert guides[386]['stats'] == [50, 95, 90, 95, 90, 180]
+assert sum(len(g['evolution']) for g in guides.values()) == 184
+for number, g in guides.items():
+    assert len(g['stats']) == 6 and all(0 < n <= 255 for n in g['stats']), number
+    assert g['groups'] and g['abilities'] and g['level'], number
+    assert all(target in guides for _, _, target in g['evolution']), number
+    moves = [m for _, m in g['level'] + g['machines']] + g['tutors']
+    assert all(m in data['moves'] for m in moves), number
+    with Image.open(BytesIO(base64.b64decode(g['shiny'].split(',')[1]))) as sprite:
+        assert sprite.size == (64, 64), number
+        sprite.verify()
+print('Verified all Summary entries, shiny sprites, move references and evolution links.')

@@ -106,3 +106,134 @@ window.addEventListener('resize',close)
 window.addEventListener('scroll',close)
 window.addEventListener('blur',close)
 
+
+// Keep view callbacks in this tab. The browser only needs an opaque entry ID.
+// Updating a selection replaces the snapshot, so scrolling never fills history.
+export const trail=(()=>{
+ const entries=[],session=crypto.randomUUID()
+ let index=-1,restoring=false,ignoreHash='',mapView
+ const current=()=>entries[index]
+ function paint(){
+  for(const bar of document.querySelectorAll('.atlas-history')){
+   bar.firstChild.disabled=restoring||index<1
+   bar.lastChild.disabled=restoring||index>=entries.length-1
+  }
+ }
+ function mount(host,before=null){
+  if(host.querySelector('.atlas-history'))return
+  const bar=document.createElement('nav')
+  bar.className='atlas-history'
+  bar.setAttribute('aria-label','View history')
+  for(const [name,dir] of [['Go back',-1],['Go forward',1]]){
+   const b=document.createElement('button')
+   b.type='button'
+   const key=dir<0?'L':'R'
+   b.title=name+' ('+key+')'
+   b.setAttribute('aria-keyshortcuts',key)
+   b.setAttribute('aria-label',name)
+   b.onclick=e=>{e.stopPropagation();history.go(dir)}
+   bar.append(b)
+  }
+  host.insertBefore(bar,before)
+  paint()
+ }
+ function record(kind,restore,{replace=false,url,external=false}={}){
+  if(restoring||!mapView)return
+  if(current()?.kind==='map'&&kind!=='map')current().restore=mapView()
+  const same=(replace&&current()?.kind===kind)||(external&&history.state?.atlas===session&&history.state.index===index)
+  if(!same){
+   entries.splice(++index)
+  }
+  entries[index]={kind,restore}
+  const state={atlas:session,index}
+  if(!same||url&&url!==location.hash)
+   history[same||external||index===0?'replaceState':'pushState'](state,'',url??location.href)
+  paint()
+ }
+ function refreshMap(){if(!restoring&&current()?.kind==='map')current().restore=mapView()}
+ function start(snapshot){
+  mapView=snapshot
+  document.addEventListener('keydown',e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing||e.target.closest('input,textarea,select,[contenteditable],.in-round'))return
+   const key=e.key.toUpperCase()
+   if(key!=='L'&&key!=='R')return
+   const root=document.querySelector('dialog[open]')||document.querySelector('header.titlebar')
+   const button=root?.querySelector('.atlas-history [aria-keyshortcuts="'+key+'"]')
+   if(!button)return
+   e.preventDefault()
+   e.stopPropagation()
+   if(!e.repeat)button.click()
+  },true)
+  mapView=snapshot
+  record('map',mapView())
+  addEventListener('popstate',async e=>{
+   if(e.state?.atlas!==session||!entries[e.state.index])return
+   index=e.state.index
+   restoring=true
+   paint()
+   ignoreHash=location.href
+   try{
+    for(const d of document.querySelectorAll('dialog[open]'))d.close()
+    await current().restore()
+   }finally{restoring=false;paint()}
+  })
+ }
+ function closed(kind){
+  if(!restoring&&current()?.kind===kind&&!document.querySelector('dialog[open]'))
+   record('map',mapView(),{url:location.pathname+location.search})
+ }
+ return {start,refreshMap,mount,record,closed,
+  get kind(){return current()?.kind},
+  get busy(){return restoring},
+  get skipHash(){const skip=restoring||ignoreHash===location.href;ignoreHash='';return skip},
+  back(){if(index>0){history.back();return true}return false}
+ }
+})()
+
+// Shared menu pass. Keep audio lazy and independent of the map soundtrack.
+let sound,pack,lastCue=-Infinity
+const clips=new Map()
+export function selectSound(cue='select'){
+ if(document.body.classList.contains('library'))return
+
+ if(performance.now()-lastCue<40)return
+ lastCue=performance.now()
+ const level=Number(document.getElementById('volume')?.value??.45)
+ if(!level||!window.AudioContext)return
+ sound??=new AudioContext()
+ if(sound.state==='suspended')sound.resume().catch(()=>{})
+ pack??=fetch('/berries/sounds.json').then(r=>r.json()).catch(err=>{pack=null;throw err})
+ if(!clips.has(cue))clips.set(cue,pack.then(cues=>{
+  const [rate,raw]=cues[cue]||cues.select
+  const pcm=new Int16Array(Uint8Array.from(atob(raw),c=>c.charCodeAt(0)).buffer)
+  const buffer=sound.createBuffer(1,pcm.length,rate)
+  buffer.copyToChannel(Float32Array.from(pcm,v=>v/32768),0)
+  return buffer
+ }))
+ clips.get(cue).then(buffer=>{
+  const node=sound.createBufferSource(),gain=sound.createGain()
+  gain.gain.value=level*.24
+  node.buffer=buffer
+  node.connect(gain).connect(sound.destination)
+  node.start()
+ }).catch(()=>{clips.delete(cue)})
+}
+
+
+
+export function menuSwipe(node,change){
+ let down
+ node.addEventListener('pointerdown',e=>{
+  down=e.isPrimary&&e.pointerType!=='mouse'&&!e.target.closest('button,input,select,a')?e:null
+ })
+ node.addEventListener('pointercancel',()=>down=null)
+ node.addEventListener('pointerup',e=>{
+  if(!down||down.pointerId!==e.pointerId)return
+  const dx=e.clientX-down.clientX,dy=e.clientY-down.clientY
+  down=null
+  if(Math.abs(dx)>Math.max(42,1.6*Math.abs(dy)))change(dx<0?1:-1)
+ })
+}
+document.addEventListener('click',e=>{
+ if(e.isTrusted&&e.target.closest('.pokedex button:not(.dex-row,[role=tab],#dex-next,#dex-prev)'))selectSound(e.target.closest('#menu-trigger')?'win_open':'select')
+},true)

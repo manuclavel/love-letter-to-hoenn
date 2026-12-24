@@ -23,12 +23,15 @@ On the map, A toggles playback, L and R zoom, and B or Escape returns to the reg
 
 ## National Pokédex
 
+Summary shows base stats, abilities, evolution families, level-up moves, machines, tutors, Egg Groups and wild held items. Choose Shiny to switch palettes. Select a stone, machine or held item to open its Bag entry.
+
 Open **Pokédex** on the map, press D or tap a Pokémon while zoomed in. The map player keeps its current playback state. Search by name or number, choose National or Hoenn numbering, or sort by name, height or weight. Up and Down move one species at a time, as do L and R. With the list focused, Left and Right jump seven places. The frame stays still while the wheel or a swipe moves the list. Area links focus the atlas and Back returns to the entry. **Show special encounters** reveals event, gift and other conditional notes for the current Pokémon. In Size, press the trainer name to switch between May and Brendan.
 
 Rebuild from the same user-supplied Emerald checkout with Pillow installed. This runs offline. The server and Pages exporter share the asset allowlist in `scripts/dex_assets.py`. Generated data and sprite sheets live in the local cache, outside Git.
 
 ```sh
 python3 scripts/pokedex.py /path/to/pokeemerald
+python3 scripts/berries.py /path/to/pokeemerald
 python3 scripts/test-dex-data.py /path/to/pokeemerald
 ```
 
@@ -154,6 +157,7 @@ python3 scripts/motion.py /path/to/pokeemerald
 python3 scripts/check_motion.py /path/to/pokeemerald
 python3 scripts/animation_cache.py /path/to/pokeemerald
 python3 scripts/pokedex.py /path/to/pokeemerald
+python3 scripts/berries.py /path/to/pokeemerald
 python3 scripts/map_server.py
 ```
 

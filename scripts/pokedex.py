@@ -7,6 +7,7 @@ import tempfile
 from atlas_maps import world
 from cache import cache
 from dex_ui import graphics
+from dex_extra import expand
 from dex_species import species
 from dex_wild import wild, cells
 from dex_special import acquisition
@@ -41,6 +42,20 @@ def compile_cries(root, out, entries):
         (out / filename).write_bytes(pack)
 
 
+
+def type_badges(root, entries):
+    from PIL import Image
+    from io import BytesIO
+    from base64 import b64encode
+    icons = {}
+    for kind in sorted({kind for mon in entries for kind in mon['types']}):
+        name = kind.lower().replace('fighting', 'fight')
+        buf = BytesIO()
+        with Image.open(root / 'graphics/types' / (name + '.png')) as icon:
+            icon.save(buf, format='PNG', transparency=0)
+        icons[kind] = 'data:image/png;base64,' + b64encode(buf.getvalue()).decode()
+    return icons
+
 def compile_dex(root, out):
     entries = species(root, out)
     compile_cries(root, out, entries)
@@ -71,7 +86,8 @@ def compile_dex(root, out):
                 if not (0 <= x < 28 and 0 <= y < 15):
                     raise ValueError(f'Off-screen highlight for {name}: {row}')
         entry['areas'] = rows
-    data = dict(entries=entries, glow=glow)
+    data = dict(entries=entries, glow=glow, badges=type_badges(root, entries))
+    expand(root, data)
     (out / 'entries.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
     print(f"{len(entries)} entries, {len(habitats)} species with habitat records, "
           f"{sum(len(s['areas']) for s in entries)} location and acquisition records.")

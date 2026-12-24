@@ -53,12 +53,13 @@ def export_pages(site):
              'habitats-ocean.js':'habitats-ocean.js',
              'sites.js': 'sites.js', 'pilot-inland.js': 'pilot-inland.js', 'pilot-sea.js': 'pilot-sea.js',
              'emerald.css': 'emerald.css', 'emerald.js': 'emerald.js'}
+    (site / 'berries').mkdir()
     (site / 'pokedex').mkdir()
     for url, (_, source) in dex_assets():
         if source.is_symlink() or not source.is_file():
             raise ValueError(f'Missing Pokédex asset {source}. Build scripts/pokedex.py first.')
         shutil.copyfile(source, site / url.lstrip('/'))
-    interface = set(re.findall(r'/interface/([\w-]+\.png)', Path('src/pokedex.css').read_text()))
+    interface = set(re.findall(r'/interface/([\w-]+\.png)', Path('src/pokedex.css').read_text()+Path('src/bag.css').read_text()))
     for source, target in pages.items():
         text = (Path('src')/source).read_text()
         text = text.replace('http://127.0.0.1:8765/', '/library/').replace('http://127.0.0.1:8767/', '/')

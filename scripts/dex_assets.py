@@ -14,7 +14,9 @@ FILES += CRIES
 
 
 def dex_assets():
+    for name in ('bag.json','bag.png','bag-icons.png','inventory.png','pocket-ball.png','sounds.json'):
+        yield '/berries/'+name, ('application/json' if name.endswith('.json') else 'image/png', cache/'berries'/name)
     for name in FILES:
         yield '/pokedex/' + name, ('application/json' if name.endswith('.json') else 'application/octet-stream' if name.endswith('.bin') else 'image/png', cache / 'pokedex' / name)
-    for name, mime in [('pokedex.js', 'text/javascript'), ('pokedex.css', 'text/css; charset=utf-8')]:
+    for name, mime in [('bag.js','text/javascript'),('bag.css','text/css; charset=utf-8'),('pokedex.js', 'text/javascript'), ('pokedex.css', 'text/css; charset=utf-8')]:
         yield '/' + name, (mime, Path('src') / name)

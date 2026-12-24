@@ -1,4 +1,5 @@
-import {placeLabel} from '/emerald.js'
+// Shared menu pass
+import {placeLabel,trail,menuSwipe,selectSound} from '/emerald.js'
 
 // An overlay keeps the map camera and the active Web Audio graph alive.
 const pages=['info','area','cry','size']
@@ -12,20 +13,24 @@ const element=(tag,cls,text)=>{
  return node
 }
 const markup=`
+<div class="dex-caption"><img src="/pokedex/title.png" alt="Pokédex"><span id="dex-count"></span></div>
 <div class="dex-body">
  <div class="dex-controls">
-  <div class="dex-caption"><img src="/pokedex/title.png" alt="Pokédex"><span id="dex-count"></span></div>
-  <div class="dex-find"><input id="dex-search" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search Pokémon by name or number" placeholder="Name or number"><button id="dex-clear" aria-label="Clear search" hidden>×</button></div>
+  <button id="dex-find-toggle" aria-expanded="false" aria-controls="dex-tools"><i class="key key-select"></i><span>Search</span></button>
+  <div class="guide-actions"><button id="dex-guide" aria-pressed="false">Summary</button><button id="dex-shiny" aria-pressed="false">Shiny</button></div>
+  <div id="dex-tools" class="window" hidden><div class="dex-find"><input id="dex-search" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search Pokémon by name or number" placeholder="Name or number"><button id="dex-clear" aria-label="Clear search" hidden>×</button></div>
   <div class="dex-filters">
    <select id="dex-region" aria-label="Pokédex region"><option value="national">National</option><option value="hoenn">Hoenn</option></select>
    <select id="dex-sort" aria-label="Pokédex order"><option value="number">Number</option><option value="name">Name</option><option value="height">Tallest</option><option value="weight">Heaviest</option></select>
   </div>
+  </div>
  </div>
+ <button id="dex-picker" aria-expanded="false" aria-controls="dex-list"></button>
  <div class="dex-catalog">
   <div id="dex-list" aria-label="Pokémon" role="listbox"><div class="dex-reel" role="presentation"></div></div>
   <div id="dex-empty" hidden>No matching Pokémon.</div>
  </div>
- <div class="dex-entry">
+ <div class="dex-entry"><div class="window dex-missing" role="status" hidden>No matches. Try a different name or number.</div>
   <div class="dex-tabs">
    <div role="tablist" aria-label="Pokédex screens">
     <button id="dex-tab-info" role="tab" aria-label="Info" aria-controls="dex-info">INFO</button>
@@ -35,6 +40,10 @@ const markup=`
    </div>
    <button id="dex-close" aria-label="Close Pokédex" title="Back to the map (Esc)"></button>
   </div>
+  <div class="guide-nav"><div role="tablist" aria-label="Summary screens">
+   <button id="dex-tab-stats" role="tab" aria-controls="dex-stats">Stats</button><button id="dex-tab-evolution" role="tab" aria-controls="dex-evolution">Evolution</button><button id="dex-tab-moves" role="tab" aria-controls="dex-moves">Moves</button><button id="dex-tab-breeding" role="tab" aria-controls="dex-breeding">Breeding</button></div><button id="dex-return" aria-label="Close Pokédex">Close</button>
+  </div>
+  <section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-stats" aria-labelledby="dex-tab-stats"></section><section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-evolution" aria-labelledby="dex-tab-evolution"></section><section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-moves" aria-labelledby="dex-tab-moves"></section><section hidden tabindex="0" role="tabpanel" class="guide-panel" id="dex-breeding" aria-labelledby="dex-tab-breeding"></section>
   <section id="dex-info" role="tabpanel" aria-labelledby="dex-tab-info">
    <div id="dex-front" class="dex-art" role="img"></div>
    <div id="dex-number"></div><h2 id="dex-name"></h2>
@@ -68,9 +77,9 @@ const markup=`
    <button id="dex-trainer" aria-label="Switch trainer"></button>
   </section>
   <div class="dex-step">
-   <button id="dex-prev" aria-label="Previous Pokémon"><i class="key key-l"></i>Prev</button>
+   <button id="dex-prev" aria-label="Previous Pokémon">Prev</button>
    <div aria-live="polite"><span id="dex-portrait" class="dex-art" aria-hidden="true"></span><strong id="dex-current"></strong><small id="dex-types"></small></div>
-   <button id="dex-next" aria-label="Next Pokémon">Next<i class="key key-r"></i></button>
+   <button id="dex-next" aria-label="Next Pokémon">Next</button>
   </div>
  </div>
 </div>`
@@ -100,7 +109,7 @@ function mapLink(row){
  if(row.method==='Moving cave')return '#'+row.place.replace(' ','')+'@'+row.target
  return '#'+row.target
 }
-function drawAreas(canvas,spots,rows,images,glow){
+export function drawAreas(canvas,spots,rows,images,glow){
  const ctx=canvas.getContext('2d')
  ctx.clearRect(0,0,240,144)
  const flags=new Uint16Array(30*18),pins=new Map(),links=new Map()
@@ -205,13 +214,13 @@ async function load(){
  return {...data,images}
 }
 
-export function createPokedex(launcher){
+export function createPokedex(launcher,bagAccess){
  const dialog=element('dialog','pokedex')
  dialog.setAttribute('aria-label','National Pokédex')
  document.body.append(dialog)
  const $=id=>dialog.querySelector('#dex-'+id)
  let ready,model,selected,results=[],tab='info',special=false,trainer='may'
- let returnHash='',opening=false,restoring=false
+ let opening=false
  const active=()=>dialog.open
  const number=mon=>$('region').value==='hoenn'?mon.hoenn:mon.id
  const buttons=new Map()
@@ -233,6 +242,7 @@ export function createPokedex(launcher){
  function stopCry(){
   request++
   cancelAnimationFrame(frame)
+  if(source)window.dispatchEvent(new Event('cry-end'))
   source?.stop()
   source=null
   $('listen')?.setAttribute('aria-pressed','false')
@@ -287,12 +297,14 @@ export function createPokedex(launcher){
    const start=voice.currentTime
    source.onended=()=>{
     if(token!==request)return
+    window.dispatchEvent(new Event('cry-end'))
     source=null
     $('listen').setAttribute('aria-pressed','false')
     cancelAnimationFrame(frame)
     drawCry(clip,clip.duration+.12)
    }
    source.start(start)
+   window.dispatchEvent(new Event('cry-start'))
    if(matchMedia('(prefers-reduced-motion: reduce)').matches)drawCry(clip,clip.duration)
    else{
     const tick=()=>{
@@ -309,7 +321,7 @@ export function createPokedex(launcher){
   }
  }
  function updateEntry(mon){
-  if(mon!==selected){stopCry();special=false}
+  if(mon!==selected){if(selected&&active())selectSound('dex_scroll');stopCry();special=false}
   const old=buttons.get(selected?.id)
   const button=buttons.get(mon.id)
   if(old){old.setAttribute('aria-selected','false');old.tabIndex=-1}
@@ -322,6 +334,7 @@ export function createPokedex(launcher){
    $('prev').disabled=index<=0
    $('next').disabled=index>=results.length-1
   }
+  $('picker').textContent=dialog.classList.contains('choosing')?'Back to entry':'No.'+pad(number(mon))+' '+mon.name
   $('number').textContent='No.'+pad(number(mon))
   $('name').textContent=mon.name.toUpperCase()
   $('category').textContent=mon.category.toUpperCase()+' POKéMON'
@@ -339,24 +352,195 @@ export function createPokedex(launcher){
   $('print').hidden=!mon.hasFootprint
   $('print').setAttribute('aria-label',mon.name+' footprint')
   $('current').textContent='No.'+pad(number(mon))+' '+mon.name
-  $('types').textContent=mon.types.join(' / ')
+  const types=$('types')
+  types.textContent=mon.types.join(' / ')
+  if(mon.types.every(t=>model.badges?.[t])){
+   types.replaceChildren(...mon.types.map(t=>{
+    const icon=new Image()
+    icon.src=model.badges[t];icon.alt=t
+    return icon
+   }))
+  }
   updatePage()
  }
+ // The four additional screens share selection, history and the native entry footer.
+ let shiny=false,method='level'
+ const guideTabs=['stats','evolution','moves','breeding']
+ const inGuide=()=>guideTabs.includes(tab)
+ const guideItems=new Map()
+ function itemLink(id){
+  if(!guideItems.size)bagAccess().items.forEach((v,i)=>guideItems.set(v.id,{...v,i}))
+  const item=guideItems.get(id)
+  if(!item)return element('span','',id.replaceAll('_',' '))
+  const b=element('button','guide-item')
+  const icon=element('i','bag-icon')
+  icon.style.backgroundPosition=item.i%20*100/19+'% '+Math.floor(item.i/20)*100/19+'%'
+  b.append(icon,item.name)
+  b.setAttribute('aria-label','Open '+item.name+' in Bag')
+  b.onclick=()=>{
+   const owner=bagAccess()
+   dialog.close()
+   owner.open(id,true)
+  }
+  return b
+ }
+ function paintPalette(){
+  dialog.classList.toggle('is-shiny',shiny)
+  dialog.style.setProperty('--dex-shiny','url('+selected.guide.shiny+')')
+  $('shiny').setAttribute('aria-pressed',String(shiny))
+  $('front').setAttribute('aria-label',(shiny?'Shiny ':'')+selected.name)
+ }
+ function portrait(){
+  const art=element('div','dex-art guide-art')
+  cell(art,selected.id)
+  return art
+ }
+ function stats(panel,g){
+  const pair=element('div','guide-pair')
+  const art=portrait()
+  const sheet=element('div','guide-stats')
+  sheet.style.backgroundImage='url('+model.statPanel+')'
+  const labels=['HP','ATTACK','DEFENSE','SP. ATK','SP. DEF','SPEED']
+  for(const i of [0,3,1,4,2,5])sheet.append(element('span','',labels[i]),element('b','',String(g.stats[i])))
+  pair.append(art,sheet)
+  const note=element('div','guide-line','Base stats · Total '+g.stats.reduce((a,b)=>a+b,0)+(selected.key==='DEOXYS'?' · Speed Forme':''))
+  panel.append(pair,note,element('h3','guide-heading',g.abilities.length===1?'Ability':'Abilities'))
+  for(const [name,text] of g.abilities){
+   const ability=element('div','guide-note')
+   ability.append(element('strong','',name),element('span','',text))
+   panel.append(ability)
+  }
+ }
+ function family(panel){
+  let root=selected
+  for(;;){
+   const parent=model.entries.find(m=>m.guide.evolution.some(edge=>edge[2]===root.id))
+   if(!parent)break
+   root=parent
+  }
+  function relative(mon){
+   const b=element('button','guide-mon')
+   const icon=element('i','dex-icon dex-art')
+   cell(icon,mon.id)
+   b.append(icon,mon.name)
+   b.disabled=mon===selected
+   b.onclick=()=>{showRelated(mon,'evolution');$('tab-evolution').focus({preventScroll:true})}
+   return b
+  }
+  function branch(mon){
+   if(!mon.guide.evolution.length)return
+   const group=element('div','guide-branch')
+   const paths=element('div','guide-paths')
+   group.append(relative(mon),paths)
+   panel.append(group)
+   for(const [kind,value,id] of mon.guide.evolution){
+    const row=element('div','guide-edge')
+    const result=model.entries[id-1]
+    const rule=element('div','guide-rule')
+    const level='Lv. '+value
+    const text={
+     LEVEL:level,LEVEL_NINJASK:level,LEVEL_SHEDINJA:'Free party slot when Nincada evolves at Lv. 20+',
+     LEVEL_ATK_GT_DEF:level+' · Attack > Defense',LEVEL_ATK_LT_DEF:level+' · Attack < Defense',
+     LEVEL_ATK_EQ_DEF:level+' · Attack = Defense',LEVEL_SILCOON:level+' · Personality 0–4',
+     LEVEL_CASCOON:level+' · Personality 5–9',TRADE:'Trade',TRADE_ITEM:'Trade holding',
+     ITEM:'',BEAUTY:'Level up with '+value+' Beauty or more',
+     FRIENDSHIP:'Level up · Friendship 220+',FRIENDSHIP_DAY:'Friendship 220+ · Level up 12:00–23:59',
+     FRIENDSHIP_NIGHT:'Friendship 220+ · Level up 00:00–11:59'
+    }[kind]
+    rule.append(text)
+    if(value.startsWith('ITEM_'))rule.append(itemLink(value.slice(5)))
+    row.append(rule,relative(result))
+    paths.append(row)
+   }
+   for(const [,,id] of mon.guide.evolution)branch(model.entries[id-1])
+  }
+  branch(root)
+  if(!panel.childElementCount)panel.append(portrait(),element('p','guide-line','No evolution in Emerald.'))
+  if(root.key==='WURMPLE')panel.append(element('p','guide-line','The last decimal digit of the upper 16 bits of its personality value determines the branch.'))
+ }
+ function moveList(panel,g){
+  const bar=element('div','guide-method')
+  for(const [id,title] of [['level','Level up'],['machines','TM / HM'],['tutors','Tutors']]){
+   const b=element('button','',title)
+   b.setAttribute('aria-pressed',String(id===method))
+   b.onclick=()=>{method=id;updatePage();$('moves').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+   bar.append(b)
+  }
+  panel.append(bar)
+  if(!g[method].length)panel.append(element('p','guide-line','No compatible moves here.'))
+  for(const entry of g[method]){
+   const [label,key]=method==='tutors'?['Tutor',entry]:entry
+   const move=model.moves[key]
+   const row=element('div',method==='tutors'?'guide-move tutor':'guide-move')
+   const details=element('details','')
+   const head=element('summary','')
+   head.append(move.name)
+   const badge=new Image()
+   if(model.badges[move.type]){
+    badge.src=model.badges[move.type];badge.alt=move.type
+    head.append(badge)
+   }else head.append(element('span','',move.type==='Mystery'?'???':move.type))
+   const power=move.power===0?'—':move.power===1?'Varies':move.power
+   details.append(head,element('p','','Power '+power+' · Accuracy '+(move.accuracy?move.accuracy+'%':'—')+' · PP '+move.pp),element('p','',move.text))
+   row.append(method==='machines'?itemLink(label):element('span','',method==='level'?'Lv. '+label:label),details)
+   panel.append(row)
+  }
+ }
+ function breeding(panel,g){
+  const label=s=>s==='NO_EGGS_DISCOVERED'?'Undiscovered':s.toLowerCase().replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())
+  const info=element('div','guide-note')
+  info.append(element('strong','','EGG GROUPS'),element('span','',g.groups.map(label).join(' / ')),
+    element('strong','','HATCH CYCLES'),element('span','',String(g.cycles)))
+  if(g.groups.includes('NO_EGGS_DISCOVERED'))info.append(element('span','guide-wide','This Pokémon cannot breed.'))
+  const profile=element('div','guide-pair')
+  profile.append(portrait(),info)
+  panel.append(profile,element('h3','guide-heading','Wild held items'))
+  const [common,rare]=g.held
+  const items=element('div','guide-note')
+  for(const [id,chance] of common===rare?[[common,'100%']]:[[common,'50%'],[rare,'5%']]){
+   if(id!=='NONE')items.append(itemLink(id),element('span','',chance))
+  }
+  if(!items.childElementCount)items.append(element('span','guide-wide','None in standard encounters.'))
+  if(g.cave)items.append(itemLink(g.cave),element('span','','Altering Cave event · 5%'))
+  panel.append(items)
+  if(common!==rare||g.cave)panel.append(element('p','guide-line','With a Compoundeyes lead, common slots rise to 60% and rare slots to 20%.'))
+ }
+ function renderGuide(){
+  dialog.classList.toggle('expanded',inGuide())
+  $('guide').textContent=inGuide()?'Pokédex':'Summary'
+  $('guide').setAttribute('aria-pressed',String(inGuide()))
+  paintPalette()
+  if(!inGuide())return
+  const panel=$(tab)
+  panel.replaceChildren()
+  ;({stats,evolution:family,moves:moveList,breeding})[tab](panel,selected.guide)
+  panel.scrollTop=0
+ }
+
+
  function updatePage(){
   if(tab!=='cry'&&dialog.dataset.tab==='cry')stopCry()
   dialog.dataset.tab=tab
+  if(results.length&&!dialog.classList.contains('choosing')){
+   $('picker').textContent=tab==='info'?'Browse Pokémon':'No.'+pad(number(selected))+' '+selected.name
+  }
   if(tab==='cry'&&!source)drawCry()
-  for(const page of pages){
+  for(const page of [...pages,...guideTabs]){
    $(page).hidden=page!==tab
    $('tab-'+page).setAttribute('aria-selected',page===tab)
    $('tab-'+page).tabIndex=page===tab?0:-1
   }
+  renderGuide()
   if(tab==='area')updateAreas()
   if(tab==='size'){
    drawSize($('size').querySelector('canvas'),selected,trainer,model.images)
    $('trainer').textContent='Size compared to '+trainer.toUpperCase()
   }
-  if(active()&&location.hash!==url(selected.id,tab))history.replaceState(history.state,'',url(selected.id,tab))
+  if(active()&&trail.kind==='dex'){
+   const id=selected.id,view=tab
+   const state={query:$('search').value,region:$('region').value,order:$('sort').value,special,trainer,shiny,method}
+   trail.record('dex',()=>open(id,view,true,state),{replace:true,url:url(id,view)})
+  }
  }
  function updateAreas(){
   const rows=selected.areas.filter(r=>special||!r.special)
@@ -386,10 +570,10 @@ export function createPokedex(launcher){
   places.scrollTop=0
   $('unknown').hidden=!!drawAreas($('map').querySelector('canvas'),$('spots'),rows,model.images,model.glow)
  }
- function showRelated(mon){
+ function showRelated(mon,view='info'){
   $('search').value=''
   if(!mon.hoenn)$('region').value='national'
-  tab='info'
+  tab=view
   filter(mon)
  }
  function filter(preferred=selected){
@@ -413,13 +597,18 @@ export function createPokedex(launcher){
     const icon=element('span','dex-icon dex-art')
     cell(icon,mon.id)
     button.append(icon,element('span','dex-n'),element('span','',mon.name))
-    button.onclick=()=>updateEntry(mon)
+    button.onclick=()=>{updateEntry(mon);pick(false)}
     buttons.set(mon.id,button)
    }
    button.children[1].textContent=pad(number(mon))
    return button
   })
   list.firstElementChild.replaceChildren(...rows)
+  dialog.classList.toggle('no-hits',!results.length)
+  dialog.querySelector('.dex-missing').hidden=!!results.length
+  $('guide').disabled=$('shiny').disabled=!results.length
+  if(!results.length){stopCry();$('picker').textContent=dialog.classList.contains('choosing')?'Back to entry':'No matches'}
+  $('find-toggle').querySelector('span').textContent=$('search').value?'Filtered':$('region').value==='hoenn'?'Hoenn':'Search'
   $('empty').hidden=!!results.length
   $('prev').disabled=$('next').disabled=results.length<2
   if(results.length)updateEntry(results.includes(preferred)?preferred:results[0])
@@ -431,6 +620,13 @@ export function createPokedex(launcher){
   const focused=document.activeElement.matches('[role=option]')
   updateEntry(next)
   if(focused)buttons.get(selected.id).focus({preventScroll:true})
+ }
+ function pick(on){
+  const show=on&&$('picker').offsetWidth>0
+  dialog.classList.toggle('choosing',show)
+  $('picker').setAttribute('aria-expanded',String(show))
+  if(selected)$('picker').textContent=show?'Back to entry':results.length&&tab==='info'?'Browse Pokémon':results.length?'No.'+pad(number(selected))+' '+selected.name:'No matches'
+  if(!on&&!$('tools').hidden)$('find-toggle').click()
  }
  function bindList(){
   // Move the selection, never the dialog. Wheel and swipes act like D-pad input.
@@ -469,42 +665,86 @@ export function createPokedex(launcher){
  function close(){
   if(!active())return
   dialog.close()
-  if(history.state?.dex){restoring=true;history.back()}
-  else if(location.hash.startsWith('#pokedex'))history.replaceState(null,'',location.pathname+location.search+returnHash)
+  if(!trail.back())trail.closed('dex')
  }
  function init(){
   dialog.innerHTML=markup
+  trail.mount(dialog.querySelector(".dex-caption"))
   bindList()
   $('listen').onclick=playCry
   dialog.onclose=stopCry
-  $('close').onclick=close
+  const toggle=$('find-toggle'),tools=$('tools')
+  $('picker').onclick=()=>{
+   if(!results.length&&!dialog.classList.contains('choosing'))searchPanel(true)
+   else pick(!dialog.classList.contains('choosing'))
+  }
+  function searchPanel(show){
+   if(show)pick(true)
+   tools.hidden=!show
+   toggle.setAttribute('aria-expanded',String(show))
+   if(show)$('search').focus({preventScroll:true})
+   else toggle.focus({preventScroll:true})
+  }
+  toggle.onclick=()=>searchPanel(tools.hidden)
+  function back(){
+   if(!tools.hidden)searchPanel(false)
+   else if(dialog.classList.contains('choosing'))pick(false)
+   else if(inGuide())$('guide').click()
+   else close()
+  }
+  $('guide').onclick=()=>{
+   if(!results.length)return
+   tab=inGuide()?'info':'stats'
+   updatePage()
+   $('tab-'+tab).focus({preventScroll:true})
+  }
+  $('shiny').onclick=()=>{
+   if(!results.length)return
+   shiny=!shiny
+   if(!['stats','info','cry','breeding'].includes(tab))tab=inGuide()?'stats':'info'
+   updatePage()
+  }
+  $('return').onclick=close
+  $('close').onclick=back
+  dialog.oncancel=e=>{e.preventDefault();back()}
+  dialog.addEventListener('pointerdown',e=>{
+   if(!tools.hidden&&!tools.contains(e.target)&&!toggle.contains(e.target)&&!$('close').contains(e.target)&&!$('picker').contains(e.target))searchPanel(false)
+  })
+  function cycle(dir){
+   const group=inGuide()?guideTabs:pages
+   tab=group[(group.indexOf(tab)+dir+group.length)%group.length]
+   updatePage()
+   $('tab-'+tab).focus({preventScroll:true})
+   selectSound('dex_page')
+  }
+  menuSwipe(dialog.querySelector('.dex-entry'),cycle)
   $('search').oninput=()=>filter()
   $('clear').onclick=()=>{$('search').value='';filter();$('search').focus()}
   $('region').onchange=$('sort').onchange=()=>filter()
-  $('special').onclick=()=>{special=!special;updateAreas()}
+  $('special').onclick=()=>{special=!special;updatePage()}
   $('trainer').onclick=()=>{trainer=trainer==='may'?'brendan':'may';updatePage()}
   $('prev').onclick=()=>step(-1)
   $('next').onclick=()=>step(1)
-  for(const page of pages)$('tab-'+page).onclick=()=>{tab=page;updatePage()}
+  for(const page of [...pages,...guideTabs])$('tab-'+page).onclick=()=>{selectSound('dex_page');tab=page;updatePage()}
   dialog.onkeydown=e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select'))return
-   if(e.target.closest('#dex-places')&&['ArrowUp','ArrowDown'].includes(e.key))return
+   if(e.target.closest('#dex-places,.guide-panel')&&['ArrowUp','ArrowDown'].includes(e.key))return
    if(e.target===$('search')){
-    if(e.key==='Enter'&&results.length){buttons.get(selected.id).focus();e.preventDefault()}
+    if(e.key==='Enter'&&results.length){searchPanel(false);pick(false);($('picker').offsetWidth?$('picker'):buttons.get(selected.id)).focus();e.preventDefault()}
     return
    }
    const key=e.key.toLowerCase()
-   const inTabs=e.target.matches('[role=tab]')
-   if(inTabs&&['arrowleft','arrowright'].includes(key)){
-    tab=pages[(pages.indexOf(tab)+(key==='arrowright'?1:pages.length-1))%pages.length]
-    updatePage();$('tab-'+tab).focus()
-   }else if(e.target.matches('[role=option]')&&['arrowleft','arrowright','pageup','pagedown','home','end'].includes(key)){
-    // TryDoPokedexScroll jumps seven species for a horizontal D-pad press.
-    step(({arrowleft:-7,arrowright:7,pageup:-7,pagedown:7,home:-results.length,end:results.length})[key])
-   }else if(key==='a'&&tab==='cry')playCry()
-   else if(key==='b')close()
-   else if(['arrowup','arrowdown','l','r'].includes(key)){
-    step(key==='arrowup'||key==='l'?-1:1)
+   if(key==='/'||key==='select')searchPanel(tools.hidden)
+   else if(key==='arrowleft'||key==='arrowright')cycle(key==='arrowright'?1:-1)
+   else if(['pageup','pagedown','home','end'].includes(key)){
+    step(({pageup:-7,pagedown:7,home:-results.length,end:results.length})[key])
+   }else if(key==='a'&&tab==='cry'&&results.length)playCry()
+   else if(key==='b')back()
+   else if(key==='a'&&tab==='size'&&e.target.matches('[role=tab]'))$('trainer').click()
+   else if(key==='a'&&e.target.closest('button'))e.target.closest('button').click()
+   else if(key==='a'&&tab==='size')$('trainer').click()
+   else if(['arrowup','arrowdown'].includes(key)){
+    step(key==='arrowup'?-1:1)
    }else return
    e.preventDefault();e.stopPropagation()
   }
@@ -516,10 +756,9 @@ export function createPokedex(launcher){
    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()
   }
  }
- async function open(species=null,page=null,fromHash=false){
+ async function open(species=null,page=null,fromHash=false,snapshot=null){
   if(opening)return
-  const hash=location.hash
-  if(!fromHash)returnHash=hash
+
   if(!active()){
    if(!model)dialog.innerHTML='<div class="window dex-status" role="status">Loading Pokédex…</div>'
    dialog.showModal()
@@ -539,7 +778,12 @@ export function createPokedex(launcher){
    }finally{opening=false}
   }
   if(!active())return
-  if(!fromHash)history.pushState({dex:true},'',url(selected?.id||1,tab))
+  dialog.classList.remove('choosing')
+  $('picker').setAttribute('aria-expanded','false')
+  $('tools').hidden=true
+  $('find-toggle').setAttribute('aria-expanded','false')
+  $('search').placeholder=innerWidth<390?'Search':'Name or number'
+  trail.record('dex',()=>open(null,null,true),{external:fromHash,url:url(selected?.id||1,tab)})
   const mon=typeof species==='number'?model.entries[species-1]:
    species&&model.entries.find(m=>normalize(m.name)===normalize(species)||normalize(m.key)===normalize(species))
   if((species&&!fromHash)||(mon&&mon!==selected)){
@@ -547,6 +791,15 @@ export function createPokedex(launcher){
    $('search').value=''
    if(!mon?.hoenn||fromHash)$('region').value='national'
    tab='info'
+  }
+  if(snapshot){
+   $('search').value=snapshot.query
+   $('region').value=snapshot.region
+   $('sort').value=snapshot.order
+   special=snapshot.special
+   trainer=snapshot.trainer
+   shiny=snapshot.shiny
+   method=snapshot.method
   }
   if(page)tab=page
   const where=$('places').scrollTop
@@ -557,8 +810,8 @@ export function createPokedex(launcher){
  }
  launcher.onclick=()=>open()
  return {open,get active(){return active()},sync(){
-  if(restoring){restoring=false;return true}
-  const match=location.hash.match(/^#pokedex(?:\/(\d{1,3})(?:\/(info|area|cry|size))?)?$/i)
+
+  const match=location.hash.match(/^#pokedex(?:\/(\d{1,3})(?:\/(info|area|cry|size|stats|evolution|moves|breeding))?)?$/i)
   if(match){open(Number(match[1])||null,match[2]?.toLowerCase(),true);return true}
   if(active())dialog.close()
   return false

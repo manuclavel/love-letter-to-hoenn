@@ -1,0 +1,86 @@
+/* One Emerald window, one pocket strip and a continuous inventory pane. */
+#bag{margin:auto;padding:0;width:min(760px,98vw);height:min(580px,96dvh);max-width:100vw;max-height:100dvh;border:14px solid transparent;border-image:url(/interface/panel.png) 14 stretch;background:#fffbd5;background-clip:padding-box;image-rendering:pixelated;color:var(--ink);font:26px/1 var(--small);overflow:hidden}
+#bag[open]{display:flex;flex-direction:column}
+#bag::backdrop{background:var(--menu-shade)}
+#bag button,#bag input{padding:0 6px;font:inherit;min-width:0}
+#bag button:focus-visible{outline-offset:-3px}
+.bag-head,.bag-tabs,.bag-tag div,.bag-directions,.bag-cost{display:flex;align-items:center}
+.bag-head{background:#237866;color:white;font-palette:--dark;gap:12px;padding:4px 8px;flex:none}
+.bag-head strong{font:30px/1 var(--font);margin-right:auto}
+#bag .bag-head button{border:0;background:none;color:white;font-palette:--dark;gap:6px;min-height:38px}
+#bag .bag-head button:hover,#bag .finder[aria-pressed=true]{color:#ffe66b}
+.bag-tabs{flex:none;background:#d6e8cd;border-bottom:4px solid #596955}
+#bag .bag-tabs button{border:0;background:none;min-height:46px;flex:1;gap:4px;box-shadow:inset 0 -4px #a5bd97}
+#bag .bag-tabs button+button{border-left:2px solid #97ad90}
+#bag .bag-tabs button:hover{background:#f5f8c8}
+#bag .bag-tabs [aria-pressed=true]{background:#ffda59;box-shadow:inset 0 4px #fff699,inset 0 -4px #db883a}
+.bag-tabs i{width:26px;height:26px;background:url(/berries/pocket-ball.png) center/contain;display:none}
+.bag-tabs [aria-pressed=true] i{display:block}
+.bag-body{min-height:0;flex:1;display:grid;grid-template-columns:46% 54%;touch-action:pan-y}
+.bag-info,.bag-index{display:flex;flex-direction:column;min-height:0;min-width:0}
+.bag-info{overflow:auto;overscroll-behavior:contain;background:#fffdf0}
+.bag-top{display:grid;place-items:center;min-height:0;flex:1;background:#a4dada url(/interface/ocean.png) center/16px;container-type:size;border-bottom:4px solid #93b7b5}
+.pack{width:min(128px,94cqh);aspect-ratio:1;background:url(/berries/bag.png) 0 0/100% 600%}
+.bag-icon{display:inline-block;width:32px;height:32px;background-image:url(/berries/bag-icons.png);background-size:2000% 2000%;flex:none;image-rendering:pixelated}
+.bag-tag{padding:12px 18px;flex:none}
+.bag-tag div{gap:10px}
+.bag-tag strong{font:26px/1 var(--font)}
+.bag-tag .bag-icon{width:48px;height:48px}
+.bag-tag p{margin:8px 0;white-space:pre-line}
+.bag-cost{justify-content:space-between;color:#943421;font-size:23px;border-top:2px dotted #babc94;padding-top:7px}
+.bag-directions{justify-content:space-between;font-size:22px;border-top:2px solid #e0d9b3;padding:0 12px;color:#496957}
+#bag .bag-directions button{background:none;border:none;min-width:36px;height:34px;font:14px/1 monospace}
+.bag-places{position:relative;flex:none;height:62px;overflow:auto;scrollbar-width:none;scroll-snap-type:y mandatory;margin:0 10px 10px;text-align:center;align-content:safe center;color:#666855;font-size:23px}
+#bag .bag-places button{display:flex;scroll-snap-align:start;height:100%;width:100%;white-space:normal;gap:5px}
+.bag-places button::before{content:'';flex:none;width:14px;height:16px;background:url(/interface/arrow.png) center/contain no-repeat}
+.bag-index{border-left:4px solid #596955;background:#fffccd;padding:8px}
+#bag .bag-index input{width:100%;background:#fffef1;border:2px solid #949c7b;border-bottom-width:4px;padding:4px 10px;flex:none;height:42px}
+.bag-list{position:relative;container-type:size;flex:1;min-height:0;margin-top:6px;overflow:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:thin;scrollbar-color:#d58b39 #fff6ad}
+#bag .bag-list button{display:flex;justify-content:flex-start;background:none;border:0;text-align:left;width:100%;height:calc(100cqh / max(1, round(down, 100cqh / 44px, 1)));min-height:40px;padding-left:22px;white-space:normal;scroll-snap-align:start}
+#bag .bag-list button:hover{background-color:#fff3a9}
+#bag .bag-list [aria-pressed=true]{background:#ffe68b url(/interface/arrow.png) 4px center/14px 16px no-repeat}
+#scene #finder-status{position:absolute;bottom:14px;left:14px;font:24px/1 var(--small);z-index:2;padding-inline:5px}
+@media(max-width:670px){
+ #bag{font-size:22px;border-width:10px}
+ .bag-head{gap:3px;padding:2px 3px}
+ .bag-head strong{font-size:24px}
+ #bag .bag-head button{gap:3px;padding-inline:2px}
+ .bag-head .bag-icon{width:24px;height:24px}
+ #bag .bag-tabs button{font-size:21px;padding-inline:2px;white-space:normal}
+ #bag .bag-tabs i{display:none}
+ .bag-tag{padding:8px}
+ .bag-tag strong{font-size:22px}
+ .bag-cost{font-size:20px}
+ .bag-index{padding:4px}
+}
+@media(max-width:560px) and (min-height:481px){
+ #bag{height:min(780px,98dvh)}
+ .bag-body{display:flex;flex-direction:column-reverse}
+ .bag-index{flex:1;border:0;border-bottom:4px solid #596955}
+ .bag-info{display:grid;grid-template-columns:26% 1fr;flex:none;max-height:52%;align-content:start}
+ .bag-top{border:0;grid-row:1;grid-column:1}
+ .pack{width:min(90%,96px)}
+ .bag-tag{grid-column:2;padding:6px 10px}
+ .bag-tag div{gap:5px}
+ .bag-tag .bag-icon{width:32px;height:32px}
+ .bag-tag p{white-space:normal;margin:3px 0}
+ .bag-cost{padding-top:4px}
+ .bag-directions,.bag-places{grid-column:1/-1}
+ .bag-places{height:52px;margin:2px 4px 4px;font-size:21px}
+ .bag-directions{font-size:20px}
+ #bag .bag-directions button{height:30px}
+}
+@media(max-height:480px){
+ #bag{height:100dvh;border-width:8px;font-size:20px}
+ .bag-top{border:0}
+ .pack{width:min(96px,96cqh)}
+ .bag-head{padding-block:0}
+ #bag .bag-tabs button,#bag .bag-head button{min-height:32px}
+ .bag-tag{padding:4px 8px}
+ .bag-tag .bag-icon{width:28px;height:28px}
+ .bag-tag strong{font-size:21px}
+ .bag-tag p{white-space:normal;margin:4px 0}
+ .bag-cost{font-size:19px;padding-top:3px}
+ .bag-places{height:50px;margin:0 4px 4px;font-size:19px}
+ #bag .bag-directions button{height:28px}
+}
