@@ -53,7 +53,8 @@ export function createMoves(parent){
   const b=list.querySelector('[data-move="'+m.key+'"]')
   b.tabIndex=0
   b.setAttribute('aria-current','true')
-  list.scrollTop=b.offsetTop-(list.clientHeight-b.offsetHeight)/2
+  if(b.offsetTop<list.scrollTop||b.offsetTop+b.offsetHeight>list.scrollTop+list.clientHeight)
+   list.scrollTop=b.offsetTop-(list.clientHeight-b.offsetHeight)/2
   if(list.contains(document.activeElement))b.focus({preventScroll:true})
   reset()
   panel.scrollTop=0
