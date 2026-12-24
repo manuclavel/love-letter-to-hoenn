@@ -21,7 +21,7 @@ aside,article{display:flex;flex-direction:column;gap:12px}
 .filters .row>*{min-width:0}
 #filter{flex:1}
 #locate{white-space:nowrap}
-#total,#count,#id{white-space:nowrap}
+#total,#id{white-space:nowrap}
 #total,.secondary,footer,#meta,#status,details,.volume,.controls button,.filters input,.filters select,.filters button{font-family:var(--small);font-size:32px;line-height:1}
 .tracklist{flex:auto;min-height:320px;position:relative;padding:0}
 nav{position:absolute;inset:6px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#407878 #c8d8c8;scrollbar-width:thin}
@@ -37,26 +37,12 @@ nav b{font-family:var(--font);font-size:32px;overflow-wrap:anywhere}
 nav em{font-family:var(--small);font-size:32px;font-style:normal;color:#506078}
 #empty{padding:10px 12px}
 .now{display:flex;flex-direction:column;gap:10px;padding:12px}
-.scene{display:block;position:relative;overflow:hidden;height:clamp(168px,30dvh,310px);background:#285868}
-.scene img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-.scene.overview{background:url(/interface/ocean.png) repeat;background-size:8px 5%}
-.scene.overview img{object-fit:contain}
+ .scene{display:block;position:relative;overflow:hidden;background:#193941;aspect-ratio:20/9;flex:none}
+.scene canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .scene:focus-visible{outline-offset:-4px}
-.track{display:flex;gap:12px;align-items:flex-start}
 .track-title{flex:1}
-#id{font-family:var(--small);font-size:32px;color:#405878}
 h2{font-size:32px;overflow-wrap:anywhere;line-height:1}
-#artist{display:block;color:#385870}
-#seek{display:block;margin:0;width:100%}
-.time{margin-top:-6px}
-#bounds{text-align:right}
-.controls{display:grid;grid-template-columns:auto auto auto auto auto minmax(0,1fr);gap:8px}
-.controls :is(#back,#next,#play){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
-#back,#next{padding-inline:6px}
-.controls button{min-width:56px;white-space:nowrap}
-#play{min-width:100px}
-.volume{grid-column:6;gap:8px;justify-content:flex-end;min-width:0}
-#volume{width:100%;min-width:64px;max-width:118px;margin-inline:0}
+#artist{display:block}
 .notes{padding:10px 14px;min-height:88px;flex:auto}
 .notes p,.notes details{line-height:1.15}
 #status:empty{display:none}
@@ -69,16 +55,12 @@ details[open] summary::before{transform:rotate(90deg)}
 #places p{max-height:120px;overflow:auto;overflow-wrap:anywhere;margin-top:6px}
 footer .row{min-height:54px;padding-block:4px 14px}
 @media(max-width:1160px){
-  .controls{grid-template-columns:auto 1fr auto 1fr 1fr}
-  .volume{grid-column:1/-1}
-  #volume{max-width:none;flex:1}
 }
 @media(min-width:821px) and (max-width:980px){
   .filters button,.filters input,.filters select{font-size:28px}
   .filters button,.filters input{padding-inline:6px}
 }
 @media(min-width:821px) and (max-height:790px){
-  .scene{height:clamp(156px,17vw,224px)}
   .now,.filters{gap:6px}
   .notes{padding-block:6px}
 }
@@ -87,15 +69,10 @@ footer .row{min-height:54px;padding-block:4px 14px}
   main{gap:12px;padding-block:12px}
   .filters,.notes,.now{padding:8px}
   nav button{gap:8px;padding-left:22px}
-  .controls{gap:6px}
-  .controls button{padding-inline:3px}
-  .controls{grid-template-columns:auto 1fr auto auto auto}
-  #play{min-width:94px}
 }
 @media(max-width:820px){
   main{display:flex;flex-direction:column-reverse;max-width:680px}
   .tracklist{min-height:clamp(300px,50dvh,520px)}
-  .scene{height:clamp(140px,34vw,220px)}
   header .row,footer .row{max-width:680px}
   header h1,h2{font:32px/1 var(--narrow)}
   header .row{min-height:46px}
@@ -109,62 +86,161 @@ footer .row{min-height:54px;padding-block:4px 14px}
   .row{gap:6px}
   header .row,footer .row,main{width:calc(100% - 16px)}
   header .button{padding-inline:6px}
-  .track{gap:8px}
-  #id,#count,#artist,#bounds,footer .row{font-size:24px}
-  .controls{grid-template-columns:repeat(6,1fr);gap:6px}
-  .controls button{min-width:0;padding-inline:4px;grid-column:span 2}
-  .volume{grid-column:1/-1}
-  #restart,#test{grid-column:span 3}
-  #restart:has(+#test[hidden]){grid-column:1/-1}
-  #play,#back,#next{min-width:0}
+  #id,#artist,#bounds,footer .row{font-size:24px}
   .filters button,.filters input,.filters select{font-size:28px}
 }
 @media(max-width:405px){
   header h1{font-size:28px}
-  #play{gap:4px;padding-inline:0}
 }
 @media(max-width:340px){
   header .nav-device,#play .key{display:none}
   .filters button,.filters input,.filters select{font-size:24px}
   nav button{gap:4px}
 }
+.transport{display:flex;align-items:center;gap:4px}
+.transport button,.transport #play{min-width:0;width:44px;height:44px;padding:0;border:4px solid #394957;background:#e7f7ee;box-shadow:inset 0 4px white,inset 0 -5px #93b4b4;clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px))}
+.transport #play{width:56px;height:56px;background:#ffcf42;box-shadow:inset 0 5px #fff697,inset 0 -6px #e68729}
+.transport button:is(:hover,:focus-visible),.transport #play:is(:hover,:focus-visible){background:#fff69c;color:#b43118;box-shadow:inset 0 0 0 4px #ffa539}
+.transport svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
+#play svg{width:30px;height:30px}
+#play[aria-label=Play] .pause-icon,#play[aria-label=Pause] .play-icon,#verb{display:none}
+.deck-screen{position:relative;display:flex;flex:1;align-items:center;min-width:0;gap:12px;padding:7px 12px;background:#193941;border:4px solid #426363;box-shadow:inset 0 4px #102931,0 2px #deffef;color:#efffce;font-palette:--dark}
+.deck-screen .song{flex:1}
+.deck-screen #artist{color:#86e6bd;font-size:26px}
+#spectrum{width:clamp(84px,14vw,228px);height:46px;image-rendering:pixelated}
+.volume svg{width:22px;height:22px;fill:#394957;shape-rendering:crispEdges}
+:is(#seek,#volume)::-webkit-slider-runnable-track{box-sizing:border-box;height:12px;border:2px solid #526a5a;border-radius:6px;background-clip:padding-box}
+:is(#seek,#volume)::-webkit-slider-thumb{margin-top:-8px}
+:is(#seek,#volume)::-moz-range-track{box-sizing:border-box;height:12px;border:2px solid #526a5a;border-radius:6px;background-clip:padding-box}
+:is(#seek,#volume)::-moz-range-progress{height:8px;border-radius:4px}
+
+.now{background:#a5d6bd;border-image:none;border:4px solid #426363;box-shadow:inset 0 4px #def7e7,inset 0 -4px #638c84}
+.controls,.timeline{display:flex;align-items:center;gap:10px;font:26px/1 var(--small)}
+.timeline{font-variant-numeric:tabular-nums}
+.timeline span{min-width:42px;text-align:center}
+#seek,.volume,#volume{flex:1;min-width:0}
+.volume{max-width:210px;margin-left:auto;gap:6px}
+#volume{width:100%}
+#bounds{color:#405878;font-size:24px}
+@media(max-width:600px),(min-width:821px) and (max-width:990px){
+ .deck-screen{gap:6px;padding:6px}
+ #spectrum{width:64px;height:40px}
+ .deck-screen #artist{font-size:22px}
+ .transport button{width:36px;height:40px}
+ .transport #play{width:46px;height:48px}
+ .controls,.timeline{gap:4px}
+}
+/* Shared menu pass */
+body.library{height:100dvh;overflow:hidden}
+.library .music-tabs{display:flex;align-items:center;gap:6px;flex:none;padding:6px 10px 14px;font:26px/1 var(--small)}
+.music-tabs strong{margin-right:auto}
+.music-tabs button{font:inherit;padding:0 6px;min-height:36px}
+.library main{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);flex:1;min-height:0;gap:8px;width:100%;padding:8px;max-width:none}
+.library aside,.library article{min-height:0;gap:6px}
+.library .tracklist{min-height:0}
+.library article{overflow-y:auto;overscroll-behavior:contain}
+.library :is(#bounds,#meta,footer,.filters h3){display:none}
+.library #total{font-size:23px}
+.library .filters{gap:4px;padding:4px}
+.library :is(.filters input,.filters button,.filters select,nav b,nav em,nav button span){font-size:24px;line-height:1}
+.library nav button{gap:5px;padding-left:18px}
+.library .notes:has(#status:empty){display:none}
+.library .notes{flex:none;min-height:0}
+.library .now{gap:6px;flex:none}
+.library .scene{max-height:42dvh;align-self:center;width:min(100%,93dvh)}
+@media(max-width:680px) and (min-height:501px), (max-width:539px){
+ .library main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .library article{max-height:51dvh}
+ .library .scene{width:min(100%,36dvh)}
+ .library .music-tabs{gap:2px;padding:4px 3px 12px}
+ .library .music-tabs button,.library #music-back{font-size:clamp(18px,5.6vw,24px);padding:0 2px;gap:2px}
+}
+@media(max-height:500px){
+ .library .scene,.library .filters .row:first-child{display:none}
+ .library .now{padding:4px}
+ .library .music-tabs{padding-block:3px 10px}
+}
+
+@media(max-width:680px) and (max-height:740px){
+ .library .filters .row:first-child{display:none}
+}
+@media(max-width:539px) and (max-height:500px){
+ .library main{grid-template-rows:260px auto;overflow-y:auto}
+ .library article{max-height:none}
+}
+#search{flex:1}
+.disc-tray{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px;background:#203c45;border:3px solid #426363;box-shadow:0 2px #def7e7;font:28px/1 var(--small);text-shadow:none}
+.disc-tray svg{width:100%}
+@keyframes spin-disc{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:no-preference){
+ .disc-glints{transform-origin:16px 15px;animation:spin-disc 3s linear infinite paused}
+ .disc-tray.is-playing .disc-glints{animation-play-state:running}
+}
+.disc-tray #filter{font:24px/1 var(--small);color:var(--ink)}
+.disc-tray #id{font-palette:--dark;color:#ffe890;white-space:normal}
+@media(min-width:681px) and (min-height:501px){
+ .library .scene{width:min(100%,93dvh,max(220px,calc((100dvh - 460px)*2.22)))}
+}
+@media(max-width:680px){
+ .disc-tray{grid-template-columns:32px minmax(0,1fr) auto;font-size:24px;gap:4px;padding:3px}
+ .disc-tray #filter{font-size:21px;padding-left:2px}
+ .library .scene{width:min(100%,26dvh)}
+ .library article{max-height:56dvh}
+}
+@media(max-height:500px){
+ .library article{max-height:none}
+}
 </style>
 <body>
-<header class="titlebar">
- <div class="row"><h1><span class="nav-device" aria-hidden="true"></span>Love Letter to Hoenn</h1><a class="button" href="http://127.0.0.1:8767/">Hoenn map</a></div>
+<header class="titlebar music-tabs">
+ <strong>MUSIC LIBRARY</strong>
+ <button id="music-back"><i class="key key-b"></i>Back</button>
 </header>
 <main>
  <aside>
   <div class="panel filters">
    <div class="row"><h3>Music library</h3><span id="total" aria-live="polite"></span></div>
-   <input type="search" id="search" placeholder="Music, composers or places" aria-label="Search music, composers or places">
    <div class="row">
-    <select id="filter" aria-label="Filter tracks"><option>All tracks</option><option>Pilot</option><option>Loops</option><option>Review</option><option>One-shot</option><option>Bonus</option><option>Disc 1</option><option>Disc 2</option><option>Disc 3</option><option>Disc 4</option></select>
-    <button id="locate">Now playing</button>
+    <input type="search" id="search" placeholder="Music, composers or places" aria-label="Search music, composers or places">
+    <button id="locate">Locate</button>
    </div>
   </div>
   <div class="window tracklist"><nav aria-label="Tracks"></nav><p id="empty" hidden>No matching tracks.</p></div>
  </aside>
  <article>
   <div class="panel now">
-   <a id="scene" class="scene" href="http://127.0.0.1:8767/"><img alt="Hoenn map"></a>
-   <div class="track">
-    <span id="id"></span><div class="track-title"><h2></h2><span class="secondary" id="artist"></span></div>
-    <span id="count" class="secondary"></span>
+   <a id="scene" class="scene"><canvas width="320" height="144" role="img"></canvas></a>
+   <div class="deck-screen">
+    <div class="track-title" aria-live="polite"><h2></h2><span class="secondary" id="artist"></span></div>
+    <canvas id="spectrum" width="95" height="23" aria-hidden="true"></canvas>
    </div>
-   <input type="range" id="seek" min="0" step=".001" value="0" aria-label="Position">
-   <div class="row time secondary"><span id="now">0:00</span><span id="bounds"></span></div>
+   <div class="timeline"><span id="now">0:00</span><input type="range" id="seek" min="0" step=".001" value="0" aria-label="Position"><span id="duration"></span></div>
    <div class="controls">
-    <button id="back" aria-label="Previous track" aria-keyshortcuts="L" title="Previous track (L)"><i class="key key-l" aria-hidden="true"></i></button>
-    <button id="play" class="action" aria-keyshortcuts="A"><i class="key key-a" aria-hidden="true"></i><span>Play</span></button>
-    <button id="next" aria-label="Next track" aria-keyshortcuts="R" title="Next track (R)"><i class="key key-r" aria-hidden="true"></i></button>
-    <button id="restart">Restart</button><button id="test">Test loop</button>
-    <label class="volume"><span class="vol-label">Volume</span><input type="range" id="volume" value=".45" min="0" max="1" step=".01"></label>
+    <div class="transport">
+    <button id="back" aria-keyshortcuts="L" aria-label="Previous track" title="Previous track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 2h2v8H1zM9 2h2v8H9V9H7V8H5V7H3V5h2V4h2V3h2z"/></svg></button>
+    <button id="play" aria-keyshortcuts="A" aria-label="Play" title="Play or pause (A)"><span id="verb">Play</span><svg viewBox="0 0 12 12" aria-hidden="true"><path class="play-icon" d="M3 1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3z"/><path class="pause-icon" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg></button>
+    <button id="next" aria-keyshortcuts="R" aria-label="Next track" title="Next track"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9 2h2v8H9zM1 2h2v1h2v1h2v1h2v2H7v1H5v1H3v1H1z"/></svg></button>
+   </div><label class="volume"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 4h2V3h2V2h2v8H4V9H2V8H0zM7 4h1v4H7zM9 2h1v2h1v4h-1v2H9V8h1V4H9z"/></svg><input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value=".45"></label>
    </div>
+   <section class="disc-tray" aria-label="Disc and track">
+    <svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+     <circle cx="16" cy="16" r="15" fill="#728ea5" stroke="#293d52"/>
+     <circle cx="16" cy="15" r="14" fill="#c6deef"/>
+     <g class="disc-glints">
+     <path fill="#faffde" d="M16 15 4 8 9 3ZM16 15l12 7-5 5Z"/>
+     <path fill="#8cbed6" d="M16 15 18 1 24 3ZM16 15l-2 14-6-2Z"/>
+     <path fill="#faa4ae" d="M16 15 6 5 8 4ZM16 15l10 10-2 1Z"/>
+     </g>
+     <circle cx="16" cy="15" r="6" fill="#5a8394"/>
+     <circle cx="16" cy="15" r="4" fill="#ffdb6b"/>
+     <circle cx="16" cy="15" r="2" fill="#203c45"/>
+    </svg>
+    <span id="id"></span>
+    <select id="filter" aria-label="Filter tracks"><option>All tracks</option><option>Loops</option><option>One-shot</option><option>Bonus</option><option>Disc 1</option><option>Disc 2</option><option>Disc 3</option><option>Disc 4</option></select>
+   </section>
   </div>
   <div class="window notes">
-   <p id="meta"></p><p id="status" role="status"></p>
-   <details id="places"><summary></summary><p></p></details>
+   <p id="bounds"></p><p id="meta"></p><p id="status" role="status"></p>
   </div>
  </article>
 </main>

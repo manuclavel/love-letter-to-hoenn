@@ -1,14 +1,15 @@
 import {placeLabel} from '/emerald.js'
 
 const $ = s => document.querySelector(s)
-const [tracks,world]=await Promise.all([
+const [tracks,world,covers]=await Promise.all([
   fetch('/tracks').then(r=>r.json()),
-  fetch('/world').then(r=>r.json()).catch(()=>null)
+  fetch('/world').then(r=>r.json()).catch(()=>null),
+  fetch('/interface/covers.json').then(r=>r.json())
 ])
 const maps=world?[...world.areas,...world.extra].filter(a=>!a.sourceOnly):[]
 const seek = $('#seek'), volume = $('#volume'), play = $('#play')
 const rate = 44100
-let ctx, master, current, chosen, offset = 0, token = 0, cycles = 0
+let ctx, master, current, chosen, offset = 0, token = 0
 const filter=$("#filter"), search=$("#search")
 const buffers = new Map()
 function load(t) {
@@ -43,12 +44,10 @@ function position(){
   const elapsed=ctx.currentTime-current.origin
   if(!chosen.period)return elapsed
   const wraps=Math.max(0,Math.floor((elapsed-chosen.start/rate)/(chosen.period/rate)))
-  cycles=current.base+wraps
   return elapsed-wraps*chosen.period/rate
 }
-async function start(at=0,reset=true){
+async function start(at=0){
   const n=++token,t=chosen
-  if(reset) cycles=0
   offset=at
   $('#status').textContent='Loading…'
   try{
@@ -57,6 +56,11 @@ async function start(at=0,reset=true){
       master=ctx.createGain()
       master.gain.value=+volume.value
       master.connect(ctx.destination)
+      analyser=ctx.createAnalyser()
+      analyser.fftSize=1024
+      analyser.minDecibels=-85
+      analyser.smoothingTimeConstant=.55
+      master.connect(analyser)
     }
     await ctx.resume()
     const buffer=await load(t)
@@ -68,7 +72,7 @@ async function start(at=0,reset=true){
     source.onended=()=>{
       if(current?.source!==source)return
       current=null
-      $('#play span').textContent='Play'
+      setPlaying(false)
       offset=0
     }
     source.loopStart=t.start/rate
@@ -80,26 +84,26 @@ async function start(at=0,reset=true){
     gain.gain.setValueAtTime(0,now)
     gain.gain.linearRampToValueAtTime(1,now+duration)
     source.start(now,at)
-    current={source,gain,t,origin:now-at,base:reset?0:cycles}
-    $('#play span').textContent='Pause'
+    current={source,gain,t,origin:now-at}
+    setPlaying(true)
+    notifyMap('playing')
     $('#status').textContent=''
   }catch(e){
     buffers.delete(t)
     if(n!==token)return
     fade(.02)
-    $('#play span').textContent='Play'
+    setPlaying(false)
     $('#status').textContent='Could not play this FLAC. Check the local cache and retry in Chrome.'
     console.error(e)
   }
 }
 function select(t){
   chosen=t
-  offset=cycles=0
+  offset=0
   $('h2').textContent=t.title
-  $('#id').textContent=t.id
+  $('#id').textContent='Disc '+t.id.replace('-', ' · Track ')
   $('#artist').textContent=t.artist
   seek.max=t.period?(t.start+t.period)/rate:t.duration
-  $('#test').hidden=!t.period
   $('#meta').textContent=({
     Pilot:'Pilot loop checked by ear.',
     Calibrated:'Measured loop. Test the join three seconds before it repeats.',
@@ -107,11 +111,6 @@ function select(t){
     Bonus:'Bonus arrangement plays once in full.',
     'One-shot':'No loop marker. Plays once in full.'
   })[t.status]
-  const places=t.locations.split(' | ').filter(Boolean)
-  $('#places').hidden=!places.length
-  $('#places').open=false
-  $('#places summary').textContent='Emerald locations ('+places.length+')'
-  $('#places p').textContent=places.map(human).join(', ')
   $('#bounds').textContent=t.period?'Loop '+(t.start/rate).toFixed(3)+' → '+Number(seek.max).toFixed(3)+' s':t.duration.toFixed(2)+' s'
   tracks.forEach(x=>{
     x.button.setAttribute('aria-pressed',x===t)
@@ -121,7 +120,7 @@ function select(t){
 }
 tracks.forEach(t=>{
   const button=document.createElement('button')
-  button.innerHTML='<span>'+t.id+'</span><div><b>'+t.title+'</b><em>'+t.artist+' ('+t.status+')</em></div>'
+  button.innerHTML='<span>'+t.id+'</span><div><b>'+t.title+'</b><em>'+t.artist+'</em></div>'
   button.onclick=()=>{
     if(t===chosen && current?.t===t)return
     select(t)
@@ -131,15 +130,13 @@ tracks.forEach(t=>{
   t.button=button
 })
 play.onclick=()=>{
-  if(!current)return start(offset,false)
+  if(!current)return start(offset)
   token++
   offset=position()
   fade(.02)
-  $('#play span').textContent='Play'
+  setPlaying(false)
   $('#status').textContent=''
 }
-$('#test').onclick=()=>start(+seek.max-3)
-$('#restart').onclick=()=>start()
 let moving=false
 seek.oninput=()=>moving=true
 seek.onchange=()=>{
@@ -148,40 +145,145 @@ seek.onchange=()=>{
   if(current)start(offset)
 }
 volume.oninput=()=>master?.gain.setTargetAtTime(+volume.value,ctx.currentTime,.01)
+function clock(seconds){
+  return Math.floor(seconds/60)+':'+String(Math.floor(seconds)%60).padStart(2,'0')
+}
+function setPlaying(on){
+  $('.disc-tray').classList.toggle('is-playing',on)
+  play.setAttribute('aria-label',on?'Pause':'Play')
+  $('#verb').textContent=on?'Pause':'Play'
+  drawMeter(performance.now())
+}
 function frame(){
   if(!moving){seek.value=position();window.updateMeter?.(seek)}
   const n=Math.floor(+seek.value)
-  const time=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
-  const count=chosen.period?'Loop '+cycles:'Once'
+  const time=clock(n)
+  const end=clock(+seek.max)
+  if($('#duration').textContent!==end)$('#duration').textContent=end
   if($('#now').textContent!==time)$('#now').textContent=time
-  if($('#count').textContent!==count)$('#count').textContent=count
   requestAnimationFrame(frame)
 }
-// Use a real location only when it has a matching map. The regional
-// overview is the cover for battles, short cues and unmapped themes.
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+const meter=$('#spectrum').getContext('2d')
+let analyser,meterFrame,lastMeter=-Infinity
+const levels=new Uint8Array(512)
+const bandAverage=new Float32Array(levels.length)
+new ResizeObserver(([entry])=>{
+ const {width,height}=entry.contentRect
+ bandAverage.fill(0)
+ meter.canvas.width=Math.round(width)
+ meter.canvas.height=Math.round(height)
+ lastMeter=-Infinity
+ drawMeter(performance.now())
+}).observe(meter.canvas)
+function drawMeter(now){
+ cancelAnimationFrame(meterFrame)
+ const live=!!current&&current.t===chosen
+ if(live)meterFrame=requestAnimationFrame(drawMeter)
+ if(live&&now-lastMeter<(reducedMotion.matches?1000:65))return
+ lastMeter=now
+ const motion=live&&!reducedMotion.matches
+ // Each band is a tower of whole square pixels, with equal gaps on both axes.
+ const {width,height}=meter.canvas
+ meter.clearRect(0,0,width,height)
+ const size=width>=96?6:width>=60?4:3
+ const gap=size===6?2:1,step=size+gap
+ const columns=Math.floor((width+gap)/step),rows=Math.floor((height+gap)/step)
+ const left=Math.floor((width-columns*step+gap)/2)
+ const bottom=Math.floor((height+rows*step-gap)/2)
+ if(motion)analyser.getByteFrequencyData(levels)
+ meter.fillStyle='#c6ef9c'
+ let lo=1
+ for(let col=0;col<columns;col++){
+  const hi=Math.max(lo+1,Math.round(2**(8*(col+1)/columns)))
+  let peak=0
+  if(motion)for(let k=lo;k<hi;k++)peak=Math.max(peak,levels[k])
+  lo=hi
+  // Emphasize changes against each band's recent level so sustained
+  // bass doesn't pin the low towers and softer notes still register.
+  const baseline=bandAverage[col]||peak
+  bandAverage[col]=peak?baseline+.12*(peak-baseline):0
+  const strength=(peak+.75*(peak-baseline))/255
+  const blocks=Math.max(1,Math.min(rows,Math.round(rows*strength)))
+  for(let row=0;row<blocks;row++){
+   meter.fillRect(left+col*step,bottom-size-row*step,size,size)
+  }
+ }
+}
+drawMeter(0)
 const atlas='http://127.0.0.1:8767/'
-const scene=$('#scene'), cover=$('#scene img')
-const overview='/interface/region.png'
-function showMap(t){
-  const matches=maps.filter(a=>a.key===t.id)
-  const map=matches.find(a=>norm(a.name)===norm(t.title))??matches[0]
-  if(!map)return showOverview()
-  scene.classList.remove('overview')
-  scene.href=atlas+'#'+encodeURIComponent(map.file)
-  cover.alt='Open '+placeLabel(map.name)+' on the map'
-  cover.style.objectPosition=map.file==='LittlerootTown'?'50% 24%':'center'
-  cover.onerror=showOverview
-  cover.src='/maps/'+encodeURIComponent(map.file)+'.png'
+const scene=$('#scene'), cover=$('#scene canvas')
+const sheet=new Image(), ocean=new Image()
+sheet.src='/interface/covers.png'
+ocean.src='/interface/ocean.png'
+const assets=Promise.all([sheet.decode(),ocean.decode()])
+const focus={LittlerootTown:[.5,.31],Route111:[.5,.45],Route119:[.5,.37]}
+let artwork
+function paintCover(){
+  if(!artwork)return
+  const {map,place,sprites}=artwork
+  const scale=window.devicePixelRatio||1
+  const w=cover.width=Math.round(scene.clientWidth*scale)
+  const h=cover.height=Math.round(scene.clientHeight*scale)
+  if(!w||!h)return
+  const ctx=cover.getContext('2d')
+  ctx.imageSmoothingEnabled=false
+  // Small rooms keep a tiled surround rather than magnifying a handful of tiles.
+  const tile=Math.max(1,Math.round(scale*2))
+  ctx.save()
+  ctx.scale(tile,tile)
+  ctx.fillStyle=ctx.createPattern(ocean,'repeat')
+  ctx.fillRect(0,0,w/tile,h/tile)
+  ctx.restore()
+  if(map){
+    ctx.fillStyle='rgba(16,45,54,.85)'
+    ctx.fillRect(0,0,w,h)
+    const [fx,fy]=focus[place]||[.5,.5]
+    // Do not jump to a tighter crop when the viewport is just over a pixel multiple.
+    const zoom=Math.max(1,Math.min(3*scale,Math.max(w/map.width,h/map.height,w/(600*scale))))
+    const x=Math.round((w-map.width*zoom)*fx),y=Math.round((h-map.height*zoom)*fy)
+    if(x>0){
+      ctx.fillStyle='#638c84'
+      ctx.fillRect(x-tile,0,map.width*zoom+2*tile,h)
+    }
+    ctx.drawImage(map,x,y,map.width*zoom,map.height*zoom)
+  }
+  if(!sprites.length)return
+  ctx.fillStyle='rgba(16,41,65,.48)'
+  ctx.fillRect(0,0,w,h)
+  const spacing=Math.min(w*.34,w*.94/sprites.length)
+  sprites.forEach(([sx,sy,sw,sh],i)=>{
+    const limit=Math.min(h*.70/sh,spacing*.91/sw,3*scale)
+    const z=Math.max(1,Math.floor(limit))
+    const x=Math.round(w/2+(i-(sprites.length-1)/2)*spacing-sw*z/2)
+    ctx.drawImage(sheet,sx,sy,sw,sh,x,Math.round((h-sh*z)/2),sw*z,sh*z)
+  })
 }
-function showOverview(){
-  scene.classList.add('overview')
-  scene.href=atlas
-  cover.alt='Open the Hoenn map'
-  cover.style.objectPosition='center'
-  cover.onerror=null
-  cover.src=overview
+new ResizeObserver(paintCover).observe(scene)
+window.addEventListener('resize',paintCover)
+async function showMap(t){
+  const [place,sprites]=covers[t.id]
+  const file=place==='SkyPillar_Top'?'SkyPillar(Exterior)':place
+  const location=maps.find(a=>a.file===file)
+  if(location)scene.href=atlas+'#'+encodeURIComponent(file)
+  else scene.removeAttribute('href')
+  scene.title=location?'Open '+placeLabel(location.name)+' on the map':t.title
+  cover.setAttribute('aria-label',scene.title)
+  artwork=null
+  cover.hidden=true
+  try{
+    const map=place==='-'?null:new Image()
+    if(map)map.src='/maps/'+encodeURIComponent(place)+'.png'
+    await Promise.all([assets,map?.decode()])
+    if(chosen!==t)return
+    artwork={map,place,sprites}
+    cover.hidden=false
+    paintCover()
+  }catch{
+    if(chosen===t)$('#status').textContent='Library artwork unavailable.'
+  }
 }
-function human(s){return s.replaceAll('_',' ').replace(/([a-z])([A-Z0-9])/g,'$1 $2')}
+
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function update(){
   let count=0
@@ -196,10 +298,16 @@ function update(){
   $('nav').scrollTop=0
   $('#next').disabled=$('#back').disabled=!count
 }
-function jump(step){
+function adjacent(step){
   const list=tracks.filter(t=>!t.button.hidden)
+  if(!list.length)return
   const i=list.indexOf(chosen)
-  const t=list[i<0?(step>0?0:list.length-1):(i+step+list.length)%list.length]
+  const base=i<0?(step>0?-1:0):i
+  return list[(base+step+list.length)%list.length]
+}
+function jump(step){
+  const t=adjacent(step)
+  if(!t)return
   t.button.scrollIntoView({block:'nearest'})
   select(t)
   start()
@@ -209,7 +317,7 @@ $('#back').onclick=()=>jump(-1)
 document.addEventListener('keydown',e=>{
   if(e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return
   if(e.target.closest('input,select,textarea,[contenteditable],[role=listbox],[role=option]'))return
-  const control=({l:$('#back'),a:play,r:$('#next')})[e.key.toLowerCase()]
+  const control=({l:$('#back'),a:e.target.closest('nav button')||play,r:$('#next')})[e.key.toLowerCase()]
   if(control){e.preventDefault();control.click()}
 })
 filter.onchange=search.oninput=update
@@ -228,3 +336,65 @@ document.fonts.ready.then(()=>{
     list.scrollTop=item.offsetTop-(list.clientHeight-item.offsetHeight)/2
 })
 frame()
+
+// Shared menu pass
+const embedded=parent!==window&&location.hash==='#embedded'
+const originMap=new URL(atlas,location.href).origin
+function notifyMap(action,extra={}){
+ if(embedded)parent.postMessage({action,...extra},originMap)
+}
+document.body.classList.add('library')
+document.body.classList.toggle('embedded',embedded)
+function exitMusic(){
+ if(embedded)notifyMap('back')
+ else location.assign(atlas)
+}
+$('#music-back').onclick=exitMusic
+if(embedded){
+ let initial=true
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==originMap)return
+  if(e.data?.action==='stop'){
+   token++
+   offset=position()
+   fade(.02)
+   setPlaying(false)
+  }
+  if(e.data?.action==='open'){
+   volume.value=e.data.volume
+   window.updateMeter?.(volume)
+   volume.oninput()
+   if(initial){
+    initial=false
+    const t=tracks.find(t=>t.id===e.data.key)
+    if(t)select(t)
+   }
+   const target=chosen.button.hidden?search:chosen.button
+   target.focus()
+  }
+ })
+ document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href]')
+  if(link&&link.hash){e.preventDefault();notifyMap('location',{file:decodeURIComponent(link.hash.slice(1))})}
+ })
+ volume.addEventListener('input',()=>notifyMap('volume',{volume:+volume.value}))
+}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+ const k=e.key.toLowerCase()
+ if(k==='escape'||(k==='b'&&!e.target.matches('input[type=search],select'))){
+  e.preventDefault()
+  if(e.target===search)$('#locate').focus()
+  else exitMusic()
+  return
+ }
+ if(e.target.matches('input,select'))return
+ if(k==='/'){e.preventDefault();search.focus();return}
+ if(k==='arrowup'||k==='arrowdown'){
+  const items=[...document.querySelectorAll('nav button:not([hidden])')].filter(el=>el.offsetWidth)
+  if(!items.length)return
+  e.preventDefault()
+  const idx=items.indexOf(document.activeElement)
+  items[idx<0?0:Math.max(0,Math.min(items.length-1,idx+(k==='arrowdown'?1:-1)))].focus()
+ }
+})

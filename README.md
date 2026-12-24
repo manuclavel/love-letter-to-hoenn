@@ -40,7 +40,7 @@ Emerald’s text, sprite palettes, size offsets and Pokédex tilemaps come from 
 
 ## Local playback lab
 
-Run `python3 scripts/lab.py` from the repository root and open http://127.0.0.1:8765 in Chrome. The server binds to loopback only. It expects 136 verified FLACs in `~/Library/Caches/love-letter-to-hoenn` on macOS. If the cache is missing, `python3 scripts/cache.py` fetches the Archive files for local testing. No audio belongs in Git.
+Build the 136 Music Library covers with `python3 scripts/library_covers.py /path/to/pokeemerald` after building the maps and interface. Run `python3 scripts/lab.py` from the repository root and open http://127.0.0.1:8765 in Chrome. The server binds to loopback only. It expects 136 verified FLACs in `~/Library/Caches/love-letter-to-hoenn` on macOS. If the cache is missing, `python3 scripts/cache.py` fetches the Archive files for local testing. No audio belongs in Git.
 
 Select a track, then press **Test loop** to hear the last three seconds before the join. Restart includes the original introduction. Switching tracks blends them over 650 ms.
 
