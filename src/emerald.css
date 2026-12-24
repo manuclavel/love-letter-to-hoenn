@@ -132,8 +132,8 @@ header.titlebar h1{margin-right:auto}
 
 /* Shared menu pass */
 :root{--directory-width:min(840px,98vw);--directory-height:min(740px,96dvh);--menu-edge:#394952;--menu-shade:#102131bb;--menu-glint:#edf6e9;--menu-scroll:100ms}
-body :is(dialog.pokedex,dialog#berry-dex,dialog#pokenav,dialog#music-window)::backdrop{background:var(--menu-shade)}
-body :is(dialog.pokedex,dialog#berry-dex,dialog#pokenav,dialog#music-window){
+body :is(dialog.pokedex,dialog#berry-dex,dialog#pokenav,dialog#move-dex,dialog#music-window)::backdrop{background:var(--menu-shade)}
+body :is(dialog.pokedex,dialog#berry-dex,dialog#pokenav,dialog#move-dex,dialog#music-window){
  border:4px solid var(--menu-edge);outline:2px solid var(--menu-glint);box-shadow:0 0 0 5px #273342;
  image-rendering:pixelated;overscroll-behavior:contain}
 body :is(#pokenav,.pokedex) .dex-caption nav.atlas-history button{width:48px;height:30px}
@@ -189,13 +189,13 @@ body .pokedex .dex-row{font-family:var(--narrow)}
 body .pokedex .dex-entry{touch-action:pan-y pinch-zoom}
 body .pokedex.no-hits .dex-entry :is([role=tabpanel],.dex-step){visibility:hidden}
 .dex-missing{position:absolute;inset:40% 6% auto;text-align:center;padding:12px;font:26px/1 var(--small)}
-body .pokedex .dex-catalog,body #berry-dex .berry-body aside{border:12px solid transparent;border-image:url('/berries/inventory.png') 10 fill stretch;background:var(--paper)}
+body .pokedex .dex-catalog,body #berry-dex .berry-body aside,body #move-dex .mv-list{border:12px solid transparent;border-image:url('/berries/inventory.png') 10 fill stretch;background:var(--paper)}
 body .pokedex .dex-catalog{border-width:8px}
 body .pokedex #dex-empty{font:24px/1 var(--small)}
 body :is(.berry-map,#dex-map){outline:2px solid white;box-shadow:0 0 0 4px var(--menu-edge)}
 body :is(.berry-map,#dex-map) a:focus-visible{outline:2px solid #fff;z-index:2}
-body #berry-dex .berry-close,body #pokenav .pn-bar>button,#music-back{display:flex;align-items:center;gap:5px;white-space:nowrap;font:25px/1 var(--small);min-height:36px}
-body #berry-dex .berry-close,body #pokenav .pn-bar>button{padding-inline:3px}
+body #berry-dex .berry-close,body #move-dex .mv-back,body #pokenav .pn-bar>button,#music-back{display:flex;align-items:center;gap:5px;white-space:nowrap;font:25px/1 var(--small);min-height:36px}
+body #berry-dex .berry-close,body #move-dex .mv-back,body #pokenav .pn-bar>button{padding-inline:3px}
 body #pokenav .pn-bar{background-color:var(--teal)}
 body #music-window{padding:0;width:min(1140px,96vw);height:min(820px,96dvh);max-width:none;max-height:none;background:var(--paper);overflow:hidden}
 #music-window iframe{display:block;width:100%;height:100%;border:0}

@@ -1304,6 +1304,14 @@ function fit(){
 function roomCamera(a,landing){
  const h=roomHeight(a)
  min=focusScale(a)
+ if(sites.get(a)?.separate){
+  // Fill the view without repeating the terrace beyond the railings.
+  min=Math.max(W/a.w,H/a.h)
+  z=Math.max(min,1.5)
+  x=(W-a.w*z)/2
+  y=(H-a.h*z)/2
+  return
+ }
  // Keep small rooms intact. For long maps open at the door, with a
  // little more context than the handheld's fifteen-tile-wide viewport.
  const scale=Math.min(5,Math.max(1.5,Math.round(Math.min(W/336,H/192))))
@@ -1320,6 +1328,11 @@ function roomCamera(a,landing){
 }
 function constrainRoom(){
  const w=detail.w*z,h=roomHeight(detail)*z
+ if(sites.get(detail)?.separate){
+  x=clamp(x,W-w,0)
+  y=clamp(y,H-h,0)
+  return
+ }
  const pad=Math.min(48,16*z)
  if(cabin){
   const {left,top,right,bottom}=cabin
@@ -1366,7 +1379,7 @@ function musicBounds(a){
 }
 function reveal(a){
  const site=sites.get(a)
- revealed=site&&!site.fixed?site:null
+ revealed=site&&!site.fixed&&!site.separate?site:null
 }
 // Outside links stop at the entrance. Carry the requested floor through
 // the click, and return to the same door even for a multi-exit cave.
@@ -1398,7 +1411,7 @@ function focusLocation(i,mapped=false,key=areas[i].key,landing){
  selected=i
  hover=-1
  trackKey=key
- const a=areas[i],view=(mapped||a.site||a===faraway.forest)&&filled&&views.get(a),b=view||musicBounds(a),s=focusScale(b)
+ const a=areas[i],view=!sites.get(a)?.separate&&(mapped||a.site||a===faraway.forest)&&filled&&views.get(a),b=view||musicBounds(a),s=focusScale(b)
  el('tooltip').textContent=''
  if(!view&&world.extra.includes(a)){
   cancelAnimationFrame(animation)
@@ -1457,6 +1470,14 @@ function excursions(a){
  }
  const site=sites.get(a)
  if(site){
+  if(site.separate){
+   link('← Outside',()=>{
+    choose(areas.indexOf(route111),true,route111.key)
+    const [u,v]=site.doors[0],scale=Math.min(3,W/240,H/176)
+    move(W/2-(u+.5)*16*scale,H/2-(v-2)*16*scale,scale)
+   })
+   return
+  }
   if(!site.fixed&&filled&&!detail){
    const [u,v]=site.doors[0]
    const route=world.areas.find(r=>u*16>=r.x&&v*16>=r.y&&u*16<r.x+r.w&&v*16<r.y+r.h)
@@ -1990,6 +2011,7 @@ function showLocation(){
  const file=regional||({FallarborCoast:'FallarborTown',NorthRiver:'Route119',SouthRiver:'Route119',SkyPillar:tower.island.file,SkyPillar_Top:tower.island.file,BirthIsland:'BirthIsland_Exterior',FarawayIsland:'FarawayIsland_Entrance',NavelRock:'NavelRock_Exterior'})[hash]||hash
  const target=file==='Route111Desert'?route111:areas.find(a=>a.file===(file==='MirageIsland'?'Route130':file))
  if(!target)return
+ if(sites.get(target)?.separate)return focusLocation(areas.indexOf(target))
  const group=caves.byRoom.get(target)
  if(group){
   const door=group.choices?.find(d=>d.route===route)||group.doors.find(d=>group.rooms[d.floor||0]===target)

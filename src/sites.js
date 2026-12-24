@@ -10,7 +10,7 @@ const sites={
   boxes:[[2,0,10,12],[8,2,28,7],[27,1,32,8],[31,5,33,8],
    [27,6,35,11],[20,11,34,14],[20,14,33,18],[16,13,23,18],[16,18,22,22]]},
  LilycoveCity_DepartmentStoreRooftop:{x:503,y:62,w:144,h:128,doors:[[507,76]],fixed:true,alias:'LilycoveRooftop',roof:true},
- TrainerHill_Roof:{x:219,y:96,doors:[[231,113]],alias:'TrainerHill',roof:true},
+ TrainerHill_Roof:{doors:[[231,113]],alias:'TrainerHill',separate:true},
 
 }
 
@@ -76,32 +76,6 @@ function building(g,area,s,actor){
   actor.x-=32
   const columns={6:2,4:3,7:5,15:7}
   actor.objects=area.objects.map(o=>({...o,x:columns[o.x]+2}))
- }else{
-  g.drawImage(area.img,0,0)
-  // Preserve the lookout, railings and Trainer Hill's central tower.
-  for(const x of [0,288])g.clearRect(x,0,112,40)
-  // The screen ends halfway up this roof. Follow the slopes already
-  // present in the two top corners, continuing them above the frame.
-  for(let y=-24;y<40;y++){
-   const left=Math.max(112,151-y)
-   if(y<0)g.drawImage(area.img,left,0,400-2*left,1,left,y,400-2*left,1)
-   else for(const x of [112,400-left])g.clearRect(x,y,left-112,1)
-   for(const x of [left,397-left])g.drawImage(area.img,112,0,3,1,x,y,3,1)
-  }
-  g.drawImage(area.img,0,160,50,5,175,-24,50,5)
-  for(const x of [0,304])g.clearRect(x,184,96,72)
-  for(const x of [0,56,288,344])g.drawImage(area.img,0,160,56,8,x,40,56,8)
-  // Close the balcony ends with the original rows of fence posts.
-  for(const x of [0,384]){
-   // Replace the two outboard lamps all the way to their shadows.
-   g.drawImage(area.img,64,96,16,32,x,96,16,32)
-   g.drawImage(area.img,99,60,10,97,x===0?0:390,60,10,97)
-  }
-  // The lower edge meets the rock above the Route 111 doorway.
-  for(const x of [96,176,256]){
-   const w=Math.min(80,304-x)
-   g.drawImage(area.img,0,168,w,16,x,240,w,16)
-  }
  }
  return ()=>true
 }
@@ -109,7 +83,18 @@ export function fieldSites(areas){
  const maps=new Map(areas.map(a=>[a.file,a])),rock=cliffs(maps)
  const byArea=new Map(),aliases={}
  for(const [file,s] of Object.entries(sites)){
-  const area=maps.get(file),actor={...area,x:s.x*16,y:s.y*16}
+  const area=maps.get(file)
+  if(s.separate){
+   // The original five-tile facade is already part of Route 111.
+   // Keep the 25-tile lookout in its own camera, with no regional layer.
+   const [x,y]=s.doors[0]
+   const entrance={x:x*16,y:y*16,w:16,h:16}
+   const atDoor=(u,v)=>Math.abs(u/16-x-.5)<2.5&&v/16>=y-7&&v/16<y+1
+   byArea.set(area,{...s,area,actor:area,entrance,view:{...entrance,contains:atDoor},atDoor})
+   aliases[s.alias]=aliases[file]=file
+   continue
+  }
+  const actor={...area,x:s.x*16,y:s.y*16}
   const img=canvas((s.w??area.w)+64,(s.h??area.h)+64)
   const g=img.getContext('2d',{willReadFrequently:true})
   g.translate(32,32)
@@ -136,7 +121,7 @@ export function fieldSites(areas){
   byArea.set(area,{...s,area,actor,layer,view,entrance,
    atDoor:(u,v)=>s.doors.some(([x,y])=>{
     const dx=Math.abs(u/16-x-.5),dy=v/16-y
-    if(s.roof)return dx<(s.alias==='TrainerHill'?2.5:4.5)&&dy>=-7&&dy<1
+    if(s.roof)return dx<4.5&&dy>=-7&&dy<1
     return dx<1.5&&Math.abs(dy)<1.5
    })})
   if(s.alias)aliases[s.alias]=area.file

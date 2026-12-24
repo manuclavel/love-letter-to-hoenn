@@ -18,7 +18,8 @@ const assert=require('node:assert/strict')
    const {regionLayers,sites,sourceMaps,surface,landscape,frameMs}=audit
    const maps=new Map(sourceMaps.map(a=>[a.file,a]))
    const hill=sites.get(maps.get('TrainerHill_Roof')).layer
-   const layers=[...regionLayers.map(a=>surface.get(a)||a),hill]
+   if(hill)throw Error('Trainer Hill must keep its Route 111 exterior')
+   const layers=regionLayers.map(a=>surface.get(a)||a)
    const c=Object.assign(document.createElement('canvas'),{width:64,height:112}).getContext('2d',{willReadFrequently:true})
    const read=(w,h)=>new Uint32Array(c.getImageData(0,0,w,h).data.buffer)
    let checks=0
@@ -72,7 +73,7 @@ const assert=require('node:assert/strict')
    for(const x of [499,503,507,512])match(x,73.5,'LilycoveCity',x-480,3.5,64,16)
    match(506,62,'LilycoveCity_DepartmentStoreRooftop',9,0,32,32)
    match(507,76,'LilycoveCity',27,6)
-   for(const x of [0,390])match(219+x/16,96+60/16,'TrainerHill_Roof',99/16,60/16,10,97)
+   match(229,106,'Route111',29,106,64,96)
    return checks
   })
   assert.deepEqual(errors,[])

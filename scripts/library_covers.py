@@ -37,7 +37,7 @@ SCENES = """
 1-26 AquaHideout_1F mightyena golbat
 1-27 RustboroCity
 1-28 RustboroCity_PokemonSchool @school_kid_f
-1-29 Route104 wingull lapras
+1-29 Route104 mr_briney peeko
 1-30 DewfordTown
 1-31 Route109 @tuber_f
 1-32 SlateportCity
@@ -148,6 +148,13 @@ SCENES = """
 """
 
 def sprite(key):
+    # Route104_MrBrineysHouse uses Expert M and Wingull. Frame zero faces the viewer.
+    if key in ('mr_briney','peeko'):
+        name='people-expert_m' if key=='mr_briney' else 'pokemon-wingull'
+        strip=Image.open(cache/'sprites'/(name+'.png')).convert('RGBA')
+        front=strip.crop((0,0,16,strip.height))
+        return front.resize((32,front.height*2),Image.Resampling.NEAREST)
+
     if key=='+poke_nav':
         return Image.open(cache/'interface/nav.png').convert('RGBA')
     if key.startswith('@'):
