@@ -100,6 +100,37 @@ def layer(primary,secondary,t,n):
     colors=palette(folder(primary if pal<6 else secondary)/'palettes'/f'{pal:02}.pal')
     return colors[pix],pix!=0
 
+def storm_sheet():
+    # Paired 4x3 metatile patches, Kyogre first, Groudon second.
+    primary,secondary='gTileset_General','gTileset_Sootopolis'
+    blocks=list(struct.iter_unpack('<8H',(folder(secondary)/'metatiles.bin').read_bytes()))
+    sheet=np.empty((48,8*128,4),dtype=np.uint8)
+    for frame in range(8):
+        for i,block in enumerate(blocks[0xb0:0xc8]):
+            for j in range(4):
+                x=128*frame+16*(i%8)+8*(j%2)
+                y=16*(i//8)+8*(j//2)
+                # Leave the underlying lake visible outside the animated foam.
+                foam,mask=layer(primary,secondary,block[j+4],frame)
+                sheet[y:y+8,x:x+8,:3]=foam
+                sheet[y:y+8,x:x+8,3]=mask*255
+    Image.fromarray(sheet).save(cache/'interface'/'sootopolis-storm.png')
+
+    # Scene 5 uses separate body and tail sprites with shifting origins.
+    scene=root/'graphics/rayquaza_scene/scene_5'
+    ray=Image.new('RGBA',(512,96))
+    for name,size in [('rayquaza_tail',32),('rayquaza',64)]:
+        src_img=Image.open(scene/(name+'.png'))
+        src_img.info['transparency']=0
+        for n in range(4):
+            part=src_img.crop((0,n*size,size,(n+1)*size)).convert('RGBA')
+            pos=(32,0) if n<2 else (80,64)
+            x,y=pos if size==32 else (16,32)
+            ray.alpha_composite(part,(128*n+x,y))
+    ray.save(cache/'interface'/'sootopolis-ray.png')
+
+storm_sheet()
+
 atlas=[]
 groups=[]
 stats=Counter()

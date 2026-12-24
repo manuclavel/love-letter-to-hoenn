@@ -21,7 +21,7 @@ for file in ('tiles.png','tiles.json','actors.json'):
 points=json.loads(Path('data/joins.json').read_text())
 from atlas_maps import world
 all_maps=world['areas']+world['extra']
-keys={m['key'] for m in all_maps}|{world['east'],world['desert']}
+keys={m['key'] for m in all_maps}|{world['east'],world['desert'],'3-02','3-03'}
 tracks={}
 for t in recordings():
     key=t['archive_id']
@@ -34,7 +34,7 @@ for t in recordings():
         continue
     if hashlib.sha1(audio.read_bytes()).hexdigest()!=t['sha1']:
         raise ValueError(f'Unexpected recording at {audio}')
-    if key in keys:tracks[key]=dict(**points[key],title=t['title'],artist=t['artist'])
+    if key in keys:tracks[key]=dict(**({} if key=='3-03' else points[key]),title=t['title'],artist=t['artist'])
     paths['/'+key+'.flac']=('audio/flac',audio)
 paths['/world']=('application/json',Path('data/world.json'))
 for name in [m['file'] for m in all_maps]:

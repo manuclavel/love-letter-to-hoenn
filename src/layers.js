@@ -101,6 +101,7 @@ export function createWeather({scene,areas,views,redraw}){
   draw(pen,camera,clock){
    time=clock
    if(!data)return false
+   if(camera.storyTime!=null)return paint(pen,camera,data,'crisis',Math.floor(camera.storyTime/tick))
    const t=Math.floor((clock-epoch)/tick)
    return paint(pen,camera,data,mode,t)
   }

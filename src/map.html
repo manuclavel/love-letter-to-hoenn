@@ -383,6 +383,8 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
 }
 
 #scene:not(.indoor):has(#map-weather) #mute-button{right:calc(var(--corner) + var(--size) + 8px)}
+#lake-event{position:absolute;bottom:14px;left:14px;z-index:5;padding:6px 12px}
+#scene:has(#lake-event[aria-pressed=true]) #map-weather{display:none}
 #mute-button{--corner:18px;--size:48px;position:absolute;bottom:var(--corner);right:var(--corner);z-index:5;width:var(--size);height:var(--size);padding:0;filter:drop-shadow(0 3px #18314955)}
 #mute-button svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
 #mute-button[aria-pressed=false] .silent,#mute-button[aria-pressed=true] .waves{display:none}
@@ -443,6 +445,7 @@ header.titlebar :is(#controls-trigger,#menu-trigger):is(:hover,:focus-visible,[a
  </div>
 </header>
 <div id="scene"><div id="bug-marking" hidden>Tap a tile · Drag to pan <button type="button">Cancel</button></div>
+ <button id="lake-event" hidden aria-pressed="false">Story Event</button>
  <button id="mute-button" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute sound">
   <svg viewBox="0 0 12 12" aria-hidden="true">
    <path d="M0 4h2V3h2V2h2v8H4V9H2V8H0z"/>
@@ -705,6 +708,34 @@ function cast(file,events){
 }
 const objects=await (await fetch('/objects')).json()
 const sheets=new Map()
+const eventButton=el('lake-event')
+let lakeStart=null
+function eventImage(name){
+ const image=new Image()
+ image.src=name
+ sheets.set('story:'+name,image)
+ return image
+}
+const storm=eventImage('/interface/sootopolis-storm.png'),ray=eventImage('/interface/sootopolis-ray.png')
+const trio=objects.SootopolisCity.filter(o=>['Groudon','Kyogre','Rayquaza'].includes(o.title)).map(o=>{
+ if(o.title==='Rayquaza')return {...o,w:128,h:96,sheet:ray}
+ const sheet=new Image()
+ sheet.src='/sprites/'+o.asset
+ sheets.set(o.asset,sheet)
+ return {...o,sheet}
+})
+eventButton.onclick=()=>{
+ const start=lakeStart===null
+ lakeStart=start?clock:null
+ trackKey=start?'3-03':city.key
+ info()
+ render()
+ music(playing)
+ if(start){
+  const scale=Math.min(4,W/256,H/224)
+  move(W/2-((detail?0:caldera.x)+31.5)*16*scale,H/2-((detail?0:caldera.y)+43)*16*scale,scale)
+ }
+}
 for(const a of sourceMaps){
  for(const o of objects[a.file]??[])if(o.intro)o.battleKey=a.file+':'+o.x+':'+o.y
  a.objects=cast(a.file,objects[a.file]??[])
@@ -1005,24 +1036,68 @@ function placePassages(){
 }
 let visiting=null
 const visible=[]
+// Scene 5, SpriteCB_ChasesAway_Rayquaza and RayquazaFloat.
+// Preserve the floating callback after the shout instead of ending the event.
+const flight=[]
+{
+ let y=-130,v=5,dir=-1,timer=0,pose=0
+ for(let f=0;f<473;f++){
+  if(f<=64){y+=2;if(f===64)pose=1}
+  else if(f<=328||f>=376){
+   const peak=f<112?5:3
+   if((timer++&(f<112?3:7))===0){
+    y+=v;v+=dir
+    if(Math.abs(v)>=peak){v=Math.sign(v)*peak;dir*=-1}
+   }
+   if(f<112&&v===-3)pose=2
+   if(f===328)pose=3
+   if(f===376)pose=2
+  }
+  flight.push({frame:pose,dy:y,dx:pose===3?(f&2?-1:1):0})
+ }
+}
+function clash(o,f){
+ if(o.sheet===ray){
+  const n=f<376?f:376+(f-376)%96
+  return {...flight[n],dx:flight[n].dx+16,flip:false,sheet:ray}
+ }
+ // SootopolisCity_Movement_*Attack/Defend, impact hold, then MoveBack.
+ const t=f%256,east=o.title==='Groudon'
+ const attacking=east===!!(f&256)
+ const step=t<144?0:t<152?(t-143)*2:t<192?16:Math.max(0,207-t)
+ const walking=t<96&&attacking||t>=144&&t<152||t>=192&&t<208
+ const alternate=t<96?!(t&16):t<152?!(t&4):!(t&8)
+ return {sheet:o.sheet,flip:east,dx:east?step:-step,dy:0,frame:walking&&alternate?3:2,tilt:!east&&t>=144&&t<152}
+}
 function drawObjects(){
  if(visiting&&performance.now()>=visiting.until){visiting=null;tip.textContent=''}
  visible.length=0
  // In short landscape views a focused landmark can fit below the
  // usual sprite cutoff. Keep its inhabitants visible at that scale.
  const pilotVisible=filled&&!detail&&z>=.25
- const small=z>=.42?null:focusedActors()
+ const small=z>=.42?null:lakeStart!==null?
+  (detail?[detail]:withActors.filter(a=>a.file===city.file)):focusedActors()
  if(z<.42&&!small&&!pilotVisible)return
  pen.imageSmoothingEnabled=false
  const cut=openSite()
  const actorsOnMap=detail?[detail]:filled?cut?[...withActors,cut.actor]:withActors:world.areas
  const base=small??(z<.42?[]:actorsOnMap)
  for(const a of pilotVisible?[...base,pilots.orchard,pilots.actors]:base){
-  for(const o of a.objects){
+  const event=lakeStart!==null&&a.file===city.file
+  // frameMs is the duration of a 16-tick terrain animation step.
+  const f=event&&moving?Math.floor((clock-lakeStart)*16/frameMs):200
+  if(event){
+   active=true
+   for(const [col,offset] of [[27,64],[32,0]]){
+    const l=Math.round(x+(a.x+col*16)*z),top=Math.round(y+(a.y+43*16)*z)
+    pen.drawImage(storm,128*(Math.floor(f/16)%8)+offset,0,64,48,l,top,Math.round(64*z),Math.round(48*z))
+   }
+  }
+  for(const o of event&&z<.42?trio:event?[...a.objects.filter(o=>!o.dexSpecies&&o.kind!=='pokemon'),...trio]:a.objects){
    if(a===detail&&cabin&&!within(cabin.boxes,o.x,o.y))continue
    if(a===detail&&splitRoom()&&(o.y<roomTop(a)||o.y>=roomTop(a)+roomHeight(a)/16))continue
    if(a===route130&&!island&&o.kind==='berry_trees')continue
-   const motion=moving?walker(a.motionSource??a,o,clock):null
+   const motion=event&&trio.includes(o)?clash(o,f):moving?walker(a.motionSource??a,o,clock):null
    if(cut&&a!==cut.actor&&cut.view.contains(a.x+16*o.x+8+(motion?.dx??0),a.y+16*o.y+8+(motion?.dy??0)))continue
    const sprite=motion??o
    const l=Math.round(x+(a.x+16*o.x+8+(motion?.dx??0)-o.w/2)*z)
@@ -1036,6 +1111,7 @@ function drawObjects(){
    pen.save()
    pen.translate(sprite.flip?l+w:l,t)
    if(sprite.flip)pen.scale(-1,1)
+   if(sprite.tilt){pen.translate(w/2,h/2);pen.rotate(-10*Math.PI/128);pen.translate(-w/2,-h/2)}
    const sheet=spriteSheet(o,sprite)
    pen.drawImage(sheet,sprite.frame*o.w,0,o.w,o.h,0,0,w,h)
    pen.restore()
@@ -1313,9 +1389,34 @@ function drawBorder(a){
  pen.fillRect(0,0,W,H)
 }
 function drawWeather(worldChanged){
- weatherActive=!!mapWeather?.draw(pen,{W,H,x,y,z,detail,filled,worldChanged},clock)
+ weatherActive=!!mapWeather?.draw(pen,{W,H,x,y,z,detail,filled,worldChanged,storyTime:lakeStart===null?null:clock-lakeStart},clock)
+}
+// SootopolisCity scripts and field_specials.c Task_ShakeCamera.
+// The two roar cues share the persistent timeline with the repeating clash.
+function lakeShake(f){
+ const age=f%256-152
+ const roar=f>=328&&f<392
+ const second=f>=352
+ const elapsed=roar?f-(second?352:328):age
+ const delay=roar&&!second?3:5
+ if(elapsed<0||elapsed>=8*delay)return null
+ const sign=Math.floor(elapsed/delay)%2?1:-1
+ return [sign*(roar&&second?2:1),sign]
 }
 function draw(){
+ if(lakeStart===null||!moving||z<.42)return drawMap()
+ const offset=lakeShake(Math.floor((clock-lakeStart)*16/frameMs))
+ if(!offset)return drawMap()
+ const cx=x,cy=y
+ const u=x+((detail?0:caldera.x)+31.5)*16*z
+ const v=y+((detail?0:caldera.y)+43)*16*z
+ if(u<0||u>W||v<0||v>H)return drawMap()
+ // Keep the user's pan position independent of temporary camera offsets.
+ x+=offset[0]*z
+ y+=offset[1]*z
+ try{drawMap()}finally{x=cx;y=cy}
+}
+function drawMap(){
  active=false
  const ratio=canvas.width/W,vertical=canvas.height/H
  pen.setTransform(ratio,0,0,vertical,0,0)
@@ -1418,6 +1519,7 @@ const tideOption=new Option('','switch-tide')
 const insideName=new Option('','current-room')
 insideName.disabled=true
 function render(){
+ eventButton.hidden=areas[selected]!==city||(!detail&&!filled)
  scene.classList.toggle('indoor',!!detail?.hill||caves.byRoom.has(detail))
  if(hill.ride&&hill.ride.room!==detail)hill.cancel()
  placePassages()
@@ -1472,9 +1574,18 @@ function stopCamera(){
  talkLift=0
  talkSpeaker=null
 }
+let exitingByZoom=false
 function move(X,Y,Z){
  stopCamera()
  hover=-1
+ // A wheel or pinch can send more zoom ticks before the next paint.
+ // Start them at the door, never at the temporary full-region fit.
+ if(exitingByZoom){
+  x=X;y=Y;z=Z
+  render()
+  trail.refreshMap()
+  return
+ }
  const from=[x,y,z],t0=performance.now()
  function tick(t){
   const u=reducedMotion.matches?1:clamp((t-t0)/620,0,1)
@@ -1554,15 +1665,45 @@ function constrainRoom(){
  x=w<=W-32?(W-w)/2:clamp(x,W-w-pad,pad)
  y=h<=H-98?(H-h)/2+30:clamp(y,H-h-pad,60+pad)
 }
+// Regional view bounds include extra terrain. Sprite layers retain the
+// actual origin of the source map, including the separately placed terraces.
+function regionalOrigin(a){
+ if(a===southern.interior)return southern.flight
+ if(a.file==='MtPyre-Peak(1)')return {x:420*16,y:115*16}
+ const layers=withActors.filter(layer=>layer.file===a.file)
+ const col=(W/2-x)/(16*z),row=(H/2-y)/(16*z)
+ if(a.file==='MtChimney-Peak')return layers[row>=25?2:col>=11&&row<=16?0:1]
+ if(a.file==='MtPyre-Peak(2)'&&col>=10&&col<13&&row>=4&&row<6)return layers[1]
+ return layers[0]??sites.get(a)?.actor
+}
+function zoomOutside(a){
+ // Enclosed rooms have no shared coordinate system with the overworld.
+ if(a.hill){leaveHill();return}
+ if(caves.byRoom.has(a)){leaveRoom(a);return}
+ if(!filled)toggleFill(true)
+ if(a.parent){
+  const parent=areas.find(area=>area.file===a.parent)
+  if(parent){changeRoom(parent);return}
+ }
+ const target=a===southern.interior?southern.exterior:
+  a.file==='MtPyre-Peak(1)'?areas.find(area=>area.file==='MtPyre-Peak(2)'):a
+ const origin=regionalOrigin(a)
+ if(!origin){focusLocation(areas.indexOf(target),true,trackKey);return}
+ const left=x-origin.x*z,top=y-origin.y*z,scale=z
+ fit()
+ selected=areas.indexOf(target)
+ reveal(target)
+ x=left;y=top;z=scale
+ info()
+ return true
+}
 function adjust(cx,cy,f,dx=0,dy=0){
  stopCamera()
  hover=-1
- // Continue into Route 126 at the same camera position when the raw city runs out.
- if(detail===city&&filled&&f<1&&z*f<min){
-  const left=x-caldera.x*16*z,top=y-caldera.y*16*z,scale=z
-  fit()
-  x=left;y=top;z=scale
-  info()
+ if(detail&&f<1&&z*f<min){
+  exitingByZoom=true
+  try{if(!zoomOutside(detail))return}
+  finally{exitingByZoom=false}
  }
  const next=clamp(z*f,min,8)
  if(!detail&&f<1&&next===min){fit();return}
@@ -1741,6 +1882,10 @@ function excursions(a){
  }
 }
 function info(){
+ if(areas[selected]!==city||!['3-02','3-03'].includes(trackKey))lakeStart=null
+ eventButton.setAttribute('aria-pressed',String(lakeStart!==null))
+ eventButton.textContent=lakeStart===null?'Story Event':'End Event'
+ eventButton.hidden=areas[selected]!==city||(!detail&&!filled)
  const a=areas[selected],t=tracks[trackKey]
  const group=caves.byRoom.get(a)
  tideOption.remove()
@@ -2567,6 +2712,7 @@ async function decode(key){
  const response=await fetch('/'+key+'.flac')
  if(!response.ok)throw Error()
  const b=await context.decodeAudioData(await response.arrayBuffer())
+ if(!period)return b
  for(let c=0;c<b.numberOfChannels;c++){
   const data=b.getChannelData(c)
   for(let j=1;j<=1764;j++){
@@ -2664,7 +2810,15 @@ async function music(on){
   if(n!==request)return
   const source=context.createBufferSource(),gain=context.createGain()
   const {start,period}=tracks[key],now=context.currentTime
-  Object.assign(source,{buffer:b,loop:true,loopStart:start/44100,loopEnd:(start+period)/44100})
+  if(!period){
+   source.buffer=b
+   source.onended=()=>{
+    if(current?.source!==source||lakeStart===null||trackKey!==key)return
+    trackKey='3-02'
+    info()
+    music(playing)
+   }
+  }else Object.assign(source,{buffer:b,loop:true,loopStart:start/44100,loopEnd:(start+period)/44100})
   source.connect(gain).connect(master)
   if(current){
    current.gain.gain.cancelAndHoldAtTime(now)

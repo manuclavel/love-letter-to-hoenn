@@ -18,7 +18,7 @@ def save_json(path, data):
 def export_catalogue(site, areas):
     """Emit the same metadata as map_server.py and lab.py. Leave FLACs in the cache."""
     points = json.loads(Path('data/joins.json').read_text())
-    keys = {area['key'] for area in areas if area['key']} | {world['east'], world['desert']}
+    keys = {area['key'] for area in areas if area['key']} | {world['east'], world['desert'],'3-02','3-03'}
     tracks, joins, audio = [], {}, set()
     for track in recordings():
         key = track['archive_id']
@@ -29,7 +29,7 @@ def export_catalogue(site, areas):
             raise ValueError(f'Expected a unique verified recording at {path}')
         audio.add(path.name)
         if key in keys:
-            joins[key] = dict(points[key], title=track['title'], artist=track['artist'])
+            joins[key] = dict({} if key=='3-03' else points[key], title=track['title'], artist=track['artist'])
         if key not in FRLG_TRACKS:
             if track['loop'] == 'marked' and key not in points:
                 raise ValueError(f'No loop points for {key}. Run scripts/align.py first.')

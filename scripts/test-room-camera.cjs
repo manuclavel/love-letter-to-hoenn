@@ -11,6 +11,13 @@ const assert=require('node:assert/strict')
    const res=await r.fetch()
    const hook=`window.cam={
     areas,extras,caves,canvas,loadMap,adjust,
+    zoomOut(){
+     const room=detail,door=arrival?.door
+     if(!room.hill&&!door&&!room.parent&&!regionalOrigin(room))throw Error('Missing placement '+room.file)
+     adjust(W/2,H/2,min/z*.9)
+     if(detail||!Number.isFinite(x+y+z))throw Error('Failed handoff '+room.file)
+     if(door&&door!==arrival?.door)throw Error('Wrong exit '+room.file)
+    },
     view:()=>[detail?.file,x,y,z,W,H],
     open(a){
      const group=caves.byRoom.get(a)
@@ -36,7 +43,7 @@ const assert=require('node:assert/strict')
     open(a)
     if(cam.view()[0]!==a.file)continue
     for(const dir of [-1,1]){
-     adjust(0,0,dir<0?.001:4,dir*100000,dir*100000)
+     adjust(0,0,dir<0?1:4,dir*100000,dir*100000)
      g.drawImage(ctx.canvas,0,0,80,50)
      const data=g.getImageData(0,0,80,50).data
      for(let i=0;i<data.length;i+=4)if(data[i+3]!==255)throw Error('Unpainted background '+a.file)
@@ -49,6 +56,7 @@ const assert=require('node:assert/strict')
       if(dark>40)throw Error('Black edge '+a.file)
      }
     }
+    cam.zoomOut()
    }
    return extras.length
   })
